@@ -182,3 +182,23 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 /* contrast helpers */
 .hero .txt p{color:#fff;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .hero .txt h1{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+
+/* ---------- design variants ---------- */
+body[data-layout="magazine"] .grid .p-card:first-child{grid-column:span 2;grid-row:span 2}
+body[data-layout="magazine"] .grid .p-card:first-child .nm{font-size:1.15rem}
+body[data-layout="magazine"] .grid .p-card:first-child .ph{aspect-ratio:auto;flex:1;min-height:200px}
+body[data-card="flat"] .p-card{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
+body[data-card="flat"] .p-card:hover{transform:none;box-shadow:none}
+body[data-card="flat"] .p-card .ph{border-radius:var(--radius);overflow:hidden}
+body[data-card="flat"] .p-card .body{padding:.55rem 0 0}
+body[data-card="flat"] .p-card .add{border-radius:var(--radius)}
+body[data-card="overlay"] .p-card{display:block;border:0}
+body[data-card="overlay"] .p-card .ph{aspect-ratio:4/5;height:100%}
+body[data-card="overlay"] .p-card .body{position:absolute;inset:auto 0 0 0;padding:2.4rem .75rem .7rem;color:#fff;
+  background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.45) 60%,transparent)}
+body[data-card="overlay"] .p-card .ds{color:rgba(255,255,255,.78)}
+body[data-card="overlay"] .p-card .pr{color:#fff}
+body[data-layout="list"][data-card="overlay"] .p-card{display:flex}
+body[data-layout="list"][data-card="overlay"] .p-card .body{position:static;background:none;color:inherit}
+body[data-layout="list"][data-card="overlay"] .p-card .pr{color:var(--p)}
+body[data-layout="list"][data-card="overlay"] .p-card .ds{color:var(--muted)}
