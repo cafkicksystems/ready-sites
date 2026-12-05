@@ -105,10 +105,10 @@ function renderSheet(){
   }
   if(step==='form'){
     sheetBody.innerHTML = `<div class="sect" style="margin:0">
-      <label>الاسم</label><input id="fName" placeholder="اسمك">
-      <label>الموبايل</label><input id="fPhone" inputmode="tel" placeholder="01xxxxxxxxx">
-      <label>${shop.template==='shop'?'العنوان':'ملاحظات (اختياري)'}</label><input id="fAddr" placeholder="${shop.template==='shop'?'العنوان بالتفصيل':'أي ملاحظات'}"${shop.template==='shop'?'':' style="display:none"'}>
-      <label>ملاحظات</label><textarea id="fNotes" rows="2" placeholder="وقت مناسب؟ ملاحظات على الطلب؟"></textarea>
+      <label>الاسم</label><input id="fName" aria-label="الاسم" placeholder="اسمك">
+      <label>الموبايل</label><input id="fPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx">
+      <label>${shop.template==='shop'?'العنوان':'ملاحظات (اختياري)'}</label><input id="fAddr" aria-label="العنوان" placeholder="${shop.template==='shop'?'العنوان بالتفصيل':'أي ملاحظات'}"${shop.template==='shop'?'':' style="display:none"'}>
+      <label>ملاحظات</label><textarea id="fNotes" aria-label="ملاحظات" rows="2" placeholder="وقت مناسب؟ ملاحظات على الطلب؟"></textarea>
     </div>`;
     sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(total(),shop.currency)}</span></div>
       <button class="btn btn-primary btn-block" id="send">تأكيد الطلب</button>
