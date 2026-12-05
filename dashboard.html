@@ -159,7 +159,7 @@ function paintDesign(){
       <div class="looks" id="looks"></div></div>
     <div class="sect"><h2>الألوان والتفاصيل</h2>
       <div class="opt-row">
-        <div><label>اللون الأساسي</label><input type="color" id="cPrimary" value="${th.primary}" style="padding:.2rem;height:44px"></div>
+        <div><label>اللون الأساسي</label><input type="color" id="cPrimary" aria-label="اللون الأساسي" value="${th.primary}" style="padding:.2rem;height:44px"></div>
         <div><label>شكل الاستقبال</label><select id="sHero">
           ${[['image','صورة'],['solid','لون'],['gradient','تدرج'],['split','صورة + نص']].map(o=>`<option value="${o[0]}" ${th.hero===o[0]?'selected':''}>${o[1]}</option>`).join('')}
         </select></div>
@@ -171,8 +171,8 @@ function paintDesign(){
         </select></div>
       </div>
       <label>استدارة الحواف: <span id="rVal">${th.radius}</span></label>
-      <input type="range" id="rRadius" min="0" max="28" value="${th.radius}">
-      <label>لينك صورة الغلاف</label><input id="heroUrl" value="${esc(SHOP.hero||'')}" placeholder="https://...">
+      <input type="range" id="rRadius" aria-label="استدارة الحواف" min="0" max="28" value="${th.radius}">
+      <label>لينك صورة الغلاف</label><input id="heroUrl" aria-label="لينك صورة الغلاف" value="${esc(SHOP.hero||'')}" placeholder="https://...">
     </div>
     <div class="sect"><h2>معاينة</h2><div class="preview" id="prev"></div></div>
     <div class="savebar"><button class="btn btn-primary btn-block" id="saveDesign">حفظ التصميم</button></div>`;
@@ -226,17 +226,17 @@ function paintDesign(){
 function paintInfo(){
   const el=document.getElementById('p-info');
   el.innerHTML = `<div class="sect"><h2>بيانات المحل</h2>
-    <label>اسم المحل</label><input id="iName" value="${esc(SHOP.name||'')}">
-    <label>وصف قصير</label><input id="iTag" value="${esc(SHOP.tagline||'')}" placeholder="مثال: قهوة مختصة وأكل طازة">
+    <label>اسم المحل</label><input id="iName" aria-label="اسم المحل" value="${esc(SHOP.name||'')}">
+    <label>وصف قصير</label><input id="iTag" aria-label="وصف قصير" value="${esc(SHOP.tagline||'')}" placeholder="مثال: قهوة مختصة وأكل طازة">
     <div class="opt-row">
-      <div><label>الموبايل</label><input id="iPhone" value="${esc(SHOP.phone||'')}" inputmode="tel"></div>
-      <div><label>واتساب</label><input id="iWa" value="${esc(SHOP.whatsapp||'')}" placeholder="201xxxxxxxxx" inputmode="tel"></div>
+      <div><label>الموبايل</label><input id="iPhone" aria-label="الموبايل" value="${esc(SHOP.phone||'')}" inputmode="tel"></div>
+      <div><label>واتساب</label><input id="iWa" aria-label="واتساب" value="${esc(SHOP.whatsapp||'')}" placeholder="201xxxxxxxxx" inputmode="tel"></div>
     </div>
     <div class="opt-row">
-      <div><label>المواعيد</label><input id="iHours" value="${esc(SHOP.hours||'')}"></div>
-      <div><label>العملة</label><input id="iCur" value="${esc(SHOP.currency||'ج.م')}"></div>
+      <div><label>المواعيد</label><input id="iHours" aria-label="المواعيد" value="${esc(SHOP.hours||'')}"></div>
+      <div><label>العملة</label><input id="iCur" aria-label="العملة" value="${esc(SHOP.currency||'ج.م')}"></div>
     </div>
-    <label>العنوان</label><input id="iAddr" value="${esc(SHOP.address||'')}">
+    <label>العنوان</label><input id="iAddr" aria-label="العنوان" value="${esc(SHOP.address||'')}">
   </div>
   <div class="sect"><h2>لينك الموقع</h2>
     <div style="display:flex;gap:.5rem;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.5rem">
