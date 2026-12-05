@@ -39,6 +39,22 @@
     minimal: { name: 'ميني مال', desc: 'أبيض وأسود، صور بس', primary: '#111827', bg: '#ffffff', surface: '#f5f5f5', text: '#111827', muted: '#6b7280', radius: 0, hero: 'solid', font: 'system', layout: 'grid', card: 'flat', dark: false },
     ocean: { name: 'أوشن', desc: 'تدرج أزرق وكروت بالصور', primary: '#2563eb', bg: '#f5f9ff', surface: '#ffffff', text: '#0b1b3a', muted: '#52607a', radius: 20, hero: 'gradient', font: 'cairo', layout: 'grid', card: 'overlay', dark: false }
   };
+  /* extra look options: image ratio, price style, button shape */
+  const EXTRA = {
+    modern: { ratio: '1 / 1', price: 'plain', btn: 'round' },
+    classic: { ratio: '4 / 5', price: 'plain', btn: 'square' },
+    night: { ratio: '4 / 5', price: 'pill', btn: 'round' },
+    fresh: { ratio: '1 / 1', price: 'pill', btn: 'pill' },
+    bold: { ratio: '1 / 1', price: 'tag', btn: 'square' },
+    warm: { ratio: '1 / 1', price: 'plain', btn: 'round' },
+    minimal: { ratio: '4 / 5', price: 'plain', btn: 'square' },
+    ocean: { ratio: '4 / 5', price: 'pill', btn: 'pill' }
+  };
+  Object.keys(EXTRA).forEach(function (k) { Object.assign(PRESETS[k], EXTRA[k]); });
+  PRESETS.royal = { name: 'ملكي', desc: 'كحلي وذهبي، فخم وهادي', primary: '#1b2a4e', bg: '#fafaf7', surface: '#ffffff', text: '#141a2e', muted: '#646b80', radius: 10, hero: 'gradient', font: 'tajawal', layout: 'grid', card: 'soft', dark: false, ratio: '4 / 5', price: 'tag', btn: 'square' };
+  PRESETS.rose = { name: 'وردي', desc: 'ناعم ومناسب للهدايا والتجميل', primary: '#be185d', bg: '#fff7fa', surface: '#ffffff', text: '#3b0a1f', muted: '#8a5468', radius: 22, hero: 'split', font: 'cairo', layout: 'grid', card: 'soft', dark: false, ratio: '1 / 1', price: 'pill', btn: 'pill' };
+  PRESETS.earth = { name: 'ترابي', desc: 'زيتوني وألوان طبيعية دافية', primary: '#3f6212', bg: '#f7f5ee', surface: '#ffffff', text: '#1c2410', muted: '#64704f', radius: 14, hero: 'image', font: 'tajawal', layout: 'grid', card: 'flat', dark: false, ratio: '4 / 5', price: 'plain', btn: 'round' };
+  PRESETS.carbon = { name: 'فحمي', desc: 'أسود فاخر مع لون ليموني', primary: '#a3e635', bg: '#0a0a0a', surface: '#151515', text: '#fafafa', muted: '#9ca3af', radius: 12, hero: 'image', font: 'cairo', layout: 'grid', card: 'soft', dark: true, ratio: '1 / 1', price: 'pill', btn: 'square' };
   window.PRESETS = PRESETS;
 
   const TEMPLATES = {
@@ -110,6 +126,7 @@
 })();
 
   window.money = function (n, cur) { return (Number(n) || 0).toLocaleString('ar-EG') + ' ' + (cur || 'ج.م'); };
+  window.moneyHtml = function (n, cur) { return '<b>' + (Number(n) || 0).toLocaleString('ar-EG') + '</b><small>' + (cur || 'ج.م') + '</small>'; };
   window.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -143,6 +160,11 @@
     document.body.setAttribute('data-hero', th.hero || 'image');
     document.body.setAttribute('data-card', th.card || 'soft');
     if (th.layout) document.body.setAttribute('data-layout', th.layout);
+    r.setProperty('--ratio', th.ratio || '1 / 1');
+    document.body.setAttribute('data-price', th.price || 'plain');
+    document.body.setAttribute('data-btn', th.btn || 'round');
+    document.body.setAttribute('data-desc', th.showDesc === false ? '0' : '1');
+    document.body.setAttribute('data-tag', th.showTag === false ? '0' : '1');
     return th;
   };
   window.qs = function (k) { return new URLSearchParams(location.search).get(k); };
