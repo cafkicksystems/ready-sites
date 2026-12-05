@@ -63,9 +63,10 @@ body{background:#fff}
 .tpl span.s{display:block;font-size:.76rem;color:var(--muted)}
 .looks2{display:grid;gap:.8rem;grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.looks2{grid-template-columns:repeat(4,1fr)}}
-.lk{border:2px solid var(--border);border-radius:18px;background:#fff;padding:.5rem;text-align:center;transition:.18s;font:inherit;color:inherit;cursor:pointer}
+.lk{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;border:2px solid var(--border);border-radius:18px;background:#fff;padding:.5rem;text-align:center;transition:.18s;font:inherit;color:inherit;cursor:pointer}
 .lk:hover{transform:translateY(-2px)}
 .lk.on{border-color:var(--p);box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+.num{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:.7em;vertical-align:middle;margin-inline-start:.4em}
 .lk b{display:block;font-size:.88rem;margin-top:.4rem}
 .lk small{display:block;color:var(--muted);font-size:.72rem;min-height:2em}
 /* mini storefront preview */
@@ -134,15 +135,15 @@ body{background:#fff}
   </section>
 
   <section class="sec" id="build">
-    <h2>1 · اختار نوع النشاط</h2><p class="sub">كل نشاط ليه منتجات وصور جاهزة تقدر تعدلها</p>
+    <h2><span class="num">1</span>اختار نوع النشاط</h2><p class="sub">كل نشاط ليه منتجات وصور جاهزة تقدر تعدلها</p>
     <div class="tpls" id="tpls"></div>
   </section>
   <section class="sec">
-    <h2>2 · اختار التصميم</h2><p class="sub">معاينة حية على نشاطك، وتقدر تغيره بعدين من الداشبورد</p>
+    <h2><span class="num">2</span>اختار التصميم</h2><p class="sub">معاينة حية على نشاطك، وتقدر تغيره بعدين من الداشبورد</p>
     <div class="looks2" id="looks"></div>
   </section>
   <section class="sec">
-    <h2>3 · اسم المحل</h2>
+    <h2><span class="num">3</span>اسم المحل</h2>
     <div class="nm-box">
       <label for="shopName">اسم المحل</label>
       <input id="shopName" placeholder="مثال: صالون الأناقة">
