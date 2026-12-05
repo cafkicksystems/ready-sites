@@ -1,0 +1,175 @@
+/* ready-sites — shared data layer, templates and theme presets */
+(function () {
+  const SB = {
+    url: 'https://qsowtwpnpgbvfhdpeeox.supabase.co',
+    key: 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P',
+    async rpc(fn, body) {
+      const res = await fetch(this.url + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} throw new Error(fn + ' ' + res.status + ' ' + t); }
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
+    },
+    createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }); },
+    saveShop(slug, key, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_key: key, p_shop: shop, p_products: products }); },
+    getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
+    admin(slug, key) { return this.rpc('shop_admin', { p_slug: slug, p_key: key }); },
+    createOrder(slug, o) {
+      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_total: o.total });
+    },
+    setStatus(slug, key, id, status) { return this.rpc('order_status', { p_slug: slug, p_key: key, p_order: id, p_status: status }); },
+    delOrder(slug, key, id) { return this.rpc('order_delete', { p_slug: slug, p_key: key, p_order: id }); }
+  };
+  window.SB = SB;
+
+  const px = (id) => 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop';
+  window.px = px;
+
+  /* look presets: style + colors + layout + font */
+  const PRESETS = {
+    modern: { name: 'أخضر', desc: 'كروت ناعمة وصورة غلاف كبيرة', primary: '#1f6f5c', bg: '#ffffff', surface: '#f3f6f6', text: '#0f172a', muted: '#5b6770', radius: 18, hero: 'image', font: 'cairo', layout: 'grid', card: 'soft', dark: false },
+    classic: { name: 'كلاسيك', desc: 'هادي ومرتب بدون حواف', primary: '#8a4b2a', bg: '#fbf6ef', surface: '#ffffff', text: '#2b2118', muted: '#7a6a58', radius: 8, hero: 'solid', font: 'tajawal', layout: 'grid', card: 'flat', dark: false },
+    night: { name: 'ليلي', desc: 'خلفية غامقة والاسم فوق الصورة', primary: '#d4af37', bg: '#0f1115', surface: '#191d25', text: '#f4f4f5', muted: '#a1a1aa', radius: 14, hero: 'image', font: 'cairo', layout: 'grid', card: 'overlay', dark: true },
+    fresh: { name: 'فاتح', desc: 'ألوان منعشة وصورة بجانب النص', primary: '#0e9488', bg: '#f2fdfb', surface: '#ffffff', text: '#0f2b2a', muted: '#4d6b69', radius: 24, hero: 'split', font: 'tajawal', layout: 'grid', card: 'soft', dark: false },
+    bold: { name: 'جرافيك', desc: 'قائمة طولية وألوان جريئة', primary: '#e11d48', bg: '#ffffff', surface: '#fff5f6', text: '#1f0a0f', muted: '#6b4a52', radius: 6, hero: 'gradient', font: 'cairo', layout: 'list', card: 'soft', dark: false },
+    warm: { name: 'مجلة', desc: 'منتج مميز كبير وباقي الشبكة', primary: '#c2410c', bg: '#fff8f1', surface: '#ffffff', text: '#26140b', muted: '#7c5a45', radius: 16, hero: 'image', font: 'tajawal', layout: 'magazine', card: 'soft', dark: false },
+    minimal: { name: 'ميني مال', desc: 'أبيض وأسود، صور بس', primary: '#111827', bg: '#ffffff', surface: '#f5f5f5', text: '#111827', muted: '#6b7280', radius: 0, hero: 'solid', font: 'system', layout: 'grid', card: 'flat', dark: false },
+    ocean: { name: 'أوشن', desc: 'تدرج أزرق وكروت بالصور', primary: '#2563eb', bg: '#f5f9ff', surface: '#ffffff', text: '#0b1b3a', muted: '#52607a', radius: 20, hero: 'gradient', font: 'cairo', layout: 'grid', card: 'overlay', dark: false }
+  };
+  /* extra look options: image ratio, price style, button shape */
+  const EXTRA = {
+    modern: { ratio: '1 / 1', price: 'plain', btn: 'round' },
+    classic: { ratio: '4 / 5', price: 'plain', btn: 'square' },
+    night: { ratio: '4 / 5', price: 'pill', btn: 'round' },
+    fresh: { ratio: '1 / 1', price: 'pill', btn: 'pill' },
+    bold: { ratio: '1 / 1', price: 'tag', btn: 'square' },
+    warm: { ratio: '1 / 1', price: 'plain', btn: 'round' },
+    minimal: { ratio: '4 / 5', price: 'plain', btn: 'square' },
+    ocean: { ratio: '4 / 5', price: 'pill', btn: 'pill' }
+  };
+  Object.keys(EXTRA).forEach(function (k) { Object.assign(PRESETS[k], EXTRA[k]); });
+  PRESETS.royal = { name: 'ملكي', desc: 'كحلي وذهبي، فخم وهادي', primary: '#1b2a4e', bg: '#fafaf7', surface: '#ffffff', text: '#141a2e', muted: '#646b80', radius: 10, hero: 'gradient', font: 'tajawal', layout: 'grid', card: 'soft', dark: false, ratio: '4 / 5', price: 'tag', btn: 'square' };
+  PRESETS.rose = { name: 'وردي', desc: 'ناعم ومناسب للهدايا والتجميل', primary: '#be185d', bg: '#fff7fa', surface: '#ffffff', text: '#3b0a1f', muted: '#8a5468', radius: 22, hero: 'split', font: 'cairo', layout: 'grid', card: 'soft', dark: false, ratio: '1 / 1', price: 'pill', btn: 'pill' };
+  PRESETS.earth = { name: 'ترابي', desc: 'زيتوني وألوان طبيعية دافية', primary: '#3f6212', bg: '#f7f5ee', surface: '#ffffff', text: '#1c2410', muted: '#64704f', radius: 14, hero: 'image', font: 'tajawal', layout: 'grid', card: 'flat', dark: false, ratio: '4 / 5', price: 'plain', btn: 'round' };
+  PRESETS.carbon = { name: 'فحمي', desc: 'أسود فاخر مع لون ليموني', primary: '#a3e635', bg: '#0a0a0a', surface: '#151515', text: '#fafafa', muted: '#9ca3af', radius: 12, hero: 'image', font: 'cairo', layout: 'grid', card: 'soft', dark: true, ratio: '1 / 1', price: 'pill', btn: 'square' };
+  window.PRESETS = PRESETS;
+
+  const TEMPLATES = {
+    barber: {
+      cta: 'احجز موعد', needAddr: false,
+      label: 'حلاق / صالون', emoji: '✂️', preset: 'modern', accent: '#1f6f5c', hero: px(7518728),
+      defaults: { name: 'صالون الأناقة', tagline: 'قص وتصفيف على أعلى مستوى', phone: '01000000000', hours: '10 ص - 11 م', address: 'شارع الهرم، الجيزة' },
+      categories: ['قص', 'دقن', 'عناية', 'منتجات'],
+      products: [
+        { name: 'قص شعر', price: 120, category: 'قص', image: px(7447129), descr: 'قص وتصفيف مع تشطيب' },
+        { name: 'قص + دقن', price: 170, category: 'قص', image: px(4625624), descr: 'الباكدج الكامل' },
+        { name: 'حلاقة دقن', price: 60, category: 'دقن', image: px(7518727), descr: 'تحديد وتشطيب بالموس' },
+        { name: 'غسيل وتصفيف', price: 80, category: 'عناية', image: px(7447128), descr: 'غسيل بشامبو + سيشوار' },
+        { name: 'صبغة شعر', price: 250, category: 'قص', image: px(4981479), descr: 'صبغة كاملة بلون من اختيارك' },
+        { name: 'ماسك وتنظيف بشرة', price: 150, category: 'عناية', image: px(3993133), descr: 'تنظيف عميق + ماسك' },
+        { name: 'أدوات حلاقة', price: 320, category: 'منتجات', image: px(7697208), descr: 'طقم أدوات احترافي' },
+        { name: 'زيت شعر', price: 90, category: 'منتجات', image: px(3993311), descr: 'زيت مغذي للشعر' }
+      ]
+    },
+    cafe: {
+      cta: 'اطلب أوردر', needAddr: false,
+      label: 'كافيه / مطعم', emoji: '☕', preset: 'warm', accent: '#8a4b2a', hero: px(29255517),
+      defaults: { name: 'كافيه الركن', tagline: 'قهوة مختصة وأكل طازة', phone: '01000000000', hours: '8 ص - 1 ص', address: 'شارع 9، المعادي' },
+      categories: ['مشروبات', 'ساندوتشات', 'حلويات'],
+      products: [
+        { name: 'قهوة تركي', price: 40, category: 'مشروبات', image: px(39152139), descr: 'على الرمل' },
+        { name: 'كابتشينو', price: 65, category: 'مشروبات', image: px(2013798), descr: 'حجم كبير' },
+        { name: 'إسبريسو دبل', price: 50, category: 'مشروبات', image: px(12975714), descr: 'شوت مزدوج' },
+        { name: 'عصير برتقال', price: 45, category: 'مشروبات', image: px(8679355), descr: 'طازة 100%' },
+        { name: 'كرواسون', price: 35, category: 'حلويات', image: px(30853716), descr: 'بالزبدة' },
+        { name: 'ساندوتش جبنة', price: 70, category: 'ساندوتشات', image: px(10681098), descr: 'توست محمص' },
+        { name: 'برجر لحم', price: 120, category: 'ساندوتشات', image: px(27373214), descr: 'مع بطاطس' },
+        { name: 'تشيز كيك', price: 60, category: 'حلويات', image: px(8813992), descr: 'قطعة' }
+      ]
+    },
+    shop: {
+      cta: 'اطلب توصيل', needAddr: true,
+      label: 'سوبر ماركت', emoji: '🛒', preset: 'fresh', accent: '#2a5f9e', hero: px(18121624),
+      defaults: { name: 'سوبر ماركت البركة', tagline: 'كل احتياجات البيت لحد باب البيت', phone: '01000000000', hours: '8 ص - 12 م', address: 'فيصل، الجيزة' },
+      categories: ['بقالة', 'خضار وفاكهة', 'ألبان', 'منظفات'],
+      products: [
+        { name: 'أرز 1 كجم', price: 35, category: 'بقالة', image: px(38781904), descr: 'أرز مصري فاخر' },
+        { name: 'زيت زيتون 1 لتر', price: 180, category: 'بقالة', image: px(31275833), descr: 'عصرة أولى' },
+        { name: 'لبن 1 لتر', price: 32, category: 'ألبان', image: px(3136127), descr: 'طازة' },
+        { name: 'بيض (طبق)', price: 75, category: 'ألبان', image: px(6845644), descr: '30 بيضة' },
+        { name: 'عيش بلدي', price: 10, category: 'بقالة', image: px(30596423), descr: 'طازة يومي' },
+        { name: 'موز', price: 28, category: 'خضار وفاكهة', image: px(18312159), descr: 'كيلو' },
+        { name: 'طماطم', price: 15, category: 'خضار وفاكهة', image: px(7656978), descr: 'كيلو' },
+        { name: 'منظف أرضيات', price: 55, category: 'منظفات', image: px(5217779), descr: 'برائحة الليمون' }
+      ]
+    }
+  };
+  window.TEMPLATES = TEMPLATES;
+
+/* more industries */
+(function(){
+  const T = window.TEMPLATES;
+  const IMG = (id) => window.px(id);
+  const add = (k, t) => { t.hero = IMG(t.hero); t.products.forEach(p => p.image = IMG(p.image)); T[k] = t; };
+  add("clothes", {"label": "ملابس وموضة", "emoji": "👗", "preset": "night", "accent": "#c9a227", "cta": "اطلب توصيل", "needAddr": true, "hero": 35717265, "defaults": {"name": "بوتيك لمسة", "tagline": "أحدث الموضة بأسعار مناسبة", "phone": "01000000000", "hours": "11 ص - 11 م", "address": "مدينة نصر، القاهرة"}, "categories": ["نساء", "رجال", "أحذية", "إكسسوار"], "products": [{"name": "فستان صيفي", "price": 650, "category": "نساء", "image": 19895978, "descr": "قماش خفيف بطبعة ورد"}, {"name": "قميص رجالي", "price": 420, "category": "رجال", "image": 4440576, "descr": "قطن مريح بقصة مضبوطة"}, {"name": "بنطلون جينز", "price": 550, "category": "رجال", "image": 4210863, "descr": "جينز أزرق مرن"}, {"name": "جاكيت جلد", "price": 1450, "category": "رجال", "image": 14902769, "descr": "جلد صناعي فاخر"}, {"name": "تيشيرت أبيض", "price": 180, "category": "رجال", "image": 37704850, "descr": "قطن 100%"}, {"name": "كوتشي أبيض", "price": 900, "category": "أحذية", "image": 1461048, "descr": "خفيف ومريح للمشي"}, {"name": "شنطة يد جلد", "price": 780, "category": "إكسسوار", "image": 27100523, "descr": "تصميم كلاسيك"}, {"name": "إيشارب ملون", "price": 150, "category": "نساء", "image": 34735727, "descr": "قماش ناعم بألوان متعددة"}]});
+  add("elec", {"label": "إلكترونيات وموبايلات", "emoji": "📱", "preset": "modern", "accent": "#2563eb", "cta": "اطلب توصيل", "needAddr": true, "hero": 11297769, "defaults": {"name": "تك زون", "tagline": "موبايلات وإكسسوارات أصلية بضمان", "phone": "01000000000", "hours": "10 ص - 11 م", "address": "شارع التحرير، الدقي"}, "categories": ["موبايلات", "صوتيات", "إكسسوار", "كمبيوتر"], "products": [{"name": "موبايل ذكي", "price": 12500, "category": "موبايلات", "image": 9902413, "descr": "شاشة كبيرة وكاميرا قوية"}, {"name": "سماعة بلوتوث", "price": 950, "category": "صوتيات", "image": 11199906, "descr": "عزل ضوضاء وبطارية طويلة"}, {"name": "ساعة ذكية", "price": 1800, "category": "إكسسوار", "image": 5081922, "descr": "تتبع نشاط ورسائل"}, {"name": "لابتوب", "price": 24000, "category": "كمبيوتر", "image": 7888648, "descr": "للشغل والدراسة"}, {"name": "باور بانك", "price": 450, "category": "إكسسوار", "image": 34338614, "descr": "سعة 20000 mAh"}, {"name": "كابل شحن سريع", "price": 120, "category": "إكسسوار", "image": 36012993, "descr": "شحن سريع وتحمل عالي"}, {"name": "سماعة سبيكر", "price": 700, "category": "صوتيات", "image": 1034653, "descr": "صوت واضح ومقاوم للمية"}, {"name": "جراب موبايل", "price": 90, "category": "إكسسوار", "image": 17343190, "descr": "حماية كاملة بأشكال متعددة"}]});
+  add("bakery", {"label": "مخبز وحلويات", "emoji": "🎂", "preset": "warm", "accent": "#be185d", "cta": "اطلب توصيل", "needAddr": true, "hero": 30667454, "defaults": {"name": "حلويات السعادة", "tagline": "تورتات وحلويات طازة كل يوم", "phone": "01000000000", "hours": "9 ص - 12 م", "address": "المهندسين، الجيزة"}, "categories": ["تورتات", "شرقي", "معجنات", "بسكويت"], "products": [{"name": "تورتة عيد ميلاد", "price": 450, "category": "تورتات", "image": 7600425, "descr": "كيلو، بتصميم حسب الطلب"}, {"name": "كب كيك", "price": 120, "category": "تورتات", "image": 8482916, "descr": "6 قطع بنكهات مختلفة"}, {"name": "بقلاوة", "price": 220, "category": "شرقي", "image": 37331095, "descr": "علبة نص كيلو بالفستق"}, {"name": "دونتس", "price": 90, "category": "معجنات", "image": 37220991, "descr": "3 قطع بالجلايز"}, {"name": "كوكيز شوكولاتة", "price": 80, "category": "بسكويت", "image": 1626668, "descr": "علبة 8 قطع"}, {"name": "عيش فينو طازة", "price": 25, "category": "معجنات", "image": 33626964, "descr": "يخرج من الفرن كل ساعة"}, {"name": "ماكرون", "price": 180, "category": "بسكويت", "image": 32706248, "descr": "علبة 6 قطع ألوان"}, {"name": "كنافة بالقشطة", "price": 160, "category": "شرقي", "image": 31484420, "descr": "طازة وسخنة"}]});
+  add("flowers", {"label": "ورد وهدايا", "emoji": "💐", "preset": "fresh", "accent": "#e11d48", "cta": "اطلب توصيل", "needAddr": true, "hero": 33486193, "defaults": {"name": "ورد الياسمين", "tagline": "بوكيهات وهدايا لكل مناسبة", "phone": "01000000000", "hours": "10 ص - 10 م", "address": "الشيخ زايد، الجيزة"}, "categories": ["بوكيهات", "نباتات", "هدايا"], "products": [{"name": "بوكيه ورد أحمر", "price": 550, "category": "بوكيهات", "image": 5714431, "descr": "12 وردة جوري"}, {"name": "بوكيه توليب", "price": 480, "category": "بوكيهات", "image": 20438880, "descr": "توليب وردي طازة"}, {"name": "بوكيه دوار الشمس", "price": 420, "category": "بوكيهات", "image": 22674129, "descr": "ملفوف بورق كرافت"}, {"name": "بوكس هدية", "price": 350, "category": "هدايا", "image": 36805310, "descr": "تغليف فاخر بشريط"}, {"name": "ورد ليلي أبيض", "price": 460, "category": "بوكيهات", "image": 17406667, "descr": "بوكيه أنيق للمناسبات"}, {"name": "أوركيد في أصيص", "price": 600, "category": "نباتات", "image": 30662236, "descr": "نبات يعيش شهور"}, {"name": "دبدوب هدية", "price": 300, "category": "هدايا", "image": 30592654, "descr": "مع كارت إهداء"}, {"name": "بالونات هيليوم", "price": 200, "category": "هدايا", "image": 3905855, "descr": "ربطة 10 بالونات"}]});
+  add("pharmacy", {"label": "صيدلية وعناية", "emoji": "💊", "preset": "fresh", "accent": "#0d9488", "cta": "اطلب توصيل", "needAddr": true, "hero": 8657365, "defaults": {"name": "صيدلية الشفاء", "tagline": "أدوية ومنتجات عناية وتوصيل سريع", "phone": "01000000000", "hours": "24 ساعة", "address": "مصر الجديدة، القاهرة"}, "categories": ["فيتامينات", "عناية بالبشرة", "عناية شخصية", "أطفال"], "products": [{"name": "فيتامينات متعددة", "price": 220, "category": "فيتامينات", "image": 13013778, "descr": "60 كبسولة"}, {"name": "كريم مرطب للوجه", "price": 260, "category": "عناية بالبشرة", "image": 16678687, "descr": "بدون عطر لكل أنواع البشرة"}, {"name": "شامبو طبيعي", "price": 140, "category": "عناية شخصية", "image": 14615058, "descr": "للشعر الجاف والتالف"}, {"name": "واقي شمس SPF50", "price": 310, "category": "عناية بالبشرة", "image": 16615430, "descr": "حماية عالية ضد الشمس"}, {"name": "فرشاة ومعجون أسنان", "price": 95, "category": "عناية شخصية", "image": 8191884, "descr": "طقم عناية يومي"}, {"name": "معقم يدين", "price": 45, "category": "عناية شخصية", "image": 3999527, "descr": "زجاجة 250 مل"}, {"name": "شنطة إسعافات", "price": 280, "category": "فيتامينات", "image": 5673523, "descr": "مجهزة للبيت والسيارة"}, {"name": "حفاضات أطفال", "price": 320, "category": "أطفال", "image": 6849259, "descr": "عبوة اقتصادية"}]});
+  add("beauty", {"label": "مركز تجميل وسبا", "emoji": "💅", "preset": "classic", "accent": "#be185d", "cta": "احجزي موعد", "needAddr": false, "hero": 7750091, "defaults": {"name": "مركز لمسة جمال", "tagline": "عناية وجمال في مكان واحد", "phone": "01000000000", "hours": "10 ص - 10 م", "address": "التجمع الخامس، القاهرة"}, "categories": ["شعر", "أظافر", "بشرة", "مكياج"], "products": [{"name": "قص وتصفيف", "price": 300, "category": "شعر", "image": 4783330, "descr": "قص مع سيشوار"}, {"name": "مانيكير", "price": 150, "category": "أظافر", "image": 34930141, "descr": "مع طلاء جل"}, {"name": "باديكير", "price": 200, "category": "أظافر", "image": 5619449, "descr": "تنظيف وتدليك"}, {"name": "تنظيف بشرة", "price": 350, "category": "بشرة", "image": 3985333, "descr": "تنظيف عميق وماسك"}, {"name": "مكياج سواريه", "price": 700, "category": "مكياج", "image": 7984906, "descr": "مكياج كامل للمناسبات"}, {"name": "صبغة شعر", "price": 600, "category": "شعر", "image": 29556020, "descr": "ألوان عالمية"}, {"name": "مساج استرخاء", "price": 450, "category": "بشرة", "image": 27925502, "descr": "جلسة 45 دقيقة"}, {"name": "تركيب رموش", "price": 380, "category": "مكياج", "image": 36930354, "descr": "رموش طبيعية"}]});
+  add("gym", {"label": "جيم ولياقة", "emoji": "🏋️", "preset": "night", "accent": "#ef4444", "cta": "احجز واشترك", "needAddr": false, "hero": 9958669, "defaults": {"name": "جيم القوة", "tagline": "اشتراكات وحصص تدريب لكل المستويات", "phone": "01000000000", "hours": "6 ص - 12 م", "address": "حدائق الأهرام، الجيزة"}, "categories": ["اشتراكات", "حصص", "مكملات"], "products": [{"name": "اشتراك شهري", "price": 500, "category": "اشتراكات", "image": 9958669, "descr": "دخول مفتوح للجيم"}, {"name": "تدريب شخصي", "price": 350, "category": "حصص", "image": 4854267, "descr": "ساعة مع مدرب"}, {"name": "حصة يوجا", "price": 120, "category": "حصص", "image": 29720736, "descr": "حصة جماعية"}, {"name": "حصة بوكسينج", "price": 150, "category": "حصص", "image": 4398883, "descr": "تدريب على الملاكمة"}, {"name": "اشتراك حمام سباحة", "price": 400, "category": "اشتراكات", "image": 2149421, "descr": "دخول 3 مرات أسبوعيا"}, {"name": "دامبلز 10 كجم", "price": 600, "category": "مكملات", "image": 6389886, "descr": "زوج حديد مطلي"}, {"name": "بروتين واي", "price": 1400, "category": "مكملات", "image": 8844557, "descr": "علبة 2 كجم"}, {"name": "حصة سبينينج", "price": 130, "category": "حصص", "image": 26655638, "descr": "حصة جماعية بالموسيقى"}]});
+  add("dental", {"label": "عيادة أسنان", "emoji": "🦷", "preset": "fresh", "accent": "#0891b2", "cta": "احجز كشف", "needAddr": false, "hero": 12427085, "defaults": {"name": "عيادة د. أحمد للأسنان", "tagline": "ابتسامتك تهمنا", "phone": "01000000000", "hours": "2 م - 10 م", "address": "الدقي، الجيزة"}, "categories": ["كشف وعلاج", "تجميل", "أطفال"], "products": [{"name": "كشف وفحص", "price": 200, "category": "كشف وعلاج", "image": 3881313, "descr": "كشف شامل وخطة علاج"}, {"name": "تنظيف جير", "price": 350, "category": "كشف وعلاج", "image": 3958092, "descr": "جلسة تنظيف وتلميع"}, {"name": "تبييض أسنان", "price": 1800, "category": "تجميل", "image": 5622271, "descr": "جلسة واحدة بالليزر"}, {"name": "تقويم أسنان", "price": 9000, "category": "تجميل", "image": 6529116, "descr": "شامل متابعة شهرية"}, {"name": "حشو عادي", "price": 400, "category": "كشف وعلاج", "image": 7800562, "descr": "حشو تجميلي بلون السن"}, {"name": "كشف أطفال", "price": 180, "category": "أطفال", "image": 6501922, "descr": "بأسلوب لطيف وهادي"}, {"name": "أشعة بانوراما", "price": 250, "category": "كشف وعلاج", "image": 4266933, "descr": "أشعة رقمية"}, {"name": "استشارة تجميل", "price": 150, "category": "تجميل", "image": 4266940, "descr": "استشارة وخطة ابتسامة"}]});
+  add("carwash", {"label": "مغسلة وخدمات سيارات", "emoji": "🚗", "preset": "bold", "accent": "#1d4ed8", "cta": "احجز خدمة", "needAddr": false, "hero": 29504457, "defaults": {"name": "مغسلة النخبة", "tagline": "غسيل وتلميع وصيانة سريعة", "phone": "01000000000", "hours": "9 ص - 11 م", "address": "الشيخ زايد، الجيزة"}, "categories": ["غسيل", "تلميع وحماية", "صيانة"], "products": [{"name": "غسيل خارجي", "price": 120, "category": "غسيل", "image": 6873121, "descr": "رغوة وتجفيف"}, {"name": "تنظيف داخلي", "price": 250, "category": "غسيل", "image": 5233285, "descr": "شفط وتنظيف المقاعد"}, {"name": "تلميع الجسم", "price": 600, "category": "تلميع وحماية", "image": 20042050, "descr": "تلميع وإزالة الخدوش"}, {"name": "غسيل موتور", "price": 150, "category": "غسيل", "image": 18180571, "descr": "غسيل وتلميع الموتور"}, {"name": "تغيير زيت", "price": 500, "category": "صيانة", "image": 10490621, "descr": "زيت وفلتر"}, {"name": "تغيير كاوتش", "price": 300, "category": "صيانة", "image": 17600886, "descr": "فك وتركيب وترصيص"}, {"name": "حماية سيراميك", "price": 3500, "category": "تلميع وحماية", "image": 10463764, "descr": "طبقة حماية طويلة المدى"}, {"name": "ديتيلينج كامل", "price": 1800, "category": "تلميع وحماية", "image": 37809558, "descr": "داخلي وخارجي بالتفصيل"}]});
+})();
+
+  window.money = function (n, cur) { return (Number(n) || 0).toLocaleString('ar-EG') + ' ' + (cur || 'ج.م'); };
+  window.moneyHtml = function (n, cur) { return '<b>' + (Number(n) || 0).toLocaleString('ar-EG') + '</b><small>' + (cur || 'ج.م') + '</small>'; };
+  window.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  function lum(hex) {
+    const h = String(hex || '#000').replace('#', '');
+    const f = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const r = parseInt(f.substr(0, 2), 16) || 0, g = parseInt(f.substr(2, 2), 16) || 0, b = parseInt(f.substr(4, 2), 16) || 0;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  window.themeOf = function (t) {
+    t = t || {};
+    const base = PRESETS[t.preset] || PRESETS.modern;
+    return Object.assign({}, base, t, { name: base.name });
+  };
+  window.applyTheme = function (t) {
+    const th = themeOf(t);
+    const r = document.documentElement.style;
+    r.setProperty('--p', th.primary);
+    r.setProperty('--on-p', lum(th.primary) > 0.62 ? '#111827' : '#ffffff');
+    r.setProperty('--bg', th.bg);
+    r.setProperty('--surface', th.surface);
+    r.setProperty('--text', th.text);
+    r.setProperty('--muted', th.muted);
+    r.setProperty('--radius', th.radius + 'px');
+    r.setProperty('--border', th.dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.09)');
+    r.setProperty('--shadow', th.dark ? '0 10px 30px rgba(0,0,0,.45)' : '0 10px 30px rgba(15,23,42,.08)');
+    document.documentElement.setAttribute('data-font', th.font || 'cairo');
+    document.documentElement.setAttribute('data-dark', th.dark ? '1' : '0');
+    document.body.setAttribute('data-hero', th.hero || 'image');
+    document.body.setAttribute('data-card', th.card || 'soft');
+    if (th.layout) document.body.setAttribute('data-layout', th.layout);
+    r.setProperty('--ratio', th.ratio || '1 / 1');
+    document.body.setAttribute('data-price', th.price || 'plain');
+    document.body.setAttribute('data-btn', th.btn || 'round');
+    document.body.setAttribute('data-desc', th.showDesc === false ? '0' : '1');
+    document.body.setAttribute('data-tag', th.showTag === false ? '0' : '1');
+    return th;
+  };
+  window.qs = function (k) { return new URLSearchParams(location.search).get(k); };
+  window.slugFromPath = function () {
+    const m = location.pathname.match(/\/s\/([a-z0-9\-]+)/i);
+    return m ? m[1] : qs('site');
+  };
+})();
