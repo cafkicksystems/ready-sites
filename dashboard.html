@@ -1,24 +1,265 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="store.js"></script><title>داشبورد</title>
-<style>body{font-family:Tahoma,sans-serif;max-width:640px;margin:1rem auto;padding:0 1rem}input{padding:.5rem;margin:.2rem;box-sizing:border-box}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:.4rem}button{padding:.5rem 1rem;border:0;border-radius:8px;background:#222;color:#fff}</style>
-<div id=app></div>
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+<style>
+.savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
+.wa{color:#16a34a;font-weight:800}
+</style></head>
+<body data-layout="grid" data-hero="image">
+<div class="dash-head"><div class="wrap"><div class="in">
+  <div class="logo" id="dlogo">م</div>
+  <div class="brand" id="dname">داشبورد</div>
+  <div class="spacer"></div>
+  <a class="btn btn-ghost btn-sm" id="openSite" target="_blank" rel="noopener">افتح الموقع ↗</a>
+</div></div></div>
+
+<main class="wrap" id="main">
+  <div class="center"><div><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--p);width:26px;height:26px"></span><p class="muted">بنجهز الداشبورد...</p></div></div>
+</main>
+<div class="toast" id="toast"></div>
 <script>
-const q=new URLSearchParams(location.search),id=q.get('site'),s=Store.getSite(id);
-const app=document.getElementById('app');
-if(!s||s.ownerKey!==q.get('key'))app.textContent='لينك غير صحيح';
-else render();
-function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){app.innerHTML=`<h1>داشبورد ${esc(s.name)}</h1>
-<p><a href="site.html?site=${id}" target=_blank>افتح الموقع</a></p>
-<h3>بيانات المحل</h3>
-<input id=n value="${esc(s.name)}"><input id=p value="${esc(s.phone)}"><input id=hr value="${esc(s.hours)}"><input type=color id=c value="${s.color}">
-<h3>الأصناف</h3><div id=it>${s.items.map((i,x)=>`<div><input class=in value="${esc(i.n)}"><input class=ip type=number value=${i.p} style="width:90px"></div>`).join('')}</div>
-<button onclick="add()">+ صنف</button> <button onclick="save()">حفظ</button>
-<h3>الطلبات / الحجوزات (${s.orders.length})</h3>
-<table><tr><th>الاسم</th><th>الموبايل</th><th>الطلب</th><th>الوقت</th></tr>${s.orders.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${esc(o.item)}</td><td>${esc(o.at)}</td></tr>`).join('')}</table>`}
-function readForm(){s.name=n.value;s.phone=p.value;s.hours=hr.value;s.color=c.value;
-s.items=[...document.querySelectorAll('#it>div')].map(d=>({n:d.querySelector('.in').value,p:+d.querySelector('.ip').value||0}))}
-function add(){readForm();s.items.push({n:'صنف جديد',p:0});Store.saveSite(id,s);render()}
-function save(){readForm();Store.saveSite(id,s);render()}
-</script></html>
+const SLUG = qs('site'), KEY = qs('key');
+let SHOP=null, PRODUCTS=[], ORDERS=[], tab='orders';
+const main=document.getElementById('main');
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+const siteUrl = () => new URL('site.html?site='+encodeURIComponent(SLUG), location.href).href;
+
+async function boot(){
+  if(!SLUG||!KEY){ return errorScreen('اللينك ناقص'); }
+  try{
+    const d = await SB.admin(SLUG, KEY);
+    if(!d || !d.shop){ return errorScreen('لينك غير صحيح'); }
+    SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
+    applyTheme(SHOP.theme||{});
+    document.title = 'داشبورد · ' + SHOP.name;
+    document.getElementById('dname').innerHTML = esc(SHOP.name)+'<small>داشبورد المحل</small>';
+    document.getElementById('dlogo').textContent = (SHOP.name||'م').trim().charAt(0);
+    document.getElementById('openSite').href = siteUrl();
+    shell();
+  }catch(e){ console.error(e); errorScreen('مشكلة في الاتصال'); }
+}
+function errorScreen(msg){
+  main.innerHTML = `<div class="center"><div><h2>${esc(msg)}</h2>
+    <p class="muted">اتأكد إن اللينك كامل (فيه site و key).</p>
+    <a class="btn btn-ghost" href="index.html">الصفحة الرئيسية</a></div></div>`;
+}
+function shell(){
+  main.innerHTML = `
+    <div class="stats" id="stats"></div>
+    <div class="tabs">
+      <button class="tab on" data-t="orders">الطلبات</button>
+      <button class="tab" data-t="products">المنتجات</button>
+      <button class="tab" data-t="design">التصميم</button>
+      <button class="tab" data-t="info">بيانات المحل</button>
+    </div>
+    <section class="panel on" id="p-orders"></section>
+    <section class="panel" id="p-products"></section>
+    <section class="panel" id="p-design"></section>
+    <section class="panel" id="p-info"></section>`;
+  main.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+    tab=b.dataset.t;
+    main.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+    main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));
+  });
+  paintStats(); paintOrders(); paintProducts(); paintDesign(); paintInfo();
+}
+function paintStats(){
+  const fresh = ORDERS.filter(o=>o.status==='new').length;
+  const sum = ORDERS.reduce((s,o)=>s+(Number(o.total)||0),0);
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${fresh}</b><span>طلبات جديدة</span></div>
+    <div class="stat"><b>${ORDERS.length}</b><span>إجمالي الطلبات</span></div>
+    <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>إجمالي المبيعات</span></div>`;
+}
+function paintOrders(){
+  const el=document.getElementById('p-orders');
+  if(!ORDERS.length){ el.innerHTML=`<div class="sect empty">مفيش طلبات لسه.<br><span class="tiny">جرّب تعمل طلب من الموقع وشوفه هنا.</span></div>`; return; }
+  el.innerHTML = ORDERS.map(o=>{
+    const items=(o.items||[]).map(i=>`${esc(i.name)} × ${i.qty}`).join(' · ');
+    const when=new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+    const wa=(o.phone||'').replace(/\D/g,'');
+    return `<div class="ord">
+      <div class="top"><span class="who">${esc(o.customer||'عميل')}</span>
+        <span class="st ${o.status==='new'?'new':'done'}">${o.status==='new'?'جديد':'تم'}</span>
+        <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
+      <div class="items">${items}${o.address?'<br>📍 '+esc(o.address):''}${o.notes?'<br>📝 '+esc(o.notes):''}</div>
+      <div class="acts">
+        <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
+        ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
+        <button class="btn ${o.status==='new'?'btn-primary':'btn-ghost'} btn-sm" data-st="${o.id}">${o.status==='new'?'تم':'رجّعه جديد'}</button>
+        <button class="btn btn-ghost btn-sm" data-del="${o.id}">حذف</button>
+        <div class="spacer"></div><b>${money(o.total,SHOP.currency)}</b>
+      </div></div>`;
+  }).join('');
+  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
+    const o=ORDERS.find(x=>String(x.id)===b.dataset.st);
+    const next=o.status==='new'?'done':'new';
+    try{ await SB.setStatus(SLUG,KEY,o.id,next); o.status=next; paintOrders(); paintStats(); toast('اتحدث'); }catch(e){ toast('مش عارفين نحفظ'); }
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('تحذف الطلب؟')) return;
+    try{ await SB.delOrder(SLUG,KEY,b.dataset.del); ORDERS=ORDERS.filter(x=>String(x.id)!==b.dataset.del); paintOrders(); paintStats(); toast('اتحذف'); }catch(e){ toast('مش عارفين نحذف'); }
+  });
+}
+function paintProducts(){
+  const el=document.getElementById('p-products');
+  el.innerHTML = `<div class="sect">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem"><h2 style="margin:0">المنتجات</h2>
+      <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف منتج</button></div>
+    <div id="prodList"></div>
+  </div>
+  <div class="savebar"><button class="btn btn-primary btn-block" id="saveProds">حفظ المنتجات</button></div>`;
+  const list=el.querySelector('#prodList');
+  const rows=()=>{
+    list.innerHTML = PRODUCTS.map((p,i)=>`
+      <div class="prod-row" data-i="${i}">
+        <img src="${esc(p.image||'')}" alt="" onerror="this.style.opacity=.12">
+        <div class="f">
+          <div class="two"><input class="pn" value="${esc(p.name||'')}" placeholder="اسم المنتج">
+            <input class="pp" type="number" value="${Number(p.price)||0}" placeholder="السعر"></div>
+          <div class="two"><input class="pc" value="${esc(p.category||'')}" placeholder="التصنيف">
+            <input class="ps" type="number" value="${i}" placeholder="ترتيب"></div>
+          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...)">
+        </div>
+        <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
+      </div>`).join('') || `<div class="empty tiny">مفيش منتجات — اضغط "أضف منتج"</div>`;
+    list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ readProds(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
+  };
+  rows();
+  el.querySelector('#addProd').onclick=()=>{ readProds(); PRODUCTS.push({name:'منتج جديد',price:0,category:'',image:'',descr:'',active:true}); rows(); };
+  function readProds(){
+    list.querySelectorAll('.prod-row').forEach(r=>{
+      const i=+r.dataset.i, p=PRODUCTS[i]; if(!p) return;
+      p.name=r.querySelector('.pn').value; p.price=Number(r.querySelector('.pp').value)||0;
+      p.category=r.querySelector('.pc').value; p.sort=Number(r.querySelector('.ps').value)||i;
+      p.image=r.querySelector('.pi').value.trim();
+    });
+  }
+  el.querySelector('#saveProds').onclick=async()=>{
+    readProds();
+    const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
+    try{
+      const payload = PRODUCTS.map((p,i)=>({name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true}));
+      await SB.saveShop(SLUG,KEY,{},payload);
+      const d=await SB.admin(SLUG,KEY); PRODUCTS=d.products||[]; rows(); toast('اتحفظت المنتجات');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    btn.disabled=false; btn.textContent='حفظ المنتجات';
+  };
+}
+function paintDesign(){
+  const el=document.getElementById('p-design');
+  const th = themeOf(SHOP.theme||{});
+  el.innerHTML = `
+    <div class="sect"><h2>الشكل العام</h2><p class="tiny muted">اختار ستايل جاهز وبعدين عدّل الألوان.</p>
+      <div class="looks" id="looks"></div></div>
+    <div class="sect"><h2>الألوان والتفاصيل</h2>
+      <div class="opt-row">
+        <div><label>اللون الأساسي</label><input type="color" id="cPrimary" value="${th.primary}" style="padding:.2rem;height:44px"></div>
+        <div><label>شكل الاستقبال</label><select id="sHero">
+          ${[['image','صورة'],['solid','لون'],['gradient','تدرج'],['split','صورة + نص']].map(o=>`<option value="${o[0]}" ${th.hero===o[0]?'selected':''}>${o[1]}</option>`).join('')}
+        </select></div>
+        <div><label>ترتيب المنتجات</label><select id="sLayout">
+          ${[['grid','شبكة'],['list','قائمة']].map(o=>`<option value="${o[0]}" ${th.layout===o[0]?'selected':''}>${o[1]}</option>`).join('')}
+        </select></div>
+        <div><label>الخط</label><select id="sFont">
+          ${[['cairo','Cairo'],['tajawal','Tajawal'],['system','خط الجهاز']].map(o=>`<option value="${o[0]}" ${th.font===o[0]?'selected':''}>${o[1]}</option>`).join('')}
+        </select></div>
+      </div>
+      <label>استدارة الحواف: <span id="rVal">${th.radius}</span></label>
+      <input type="range" id="rRadius" min="0" max="28" value="${th.radius}">
+      <label>لينك صورة الغلاف</label><input id="heroUrl" value="${esc(SHOP.hero||'')}" placeholder="https://...">
+    </div>
+    <div class="sect"><h2>معاينة</h2><div class="preview" id="prev"></div></div>
+    <div class="savebar"><button class="btn btn-primary btn-block" id="saveDesign">حفظ التصميم</button></div>`;
+  let pick = {preset:th.preset, primary:th.primary, hero:th.hero, layout:th.layout, font:th.font, radius:th.radius};
+  const looksEl = el.querySelector('#looks');
+  const renderLooks = ()=> looksEl.innerHTML = Object.keys(PRESETS).map(k=>{
+    const p=PRESETS[k];
+    return `<button class="look ${k===pick.preset?'on':''}" data-k="${k}">
+      <div class="sw"><i style="background:${p.primary}"></i><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i></div>
+      <b>${p.name}</b></button>`;
+  }).join('');
+  renderLooks();
+  looksEl.querySelectorAll('.look').forEach(b=>b.onclick=()=>{
+    const p=PRESETS[b.dataset.k];
+    pick={preset:b.dataset.k,primary:p.primary,hero:p.hero,layout:p.layout,font:p.font,radius:p.radius};
+    el.querySelector('#cPrimary').value=p.primary; el.querySelector('#sHero').value=p.hero;
+    el.querySelector('#sLayout').value=p.layout; el.querySelector('#sFont').value=p.font;
+    el.querySelector('#rRadius').value=p.radius; el.querySelector('#rVal').textContent=p.radius;
+    renderLooks(); preview();
+  });
+  el.querySelector('#cPrimary').oninput=e=>{pick.primary=e.target.value;preview();};
+  el.querySelector('#sHero').onchange=e=>{pick.hero=e.target.value;preview();};
+  el.querySelector('#sLayout').onchange=e=>{pick.layout=e.target.value;preview();};
+  el.querySelector('#sFont').onchange=e=>{pick.font=e.target.value;preview();};
+  el.querySelector('#rRadius').oninput=e=>{pick.radius=+e.target.value;el.querySelector('#rVal').textContent=pick.radius;preview();};
+  function preview(){
+    const base=PRESETS[pick.preset]||PRESETS.modern;
+    const t=Object.assign({},base,{primary:pick.primary});
+    const pv=el.querySelector('#prev');
+    pv.innerHTML = `<div class="phero" style="background:${pick.hero==='solid'||pick.hero==='gradient'?t.primary:pick.hero==='split'?t.surface:t.primary};
+        color:${pick.hero==='split'?t.text:'#fff'};border-radius:${pick.radius}px ${pick.radius}px 0 0">${esc(SHOP.name)}</div>
+      <div class="pgrid" style="${pick.layout==='list'?'grid-template-columns:1fr':''}">
+        ${Array.from({length:pick.layout==='list'?3:6}).map(()=>`<div class="pitem" style="border-radius:${Math.max(2,pick.radius/3)}px"></div>`).join('')}</div>`;
+  }
+  preview();
+  el.querySelector('#saveDesign').onclick=async()=>{
+    const base=PRESETS[pick.preset]||PRESETS.modern;
+    const theme={preset:pick.preset,primary:pick.primary,bg:base.bg,surface:base.surface,text:base.text,muted:base.muted,
+      radius:pick.radius,hero:pick.hero,font:pick.font,layout:pick.layout,dark:base.dark};
+    const hero=el.querySelector('#heroUrl').value.trim();
+    const btn=el.querySelector('#saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
+    try{
+      await SB.saveShop(SLUG,KEY,{theme:theme,hero:hero},{});
+      SHOP.theme=theme; SHOP.hero=hero; applyTheme(theme);
+      document.body.setAttribute('data-layout',theme.layout);
+      toast('اتحفظ التصميم');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    btn.disabled=false; btn.textContent='حفظ التصميم';
+  };
+}
+function paintInfo(){
+  const el=document.getElementById('p-info');
+  el.innerHTML = `<div class="sect"><h2>بيانات المحل</h2>
+    <label>اسم المحل</label><input id="iName" value="${esc(SHOP.name||'')}">
+    <label>وصف قصير</label><input id="iTag" value="${esc(SHOP.tagline||'')}" placeholder="مثال: قهوة مختصة وأكل طازة">
+    <div class="opt-row">
+      <div><label>الموبايل</label><input id="iPhone" value="${esc(SHOP.phone||'')}" inputmode="tel"></div>
+      <div><label>واتساب</label><input id="iWa" value="${esc(SHOP.whatsapp||'')}" placeholder="201xxxxxxxxx" inputmode="tel"></div>
+    </div>
+    <div class="opt-row">
+      <div><label>المواعيد</label><input id="iHours" value="${esc(SHOP.hours||'')}"></div>
+      <div><label>العملة</label><input id="iCur" value="${esc(SHOP.currency||'ج.م')}"></div>
+    </div>
+    <label>العنوان</label><input id="iAddr" value="${esc(SHOP.address||'')}">
+  </div>
+  <div class="sect"><h2>لينك الموقع</h2>
+    <div style="display:flex;gap:.5rem;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.5rem">
+      <div style="flex:1;font-size:.78rem;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(siteUrl())}</div>
+      <button class="btn btn-ghost btn-sm" id="copySite">نسخ</button>
+    </div>
+    <div style="margin-top:.8rem"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(siteUrl())}" width="150" height="150" alt="QR" style="border-radius:12px"></div>
+  </div>
+  <div class="savebar"><button class="btn btn-primary btn-block" id="saveInfo">حفظ البيانات</button></div>`;
+  el.querySelector('#copySite').onclick=async()=>{ try{ await navigator.clipboard.writeText(siteUrl()); toast('اتنسخ'); }catch(e){ toast(siteUrl()); } };
+  el.querySelector('#saveInfo').onclick=async()=>{
+    const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),
+      phone:el.querySelector('#iPhone').value.trim(),whatsapp:el.querySelector('#iWa').value.replace(/\D/g,''),
+      hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
+      address:el.querySelector('#iAddr').value.trim()};
+    const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
+    try{ await SB.saveShop(SLUG,KEY,patch,{}); Object.assign(SHOP,patch);
+      document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
+      document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
+      toast('اتحفظت البيانات');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    btn.disabled=false; btn.textContent='حفظ البيانات';
+  };
+}
+boot();
+</script></body></html>
