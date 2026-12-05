@@ -30,7 +30,7 @@
 
   /* look presets: style + colors + layout + font */
   const PRESETS = {
-    modern: { name: 'مودرن', desc: 'كروت ناعمة وصورة غلاف كبيرة', primary: '#1f6f5c', bg: '#ffffff', surface: '#f3f6f6', text: '#0f172a', muted: '#5b6770', radius: 18, hero: 'image', font: 'cairo', layout: 'grid', card: 'soft', dark: false },
+    modern: { name: 'أخضر', desc: 'كروت ناعمة وصورة غلاف كبيرة', primary: '#1f6f5c', bg: '#ffffff', surface: '#f3f6f6', text: '#0f172a', muted: '#5b6770', radius: 18, hero: 'image', font: 'cairo', layout: 'grid', card: 'soft', dark: false },
     classic: { name: 'كلاسيك', desc: 'هادي ومرتب بدون حواف', primary: '#8a4b2a', bg: '#fbf6ef', surface: '#ffffff', text: '#2b2118', muted: '#7a6a58', radius: 8, hero: 'solid', font: 'tajawal', layout: 'grid', card: 'flat', dark: false },
     night: { name: 'ليلي', desc: 'خلفية غامقة والاسم فوق الصورة', primary: '#d4af37', bg: '#0f1115', surface: '#191d25', text: '#f4f4f5', muted: '#a1a1aa', radius: 14, hero: 'image', font: 'cairo', layout: 'grid', card: 'overlay', dark: true },
     fresh: { name: 'فاتح', desc: 'ألوان منعشة وصورة بجانب النص', primary: '#0e9488', bg: '#f2fdfb', surface: '#ffffff', text: '#0f2b2a', muted: '#4d6b69', radius: 24, hero: 'split', font: 'tajawal', layout: 'grid', card: 'soft', dark: false },
