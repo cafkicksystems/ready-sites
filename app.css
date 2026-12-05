@@ -202,3 +202,5 @@ body[data-layout="list"][data-card="overlay"] .p-card{display:flex}
 body[data-layout="list"][data-card="overlay"] .p-card .body{position:static;background:none;color:inherit}
 body[data-layout="list"][data-card="overlay"] .p-card .pr{color:var(--p)}
 body[data-layout="list"][data-card="overlay"] .p-card .ds{color:var(--muted)}
+body[data-layout="magazine"] .grid .p-card:first-child .body{flex:0 0 auto}
+body[data-layout="magazine"] .grid .p-card:first-child .ph img{position:absolute;inset:0}
