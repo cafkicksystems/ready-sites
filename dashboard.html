@@ -3,8 +3,8 @@
 <title>داشبورد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=3">
-<script src="app.js?v=3"></script>
+<link rel="stylesheet" href="app.css?v=5">
+<script src="app.js?v=5"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -164,7 +164,10 @@ function paintDesign(){
           ${[['image','صورة'],['solid','لون'],['gradient','تدرج'],['split','صورة + نص']].map(o=>`<option value="${o[0]}" ${th.hero===o[0]?'selected':''}>${o[1]}</option>`).join('')}
         </select></div>
         <div><label>ترتيب المنتجات</label><select id="sLayout">
-          ${[['grid','شبكة'],['list','قائمة']].map(o=>`<option value="${o[0]}" ${th.layout===o[0]?'selected':''}>${o[1]}</option>`).join('')}
+          ${[['grid','شبكة'],['list','قائمة'],['magazine','مجلة (منتج كبير)']].map(o=>`<option value="${o[0]}" ${th.layout===o[0]?'selected':''}>${o[1]}</option>`).join('')}
+        </select></div>
+        <div><label>شكل الكروت</label><select id="sCard">
+          ${[['soft','ناعم'],['flat','بدون إطار'],['overlay','الاسم فوق الصورة']].map(o=>`<option value="${o[0]}" ${th.card===o[0]?'selected':''}>${o[1]}</option>`).join('')}
         </select></div>
         <div><label>الخط</label><select id="sFont">
           ${[['cairo','Cairo'],['tajawal','Tajawal'],['system','خط الجهاز']].map(o=>`<option value="${o[0]}" ${th.font===o[0]?'selected':''}>${o[1]}</option>`).join('')}
@@ -176,18 +179,19 @@ function paintDesign(){
     </div>
     <div class="sect"><h2>معاينة</h2><div class="preview" id="prev"></div></div>
     <div class="savebar"><button class="btn btn-primary btn-block" id="saveDesign">حفظ التصميم</button></div>`;
-  let pick = {preset:th.preset, primary:th.primary, hero:th.hero, layout:th.layout, font:th.font, radius:th.radius};
+  let pick = {preset:th.preset, primary:th.primary, hero:th.hero, layout:th.layout, card:th.card, font:th.font, radius:th.radius};
   const looksEl = el.querySelector('#looks');
   const renderLooks = ()=> looksEl.innerHTML = Object.keys(PRESETS).map(k=>{
     const p=PRESETS[k];
     return `<button class="look ${k===pick.preset?'on':''}" data-k="${k}">
       <div class="sw"><i style="background:${p.primary}"></i><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i></div>
-      <b>${p.name}</b></button>`;
+      <b>${p.name}</b><span class="tiny muted" style="display:block">${p.desc||''}</span></button>`;
   }).join('');
   renderLooks();
   looksEl.querySelectorAll('.look').forEach(b=>b.onclick=()=>{
     const p=PRESETS[b.dataset.k];
-    pick={preset:b.dataset.k,primary:p.primary,hero:p.hero,layout:p.layout,font:p.font,radius:p.radius};
+    pick={preset:b.dataset.k,primary:p.primary,hero:p.hero,layout:p.layout,card:p.card,font:p.font,radius:p.radius};
+    el.querySelector('#sCard').value=p.card;
     el.querySelector('#cPrimary').value=p.primary; el.querySelector('#sHero').value=p.hero;
     el.querySelector('#sLayout').value=p.layout; el.querySelector('#sFont').value=p.font;
     el.querySelector('#rRadius').value=p.radius; el.querySelector('#rVal').textContent=p.radius;
@@ -196,6 +200,7 @@ function paintDesign(){
   el.querySelector('#cPrimary').oninput=e=>{pick.primary=e.target.value;preview();};
   el.querySelector('#sHero').onchange=e=>{pick.hero=e.target.value;preview();};
   el.querySelector('#sLayout').onchange=e=>{pick.layout=e.target.value;preview();};
+  el.querySelector('#sCard').onchange=e=>{pick.card=e.target.value;preview();};
   el.querySelector('#sFont').onchange=e=>{pick.font=e.target.value;preview();};
   el.querySelector('#rRadius').oninput=e=>{pick.radius=+e.target.value;el.querySelector('#rVal').textContent=pick.radius;preview();};
   function preview(){
@@ -211,7 +216,7 @@ function paintDesign(){
   el.querySelector('#saveDesign').onclick=async()=>{
     const base=PRESETS[pick.preset]||PRESETS.modern;
     const theme={preset:pick.preset,primary:pick.primary,bg:base.bg,surface:base.surface,text:base.text,muted:base.muted,
-      radius:pick.radius,hero:pick.hero,font:pick.font,layout:pick.layout,dark:base.dark};
+      radius:pick.radius,hero:pick.hero,font:pick.font,layout:pick.layout,card:pick.card,dark:base.dark};
     const hero=el.querySelector('#heroUrl').value.trim();
     const btn=el.querySelector('#saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
