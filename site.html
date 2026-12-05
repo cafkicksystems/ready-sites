@@ -3,8 +3,8 @@
 <title>متجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=3">
-<script src="app.js?v=3"></script>
+<link rel="stylesheet" href="app.css?v=5">
+<script src="app.js?v=5"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"></div>
@@ -17,7 +17,8 @@
 <div class="toast" id="toast"></div>
 <script>
 const slug = qs('site') || slugFromPath();
-const CTA = {barber:'احجز موعد', cafe:'اطلب أوردر', shop:'اطلب توصيل'};
+const TPL = ()=>((window.TEMPLATES||{})[shop&&shop.template])||{};
+const needAddr = ()=> TPL().needAddr===true;
 let shop=null, products=[], cart={}, curCat='الكل', step='cart', lastOrder=null;
 const app=document.getElementById('app'), sheet=document.getElementById('sheet'), bg=document.getElementById('bg');
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
@@ -107,7 +108,7 @@ function renderSheet(){
     sheetBody.innerHTML = `<div class="sect" style="margin:0">
       <label>الاسم</label><input id="fName" aria-label="الاسم" placeholder="اسمك">
       <label>الموبايل</label><input id="fPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx">
-      <label>${shop.template==='shop'?'العنوان':'ملاحظات (اختياري)'}</label><input id="fAddr" aria-label="العنوان" placeholder="${shop.template==='shop'?'العنوان بالتفصيل':'أي ملاحظات'}"${shop.template==='shop'?'':' style="display:none"'}>
+      <label>${needAddr()?'العنوان':'ملاحظات (اختياري)'}</label><input id="fAddr" aria-label="العنوان" placeholder="${needAddr()?'العنوان بالتفصيل':'أي ملاحظات'}"${needAddr()?'':' style="display:none"'}>
       <label>ملاحظات</label><textarea id="fNotes" aria-label="ملاحظات" rows="2" placeholder="وقت مناسب؟ ملاحظات على الطلب؟"></textarea>
     </div>`;
     sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(total(),shop.currency)}</span></div>
@@ -129,7 +130,7 @@ function renderSheet(){
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
   sheetBody.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setQty(b.dataset.m,(cart[b.dataset.m]||0)-1));
   sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(total(),shop.currency)}</span></div>
-    <button class="btn btn-primary btn-block" id="next">${CTA[shop.template]||'إتمام الطلب'}</button>`;
+    <button class="btn btn-primary btn-block" id="next">${TPL().cta||'إتمام الطلب'}</button>`;
   document.getElementById('next').onclick=()=>{step='form';renderSheet();};
 }
 
@@ -141,7 +142,7 @@ async function submitOrder(){
   const notes=(document.getElementById('fNotes').value||'').trim();
   if(!name){ toast('اكتب اسمك'); return; }
   if(!/^[0-9+\-\s]{7,}$/.test(phone)){ toast('اكتب رقم موبايل صح'); return; }
-  if(shop.template==='shop' && !addr){ toast('اكتب العنوان'); return; }
+  if(needAddr() && !addr){ toast('اكتب العنوان'); return; }
   const items = Object.entries(cart).map(([id,q])=>{const p=products.find(x=>String(x.id)===String(id));return {name:p.name,price:Number(p.price),qty:q};}).filter(i=>i.name);
   if(!items.length){ toast('السلة فاضية'); return; }
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
