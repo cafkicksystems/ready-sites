@@ -1,13 +1,135 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>منصة المواقع الجاهزة</title><script src="store.js"></script>
-<style>body{font-family:Tahoma,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem}
-.c{border:1px solid #ccc;border-radius:12px;padding:1rem;margin:.7rem 0;display:flex;justify-content:space-between;align-items:center}
-button{padding:.6rem 1rem;border:0;border-radius:8px;background:#222;color:#fff;cursor:pointer}</style>
-<h1>اختار القالب بتاعك</h1><p style="color:#666">نموذج تجريبي: البيانات بتتحفظ في المتصفح ده بس، واللينك بيشتغل على نفس الجهاز.</p><div id=l></div><div id=r></div>
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ready-sites — مواقع جاهزة لمشروعك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+<style>
+.land{padding:2.2rem 0 1rem;text-align:center}
+.land h1{font-size:clamp(1.7rem,6vw,2.6rem);margin-bottom:.5rem}
+.land p{color:var(--muted);max-width:520px;margin:0 auto 1rem}
+.tpls{display:grid;gap:.8rem;grid-template-columns:1fr;margin:1.2rem 0}
+@media(min-width:640px){.tpls{grid-template-columns:repeat(3,1fr)}}
+.tpl{border:2px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface);text-align:right;transition:.18s;padding:0}
+.tpl:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tpl.on{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 15%,transparent)}
+.tpl .im{height:120px;background:var(--p);position:relative}
+.tpl .im img{width:100%;height:100%;object-fit:cover}
+.tpl .tx{padding:.7rem .8rem}
+.tpl b{font-size:.95rem}
+.tpl span{display:block;font-size:.78rem;color:var(--muted)}
+.step{font-size:.8rem;font-weight:800;color:var(--p);letter-spacing:.04em;margin:1.4rem 0 .3rem}
+.res{text-align:center;padding:1.4rem 1rem}
+.res .links{display:grid;gap:.5rem;margin-top:.8rem}
+.link-box{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.5rem .7rem;text-align:right}
+.link-box .u{flex:1;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+</style></head>
+<body data-layout="grid" data-hero="image">
+<header class="topbar"><div class="wrap"><div class="in">
+  <div class="logo">r</div>
+  <div class="brand">ready-sites<small>مواقع جاهزة للبيع</small></div>
+  <div class="spacer"></div>
+  <span class="pill">نسخة تجريبية</span>
+</div></div></header>
+
+<main class="wrap">
+  <section class="land">
+    <h1>موقع جاهز لمشروعك في دقيقة</h1>
+    <p>اختار القالب والشكل، اكتب اسم المحل، وهتطلعلك صفحة متجر كاملة بلينك تقدر تبعته لأي حد.</p>
+  </section>
+
+  <div class="step">1 · اختار نوع النشاط</div>
+  <div class="tpls" id="tpls"></div>
+
+  <div class="step">2 · اختار الشكل</div>
+  <div class="looks" id="looks"></div>
+
+  <div class="step">3 · اسم المحل</div>
+  <div class="sect">
+    <label>اسم المحل</label>
+    <input id="shopName" placeholder="مثال: صالون الأناقة">
+    <div style="margin-top:.9rem"><button class="btn btn-primary btn-block" id="create">اعمل الموقع</button></div>
+    <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر مجاني (Supabase)، فاللينك بيفتح من أي جهاز.</p>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<footer class="foot"><div class="wrap"><div class="row">
+  <span>ready-sites — نموذج تجريبي</span>
+  <span>الصور من Pexels (مجانية الاستخدام)</span>
+</div></div></footer>
+
+<div class="toast" id="toast"></div>
 <script>
-for(const k in TEMPLATES){const d=document.createElement('div');d.className='c';
-d.innerHTML=`<b>${TEMPLATES[k].label}</b><button>ابدأ بالقالب ده</button>`;
-d.querySelector('button').onclick=()=>{const {id,key}=Store.newSite(k);
- r.innerHTML=`<p>اتعمل موقعك:</p><p><a href="site.html?site=${id}">لينك الموقع (للعملاء)</a></p><p><a href="dashboard.html?site=${id}&key=${key}">لينك الداشبورد (للاونر فقط، احتفظ بيه)</a></p>`};
-l.appendChild(d)}
-</script></html>
+let chosenTpl = 'barber', chosenPreset = 'modern';
+const tplsEl = document.getElementById('tpls'), looksEl = document.getElementById('looks'), out = document.getElementById('out');
+
+function renderTpls(){
+  tplsEl.innerHTML = Object.keys(TEMPLATES).map(k=>{
+    const t = TEMPLATES[k];
+    return `<button class="tpl ${k===chosenTpl?'on':''}" data-k="${k}">
+      <div class="im"><img src="${t.hero}" alt="${esc(t.label)}" loading="lazy"></div>
+      <div class="tx"><b>${t.emoji} ${esc(t.label)}</b><span>${t.products.length} منتج جاهز</span></div>
+    </button>`;
+  }).join('');
+  tplsEl.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
+    chosenTpl = b.dataset.k; chosenPreset = TEMPLATES[chosenTpl].preset;
+    renderTpls(); renderLooks();
+    document.getElementById('shopName').placeholder = TEMPLATES[chosenTpl].defaults.name;
+  });
+}
+function renderLooks(){
+  looksEl.innerHTML = Object.keys(PRESETS).map(k=>{
+    const p = PRESETS[k];
+    return `<button class="look ${k===chosenPreset?'on':''}" data-k="${k}">
+      <div class="sw"><i style="background:${p.primary}"></i><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i></div>
+      <b>${p.name}</b></button>`;
+  }).join('');
+  looksEl.querySelectorAll('.look').forEach(b=>b.onclick=()=>{ chosenPreset=b.dataset.k; renderLooks(); });
+}
+function themeFor(presetId){
+  const p = PRESETS[presetId] || PRESETS.modern;
+  return {preset:presetId, primary:p.primary, bg:p.bg, surface:p.surface, text:p.text, muted:p.muted,
+          radius:p.radius, hero:p.hero, font:p.font, layout:p.layout, dark:p.dark};
+}
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2600); }
+
+document.getElementById('create').onclick = async function(){
+  const btn = this;
+  const t = TEMPLATES[chosenTpl];
+  const name = (document.getElementById('shopName').value || '').trim() || t.defaults.name;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنجهز الموقع...';
+  try{
+    const theme = themeFor(chosenPreset);
+    const created = await SB.createShop(chosenTpl, name, theme);
+    const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true}));
+    const shop = Object.assign({}, t.defaults, {name:name, theme:theme, hero:t.hero, currency:'ج.م'});
+    await SB.saveShop(created.slug, created.key, shop, products);
+    const base = new URL('.', location.href).href;
+    const siteUrl = base + 'site.html?site=' + encodeURIComponent(created.slug);
+    const dashUrl = base + 'dashboard.html?site=' + encodeURIComponent(created.slug) + '&key=' + encodeURIComponent(created.key);
+    const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=' + encodeURIComponent(siteUrl);
+    out.innerHTML = `<div class="sect res">
+      <div class="success"><div class="ok">✓</div><h2>الموقع جاهز</h2>
+      <p class="muted tiny">افتح اللينك من أي جهاز — الداتا على السيرفر.</p></div>
+      <div class="links">
+        <div class="link-box"><span>لينك الموقع</span><div class="u">${esc(siteUrl)}</div>
+          <a class="btn btn-primary btn-sm" href="${siteUrl}" target="_blank" rel="noopener">افتح</a></div>
+        <div class="link-box"><span>لينك الداشبورد</span><div class="u">${esc(dashUrl)}</div>
+          <a class="btn btn-ghost btn-sm" href="${dashUrl}">افتح</a></div>
+      </div>
+      <p class="tiny muted" style="margin-top:.8rem">احتفظ بلينك الداشبورد — ده مفتاحك الوحيد للتحكم في الموقع.</p>
+      <div style="margin-top:.9rem"><img src="${qr}" alt="QR" width="170" height="170" style="margin:0 auto;border-radius:12px"></div>
+    </div>`;
+    out.scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(e){
+    console.error(e);
+    toast('حصلت مشكلة، جرب تاني');
+  }
+  btn.disabled = false; btn.textContent = 'اعمل الموقع';
+};
+renderTpls(); renderLooks();
+document.getElementById('shopName').placeholder = TEMPLATES[chosenTpl].defaults.name;
+</script></body></html>
