@@ -1,0 +1,13 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة المواقع الجاهزة</title><script src="store.js"></script>
+<style>body{font-family:Tahoma,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem}
+.c{border:1px solid #ccc;border-radius:12px;padding:1rem;margin:.7rem 0;display:flex;justify-content:space-between;align-items:center}
+button{padding:.6rem 1rem;border:0;border-radius:8px;background:#222;color:#fff;cursor:pointer}</style>
+<h1>اختار القالب بتاعك</h1><p style="color:#666">نموذج تجريبي: البيانات بتتحفظ في المتصفح ده بس، واللينك بيشتغل على نفس الجهاز.</p><div id=l></div><div id=r></div>
+<script>
+for(const k in TEMPLATES){const d=document.createElement('div');d.className='c';
+d.innerHTML=`<b>${TEMPLATES[k].label}</b><button>ابدأ بالقالب ده</button>`;
+d.querySelector('button').onclick=()=>{const {id,key}=Store.newSite(k);
+ r.innerHTML=`<p>اتعمل موقعك:</p><p><a href="site.html?site=${id}">لينك الموقع (للعملاء)</a></p><p><a href="dashboard.html?site=${id}&key=${key}">لينك الداشبورد (للاونر فقط، احتفظ بيه)</a></p>`};
+l.appendChild(d)}
+</script></html>
