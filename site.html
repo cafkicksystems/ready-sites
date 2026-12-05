@@ -1,0 +1,19 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موقع</title>
+<script src="store.js"></script>
+<style>body{font-family:Tahoma,sans-serif;margin:0}header{padding:2rem 1rem;color:#fff;text-align:center}
+main{max-width:560px;margin:auto;padding:1rem}.i{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:.7rem 0}
+input,select{width:100%;padding:.6rem;margin:.3rem 0;box-sizing:border-box}button{padding:.7rem 1rem;border:0;border-radius:8px;color:#fff;width:100%}</style>
+<header id=h></header><main><h2>القائمة والأسعار</h2><div id=items></div><h2 id=t></h2>
+<input id=nm placeholder="اسمك"><input id=ph placeholder="رقم موبايلك"><select id=it></select><button id=b></button><p id=ok></p></main>
+<script>
+const id=new URLSearchParams(location.search).get('site'),s=Store.getSite(id);
+if(!s)document.body.textContent='الموقع مش موجود (في النموذج ده البيانات على نفس المتصفح بس)';
+else{document.title=s.name;h.style.background=s.color;h.innerHTML=`<h1>${esc(s.name)}</h1><p>${esc(s.hours)} | ${esc(s.phone)}</p>`;
+items.innerHTML=s.items.map(i=>`<div class=i><span>${esc(i.n)}</span><b>${i.p} ج</b></div>`).join('');
+it.innerHTML=s.items.map((i,x)=>`<option value=${x}>${esc(i.n)} - ${i.p} ج</option>`).join('');
+t.textContent=s.action;b.textContent=s.action;b.style.background=s.color;
+b.onclick=()=>{if(!nm.value||!ph.value)return;s.orders.push({name:nm.value,phone:ph.value,item:s.items[it.value].n,at:new Date().toLocaleString('ar-EG')});
+Store.saveSite(id,s);ok.textContent='تم الإرسال، هنكلمك قريب';nm.value=ph.value=''}}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script></html>
