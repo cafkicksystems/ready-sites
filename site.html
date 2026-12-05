@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=6">
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -187,7 +187,7 @@ function renderSheet(){
   const entries = Object.entries(cart).map(([id,q])=>({p:byId(id),q})).filter(e=>e.p);
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>${bk?'تم استلام حجزك':'تم استلام طلبك'}</h2>
-      <p class="muted tiny">${bk?'رقم الحجز':'رقم الطلب'}</p><div class="code">${esc(lastOrder.code)}</div>
+      <p class="muted tiny">${bk?'رقم الحجز':'رقم الطلب'}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">الإجمالي: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(lastOrder.phone)} للتأكيد.</p></div>`;
     const wa = waNum();
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
@@ -238,13 +238,13 @@ async function submitOrder(){
   if(!name){ toast('اكتب اسمك'); return; }
   if(!/^[0-9+\-\s]{7,}$/.test(phone)){ toast('اكتب رقم موبايل صح'); return; }
   if(needAddr() && !addr){ toast('اكتب العنوان'); return; }
-  const items = Object.entries(cart).map(([id,q])=>{const p=byId(id);return p?{name:p.name,price:Number(p.price),qty:q}:null;}).filter(Boolean);
+  const items = Object.entries(cart).map(([id,q])=>{const p=byId(id);return p?{id:p.id,qty:q}:null;}).filter(Boolean);
   if(!items.length){ toast('السلة فاضية'); return; }
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
   try{
-    const r = await SB.createOrder(slug,{customer:name,phone:phone,address:addr,notes:notes,items:items,total:total()});
+    const r = await SB.createOrder(slug,{customer:name,phone:phone,address:addr,notes:notes,items:items});
     if(!r||!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:phone}; cart={}; saveCart(); step='done'; renderSheet();
+    lastOrder={code:r.code,phone:phone,total:r.total}; cart={}; saveCart(); step='done'; renderSheet();
   }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent=isBook()?'تأكيد الحجز':'تأكيد الطلب'; }
 }
 boot();

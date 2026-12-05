@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=6">
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -31,29 +31,51 @@
 <div class="toast" id="toast"></div>
 <script>
 const SLUG = qs('site'), KEY = qs('key');
+history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
 let SHOP=null, PRODUCTS=[], ORDERS=[], tab='orders';
 const main=document.getElementById('main');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
 const siteUrl = () => new URL('site.html?site='+encodeURIComponent(SLUG), location.href).href;
 
 async function boot(){
-  if(!SLUG||!KEY){ return errorScreen('اللينك ناقص'); }
   try{
-    const d = await SB.admin(SLUG, KEY);
-    if(!d || !d.shop){ return errorScreen('لينك غير صحيح'); }
+    if(!SB.auth.get()){ await AuthUI.open({note:'ادخل بحسابك عشان تفتح داشبورد المحل.'}); }
+    if(SLUG&&KEY){ try{ await SB.claim(SLUG,KEY); }catch(e){} }
+    if(!SLUG){ return chooser(); }
+    const d = await SB.admin(SLUG);
+    if(!d || !d.shop){ return errorScreen('المحل ده مش على حسابك'); }
     SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
     applyTheme(SHOP.theme||{});
     document.title = 'داشبورد · ' + SHOP.name;
     document.getElementById('dname').innerHTML = esc(SHOP.name)+'<small>داشبورد المحل</small>';
     document.getElementById('dlogo').textContent = (SHOP.name||'م').trim().charAt(0);
     document.getElementById('openSite').href = siteUrl();
+    addLogout();
     shell();
-  }catch(e){ console.error(e); errorScreen('مشكلة في الاتصال'); }
+  }catch(e){
+    console.error(e);
+    if(e&&e.status===401){ SB.auth.clear(); return boot(); }
+    errorScreen('مشكلة في الاتصال');
+  }
+}
+function addLogout(){
+  if(document.getElementById('logoutBtn')) return;
+  const b=document.createElement('button'); b.id='logoutBtn'; b.className='btn btn-ghost btn-sm'; b.textContent='خروج';
+  b.onclick=async()=>{ await SB.auth.signOut(); location.href=location.pathname; };
+  const o=document.getElementById('openSite'); o.parentNode.insertBefore(b,o.nextSibling);
+}
+async function chooser(){
+  const list=await SB.mine(); addLogout();
+  main.innerHTML = `<div class="center"><div><h2>محلاتك</h2><p class="muted">${esc(SB.auth.email())}</p>`+
+    (list.length?list.map(s=>`<p><a class="btn btn-primary" href="dashboard.html?site=${encodeURIComponent(s.slug)}">${esc(s.name)}</a></p>`).join(''):'<p class="muted">لسه معندكش محل.</p>')+
+    `<p><a class="btn btn-ghost" href="index.html">إنشاء محل جديد</a></p></div></div>`;
 }
 function errorScreen(msg){
   main.innerHTML = `<div class="center"><div><h2>${esc(msg)}</h2>
-    <p class="muted">اتأكد إن اللينك كامل (فيه site و key).</p>
+    <p class="muted">${esc(SB.auth.email()||'')}</p>
+    <a class="btn btn-ghost" href="dashboard.html">محلاتي</a>
     <a class="btn btn-ghost" href="index.html">الصفحة الرئيسية</a></div></div>`;
+  addLogout();
 }
 function shell(){
   main.innerHTML = `
@@ -106,11 +128,11 @@ function paintOrders(){
   el.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
     const o=ORDERS.find(x=>String(x.id)===b.dataset.st);
     const next=o.status==='new'?'done':'new';
-    try{ await SB.setStatus(SLUG,KEY,o.id,next); o.status=next; paintOrders(); paintStats(); toast('اتحدث'); }catch(e){ toast('مش عارفين نحفظ'); }
+    try{ await SB.setStatus(SLUG,o.id,next); o.status=next; paintOrders(); paintStats(); toast('اتحدث'); }catch(e){ toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm('تحذف الطلب؟')) return;
-    try{ await SB.delOrder(SLUG,KEY,b.dataset.del); ORDERS=ORDERS.filter(x=>String(x.id)!==b.dataset.del); paintOrders(); paintStats(); toast('اتحذف'); }catch(e){ toast('مش عارفين نحذف'); }
+    try{ await SB.delOrder(SLUG,b.dataset.del); ORDERS=ORDERS.filter(x=>String(x.id)!==b.dataset.del); paintOrders(); paintStats(); toast('اتحذف'); }catch(e){ toast('مش عارفين نحذف'); }
   });
 }
 function paintProducts(){
@@ -153,8 +175,8 @@ function paintProducts(){
     const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
       const payload = PRODUCTS.map((p,i)=>({name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true}));
-      await SB.saveShop(SLUG,KEY,{},payload);
-      const d=await SB.admin(SLUG,KEY); PRODUCTS=d.products||[]; rows(); toast('اتحفظت المنتجات');
+      await SB.saveShop(SLUG,{},payload);
+      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast('اتحفظت المنتجات');
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
     btn.disabled=false; btn.textContent='حفظ المنتجات';
   };
@@ -236,7 +258,7 @@ function paintDesign(){
     const hero=$('heroUrl').value.trim();
     const btn=$('saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      await SB.saveShop(SLUG,KEY,{theme:theme,hero:hero},{});
+      await SB.saveShop(SLUG,{theme:theme,hero:hero},{});
       SHOP.theme=theme; SHOP.hero=hero; applyTheme(theme);
       document.body.setAttribute('data-layout',theme.layout);
       toast('اتحفظ التصميم');
@@ -274,7 +296,7 @@ function paintInfo(){
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim()};
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
-    try{ await SB.saveShop(SLUG,KEY,patch,{}); Object.assign(SHOP,patch);
+    try{ await SB.saveShop(SLUG,patch,{}); Object.assign(SHOP,patch);
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات');

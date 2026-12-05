@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=6">
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <style>
 :root{--p:#4f46e5;--p2:#06b6d4;--bg:#fff;--surface:#f6f7fb;--text:#0f172a;--muted:#5b6475;--border:rgba(15,23,42,.09)}
 body{background:#fff}
@@ -221,13 +221,14 @@ document.getElementById('create').onclick = async function(){
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنجهز الموقع...';
   try{
     const theme = themeFor(chosenPreset);
+    if(!SB.auth.get()){ btn.disabled=false; btn.textContent='اعمل الموقع'; try{ await AuthUI.open({mode:'up',cancel:true,note:'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.'}); }catch(e){ return; } btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...'; }
     const created = await SB.createShop(chosenTpl, name, theme);
     const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true}));
     const shop = Object.assign({}, t.defaults, {name:name, theme:theme, hero:t.hero, currency:'ج.م'});
-    await SB.saveShop(created.slug, created.key, shop, products);
+    await SB.saveShop(created.slug, shop, products);
     const base = new URL('.', location.href).href;
     const siteUrl = base + 'site.html?site=' + encodeURIComponent(created.slug);
-    const dashUrl = base + 'dashboard.html?site=' + encodeURIComponent(created.slug) + '&key=' + encodeURIComponent(created.key);
+    const dashUrl = base + 'dashboard.html?site=' + encodeURIComponent(created.slug);
     const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=' + encodeURIComponent(siteUrl);
     out.innerHTML = `<div class="res">
       <div class="success"><div class="ok">✓</div><h2>الموقع جاهز</h2>
@@ -238,7 +239,7 @@ document.getElementById('create').onclick = async function(){
         <div class="link-box"><span>لينك الداشبورد</span><div class="u">${esc(dashUrl)}</div>
           <a class="btn btn-ghost btn-sm" href="${dashUrl}">افتح</a></div>
       </div>
-      <p class="tiny muted" style="margin-top:.8rem">احتفظ بلينك الداشبورد، ده مفتاحك الوحيد للتحكم في الموقع.</p>
+      <p class="tiny muted" style="margin-top:.8rem">الداشبورد بيفتح بالايميل والباسورد بتوعك بس: ${esc(SB.auth.email())}</p>
       <div style="margin-top:.9rem"><img src="${qr}" alt="QR" width="170" height="170" style="margin:0 auto;border-radius:12px"></div>
     </div>`;
     out.scrollIntoView({behavior:'smooth', block:'start'});

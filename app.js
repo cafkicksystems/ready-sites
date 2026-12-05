@@ -1,29 +1,121 @@
 /* ready-sites — shared data layer, templates and theme presets */
 (function () {
+  const URL_ = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
+  const KEY_ = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
+  const SKEY = 'rs_session_v1';
+  /* owner login: Supabase Auth (email + password), session kept in this browser only */
+  const AUTH = {
+    get() { try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; } },
+    save(j) {
+      const s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || (this.get() || {}).email || '' };
+      localStorage.setItem(SKEY, JSON.stringify(s)); return s;
+    },
+    clear() { try { localStorage.removeItem(SKEY); } catch (e) {} },
+    email() { const s = this.get(); return s ? s.email : ''; },
+    async call(path, body) {
+      const res = await fetch(URL_ + '/auth/v1/' + path, { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      let j = {}; try { j = await res.json(); } catch (e) {}
+      if (!res.ok) { const err = new Error(j.msg || j.error_description || j.message || ('auth ' + res.status)); err.code = j.error_code || j.code || ''; err.status = res.status; throw err; }
+      return j;
+    },
+    async signUp(email, password) {
+      const j = await this.call('signup', { email: email, password: password });
+      if (!j.access_token) { const e = new Error('confirm email'); e.code = 'confirm'; throw e; }
+      return this.save(j);
+    },
+    async signIn(email, password) { return this.save(await this.call('token?grant_type=password', { email: email, password: password })); },
+    async token() {
+      const s = this.get(); if (!s) return null;
+      if (s.expires_at - Math.floor(Date.now() / 1000) > 60) return s.access_token;
+      try { return this.save(await this.call('token?grant_type=refresh_token', { refresh_token: s.refresh_token })).access_token; }
+      catch (e) { if (e.status && e.status < 500) this.clear(); return null; }
+    },
+    async signOut() {
+      const s = this.get(); this.clear();
+      if (s) { try { await fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: KEY_, Authorization: 'Bearer ' + s.access_token } }); } catch (e) {} }
+    }
+  };
   const SB = {
-    url: 'https://qsowtwpnpgbvfhdpeeox.supabase.co',
-    key: 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P',
-    async rpc(fn, body) {
+    url: URL_, key: KEY_, auth: AUTH,
+    async rpc(fn, body, authed) {
+      let bearer = KEY_;
+      if (authed) { bearer = await AUTH.token(); if (!bearer) { const e = new Error('login required'); e.status = 401; throw e; } }
       const res = await fetch(this.url + '/rest/v1/rpc/' + fn, {
         method: 'POST',
-        headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'application/json' },
+        headers: { apikey: this.key, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
         body: JSON.stringify(body || {})
       });
-      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} throw new Error(fn + ' ' + res.status + ' ' + t); }
+      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} if (authed && res.status === 401) AUTH.clear(); const e = new Error(fn + ' ' + res.status + ' ' + t); e.status = res.status; throw e; }
       const txt = await res.text();
       return txt ? JSON.parse(txt) : null;
     },
-    createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }); },
-    saveShop(slug, key, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_key: key, p_shop: shop, p_products: products }); },
+    createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }, true); },
+    saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
     getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
-    admin(slug, key) { return this.rpc('shop_admin', { p_slug: slug, p_key: key }); },
+    admin(slug) { return this.rpc('shop_admin', { p_slug: slug }, true); },
+    mine() { return this.rpc('shop_mine', {}, true); },
+    claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },
+    /* the browser sends only product ids and quantities; the server prices the order */
     createOrder(slug, o) {
-      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_total: o.total });
+      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items });
     },
-    setStatus(slug, key, id, status) { return this.rpc('order_status', { p_slug: slug, p_key: key, p_order: id, p_status: status }); },
-    delOrder(slug, key, id) { return this.rpc('order_delete', { p_slug: slug, p_key: key, p_order: id }); }
+    setStatus(slug, id, status) { return this.rpc('order_status', { p_slug: slug, p_order: id, p_status: status }, true); },
+    delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); }
   };
   window.SB = SB;
+  /* login / signup modal, resolves when the owner is signed in */
+  window.AuthUI = {
+    open(opts) {
+      opts = opts || {};
+      return new Promise(function (resolve, reject) {
+        let mode = opts.mode || 'in';
+        const wrap = document.createElement('div');
+        wrap.id = 'authModal';
+        wrap.setAttribute('dir', 'rtl');
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);padding:16px;font-family:inherit';
+        document.body.appendChild(wrap);
+        const msgs = {
+          'invalid_credentials': 'الايميل أو الباسورد غلط',
+          'user_already_exists': 'الايميل ده مسجل قبل كده، سجل دخول',
+          'weak_password': 'الباسورد ضعيف، اكتب 8 حروف أو أكتر',
+          'over_request_rate_limit': 'محاولات كتير، استنى شوية وجرب تاني',
+          'over_email_send_rate_limit': 'محاولات كتير، استنى شوية وجرب تاني',
+          'email_address_invalid': 'الايميل مش صحيح',
+          'confirm': 'لازم تأكيد الايميل (غير مفعّل دلوقتي)'
+        };
+        function paint(err) {
+          const up = mode === 'up';
+          wrap.innerHTML = '<form id="authForm" style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
+            '<h2 style="margin:0 0 4px;font-size:1.25rem">' + (up ? 'إنشاء حساب صاحب محل' : 'تسجيل دخول صاحب المحل') + '</h2>' +
+            '<p style="margin:0 0 14px;color:#5b6770;font-size:.85rem">' + (opts.note || 'الداشبورد محمي بحسابك، مش بلينك.') + '</p>' +
+            '<label style="font-size:.8rem">الايميل</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;direction:ltr">' +
+            '<label style="font-size:.8rem">الباسورد</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;direction:ltr">' +
+            '<div id="aErr" role="alert" style="color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-bottom:8px">' + (err || '') + '</div>' +
+            '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:var(--on-p,#fff);font:inherit;font-weight:700;cursor:pointer">' + (up ? 'إنشاء الحساب' : 'دخول') + '</button>' +
+            '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:#475569;font:inherit;cursor:pointer">' + (up ? 'عندي حساب، تسجيل دخول' : 'مفيش حساب؟ أنشئ حساب جديد') + '</button>' +
+            (opts.cancel ? '<button id="aX" type="button" style="width:100%;padding:6px;border:0;background:none;color:#94a3b8;font:inherit;cursor:pointer">إلغاء</button>' : '') +
+            '</form>';
+          wrap.querySelector('#aSw').onclick = function () { mode = up ? 'in' : 'up'; paint(); };
+          const x = wrap.querySelector('#aX'); if (x) x.onclick = function () { wrap.remove(); reject(new Error('cancelled')); };
+          wrap.querySelector('#authForm').onsubmit = async function (e) {
+            e.preventDefault();
+            const email = wrap.querySelector('#aEmail').value.trim(), pw = wrap.querySelector('#aPass').value;
+            if (up && pw.length < 8) return paint('الباسورد لازم 8 حروف على الأقل');
+            const b = wrap.querySelector('#aGo'); b.disabled = true; b.textContent = '...';
+            try {
+              if (up) await SB.auth.signUp(email, pw); else await SB.auth.signIn(email, pw);
+              wrap.remove(); resolve(SB.auth.get());
+            } catch (er) {
+              paint(msgs[er.code] || (er.status === 429 ? msgs.over_request_rate_limit : 'حصلت مشكلة، جرب تاني'));
+              const em = wrap.querySelector('#aEmail'); if (em) em.value = email;
+            }
+          };
+        }
+        paint();
+      });
+    }
+  };
+
 
   const px = (id) => 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop';
   window.px = px;
