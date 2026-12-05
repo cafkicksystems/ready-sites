@@ -94,6 +94,12 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  function lum(hex) {
+    const h = String(hex || '#000').replace('#', '');
+    const f = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const r = parseInt(f.substr(0, 2), 16) || 0, g = parseInt(f.substr(2, 2), 16) || 0, b = parseInt(f.substr(4, 2), 16) || 0;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
   window.themeOf = function (t) {
     t = t || {};
     const base = PRESETS[t.preset] || PRESETS.modern;
@@ -103,6 +109,7 @@
     const th = themeOf(t);
     const r = document.documentElement.style;
     r.setProperty('--p', th.primary);
+    r.setProperty('--on-p', lum(th.primary) > 0.62 ? '#111827' : '#ffffff');
     r.setProperty('--bg', th.bg);
     r.setProperty('--surface', th.surface);
     r.setProperty('--text', th.text);
