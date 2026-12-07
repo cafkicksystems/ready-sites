@@ -168,7 +168,7 @@ const isStore = t => t.cta !== 'احجز موعد' && /^اطلب/.test(t.cta || 
 
 function renderStack(){
   const ks = ['clothes','cafe','flowers'];
-  document.getElementById('stack').innerHTML = ks.map((k,i)=>{ const t=TEMPLATES[k]; return `<div class="c c${i+1}"><img src="${small(t.hero).replace('w=260&h=260','w=480&h=640')}" alt=""><span>${viIcon(k)} ${esc(t.label)}</span></div>`; }).join('');
+  document.getElementById('stack').innerHTML = ks.map((k,i)=>{ const t=TEMPLATES[k]; return `<div class="c c${i+1}"><img src="${small(t.hero).replace('w=260&h=260','w=480&h=640')}" alt=""><span>${esc(t.label)}</span></div>`; }).join('');
   document.getElementById('nT').textContent = Object.keys(TEMPLATES).length.toLocaleString('ar-EG');
   document.getElementById('nL').textContent = Object.keys(PRESETS).length.toLocaleString('ar-EG');
 }
@@ -177,7 +177,7 @@ function renderTpls(){
     const t = TEMPLATES[k];
     return `<button class="tpl ${k===chosenTpl?'on':''}" data-k="${k}">
       <div class="im"><img src="${small(t.hero).replace('w=260&h=260','w=420&h=300')}" alt="${esc(t.label)}" onerror="this.remove()"><span class="kind">${t.rental?'إيجار':(isStore(t)?'متجر':'حجز')}</span></div>
-      <div class="tx"><b>${viIcon(k)} ${esc(t.label)}</b><span class="s">${t.products.length} ${t.rental?'وحدة جاهزة':'منتج جاهز'}</span></div>
+      <div class="tx"><b>${esc(t.label)}</b><span class="s"><bdi>${t.products.length.toLocaleString('ar-EG')}</bdi> ${t.rental?'وحدة جاهزة':'منتج جاهز'}</span></div>
     </button>`;
   }).join('');
   tplsEl.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
