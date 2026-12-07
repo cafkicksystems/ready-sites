@@ -52,6 +52,7 @@
     createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }, true); },
     saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
     getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
+    setHandle(slug, handle) { return this.rpc('shop_handle_set', { p_slug: slug, p_handle: handle }, true); },
     admin(slug) { return this.rpc('shop_admin', { p_slug: slug }, true); },
     mine() { return this.rpc('shop_mine', {}, true); },
     claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },

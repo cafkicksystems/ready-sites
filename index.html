@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <style>
 :root{--p:#4f46e5;--p2:#06b6d4;--bg:#fff;--surface:#f6f7fb;--text:#0f172a;--muted:#5b6475;--border:rgba(15,23,42,.09)}
 body{background:#fff}
@@ -227,7 +227,7 @@ document.getElementById('create').onclick = async function(){
     const shop = Object.assign({}, t.defaults, {name:name, theme:theme, hero:t.hero, currency:'ج.م'});
     await SB.saveShop(created.slug, shop, products);
     const base = new URL('.', location.href).href;
-    const siteUrl = base + 'site.html?site=' + encodeURIComponent(created.slug);
+    const siteUrl = base + 's/' + encodeURIComponent(created.handle || created.slug);
     const dashUrl = base + 'dashboard.html?site=' + encodeURIComponent(created.slug);
     const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=' + encodeURIComponent(siteUrl);
     out.innerHTML = `<div class="res">

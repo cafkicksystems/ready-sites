@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -69,6 +69,8 @@ async function boot(){
     let th=shop.theme||{};
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th; }catch(e){} }
     applyTheme(th); document.title=shop.name;
+    if(shop.tagline){ const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', shop.name+' — '+shop.tagline); }
+    if(shop.handle && window.top===window){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
     loadCart(); paint();
   }catch(e){ console.error(e); fail('مشكلة في الاتصال بالسيرفر'); }

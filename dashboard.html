@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -35,7 +35,7 @@ history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='';
 const main=document.getElementById('main');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
-const siteUrl = () => new URL('site.html?site='+encodeURIComponent(SLUG), location.href).href;
+const siteUrl = () => location.origin + '/s/' + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
 const isRental = () => tplOf().rental===true;
 const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
@@ -551,13 +551,29 @@ function paintInfo(){
     <label>العنوان</label><input id="iAddr" aria-label="العنوان" value="${esc(SHOP.address||'')}">
   </div>
   <div class="sect"><h2>لينك الموقع</h2>
-    <div style="display:flex;gap:.5rem;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.5rem">
+    <label style="margin-top:0">اسم المحل في اللينك</label>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <span style="font-size:.8rem;direction:ltr;color:var(--muted)">/s/</span>
+      <input id="iHandle" aria-label="اسم المحل في اللينك" dir="ltr" value="${esc(SHOP.handle||'')}" placeholder="my-shop" style="flex:1">
+      <button class="btn btn-ghost btn-sm" id="saveHandle">حفظ</button>
+    </div>
+    <p class="tiny" id="hErr" style="display:none;color:#c0392b;margin:.35rem 0 0"></p>
+    <div style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.5rem">
       <div style="flex:1;font-size:.78rem;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(siteUrl())}</div>
       <button class="btn btn-ghost btn-sm" id="copySite">نسخ</button>
     </div>
     <div style="margin-top:.8rem"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(siteUrl())}" width="150" height="150" alt="QR" style="border-radius:12px"></div>
   </div>
   <div class="savebar"><button class="btn btn-primary btn-block" id="saveInfo">حفظ البيانات</button></div>`;
+  el.querySelector('#saveHandle').onclick=async()=>{
+    const inp=el.querySelector('#iHandle'), err=el.querySelector('#hErr'), b=el.querySelector('#saveHandle');
+    b.disabled=true; b.textContent='...';
+    try{ const r=await SB.setHandle(SLUG, inp.value.trim());
+      if(r&&r.ok){ SHOP.handle=r.handle; inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
+      else { const m={taken:'اللينك ده محجوز لمحل تاني — جرّب اسم تاني',format:'اللينك قصير أوي: ٣ حروف على الأقل (إنجليزي وأرقام و-)',reserved:'الاسم ده محجوز للنظام — جرّب اسم تاني',auth:'مش مسموح'}; err.textContent=m[(r&&r.error)]||'مش عارفين نحفظ'; err.style.display='block'; }
+    }catch(e){ err.textContent='مش عارفين نحفظ'; err.style.display='block'; }
+    b.disabled=false; b.textContent='حفظ';
+  };
   el.querySelector('#copySite').onclick=async()=>{ try{ await navigator.clipboard.writeText(siteUrl()); toast('اتنسخ'); }catch(e){ toast(siteUrl()); } };
   el.querySelector('#saveInfo').onclick=async()=>{
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),

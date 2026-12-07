@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /site.html
+Sitemap: https://ready-sites.pages.dev/sitemap.xml
