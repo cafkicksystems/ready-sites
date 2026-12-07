@@ -393,3 +393,45 @@ body:not(.has-bar) .wafab{bottom:16px}
 .o-addr{margin-top:.3rem;color:var(--text);font-size:.85rem}
 .o-notes{margin-top:.15rem}
 .map-link{color:var(--p);font-weight:800;white-space:nowrap}
+
+/* ---------- booking: day strip, staff chips, slot grid ---------- */
+.bk-svc { display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; border:1px solid var(--border); border-radius:calc(var(--radius) * .8); background:var(--surface); margin-bottom:.9rem; }
+.bk-svc b { display:block; font-size:.95rem; }
+.bk-svc small { color:var(--muted); font-size:.78rem; }
+.bk-meta { display:flex; gap:.4rem; margin:.15rem 0 .35rem; }
+.bk-dur { font-size:.72rem; color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:99px; padding:.1rem .5rem; }
+.bk-sec { margin-bottom:1rem; }
+.bk-sec > label { display:block; font-size:.78rem; color:var(--muted); margin-bottom:.45rem; }
+.bk-days { display:flex; gap:.4rem; overflow-x:auto; padding-bottom:.35rem; scrollbar-width:thin; }
+.bk-day { flex:0 0 auto; min-width:56px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:calc(var(--radius) * .7); padding:.45rem .3rem; display:flex; flex-direction:column; align-items:center; gap:.15rem; cursor:pointer; font:inherit; transition:border-color .15s, background .15s, transform .12s; }
+.bk-day span { font-size:.68rem; color:var(--muted); }
+.bk-day b { font-size:1rem; }
+.bk-day:hover { border-color:var(--p); }
+.bk-day.on { background:var(--p); border-color:var(--p); color:var(--on-p); }
+.bk-day.on span { color:var(--on-p); opacity:.8; }
+.bk-staff { display:flex; gap:.4rem; flex-wrap:wrap; }
+.bk-chip { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:99px; padding:.4rem .85rem; font:inherit; font-size:.82rem; cursor:pointer; transition:border-color .15s, background .15s; }
+.bk-chip:hover { border-color:var(--p); }
+.bk-chip.on { background:var(--p); border-color:var(--p); color:var(--on-p); }
+.bk-slots { display:grid; grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); gap:.45rem; }
+.bk-slot { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:calc(var(--radius) * .55); padding:.55rem .3rem; font:inherit; font-size:.82rem; cursor:pointer; transition:border-color .15s, background .15s, transform .12s; }
+.bk-slot:hover:not(:disabled) { border-color:var(--p); transform:translateY(-1px); }
+.bk-slot.on { background:var(--p); border-color:var(--p); color:var(--on-p); font-weight:700; }
+.bk-slot.off { opacity:.42; cursor:not-allowed; text-decoration:line-through; }
+.bk-sum { display:grid; gap:.5rem; padding:.8rem .9rem; border:1px solid var(--border); border-radius:calc(var(--radius) * .8); background:var(--surface); }
+.bk-sum > div { display:flex; justify-content:space-between; gap:.6rem; font-size:.85rem; }
+.bk-sum span { color:var(--muted); }
+.bk-foot { display:flex; align-items:center; justify-content:space-between; gap:.8rem; }
+.bk-foot small { display:block; color:var(--muted); font-size:.72rem; }
+.bk-foot b { font-size:1.05rem; }
+
+/* ---------- owner: appointment day view ---------- */
+.bk-daynav { display:flex; align-items:center; gap:.5rem; margin-bottom:.7rem; flex-wrap:wrap; }
+.bk-daylbl { display:flex; flex-direction:column; line-height:1.15; }
+.bk-daylbl small { color:var(--muted); font-size:.72rem; }
+.bk-t { font-weight:800; font-size:.95rem; color:var(--p); min-width:64px; }
+.bk-mini { padding:.55rem .7rem; }
+.bk-move { display:flex; gap:.5rem; align-items:flex-end; flex-wrap:wrap; margin-top:.6rem; padding-top:.6rem; border-top:1px dashed var(--border); }
+.bk-move > div { display:flex; flex-direction:column; gap:.2rem; }
+.bk-move label { font-size:.72rem; color:var(--muted); }
+.bk-move input, .bk-move select { padding:.45rem .5rem; border:1px solid var(--border); border-radius:8px; font:inherit; background:var(--surface); color:var(--text); }

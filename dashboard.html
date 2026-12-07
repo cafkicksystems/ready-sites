@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -32,12 +32,14 @@
 <script>
 const SLUG = qs('site'), KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
-let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], tab='orders';
+let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='';
 const main=document.getElementById('main');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
 const siteUrl = () => new URL('site.html?site='+encodeURIComponent(SLUG), location.href).href;
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
 const isRental = () => tplOf().rental===true;
+const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
+const isSlot = () => isBookTpl() && !isRental();
 const unitWord = () => tplOf().unitWord||'ليلة';
 
 async function boot(){
@@ -49,6 +51,7 @@ async function boot(){
     if(!d || !d.shop){ return errorScreen('المحل ده مش على حسابك'); }
     SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
     if(isRental()){ const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[]; }
+    else if(isSlot()){ const r=await SB.bookingAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[]; BSET=(r&&r.settings)||{}; BSERVICES=(r&&r.services)||PRODUCTS; if(!BDAY) BDAY=todayISO(); }
     applyTheme(SHOP.theme||{});
     document.title = 'داشبورد · ' + SHOP.name;
     document.getElementById('dname').innerHTML = esc(SHOP.name)+'<small>داشبورد المحل</small>';
@@ -86,8 +89,8 @@ function shell(){
   main.innerHTML = `
     <div class="stats" id="stats"></div>
     <div class="tabs">
-      <button class="tab on" data-t="orders">${rt?'الحجوزات':'الطلبات'}</button>
-      <button class="tab" data-t="products">${rt?'الوحدات':'المنتجات'}</button>
+      <button class="tab on" data-t="orders">${isSlot()?'المواعيد':(rt?'الحجوزات':'الطلبات')}</button>
+      <button class="tab" data-t="products">${isSlot()?'الخدمات':(rt?'الوحدات':'المنتجات')}</button>
       <button class="tab" data-t="design">التصميم</button>
       <button class="tab" data-t="info">بيانات المحل</button>
     </div>
@@ -103,6 +106,18 @@ function shell(){
   paintStats(); paintOrders(); paintProducts(); paintDesign(); paintInfo();
 }
 function paintStats(){
+  if(isSlot()){
+    const today=todayISO();
+    const live=BOOKINGS.filter(b=>b.status!=='cancelled');
+    const fresh=BOOKINGS.filter(b=>b.status==='new').length;
+    const todays=live.filter(b=>String(b.b_date)===today).length;
+    const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
+    document.getElementById('stats').innerHTML = `
+      <div class="stat"><b>${fresh}</b><span>مواعيد جديدة</span></div>
+      <div class="stat"><b>${todays}</b><span>مواعيد النهاردة</span></div>
+      <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>إجمالي الخدمات</span></div>`;
+    return;
+  }
   if(isRental()){
     const today=todayISO();
     const live=BOOKINGS.filter(b=>b.status!=='cancelled' && b.status!=='blocked');
@@ -124,6 +139,7 @@ function paintStats(){
 }
 function paintOrders(){
   if(isRental()) return paintBookings();
+  if(isSlot()) return paintSlotBookings();
   const el=document.getElementById('p-orders');
   if(!ORDERS.length){ el.innerHTML=`<div class="sect empty">مفيش طلبات لسه.<br><span class="tiny">جرّب تعمل طلب من الموقع وشوفه هنا.</span></div>`; return; }
   el.innerHTML = ORDERS.map(o=>{
@@ -171,7 +187,7 @@ function paintProducts(){
           <div class="two"><input class="pn" value="${esc(p.name||'')}" placeholder="اسم المنتج">
             <input class="pp" type="number" value="${Number(p.price)||0}" placeholder="السعر"></div>
           <div class="two"><input class="pc" value="${esc(p.category||'')}" placeholder="التصنيف">
-            <input class="ps" type="number" value="${i}" placeholder="ترتيب"></div>
+            ${isSlot()?`<input class="pdur" type="number" min="5" step="5" value="${Number(p.dur_min)||30}" placeholder="المدة بالدقايق">`:`<input class="ps" type="number" value="${i}" placeholder="ترتيب">`}</div>
           <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
           <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...)">
         </div>
@@ -186,6 +202,7 @@ function paintProducts(){
       const i=+r.dataset.i, p=PRODUCTS[i]; if(!p) return;
       p.name=r.querySelector('.pn').value; p.price=Number(r.querySelector('.pp').value)||0;
       p.category=r.querySelector('.pc').value; p.sort=Number(r.querySelector('.ps').value)||i;
+      const du=r.querySelector('.pdur'); if(du) p.dur_min=Math.max(5,Number(du.value)||30);
       p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
     });
   }
@@ -193,13 +210,126 @@ function paintProducts(){
     readProds();
     const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      const payload = PRODUCTS.map((p,i)=>({name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true}));
+      const payload = PRODUCTS.map((p,i)=>({name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30)}));
       await SB.saveShop(SLUG,{},payload);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast('اتحفظت المنتجات');
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
     btn.disabled=false; btn.textContent='حفظ المنتجات';
   };
 }
+
+let RMOVE=null;
+function bkSet(){
+  const d=(window.BOOK_DEFAULTS||{})[SHOP.template]||{};
+  const x=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[]},d,BSET||{});
+  x.staff=Array.isArray(x.staff)?x.staff:[];
+  return x;
+}
+function paintSlotBookings(){
+  const el=document.getElementById('p-orders'); if(!el) return;
+  const s=bkSet();
+  const day=BOOKINGS.filter(b=>String(b.b_date)===BDAY).sort((a,b)=>String(a.b_time).localeCompare(String(b.b_time)));
+  const upcoming=BOOKINGS.filter(b=>b.b_date>=todayISO() && b.status!=='cancelled')
+    .sort((a,b)=>String(a.b_date).localeCompare(String(b.b_date))||String(a.b_time).localeCompare(String(b.b_time))).slice(0,15);
+  const chip=st=>({new:'جديد',confirmed:'مؤكد',done:'تم',cancelled:'ملغي',no_show:'لم يحضر'}[st]||st);
+  const waNum=b=>(b.phone||'').replace(/\D/g,'').replace(/^0/,'20');
+  const row=b=>{
+    const w=waNum(b);
+    const msg='تذكير بموعدك في '+SHOP.name+' · '+(b.service_name||'')+' · '+fmtDay(b.b_date)+' الساعة '+fmtTime(b.b_time);
+    const acts = b.status==='cancelled'
+      ? `<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه</button>`
+      : `${b.status==='new'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
+         ${b.status!=='done'?`<button class="btn btn-ghost btn-sm" data-st="done" data-id="${b.id}">تم</button>`:''}
+         <button class="btn btn-ghost btn-sm" data-move="${b.id}">تغيير</button>
+         <button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>
+         ${w?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}">تذكير</a>`:''}
+         <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
+    return `<div class="ord">
+      <div class="top"><span class="bk-t">${esc(fmtTime(b.b_time))}</span>
+        <span class="who">${esc(b.customer||'عميل')}</span>
+        <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
+        <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
+      <div class="items">${esc(b.service_name||'')}${b.staff_name?' · '+esc(b.staff_name):''} · ${Number(b.dur_min||30).toLocaleString('ar-EG')} دقيقة${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>`:''}${acts}
+        <div class="spacer"></div><b>${money(b.total,SHOP.currency)}</b></div>
+      ${RMOVE===b.id?`<div class="bk-move">
+        <div><label>اليوم</label><input type="date" id="mvD" value="${esc(b.b_date)}" min="${todayISO()}"></div>
+        <div><label>الساعة</label><input type="time" id="mvT" value="${esc(b.b_time)}" step="${Number(s.step)||30}"></div>
+        ${s.staff.length?`<div><label>الموظف</label><select id="mvS"><option value="">أي حد</option>${s.staff.map(x=>`<option value="${esc(x.id)}" ${String(b.staff_id)===String(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
+        <button class="btn btn-primary btn-sm" id="mvGo" data-id="${b.id}">حفظ</button>
+        <button class="btn btn-ghost btn-sm" id="mvX">إلغاء</button></div>`:''}
+    </div>`;
+  };
+  const staffText = s.staff.map(x=>x.name).join('\n');
+  el.innerHTML = `<div class="sect">
+      <div class="bk-daynav">
+        <button class="btn btn-ghost btn-sm" id="dPrev">‹</button>
+        <div class="bk-daylbl"><b>${esc(fmtDay(BDAY))}</b><small>${esc(new Date(BDAY+'T00:00:00').toLocaleDateString('ar-EG',{weekday:'long'}))}</small></div>
+        <button class="btn btn-ghost btn-sm" id="dNext">›</button>
+        <button class="btn btn-ghost btn-sm" id="dToday">النهاردة</button>
+        <div class="spacer"></div><span class="tiny muted">${day.length.toLocaleString('ar-EG')} موعد</span>
+      </div>
+      <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
+    </div>
+    <div class="sect"><h2>المواعيد الجاية</h2>
+      ${upcoming.length?upcoming.map(b=>`<div class="ord bk-mini"><div class="top"><span class="bk-t">${esc(fmtDay(b.b_date))} · ${esc(fmtTime(b.b_time))}</span><span class="who">${esc(b.customer||'')}</span><div class="spacer"></div><span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span></div>
+        <div class="items">${esc(b.service_name||'')}${b.staff_name?' · '+esc(b.staff_name):''}</div></div>`).join(''):`<div class="empty tiny">مفيش مواعيد جاية.</div>`}
+    </div>
+    <div class="sect"><h2>إعدادات المواعيد</h2>
+      <p class="tiny muted">دي المواعيد اللي بتظهر للعميل على الموقع: من كام لكام، كل قد إيه، وكام حد في نفس الوقت.</p>
+      <div class="opt-row">
+        <div><label>يفتح</label><input type="time" id="sOpen" value="${esc(s.open)}"></div>
+        <div><label>يقفل</label><input type="time" id="sClose" value="${esc(s.close)}"></div>
+        <div><label>كل (دقايق)</label><input type="number" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
+        <div><label>عدد في نفس الوقت</label><input type="number" id="sCap" min="1" value="${Number(s.capacity)||1}"></div>
+      </div>
+      <label>الموظفين (اسم في كل سطر)</label>
+      <textarea id="sStaff" rows="3" placeholder="أحمد&#10;محمود">${esc(staffText)}</textarea>
+      <div style="margin-top:.6rem"><button class="btn btn-primary btn-block" id="sSave">حفظ الإعدادات</button></div>
+    </div>`;
+  const setDay=d=>{ BDAY=d; RMOVE=null; paintSlotBookings(); };
+  el.querySelector('#dPrev').onclick=()=>setDay(addDays(BDAY,-1));
+  el.querySelector('#dNext').onclick=()=>setDay(addDays(BDAY,1));
+  el.querySelector('#dToday').onclick=()=>setDay(todayISO());
+  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
+    const id=+b.dataset.id, st=b.dataset.st;
+    try{ await SB.bookingStatus(SLUG,id,st); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=st; paintSlotBookings(); paintStats(); toast('اتحدث'); }
+    catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('تحذف الموعد؟')) return;
+    try{ await SB.bookingDelete(SLUG,+b.dataset.del); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintSlotBookings(); paintStats(); toast('اتحذف'); }
+    catch(e){ toast('مش عارفين نحذف'); }
+  });
+  el.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{ RMOVE=+b.dataset.move; paintSlotBookings(); });
+  const mvx=el.querySelector('#mvX'); if(mvx) mvx.onclick=()=>{ RMOVE=null; paintSlotBookings(); };
+  const mvg=el.querySelector('#mvGo');
+  if(mvg) mvg.onclick=async()=>{
+    const id=+mvg.dataset.id;
+    const d=el.querySelector('#mvD').value, t=el.querySelector('#mvT').value, stf=(el.querySelector('#mvS')||{}).value||'';
+    mvg.disabled=true; mvg.innerHTML='<span class="spin"></span>';
+    try{
+      const r=await SB.bookingMove(SLUG,id,d,t,stf);
+      if(!r||r.ok!==true){ toast(r&&r.error==='full'?'الميعاد ده مشغول':'مش عارفين نغير'); }
+      else { const a=await SB.bookingAdmin(SLUG); BOOKINGS=(a&&a.bookings)||BOOKINGS; RMOVE=null; paintSlotBookings(); toast('اتغير الميعاد'); return; }
+    }catch(e){ console.error(e); toast('مش عارفين نغير'); }
+    mvg.disabled=false; mvg.textContent='حفظ';
+  };
+  el.querySelector('#sSave').onclick=async()=>{
+    const btn=el.querySelector('#sSave'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
+    const names=(el.querySelector('#sStaff').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    const cur=bkSet().staff;
+    const staff=names.map(n=>{ const ex=cur.find(x=>x.name===n); return ex?ex:{id:'s'+Math.random().toString(36).slice(2,7),name:n}; });
+    const patch={open:el.querySelector('#sOpen').value||'10:00',close:el.querySelector('#sClose').value||'23:00',step:Math.max(5,Number(el.querySelector('#sStep').value)||30),capacity:Math.max(1,Number(el.querySelector('#sCap').value)||1),staff:staff};
+    try{
+      const r=await SB.bookingSettings(SLUG,patch);
+      if(r&&r.ok){ BSET=r.settings||patch; toast('اتحفظت الإعدادات'); paintSlotBookings(); }
+      else toast('مش عارفين نحفظ');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    btn.disabled=false; btn.textContent='حفظ الإعدادات';
+  };
+}
+
 function paintBookings(){
   const el=document.getElementById('p-orders');
   const unitName=id=>{ const u=PRODUCTS.find(p=>String(p.id)===String(id)); return u?u.name:'وحدة مش موجودة'; };
