@@ -155,7 +155,7 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
       const t=TPL[k];
       return `<button class="s-tpl ${k===tpl?'s-on':''}" data-k="${esc(k)}">
         <div class="s-im">${viIcon(k)}</div>
-        <div class="s-tx"><b>${esc(t.label||k)}</b><small><bdi>${(t.products||[]).length.toLocaleString('ar-EG')}</bdi> ${t.rental?'وحدة':'عنصر'} جاهز</small></div></button>`;
+        <div class="s-tx"><b>${esc(t.label||k)}</b><small><bdi>${(t.products||[]).length.toLocaleString('ar-EG')}</bdi> ${t.rental?'وحدات':'عناصر'} جاهزة</small></div></button>`;
     }).join('');
     $('tpls').querySelectorAll('.s-tpl').forEach(b=>b.onclick=()=>{
       tpl=b.dataset.k; look=(TPL[tpl]||{}).preset||look;
