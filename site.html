@@ -244,6 +244,7 @@ function paintChips(){
   if(cats.length<=2){ el.parentNode.style.display='none'; return; }
   el.innerHTML = cats.map(c=>`<button class="chip ${c===curCat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{curCat=b.dataset.c;paintChips();paintList();});
+  el.onscroll=markChips;
   markChips();
 }
 /* تدرّج على الحافة اللي فيها أقسام مخفية، وبس على الحافة دي */
