@@ -403,6 +403,20 @@
       .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
       .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
   };
+  /* Arabic search tolerance: alef forms, ta marbuta, alef maqsura, tashkeel and tatweel */
+  window.arNorm = function (v) {
+    return window.arDigits(v)
+      .replace(/[\u064B-\u0652\u0670]/g, '')
+      .replace(/\u0640/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/[\u0624]/g, '\u0648')
+      .replace(/[\u0626]/g, '\u064A')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  };
   window.numOf = function (v) {
     const n = Number(window.arDigits(v).replace(/[^\d.\-]/g, ''));
     return isFinite(n) ? n : 0;
