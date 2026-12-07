@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Static checks (scripts parse, asset versions, links, JSON, secrets)
+        run: node scripts/ci.mjs
+
+  live:
+    name: live
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - name: The shop front page answers
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://ready-sites.pages.dev/)
+          echo "home page: $code"
+          test "$code" = "200"
+      - name: The shop data function answers with JSON
+        run: |
+          body=$(curl -s --max-time 20 -X POST \
+            'https://qsowtwpnpgbvfhdpeeox.supabase.co/rest/v1/rpc/shop_public' \
+            -H 'apikey: sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P' \
+            -H 'Content-Type: application/json' \
+            -d '{"p_slug":"__ci_probe__"}')
+          echo "$body"
+          echo "$body" | grep -q '"shop"'
