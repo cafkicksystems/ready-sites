@@ -29,6 +29,21 @@
 .setup.done{background:linear-gradient(150deg,#f2fbf7,#eaf7f1);border-color:rgba(34,176,125,.35)}
 .looks{grid-template-columns:repeat(2,1fr)}
 @media(min-width:640px){.looks{grid-template-columns:repeat(4,1fr)}}
+  /* order ticket: 80mm receipt, hidden until the owner taps اطبع */
+  #ticket{display:none}
+  body.tk::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:98}
+  body.tk #ticket{display:block;position:fixed;top:0;left:0;right:0;max-height:100vh;z-index:99;background:#fff;color:#000;overflow:auto;padding:14px 12px;max-width:320px;margin:0 auto;font-family:ui-sans-serif,system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .tk-bar{display:flex;gap:.5rem;justify-content:center;margin:0 0 10px}
+  .tk-bar button{flex:1;padding:.55rem .7rem;border-radius:10px;border:1px solid #000;background:#000;color:#fff;font:inherit;font-weight:700}
+  .tk-bar button+button{background:#fff;color:#000}
+  @media print{
+    body.tk{background:#fff}
+    body.tk > *:not(#ticket){display:none !important}
+    body.tk::before{display:none !important}
+    body.tk #ticket{position:static;max-width:none;padding:0;box-shadow:none;overflow:visible}
+    body.tk .tk-bar{display:none !important}
+    @page{margin:6mm}
+  }
 </style></head>
 <body data-layout="grid" data-hero="image">
 <div class="dash-head"><div class="wrap"><div class="in">
@@ -293,6 +308,7 @@ function paintOrders(){
           ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
           ${nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:''}
           ${stt(o)==='cancelled'?`<button class="btn btn-ghost btn-sm" data-nx="${o.id}" data-to="new">رجّعه جديد</button>`:`<button class="btn btn-ghost btn-sm" data-cx="${o.id}">إلغاء</button>`}
+          <button class="btn btn-ghost btn-sm" data-print="${o.id}">🖨 اطبع</button>
           <button class="btn btn-ghost btn-sm" data-del="${o.id}">حذف</button>
           <div class="spacer"></div><b>${money(o.total,SHOP.currency)}</b>
         </div></div>`;
@@ -312,6 +328,9 @@ function paintOrders(){
     if(!confirm('تلغي الطلب؟ العميل هيلاقيه ملغي في صفحة المتابعة.')) return;
     try{ await SB.setStatus(SLUG,o.id,'cancelled'); o.status='cancelled'; paintOrders(); paintStats(); toast('اتلغى'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+  });
+  el.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{
+    const o=ORDERS.find(x=>String(x.id)===b.dataset.print); if(o) printTicket(o);
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm('تحذف الطلب؟')) return;
@@ -900,6 +919,43 @@ function paintInfo(){
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
 }
+function ticketHtml(o){
+  const cur=SHOP.currency||'ج.م';
+  const m=v=>(Number(v)||0).toLocaleString('ar-EG');
+  const its=(o.items||[]);
+  const sub=its.reduce((s,i)=>s+Number(i.price||0)*Number(i.qty||0),0);
+  const rows=its.map(i=>`<tr><td style="text-align:right">${esc(i.name)}</td><td style="text-align:center">${(Number(i.qty)||0).toLocaleString('ar-EG')}</td><td style="text-align:left">${m(Number(i.price||0)*Number(i.qty||0))}</td></tr>`).join('');
+  const when=new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+  return `<div class="tk-bar"><button onclick="window.print()">اطبع</button><button onclick="document.body.classList.remove('tk')">إغلاق</button></div>
+    <div style="text-align:center;font-weight:800;font-size:1.05rem">${esc(SHOP.name||'')}</div>
+    <div style="text-align:center;font-size:.78rem">${esc(SHOP.phone||'')}${SHOP.address?' · '+esc(SHOP.address):''}</div>
+    <div style="border-top:1px dashed #000;margin:8px 0"></div>
+    <div style="display:flex;justify-content:space-between;font-size:.82rem"><span>طلب #${esc(o.code)}</span><span>${esc(when)}</span></div>
+    <div style="font-size:.82rem;margin-top:4px">${esc(o.customer||'عميل')} · <span dir="ltr">${esc(o.phone||'')}</span></div>
+    ${o.address?`<div style="font-size:.78rem;margin-top:2px">${esc(o.address)}</div>`:''}
+    ${o.when_text?`<div style="font-size:.85rem;font-weight:700;margin-top:4px">⏰ ${esc(o.when_text)}</div>`:''}
+    <div style="border-top:1px dashed #000;margin:8px 0"></div>
+    <table style="width:100%;font-size:.82rem;border-collapse:collapse"><thead><tr><th style="text-align:right">الصنف</th><th>عدد</th><th style="text-align:left">السعر</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="border-top:1px dashed #000;margin:8px 0"></div>
+    <div style="font-size:.82rem">
+      <div style="display:flex;justify-content:space-between"><span>المجموع</span><span>${m(sub)} ${esc(cur)}</span></div>
+      ${Number(o.fee)>0?`<div style="display:flex;justify-content:space-between"><span>توصيل${o.area?' · '+esc(o.area):''}</span><span>${m(o.fee)} ${esc(cur)}</span></div>`:''}
+      ${Number(o.discount)>0?`<div style="display:flex;justify-content:space-between"><span>خصم${o.coupon?' '+esc(o.coupon):''}</span><span>− ${m(o.discount)} ${esc(cur)}</span></div>`:''}
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1rem;margin-top:4px"><span>الإجمالي</span><span>${m(o.total)} ${esc(cur)}</span></div>
+    </div>
+    ${o.notes?`<div style="border-top:1px dashed #000;margin:8px 0"></div><div style="font-size:.78rem">ملاحظات: ${esc(o.notes)}</div>`:''}
+    <div style="border-top:1px dashed #000;margin:8px 0"></div>
+    <div style="text-align:center;font-size:.7rem">اتعمل بـ ready-sites</div>`;
+}
+function printTicket(o){
+  let box=document.getElementById('ticket');
+  if(!box){ box=document.createElement('div'); box.id='ticket'; document.body.appendChild(box); }
+  box.innerHTML=ticketHtml(o);
+  document.body.classList.add('tk');
+  window.scrollTo(0,0);
+  setTimeout(()=>{ try{ window.print(); }catch(e){} }, 200);
+}
+
 async function paintCoupons(){
   const box=document.getElementById('cpList'); if(!box) return;
   const cur=SHOP.currency||'ج.م';
