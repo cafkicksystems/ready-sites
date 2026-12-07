@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=27">
+<link rel="stylesheet" href="/app.css?v=28">
 <script src="/app.js?v=37"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -149,6 +149,7 @@ function paint(){
     shop.address?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>العنوان</small><span class="v">${esc(shop.address)}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
+  ${shop.demo?`<div class="demo-bar"><b>نموذج تجريبي</b> · ده محل للعرض، الطلبات هنا للتجربة ومش بتوصل لحد</div>`:''}
   ${shop.closed?`<div class="closed-bar"><b>المحل مقفول مؤقتًا</b> — مش بناخد طلبات دلوقتي${shop.hours?' · بنفتح '+esc(shop.hours):''}</div>`:''}
   <header class="topbar"><div class="wrap"><div class="in">
     <div class="logo">${esc(initial)}</div>
