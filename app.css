@@ -118,7 +118,7 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
  .sheet.on{transform:translateX(0)}}
 .sheet header{display:flex;align-items:center;gap:.5rem;padding:1rem;border-bottom:1px solid var(--border)}
 .sheet .body{padding:1rem;overflow:auto;flex:1}
-.sheet .foot2{padding:1rem;border-top:1px solid var(--border);background:var(--surface)}
+.sheet .foot2{padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}
 .ci{display:flex;gap:.6rem;align-items:center;padding:.55rem 0;border-bottom:1px dashed var(--border)}
 .ci img{width:54px;height:54px;border-radius:12px;object-fit:cover;background:var(--surface)}
 .ci .nm{font-weight:700;font-size:.88rem}

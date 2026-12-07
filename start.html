@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1f6f5c">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="app.css?v=30">
+<link rel="stylesheet" href="app.css?v=31">
 <script src="app.js?v=37"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09);--ok:#0f7a5a}
@@ -143,7 +143,7 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const TPL=window.TEMPLATES||{}, PR=window.PRESETS||{};
-  let tpl=Object.keys(TPL)[0]||'barber', look=((TPL[tpl]||{}).preset)||'modern', pay='instapay', cfg=null;
+  let tpl=Object.keys(TPL)[0]||'barber', look=((TPL[tpl]||{}).preset)||'modern', pay='', cfg=null;
   function toast(m){const t=$('toast');t.textContent=m;t.classList.add('s-on');setTimeout(()=>t.classList.remove('s-on'),2600);}
   function step(n){
     document.querySelectorAll('#steps span').forEach(s=>{
@@ -172,31 +172,43 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
     $('looks').querySelectorAll('.s-look').forEach(b=>b.onclick=()=>{ look=b.dataset.k; renderLooks(); step(3); });
   }
   function money(v){ return v==null?'—':Number(v).toLocaleString('en-US')+' '+(cfg&&cfg.plan&&cfg.plan.currency||'ج.م'); }
+  function payLabel(k){
+    const P=(cfg&&cfg.payments)||{};
+    const m=(Array.isArray(P.methods)?P.methods:[]).find(x=>x&&x.k===k);
+    return m?(m.t||m.k):'';
+  }
   function renderPay(){
-    const on=!!(cfg&&cfg.payments&&cfg.payments.enabled);
-    const methods=[
-      ['card','كارت','فيزا / ماستركارد', on?'':'قريب'],
-      ['instapay','إنستاباي','تحويل فوري على المحفظة',''],
-      ['bank','تحويل بنكي','تحويل على الحساب','']
-    ];
-    $('pay').innerHTML=methods.map(([k,t,s,tag])=>{
-      const dis=(k==='card'&&!on);
-      return `<button class="s-pm ${k===pay?'s-on':''}" data-k="${k}" ${dis?'data-off="1"':''}>
-        <span class="s-ic">${k==='card'?'💳':(k==='instapay'?'⚡':'🏦')}</span>
-        <span><b>${esc(t)}</b><small>${esc(s)}</small></span>
-        ${tag?`<span class="s-tag">${esc(tag)}</span>`:''}</button>`;
+    const P=(cfg&&cfg.payments)||{};
+    const all=(Array.isArray(P.methods)?P.methods:[]).filter(m=>m&&m.k);
+    const list=all.filter(m=>m.on!==false);
+    if(!list.length){
+      pay='';
+      $('pay').innerHTML='<div class="s-note" style="text-align:right">طرق الدفع لسه متحددتش على المنصة — أول ما تتحدد في الإعدادات هتظهر هنا.</div>';
+      $('payHint').textContent='مفيش طريقة دفع متاحة دلوقتي — بنسجل طلبك ونتواصل معاك لتأكيد التفاصيل.';
+      $('goNote').textContent='مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.';
+      return;
+    }
+    const def=(P.default_method&&list.some(m=>m.k===P.default_method))?P.default_method:'';
+    if(!list.some(m=>m.k===pay)) pay=def;
+    const ico={card:'💳',instapay:'⚡',bank:'🏦'};
+    $('pay').innerHTML=list.map(m=>{
+      const off=!!m.soon;
+      return `<button class="s-pm ${m.k===pay?'s-on':''}" data-k="${esc(m.k)}" ${off?'data-off="1"':''}>
+        <span class="s-ic">${ico[m.k]||'💳'}</span>
+        <span><b>${esc(m.t||m.k)}</b><small>${esc(m.s||'')}</small></span>
+        ${off?'<span class="s-tag">قريب</span>':''}</button>`;
     }).join('');
     $('pay').querySelectorAll('.s-pm').forEach(b=>b.onclick=()=>{
-      if(b.dataset.off){ toast('الدفع بالكارت لسه مش مفعّل — اختار إنستاباي أو تحويل'); return; }
-      pay=b.dataset.k; renderPay();
+      if(b.dataset.off){ toast('الطريقة دي لسه مش مفعّلة'); return; }
+      pay=b.dataset.k; renderPay(); renderSum();
     });
-    $('payHint').textContent = on ? 'اختار طريقة الدفع، وهنأكد الطلب قبل أي خصم.' : 'الدفع الإلكتروني مش مفعّل دلوقتي — بنسجل طلبك ونتواصل معاك لتأكيد الدفع.';
-    $('goNote').textContent = on ? 'مش هيتخصم أي مبلغ غير بعد تأكيدك.' : 'مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.';
+    $('payHint').textContent=pay?'اختار طريقة الدفع، وهنأكد الطلب قبل أي خصم.':'اختار طريقة الدفع المناسبة، وهنأكد معاك قبل أي خصم.';
+    $('goNote').textContent='مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.';
   }
   function renderSum(){
     const t=TPL[tpl]||{}, p=PR[look]||{};
     const price=cfg&&cfg.plan?cfg.plan.price:null;
-    const method={card:'كارت',instapay:'إنستاباي',bank:'تحويل بنكي'}[pay]||pay;
+    const method=pay?(payLabel(pay)||pay):'لسه مختارة';
     $('sum').innerHTML=`
       <div class="s-row"><span>النشاط</span><b>${esc(t.label||tpl)}</b></div>
       <div class="s-row"><span>الشكل</span><b>${esc(p.name||look)}</b></div>
@@ -234,7 +246,7 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
       await SB.saveShop(created.slug,shop,products);
       let lead=null;
       try{ lead=await SB.leadCreate({shop_slug:created.slug,template:tpl,preset:look,shop_name:v.name,owner_name:v.owner,
-        phone:v.phone,email:v.email,payment_method:pay,plan_price:(cfg&&cfg.plan&&cfg.plan.price)||'',note:$('note').value.trim()}); }catch(e){ console.warn(e); }
+        phone:v.phone,email:v.email,payment_method:pay||null,plan_price:(cfg&&cfg.plan&&cfg.plan.price)||'',note:$('note').value.trim()}); }catch(e){ console.warn(e); }
       const base=new URL('.',location.href).href;
       const site=base+'s/'+encodeURIComponent(created.handle||created.slug);
       const dash=base+'dashboard.html?site='+encodeURIComponent(created.slug);
