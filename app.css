@@ -328,6 +328,8 @@ body.has-bar .foot{padding-bottom:5.5rem}
   box-shadow:0 8px 22px rgba(0,0,0,.28);transition:.2s}
 .wafab svg{width:26px;height:26px}
 .wafab:hover{transform:scale(1.07)}
+/* لو الزرار العايم فوق زرار أو لينك تاني: بيخف ومبياخدش الضغط، عشان مايسرقش ضغطة على «أضف للسلة» */
+.wafab.fab-guard{opacity:.32;pointer-events:none}
 /* product modal */
 .pm-bg{position:fixed;inset:0;background:rgba(6,10,15,.55);opacity:0;pointer-events:none;transition:.25s;z-index:70;backdrop-filter:blur(3px)}
 .pm-bg.on{opacity:1;pointer-events:auto}

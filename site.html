@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=32">
+<link rel="stylesheet" href="/app.css?v=33">
 <script src="/app.js?v=37"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -40,8 +40,16 @@ let busy=[], rFrom='', rTo='';
 let mode='delivery', cust={name:'',phone:'',addr:'',notes:'',coupon:''};
 let cp=null; /* the coupon the customer applied */
 const app=document.getElementById('app'), sheet=document.getElementById('sheet'), bg=document.getElementById('bg');
-window.addEventListener('resize',()=>{ if(typeof markChips==='function') markChips(); });
-window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips(); });
+function guardFab(){
+  const f=document.querySelector('.wafab'); if(!f) return;
+  const r=f.getBoundingClientRect(); if(!r.width) return;
+  const under=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
+  const hit=under && under!==f && !f.contains(under) && under.closest('button,a,[data-add],[data-inc],[data-dec],[data-open],input,select,textarea');
+  f.classList.toggle('fab-guard', !!hit);
+}
+window.addEventListener('scroll',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); },{passive:true});
+window.addEventListener('resize',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); });
+window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); });
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
 
