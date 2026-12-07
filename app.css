@@ -341,3 +341,16 @@ body.has-bar .foot{padding-bottom:5.5rem}
 @media(max-width:639px){.info{display:flex;overflow-x:auto;scrollbar-width:none;gap:.5rem;margin-inline:-1rem;padding:0 1rem}
  .info::-webkit-scrollbar{display:none}.info a,.info div.i{flex:0 0 auto;min-width:170px;max-width:240px;padding:.55rem .7rem}}
 body:not(.has-bar) .wafab{bottom:16px}
+
+/* ---------- order form: delivery / pickup + location ---------- */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;background:var(--bg);border:1px solid var(--border);
+  border-radius:999px;padding:.25rem;margin:.15rem 0 .1rem}
+.seg-b{padding:.5rem .5rem;border-radius:999px;font-size:.84rem;font-weight:700;color:var(--muted);transition:.15s}
+.seg-b.on{background:var(--p);color:var(--on-p,#fff);box-shadow:0 4px 12px color-mix(in srgb,var(--p) 28%,transparent)}
+.req{font-size:.66rem;font-weight:800;color:var(--p);background:color-mix(in srgb,var(--p) 12%,transparent);
+  padding:.08rem .45rem;border-radius:999px;margin-inline-start:.3rem;vertical-align:middle}
+.addr-tools{display:flex;gap:.4rem;margin-top:.4rem}
+.addr-tools .btn{font-size:.8rem}
+.o-addr{margin-top:.3rem;color:var(--text);font-size:.85rem}
+.o-notes{margin-top:.15rem}
+.map-link{color:var(--p);font-weight:800;white-space:nowrap}
