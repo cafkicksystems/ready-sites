@@ -35,6 +35,20 @@
       if (s) { try { await fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: KEY_, Authorization: 'Bearer ' + s.access_token } }); } catch (e) {} }
     }
   };
+  /* phone photo -> resized jpeg -> storage; returns a public url */
+  async function shrinkImage(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const max = 1400;
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+      if (blob) return blob;
+    } catch (e) {}
+    return file;
+  }
   const SB = {
     url: URL_, key: KEY_, auth: AUTH,
     async rpc(fn, body, authed) {
@@ -55,6 +69,22 @@
     setHandle(slug, handle) { return this.rpc('shop_handle_set', { p_slug: slug, p_handle: handle }, true); },
     settings() { return this.rpc('settings_public', {}); },
     leadCreate(p) { return this.rpc('lead_create', { p: p }); },
+    async uploadImage(file, slug) {
+      if (!file || !/^image\//.test(file.type || '')) { const e = new Error('type'); e.code = 'type'; throw e; }
+      if (file.size > 6 * 1024 * 1024) { const e = new Error('size'); e.code = 'size'; throw e; }
+      const blob = await shrinkImage(file);
+      const tok = await AUTH.token();
+      if (!tok) { const e = new Error('login'); e.status = 401; throw e; }
+      const ext = blob.type === 'image/png' ? 'png' : 'jpg';
+      const path = String(slug).replace(/[^a-z0-9-]/gi, '') + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + '.' + ext;
+      const res = await fetch(URL_ + '/storage/v1/object/shop-images/' + path, {
+        method: 'POST',
+        headers: { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': blob.type, 'cache-control': 'public, max-age=31536000' },
+        body: blob
+      });
+      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} const e = new Error('upload ' + res.status + ' ' + t); e.status = res.status; throw e; }
+      return URL_ + '/storage/v1/object/public/shop-images/' + path;
+    },
     admin(slug) { return this.rpc('shop_admin', { p_slug: slug }, true); },
     mine() { return this.rpc('shop_mine', {}, true); },
     claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },

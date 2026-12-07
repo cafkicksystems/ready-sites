@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -35,6 +35,27 @@ history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='';
 const main=document.getElementById('main');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+let _imgPick=null;
+function pickImageFor(btn){
+  const row=btn.closest('.prod-row'); if(!row) return;
+  if(!_imgPick){
+    _imgPick=document.createElement('input'); _imgPick.type='file'; _imgPick.accept='image/*'; _imgPick.style.display='none';
+    document.body.appendChild(_imgPick);
+    _imgPick.onchange=async()=>{
+      const f=_imgPick.files&&_imgPick.files[0], r=_imgPick._row; if(!f||!r) return;
+      const msg=r.querySelector('[data-upmsg]'), b=r.querySelector('[data-up]');
+      if(b) b.disabled=true; if(msg) msg.textContent='بنرفع...';
+      try{ const url=await SB.uploadImage(f,SLUG);
+        const pi=r.querySelector('.pi'); if(pi) pi.value=url;
+        const im=r.querySelector('img'); if(im){ im.src=url; im.style.opacity=1; }
+        if(msg) msg.textContent='اترفعت ✓'; toast('اترفعت الصورة — احفظ التعديلات');
+      }catch(e){ console.error(e); if(msg) msg.textContent='';
+        toast(e&&e.code==='size'?'الصورة كبيرة — أقصى ٦ ميجا':((e&&e.status===400)?'الصورة مش مدعومة — جرّب JPG':'مش عارفين نرفع الصورة')); }
+      if(b) b.disabled=false;
+    };
+  }
+  _imgPick._row=row; _imgPick.value=''; _imgPick.click();
+}
 const siteUrl = () => location.origin + '/s/' + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
 const isRental = () => tplOf().rental===true;
@@ -189,11 +210,16 @@ function paintProducts(){
           <div class="two"><input class="pc" value="${esc(p.category||'')}" placeholder="التصنيف">
             ${isSlot()?`<input class="pdur" type="number" min="5" step="5" value="${Number(p.dur_min)||30}" placeholder="المدة بالدقايق">`:`<input class="ps" type="number" value="${i}" placeholder="ترتيب">`}</div>
           <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
-          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...)">
+          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...) أو ارفع من الموبايل">
+          <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem">
+            <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">📷 صورة من الموبايل</button>
+            <span class="tiny muted" data-upmsg="${i}"></span>
+          </div>
         </div>
         <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
       </div>`).join('') || `<div class="empty tiny">مفيش منتجات — اضغط "أضف منتج"</div>`;
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ readProds(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
+    list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>pickImageFor(b));
   };
   rows();
   el.querySelector('#addProd').onclick=()=>{ readProds(); PRODUCTS.push({name:'منتج جديد',price:0,category:'',image:'',descr:'',active:true}); rows(); };
@@ -421,11 +447,16 @@ function paintUnits(){
           <div class="two"><input class="pc" value="${esc(p.category||'')}" placeholder="التصنيف">
             <input class="pm" type="number" min="1" value="${Math.max(1,Number(p.min_days)||1)}" placeholder="أقل مدة"></div>
           <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
-          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...)">
+          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...) أو ارفع من الموبايل">
+          <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem">
+            <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">📷 صورة من الموبايل</button>
+            <span class="tiny muted" data-upmsg="${i}"></span>
+          </div>
         </div>
         <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
       </div>`).join('') || `<div class="empty tiny">مفيش وحدات — اضغط "أضف وحدة"</div>`;
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ readUnits(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
+    list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>pickImageFor(b));
   };
   rows();
   el.querySelector('#addProd').onclick=()=>{ readUnits(); PRODUCTS.push({name:'وحدة جديدة',price:0,category:'',image:'',descr:'',min_days:1,active:true}); rows(); };
@@ -481,7 +512,11 @@ function paintDesign(){
       <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="kTag" style="width:auto" ${th.showTag===false?'':'checked'}> إظهار التصنيف على الصورة</label>
       <label>استدارة الحواف: <span id="rVal">${th.radius}</span></label>
       <input type="range" id="rRadius" aria-label="استدارة الحواف" min="0" max="28" value="${th.radius}">
-      <label>لينك صورة الغلاف</label><input id="heroUrl" aria-label="لينك صورة الغلاف" value="${esc(SHOP.hero||'')}" placeholder="https://...">
+      <label>لينك صورة الغلاف</label>
+      <div style="display:flex;gap:.4rem;align-items:center">
+        <input id="heroUrl" aria-label="لينك صورة الغلاف" value="${esc(SHOP.hero||'')}" placeholder="https://..." style="flex:1">
+        <button class="btn btn-ghost btn-sm" type="button" id="heroUp">📷 ارفع</button>
+      </div>
     </div>
     <div class="sect"><h2>معاينة حية</h2><p class="tiny muted">دي صفحة موقعك الحقيقية بالتصميم اللي اخترته (لسه ما اتحفظش).</p>
       <div class="phone"><iframe id="prev" title="معاينة" loading="lazy"></iframe></div></div>
@@ -522,6 +557,18 @@ function paintDesign(){
     tmr=setTimeout(()=>{ const u=new URL('site.html',location.href); u.searchParams.set('site',SLUG); u.searchParams.set('pv',JSON.stringify(themeObj())); $('prev').src=u.href; }, now?0:350);
   }
   preview(true);
+  (function(){
+    const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.style.display='none'; el.appendChild(f);
+    const b=el.querySelector('#heroUp'); if(!b) return;
+    b.onclick=()=>{ f.value=''; f.click(); };
+    f.onchange=async()=>{
+      const file=f.files&&f.files[0]; if(!file) return;
+      b.disabled=true; const old=b.textContent; b.textContent='...';
+      try{ const url=await SB.uploadImage(file,SLUG); el.querySelector('#heroUrl').value=url; toast('اترفعت صورة الغلاف'); }
+      catch(e){ console.error(e); toast(e&&e.code==='size'?'الصورة كبيرة — أقصى ٦ ميجا':'مش عارفين نرفع الصورة'); }
+      b.disabled=false; b.textContent=old;
+    };
+  })();
   $('saveDesign').onclick=async()=>{
     const theme=themeObj();
     const hero=$('heroUrl').value.trim();
