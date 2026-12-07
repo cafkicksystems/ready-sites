@@ -35,6 +35,7 @@
   <div class="logo" id="dlogo">م</div>
   <div class="brand" id="dname">داشبورد</div>
   <div class="spacer"></div>
+  <button class="btn btn-ghost btn-sm" id="bellBtn" aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات">🔔</button>
   <a class="btn btn-ghost btn-sm" id="openSite" target="_blank" rel="noopener">افتح الموقع ↗</a>
 </div></div></div>
 
@@ -93,6 +94,7 @@ async function boot(){
     document.getElementById('openSite').href = siteUrl();
     addLogout();
     shell();
+    startPolling();
   }catch(e){
     console.error(e);
     if(e&&e.status===401){ SB.auth.clear(); return boot(); }
@@ -140,6 +142,50 @@ function shell(){
     paintChecklist();
   });
   paintStats(); paintOrders(); paintProducts(); paintDesign(); paintInfo(); paintChecklist();
+}
+let _seenNew=null, _pollTimer=null, _titleTimer=null;
+function startPolling(){
+  if(_pollTimer) return;
+  _pollTimer=setInterval(pollNew, 30000);
+  pollNew();
+  const bell=document.getElementById('bellBtn');
+  if(bell) bell.onclick=async()=>{
+    if(!('Notification' in window)) return toast('المتصفح ده مش بيدعم تنبيهات');
+    const p=await Notification.requestPermission();
+    toast(p==='granted'?'التنبيهات شغالة — هتوصلك حتى لو في تاب تاني':'المتصفح رفض التنبيهات — هتلاقي شارة في اسم التاب');
+  };
+}
+async function pollNew(){
+  if(document.hidden) return;
+  try{
+    let fresh=[];
+    if(isSlot()){
+      const r=await SB.bookingAdmin(SLUG); const nb=(r&&r.bookings)||[];
+      fresh=nb.filter(x=>x.status==='new').map(x=>String(x.id));
+      BOOKINGS=nb; if(r&&r.settings) BSET=r.settings; if(r&&r.services) BSERVICES=r.services;
+      if(tab==='orders') paintSlotBookings();
+    } else {
+      const r=await SB.admin(SLUG); const no=(r&&r.orders)||[];
+      fresh=no.filter(x=>x.status==='new').map(x=>String(x.id));
+      ORDERS=no; if(r&&r.products) PRODUCTS=r.products;
+      if(tab==='orders') paintOrders();
+    }
+    paintStats(); paintChecklist();
+    if(_seenNew){
+      const added=fresh.filter(id=>_seenNew.indexOf(id)<0);
+      if(added.length) alertNew(added.length);
+    }
+    _seenNew=fresh;
+  }catch(e){ /* silent: a failed poll must not disturb the owner */ }
+}
+function alertNew(n){
+  const what=isSlot()?'ميعاد جديد':'طلب جديد';
+  toast(what+(n>1?' ('+n+')':''));
+  const base=document.title.replace(/^\(\d+\)\s*/,'');
+  let i=0;
+  if(_titleTimer) clearInterval(_titleTimer);
+  _titleTimer=setInterval(()=>{ document.title=(i%2?'('+n+') ':'')+base; if(++i>8){ clearInterval(_titleTimer); document.title=base; } },800);
+  try{ if(window.Notification&&Notification.permission==='granted') new Notification('ريدِي سايتس — '+SHOP.name,{body:what+' وصل — افتح الداشبورد'}); }catch(e){}
 }
 function setupSteps(){
   const t=tplOf(), def=(t.defaults||{});
