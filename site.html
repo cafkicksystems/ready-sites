@@ -3,8 +3,8 @@
 <title>متجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=12"></script>
+<link rel="stylesheet" href="/app.css?v=7">
+<script src="/app.js?v=12"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -76,7 +76,7 @@ async function boot(){
   }catch(e){ console.error(e); fail('مشكلة في الاتصال بالسيرفر'); }
 }
 function fail(msg){
-  app.innerHTML = `<div class="center"><div><h2>${esc(msg)}</h2><p class="muted">اتأكد إن اللينك صح، أو كلّم صاحب المحل.</p><a class="btn btn-ghost" href="index.html">رجوع للرئيسية</a></div></div>`;
+  app.innerHTML = `<div class="center"><div><h2>${esc(msg)}</h2><p class="muted">اتأكد إن اللينك صح، أو كلّم صاحب المحل.</p><a class="btn btn-ghost" href="/">رجوع للرئيسية</a></div></div>`;
 }
 const waNum=()=>(shop.whatsapp||shop.phone||'').replace(/\D/g,'').replace(/^0/,'20');
 function paint(){
