@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -776,6 +776,10 @@ function paintInfo(){
       <div><label>رسوم التوصيل</label><input id="iFee" type="number" min="0" step="1" aria-label="رسوم التوصيل" value="${Number(SHOP.delivery_fee)||0}"></div>
       <div><label>الحد الأدنى للطلب</label><input id="iMin" type="number" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${Number(SHOP.min_order)||0}"></div>
     </div>
+    <label>مناطق التوصيل <span class="tiny muted">(كل سطر: المنطقة | الرسوم — لو كتبت مناطق، الرسوم بتتحدد بالمنطقة)</span></label>
+    <textarea id="iAreas" rows="3" aria-label="مناطق التوصيل" placeholder="المعادي | 15&#10;الدقي | 20">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).map(a=>a.name+' | '+(Number(a.fee)||0)).join('\n')}</textarea>
+    <div style="display:none">
+    </div>
     <label>العنوان</label><input id="iAddr" aria-label="العنوان" value="${esc(SHOP.address||'')}">
   </div>
   <div class="sect"><h2>لينك الموقع</h2>
@@ -843,7 +847,11 @@ function paintInfo(){
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim(),
       delivery_fee:Math.max(0,Number(el.querySelector('#iFee').value)||0),
-      min_order:Math.max(0,Number(el.querySelector('#iMin').value)||0)};
+      min_order:Math.max(0,Number(el.querySelector('#iMin').value)||0),
+      delivery_areas:(el.querySelector('#iAreas').value||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+        const parts=l.split('|'); const name=(parts[0]||'').trim(); const fee=Math.max(0,Number((parts[1]||'0').replace(/[^0-9.]/g,''))||0);
+        return name?{name:name,fee:fee}:null;
+      }).filter(Boolean)};
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{ await SB.saveShop(SLUG,patch,{}); Object.assign(SHOP,patch);
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
