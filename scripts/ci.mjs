@@ -67,7 +67,7 @@ for (const f of new Set(jsonFiles)) {
 }
 
 /* 5. nothing that looks like a secret, and no local addresses, in shipped files */
-const shipped = [...pages, 'app.js', 'app.css', 'qr.js', 'robots.txt', '_headers', 'functions/sitemap.xml.js', 'functions/s/[handle].js'];
+const shipped = [...pages, 'app.js', 'app.css', 'qr.js', 'fonts.css', 'robots.txt', '_headers', 'functions/sitemap.xml.js', 'functions/s/[handle].js'];
 const secrets = [
   [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/service_role/, 'a service_role reference'],
