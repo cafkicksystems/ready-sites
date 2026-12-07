@@ -114,8 +114,13 @@
     deleteShop(slug, name) { return this.rpc('shop_delete', { p_slug: slug, p_confirm: name }, true); },
     /* the browser sends only product ids and quantities; the server prices the order */
     createOrder(slug, o) {
-      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null });
+      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null });
     },
+    /* discount codes: the browser only sends the code, the server prices the discount */
+    couponCheck(slug, code, sub) { return this.rpc('coupon_check', { p_slug: slug, p_code: code, p_sub: sub }); },
+    coupons(slug) { return this.rpc('coupon_list', { p_slug: slug }, true); },
+    couponSave(slug, c) { return this.rpc('coupon_save', { p_slug: slug, p: c }, true); },
+    couponDelete(slug, id) { return this.rpc('coupon_delete', { p_slug: slug, p_id: id }, true); },
     setStatus(slug, id, status) { return this.rpc('order_status', { p_slug: slug, p_order: id, p_status: status }, true); },
     delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); },
     /* customer side: order number + last 4 digits of the phone */

@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css?v=7">
-<script src="/app.js?v=20"></script>
+<script src="/app.js?v=21"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -37,7 +37,8 @@ const I = {
 };
 let shop=null, products=[], cart={}, curCat='الكل', step='cart', lastOrder=null, q='', sortBy='def', pmId=null, pmQty=1;
 let busy=[], rFrom='', rTo='';
-let mode='delivery', cust={name:'',phone:'',addr:'',notes:''};
+let mode='delivery', cust={name:'',phone:'',addr:'',notes:'',coupon:''};
+let cp=null; /* the coupon the customer applied */
 const app=document.getElementById('app'), sheet=document.getElementById('sheet'), bg=document.getElementById('bg');
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
@@ -59,6 +60,8 @@ const shopFee=()=>{
 };
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 const grand=()=> total()+shopFee();
+const disc=()=> (cp&&cp.code)?Math.min(Number(cp.discount)||0,total()):0;
+const grandD=()=> Math.max(0,grand()-disc());
 function slots(){
   if(!shop.schedule_on) return [];
   const prep=Number(shop.prep_minutes)||30;
@@ -262,7 +265,7 @@ function paintCount(){
   cartbar.innerHTML = c?`<span class="cb-n">${c}</span><span>${isBook()?'عرض الحجز':'عرض السلة'}</span><span class="pr cb-t" style="color:inherit"><b>${(total()).toLocaleString('ar-EG')}</b><small style="color:inherit;opacity:.8">${esc(cur()||'ج.م')}</small></span>`:'';
 }
 cartbar.onclick=()=>openSheet();
-function setQty(id,q){ if(q<=0) delete cart[id]; else cart[id]=q; saveCart(); paintCount(); paintList(); renderSheet(); }
+function setQty(id,q){ cp=null; if(q<=0) delete cart[id]; else cart[id]=q; saveCart(); paintCount(); paintList(); renderSheet(); }
 
 /* product modal */
 function openProduct(id){
@@ -481,6 +484,7 @@ function renderSheet(){
       <p class="muted tiny">${bk?'رقم الحجز':'رقم الطلب'}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">الإجمالي: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
       ${lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${lastOrder.pickup?'الاستلام من المحل':'التوصيل على: '+esc(lastOrder.addr)}</p>`:''}
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">منها ${money(lastOrder.fee,shop.currency)} توصيل</p>`:''}
+      ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">خصم${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(lastOrder.phone)} للتأكيد.</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${Number(lastOrder.nights).toLocaleString('ar-EG')} ${esc(unitWord())}</p>`:''}</div>`;
     const wa = waNum();
@@ -516,9 +520,16 @@ function renderSheet(){
         <option value="">في أقرب وقت</option>
         ${slots().map(s2=>`<option value="${esc(s2.v)}" ${cust.when===s2.v?'selected':''}>${esc(s2.l)}</option>`).join('')}
       </select>`:''}
+      ${bk?'':`<label for="fCoupon">كود الخصم (اختياري)</label>
+      <div style="display:flex;gap:.4rem;align-items:center">
+        <input id="fCoupon" aria-label="كود الخصم" dir="ltr" placeholder="COUPON" value="${esc(cp?cp.code:(cust.coupon||''))}" ${cp?'disabled':''} style="flex:1">
+        <button type="button" class="btn btn-ghost btn-sm" id="cpBtn" style="white-space:nowrap">${cp?'إلغاء':'تطبيق'}</button>
+      </div>
+      <p class="tiny ${cp?'':'muted'}" id="cpMsg" style="margin:.3rem 0 0">${cp?'الكود اشتغل: خصم '+money(disc(),shop.currency):'لو معاك كود خصم اكتبه هنا'}</p>`}
       <label for="fNotes">ملاحظات (اختياري)</label><textarea id="fNotes" aria-label="ملاحظات" rows="2" placeholder="وقت مناسب؟ ملاحظات على ${bk?'الحجز':'الطلب'}؟">${esc(cust.notes)}</textarea>
     </div>`;
-    sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grand(),shop.currency)}</span></div>
+    sheetFoot.innerHTML = `${(!bk&&disc()>0)?`<div class="sub-r" style="color:#1a7f5a"><span>خصم (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
+      <div class="total"><span>الإجمالي</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grandD(),shop.currency)}</span></div>
       <button class="btn btn-primary btn-block" id="send">${bk?'تأكيد الحجز':'تأكيد الطلب'}</button>
       <button class="btn btn-ghost btn-block" id="back" style="margin-top:.45rem">رجوع</button>`;
     const arSel=document.getElementById('fArea');
@@ -526,6 +537,20 @@ function renderSheet(){
     if(arSel) arSel.onchange=()=>{ readForm(); renderSheet(); };
     document.getElementById('back').onclick=()=>{readForm();step='cart';renderSheet();};
     document.getElementById('send').onclick=submitOrder;
+    const cpb=document.getElementById('cpBtn');
+    if(cpb) cpb.onclick=async()=>{
+      if(cp){ cp=null; cust.coupon=''; renderSheet(); return; }
+      const inp=document.getElementById('fCoupon'); const code=((inp&&inp.value)||'').trim();
+      if(!code){ if(inp) inp.focus(); return; }
+      cpb.disabled=true; cpb.textContent='...';
+      try{
+        const r=await SB.couponCheck(slug, code, total());
+        if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; cust.coupon=r.code; renderSheet(); return; }
+        const msg=document.getElementById('cpMsg');
+        if(msg){ msg.textContent = (r&&r.error==='coupon_min') ? 'الكود ده للطلبات من '+money(r.min,shop.currency)+' وأكتر' : 'الكود مش صح أو مش ساري'; msg.style.color='#c0392b'; }
+        cpb.disabled=false; cpb.textContent='تطبيق';
+      }catch(e){ console.error(e); cpb.disabled=false; cpb.textContent='تطبيق'; }
+    };
     sheetBody.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{readForm();mode=b.dataset.mode;renderSheet();const f=document.getElementById('fAddr');if(f&&mode==='delivery')f.focus();});
     const lb=document.getElementById('locBtn'); if(lb) lb.onclick=useLocation;
     return;
@@ -545,12 +570,13 @@ function renderSheet(){
   const f=shopFee(), mo=minOrder(), short=Math.max(0,mo-total());
   sheetFoot.innerHTML = `<div class="sub-r"><span>عدد ${bk?'الخدمات':'القطع'}</span><span>${count().toLocaleString('ar-EG')}</span></div>
     ${f>0?`<div class="sub-r"><span>التوصيل</span><span>${money(f,shop.currency)}</span></div>`:''}
-    <div class="total"><span>الإجمالي</span><span>${money(grand(),shop.currency)}</span></div>
+    ${disc()>0?`<div class="sub-r" style="color:#1a7f5a"><span>خصم (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
+    <div class="total"><span>الإجمالي</span><span>${money(grandD(),shop.currency)}</span></div>
     ${short>0?`<div class="minw">الحد الأدنى للطلب ${money(mo,shop.currency)} — ناقصك ${money(short,shop.currency)}</div>`:''}
     <button class="btn btn-primary btn-block" id="next" ${short>0?'disabled':''}>${TPL().cta||'إتمام الطلب'}</button>
     <button class="clear" id="clr">تفريغ ${bk?'الحجز':'السلة'}</button>`;
   document.getElementById('next').onclick=()=>{step='form';renderSheet();};
-  document.getElementById('clr').onclick=()=>{cart={};saveCart();paintCount();paintList();renderSheet();};
+  document.getElementById('clr').onclick=()=>{cp=null;cart={};saveCart();paintCount();paintList();renderSheet();};
 }
 
 function renderRentalCart(){
@@ -658,14 +684,16 @@ async function submitOrder(){
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
   try{
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
-    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null});
+    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null});
     if(r&&r.error==='area'){ toast('اختار منطقة التوصيل من القايمة'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='when_early'){ toast('الوقت ده قريب أوي — أقرب ميعاد بعد '+(r.prep||30)+' دقيقة'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='when_far'){ toast('اختار وقت أقرب من أسبوع'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
+    if(r&&r.error==='coupon'){ cp=null; toast('كود الخصم مش صح أو مش ساري — شيله وجرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
+    if(r&&r.error==='coupon_min'){ cp=null; toast('كود الخصم للطلبات من '+money(r.min,shop.currency)+' وأكتر'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='closed'){ toast('المحل مقفول مؤقتًا — مش بناخد طلبات دلوقتي'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='min'){ toast('الحد الأدنى للطلب '+money(r.min,shop.currency)+' — ناقصك '+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(!r||!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,addr:addr,pickup:(!bk&&mode==='pickup'),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
+    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',addr:addr,pickup:(!bk&&mode==='pickup'),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
     cart={}; saveCart(); step='done'; renderSheet();
   }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; }
 }
