@@ -348,6 +348,7 @@ body.has-bar .foot{padding-bottom:5.5rem}
 /* cart sheet polish */
 .ci{align-items:center;padding:.7rem 0}
 .ci img{width:62px;height:62px}
+.ci-ph{width:62px;height:62px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:1.35rem;flex:0 0 auto}
 .ci .ln{font-weight:800;font-size:.9rem;color:var(--p)}
 .sheet .sub-r{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:.35rem}
 .sheet .clear{font-size:.78rem;color:var(--muted);text-decoration:underline;margin-top:.6rem;display:block;text-align:center;width:100%}

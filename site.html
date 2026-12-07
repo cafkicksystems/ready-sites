@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=26">
+<link rel="stylesheet" href="/app.css?v=27">
 <script src="/app.js?v=37"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -603,7 +603,7 @@ function renderSheet(){
     sheetFoot.innerHTML=''; return;
   }
   sheetBody.innerHTML = entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
-    <img src="${esc(p.image||'')}" alt="" onerror="this.style.opacity=.15">
+    ${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.opacity=.15">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
     <div><div class="nm">${esc(p.name)}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div><div class="tiny muted">${money(l.price,shop.currency)}${q>1?' × '+q:''}</div><div class="ln">${money(Number(l.price)*q,shop.currency)}</div></div>
     <div class="qty"><button data-m="${esc(k)}" aria-label="نقص">−</button><span>${q}</span><button data-p="${esc(k)}" aria-label="زود">+</button></div>
   </div>`}).join('');
@@ -625,7 +625,7 @@ function renderRentalCart(){
   const p=byId(Object.keys(cart)[0]);
   if(!p || !rFrom || !rTo){ sheetBody.innerHTML=`<div class="empty">اختار التواريخ والوحدة الأول</div>`; sheetFoot.innerHTML=''; return; }
   const st=unitState(p);
-  sheetBody.innerHTML = `<div class="ci"><img src="${esc(p.image||'')}" alt="" onerror="this.style.opacity=.15">
+  sheetBody.innerHTML = `<div class="ci">${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.opacity=.15">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
     <div><div class="nm">${esc(p.name)}</div><div class="tiny muted">${money(p.price,shop.currency)} / ${esc(unitWord())}</div></div></div>
     <div class="rt-sum">
       <div><span>الاستلام</span><b>${fmtDay(rFrom)}</b></div>
