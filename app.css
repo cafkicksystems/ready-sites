@@ -457,3 +457,20 @@ body:not(.has-bar) .wafab{bottom:16px}
 .ordtab b{font-weight:800;color:#0f172a;margin-inline-start:.15rem}
 .ordtab.on{background:var(--p,#1f6f5c);border-color:var(--p,#1f6f5c);color:#fff}
 .ordtab.on b{color:#fff}
+
+/* reports: top products and customers */
+.repbar{margin-bottom:.6rem}
+.repbar-t{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;margin-bottom:.25rem}
+.repbar-l{height:8px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden}
+.repbar-l i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--p,#1f6f5c),#22b07d)}
+.cust{display:flex;align-items:center;gap:.6rem;padding:.55rem 0;border-top:1px solid var(--border)}
+.cust:first-of-type{border-top:0}
+.cust-n{flex:1;min-width:0}
+.cust-n b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cust-n small{color:#66756e;font-size:.74rem;direction:ltr}
+.cust-v{text-align:center;min-width:62px}
+.cust-v b{display:block;font-size:.84rem}
+.cust-v small{color:#66756e;font-size:.68rem}
+.cust-a{display:flex;gap:.3rem}
+.rep-stats{grid-template-columns:repeat(2,1fr)!important}
+@media(min-width:760px){.rep-stats{grid-template-columns:repeat(4,1fr)!important}}
