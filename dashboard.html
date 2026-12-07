@@ -545,7 +545,7 @@ function paintBookings(){
       <h2>تواريخ مقفولة</h2>
       <p class="tiny muted">اقفل تواريخ للصيانة أو لاستخدامك انت، ومش هتظهر متاحة للزباين.</p>
       <div class="rt-block">
-        <select id="blkUnit">${PRODUCTS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+        <div><label for="blkUnit">الوحدة</label><select id="blkUnit">${PRODUCTS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
         <div class="row3">
           <div><label>من</label><input type="date" id="blkFrom" min="${todayISO()}" value="${todayISO()}"></div>
           <div><label>إلى</label><input type="date" id="blkTo" min="${todayISO()}" value="${addDays(todayISO(),1)}"></div>
@@ -813,9 +813,9 @@ function paintInfo(){
     <div><button class="btn btn-ghost btn-sm" type="button" id="galAdd">${viIcon('camera')} أضف صور</button></div>
     <label>لينكس السوشيال <span class="tiny muted">(بتظهر في فوتر الموقع)</span></label>
     <div class="opt-row">
-      <div><input id="iFb" dir="ltr" placeholder="https://facebook.com/..." aria-label="فيسبوك" value="${esc((SHOP.social||{}).facebook||'')}"></div>
-      <div><input id="iIg" dir="ltr" placeholder="https://instagram.com/..." aria-label="إنستجرام" value="${esc((SHOP.social||{}).instagram||'')}"></div>
-      <div><input id="iTk" dir="ltr" placeholder="https://tiktok.com/@..." aria-label="تيك توك" value="${esc((SHOP.social||{}).tiktok||'')}"></div>
+      <div><label for="iFb">فيسبوك</label><input id="iFb" dir="ltr" placeholder="https://facebook.com/..." aria-label="فيسبوك" value="${esc((SHOP.social||{}).facebook||'')}"></div>
+      <div><label for="iIg">إنستجرام</label><input id="iIg" dir="ltr" placeholder="https://instagram.com/..." aria-label="إنستجرام" value="${esc((SHOP.social||{}).instagram||'')}"></div>
+      <div><label for="iTk">تيك توك</label><input id="iTk" dir="ltr" placeholder="https://tiktok.com/@..." aria-label="تيك توك" value="${esc((SHOP.social||{}).tiktok||'')}"></div>
     </div>
     <label>مناطق التوصيل <span class="tiny muted">(كل سطر: المنطقة | الرسوم — لو كتبت مناطق، الرسوم بتتحدد بالمنطقة)</span></label>
     <textarea id="iAreas" rows="3" aria-label="مناطق التوصيل" placeholder="المعادي | 15&#10;الدقي | 20">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).map(a=>a.name+' | '+(Number(a.fee)||0)).join('\n')}</textarea>
@@ -864,6 +864,7 @@ function paintInfo(){
   <div class="sect danger">
     <h2>منطقة الخطر</h2>
     <p class="tiny muted">حذف المحل بيشيل المنتجات والطلبات والمواعيد بتاعته نهائي — مفيش رجوع. عشان تأكد، اكتب اسم المحل زي ما هو.</p>
+    <label for="delName">اسم المحل للتأكيد</label>
     <input id="delName" placeholder="اكتب اسم المحل هنا" aria-label="اسم المحل للتأكيد">
     <div style="margin-top:.6rem"><button class="btn btn-danger btn-block" id="delShop" disabled>احذف المحل نهائي</button></div>
   </div>`;
