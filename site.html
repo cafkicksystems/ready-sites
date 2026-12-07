@@ -258,7 +258,7 @@ function paintList(){
   const cats=[...new Set(list.map(p=>p.category||''))];
   if(group && cats.length>1){
     g.innerHTML = cats.map(c=>{ const items=list.filter(p=>(p.category||'')===c);
-      return `${c?`<div class="sec-h"><h2>${esc(c)}</h2><span class="n">${items.length}</span></div>`:''}<div class="grid">${items.map(cardHtml).join('')}</div>`; }).join('');
+      return `${c?`<div class="sec-h"><h2>${esc(c)}</h2><span class="n"><bdi>${items.length.toLocaleString('ar-EG')}</bdi></span></div>`:''}<div class="grid">${items.map(cardHtml).join('')}</div>`; }).join('');
   } else g.innerHTML = `<div class="grid" style="padding-top:1rem">${list.map(cardHtml).join('')}</div>`;
 }
 document.addEventListener('click',e=>{
