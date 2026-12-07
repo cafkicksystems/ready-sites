@@ -67,7 +67,11 @@ function slots(){
   let end=new Date(now); end.setHours(23,0,0,0);
   const m=(shop.hours||'').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
   if(m){ end=new Date(now); end.setHours(Number(m[3]), Number(m[4]), 0, 0); }
-  for(let t=new Date(t0); t<=end && out.length<16; t=new Date(t.getTime()+30*60000)){
+  if(end<=t0) return [];
+  const mins=Math.floor((end-t0)/60000);
+  let step=30;
+  while(Math.floor(mins/step)+1>20) step+=30;  /* keep the whole day selectable instead of hiding the evening */
+  for(let t=new Date(t0); t<=end; t=new Date(t.getTime()+step*60000)){
     out.push({v:t.toISOString(), l:t.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})});
   }
   return out;
