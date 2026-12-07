@@ -59,7 +59,7 @@ function head(data, handle, origin) {
     '<text x="32" y="44" font-size="34" font-family="Cairo,Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#fff">' + initial + '</text></svg>');
   const ld = { '@context': 'https://schema.org', '@type': kind[1], name, url, description: desc };
   if (img) ld.image = img;
-  if (s.phone) ld.telephone = String(s.phone);
+  if (s.phone && !/0{6,}$/.test(String(s.phone).replace(/\D/g, ''))) ld.telephone = String(s.phone);
   if (s.address) ld.address = { '@type': 'PostalAddress', streetAddress: String(s.address), addressCountry: 'EG' };
   if (s.hours) ld.openingHours = String(s.hours);
   if (s.currency) ld.currenciesAccepted = String(s.currency);

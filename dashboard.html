@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <script src="app.js?v=37"></script>
 <script src="qr.js?v=1"></script>
 <style>
@@ -380,7 +380,7 @@ function paintProducts(){
   if(isRental()) return paintUnits();
   const el=document.getElementById('p-products');
   el.innerHTML = `<div class="sect">
-    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem"><h2 style="margin:0">المنتجات</h2>
+    <div class="p-head"><h2>المنتجات</h2>
       <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="impProds">⤓ استيراد قايمة</button><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف منتج</button></div>
     <div id="impBox"></div>
     <div id="prodList"></div>

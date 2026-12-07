@@ -151,6 +151,8 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 .ord .who{font-weight:800}
 .ord .items{font-size:.85rem;color:var(--muted);margin:.2rem 0 .5rem}
 .ord .acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.p-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.p-head h2{margin:0}
 .st{font-size:.72rem;font-weight:800;padding:.2rem .55rem;border-radius:999px}
 .st.new{background:#fef3c7;color:#92400e}
 .st.preparing{background:#dbeafe;color:#1e3a8a}
@@ -540,10 +542,20 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 /* line icons for the shop types */
 .vi-ic{width:1em;height:1em;flex:0 0 auto;vertical-align:-.12em}
 .btn .vi-ic{width:16px;height:16px}
-/* phones: the owner works from a phone, so the tabs wrap instead of hiding behind a scroll */
+/* phones: the owner works from a phone, so every tab stays visible in two even rows */
 @media (max-width:560px){
-  .tabs{flex-wrap:wrap;overflow-x:visible}
-  .tab{flex:0 1 auto}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;overflow:visible}
+  .tab{flex:0 1 auto;text-align:center;padding:.5rem .3rem;font-size:.82rem}
+  /* order card on a phone: the next action takes the full width, the rest sits in an even grid */
+  .ord .top{flex-wrap:wrap;gap:.3rem .5rem}
+  .ord .top .tiny{white-space:nowrap}
+  .ord .acts{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+  .ord .acts .btn{justify-content:center;padding:.5rem .4rem}
+  .ord .acts .spacer{display:none}
+  .ord .acts .btn-primary{grid-column:1/-1;order:-1}
+  .ord .acts>b{grid-column:1/-1;text-align:start;border-top:1px dashed var(--border);padding-top:.45rem;font-size:1rem}
+  .p-head{flex-wrap:wrap}
+  .p-head h2{flex:1 1 100%;margin-bottom:.1rem}
   .dash-head .in{gap:.4rem}
   .dash-head .brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
   .dash-head .brand small{display:none}

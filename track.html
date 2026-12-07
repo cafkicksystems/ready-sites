@@ -123,9 +123,11 @@ button{font:inherit;cursor:pointer}
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${Number(i.qty)||1}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.address==='استلام من الفرع';
     $('items').innerHTML = (o.address?`<div class="t-row" style="color:#66756e"><span>${pickup?'الاستلام':'التوصيل على'}</span><span>${esc(pickup?'من المحل':o.address)}</span></div>`:'') + items + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
-    const wa=(s.whatsapp||s.phone||'').replace(/\D/g,'').replace(/^0/,'20');
-    const tel=(s.phone||'').replace(/[^\d+]/g,'');
-    $('acts').innerHTML = `<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن طلب رقم '+o.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`
+    /* a placeholder number (01000000000) is not the shop's phone, so don't offer it */
+    const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
+    const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
+    const tel=realNum(s.phone);
+    $('acts').innerHTML = (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن طلب رقم '+o.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`:'')
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
   }
