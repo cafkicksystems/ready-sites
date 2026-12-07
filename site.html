@@ -83,12 +83,20 @@ function slots(){
   return out;
 }
 function byId(id){return products.find(x=>String(x.id)===String(id));}
+function pruneCart(){
+  const gone=Object.keys(cart).filter(id=>!byId(id));
+  if(!gone.length) return false;
+  gone.forEach(id=>{ delete cart[id]; });
+  saveCart(); paintCount(); paintList();
+  toast('حاجة في السلة مش متاحة دلوقتي — شيلناها');
+  return true;
+}
 const cur=()=>shop&&shop.currency;
 
 async function refreshShop(){
   try{
     const d = await SB.getShop(slug);
-    if(d && d.products && !isRental()){ products=d.products||[]; paintList(); paintCount(); }
+    if(d && d.products && !isRental()){ products=d.products||[]; paintList(); paintCount(); pruneCart(); }
   }catch(e){}
 }
 
@@ -115,7 +123,7 @@ async function boot(){
     if(shop.tagline){ const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', shop.name+' — '+shop.tagline); }
     if(shop.handle && window.top===window){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
-    loadCart(); paint();
+    loadCart(); paint(); pruneCart();
   }catch(e){ console.error(e); fail('مشكلة في الاتصال بالسيرفر'); }
 }
 function fail(msg){
@@ -712,7 +720,8 @@ async function submitOrder(){
     if(r&&r.error==='closed'){ toast('المحل مقفول مؤقتًا — مش بناخد طلبات دلوقتي'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='sold_out'){ toast('خلص: '+((r.names||[]).join('، ')||'حاجة في السلة')+' — شيلهم من السلة وجرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; refreshShop(); return; }
     if(r&&r.error==='min'){ toast('الحد الأدنى للطلب '+money(r.min,shop.currency)+' — ناقصك '+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
-    if(!r||!r.code){ throw new Error('no code'); }
+    if(!r){ refreshShop(); toast('حاجة في السلة اتغيرت عند المحل — بنحدث القايمة، جرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
+    if(!r.code){ throw new Error('no code'); }
     lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',addr:addr,pickup:(!bk&&mode==='pickup'),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
     cart={}; saveCart(); step='done'; renderSheet();
   }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; }
