@@ -45,7 +45,7 @@ function guardFab(){
   const r=f.getBoundingClientRect(); if(!r.width) return;
   const stack=document.elementsFromPoint(r.left+r.width/2, r.top+r.height/2)||[];
   const under=stack.find(e=>e!==f && !f.contains(e));
-  const hit=under && under.closest('button,a,[data-add],[data-inc],[data-dec],[data-open],input,select,textarea');
+  const hit=under && under.closest('button,a,[data-add],[data-inc],[data-dec],input,select,textarea');
   f.classList.toggle('fab-guard', !!hit);
 }
 window.addEventListener('scroll',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); },{passive:true});
