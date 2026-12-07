@@ -934,7 +934,7 @@ function paintInfo(){
       schedule_on:!!el.querySelector('#iSched').checked,
       prep_minutes:Math.min(240,Math.max(5,Number(el.querySelector('#iPrep').value)||30)),
       social:{facebook:el.querySelector('#iFb').value.trim(),instagram:el.querySelector('#iIg').value.trim(),tiktok:el.querySelector('#iTk').value.trim()},
-      gallery:GAL.slice(0,12),
+      gallery:galInit().slice(0,12),
       delivery_fee:Math.max(0,Number(el.querySelector('#iFee').value)||0),
       min_order:Math.max(0,Number(el.querySelector('#iMin').value)||0),
       delivery_areas:(el.querySelector('#iAreas').value||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -950,8 +950,13 @@ function paintInfo(){
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
 }
-let GAL = Array.isArray(SHOP.gallery)? SHOP.gallery.filter(u=>typeof u==='string').slice(0,12) : [];
+var GAL = null;
+function galInit(){
+  if(!GAL) GAL = (SHOP && Array.isArray(SHOP.gallery)) ? SHOP.gallery.filter(u=>typeof u==='string').slice(0,12) : [];
+  return GAL;
+}
 function paintGal(){
+  galInit();
   const box=document.getElementById('galBox'); if(!box) return;
   if(!GAL.length){ box.innerHTML='<span class="tiny muted">مفيش صور لسه.</span>'; return; }
   box.innerHTML=GAL.map((u,i)=>`<span style="position:relative;display:inline-block">
