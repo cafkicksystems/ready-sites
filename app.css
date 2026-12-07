@@ -226,6 +226,9 @@ body[data-layout="magazine"] .grid .p-card:first-child .ph img{position:absolute
 
 /* ================= polish pass: storefront ================= */
 html{scroll-behavior:smooth}
+/* a jump to a section must not land it under the sticky nav or the dashboard header */
+section[id]{scroll-margin-top:70px}
+[id^="p-"]{scroll-margin-top:150px}
 .topbar .in{padding:.55rem 0}
 .cart-top{display:inline-flex;align-items:center;gap:.5rem;height:42px;padding:0 .9rem 0 .7rem;border-radius:999px;background:var(--surface);
   border:1px solid var(--border);font-weight:800;font-size:.85rem;position:relative}
