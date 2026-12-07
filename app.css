@@ -538,5 +538,9 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
   .dash-head .in{gap:.4rem}
   .dash-head .brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
   .dash-head .brand small{display:none}
-  .prod-row .two-price{grid-template-columns:minmax(0,1fr) 6rem}
+  /* on a phone the name needs the full width, so the price sits on its own short line */
+  .prod-row{grid-template-columns:48px minmax(0,1fr) auto}
+  .prod-row img,.prod-row .pimg-empty{width:48px;height:48px;font-size:.6rem}
+  .prod-row .two-price{grid-template-columns:1fr}
+  .prod-row .two-price .pp{max-width:8rem}
 }
