@@ -162,7 +162,11 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 .prod-row .pimg-empty{width:64px;height:64px;border-radius:12px;border:1px dashed var(--border);background:var(--surface);display:grid;place-items:center;color:var(--muted);font-size:.66rem;font-weight:700}
 .prod-row .f{display:grid;gap:.3rem}
 .prod-row input{padding:.45rem .6rem;font-size:.86rem;border-radius:10px}
-.prod-row .two{display:grid;grid-template-columns:1fr 90px;gap:.35rem}
+.prod-row .two{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:.35rem}
+.prod-row .two>*{min-width:0}
+/* price gets a fixed column sized for a five-digit price, the name takes whatever is left */
+.prod-row .two-price{grid-template-columns:minmax(0,1fr) 7rem}
+.prod-row .two-price .pp{text-align:center;direction:ltr}
 .looks{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
 @media(min-width:640px){.looks{grid-template-columns:repeat(3,1fr)}}
 .look{border:2px solid var(--border);border-radius:14px;padding:.6rem;background:var(--bg);text-align:center;transition:.15s}
@@ -534,4 +538,9 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
   .dash-head .in{gap:.4rem}
   .dash-head .brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
   .dash-head .brand small{display:none}
+  /* on a phone the name needs the full width, so the price sits on its own short line */
+  .prod-row{grid-template-columns:48px minmax(0,1fr) auto}
+  .prod-row img,.prod-row .pimg-empty{width:48px;height:48px;font-size:.6rem}
+  .prod-row .two-price{grid-template-columns:1fr}
+  .prod-row .two-price .pp{max-width:8rem}
 }
