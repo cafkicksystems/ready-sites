@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css?v=13">
-<script src="/app.js?v=26"></script>
+<script src="/app.js?v=27"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -249,8 +249,8 @@ function cardHtml(p){
 function paintList(){
   const g=document.getElementById('list');
   let list = curCat==='الكل'?products.slice():products.filter(p=>p.category===curCat);
-  const t=q.trim().toLowerCase();
-  if(t) list=list.filter(p=>[p.name,p.descr,p.category].join(' ').toLowerCase().includes(t));
+  const t=arNorm(q);
+  if(t) list=list.filter(p=>arNorm([p.name,p.descr,p.category].join(' ')).includes(t));
   if(sortBy!=='def') list.sort((a,b)=>sortBy==='asc'?a.price-b.price:b.price-a.price);
   if(!list.length){ g.innerHTML=`<div class="empty">${t?'مفيش نتيجة للبحث ده':'مفيش منتجات هنا لسه'}</div>`; return; }
   const mag=document.body.getAttribute('data-layout')==='magazine';
