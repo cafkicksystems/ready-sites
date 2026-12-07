@@ -240,6 +240,8 @@ function alertNew(n){
   _titleTimer=setInterval(()=>{ document.title=(i%2?'('+n+') ':'')+base; if(++i>8){ clearInterval(_titleTimer); document.title=base; } },800);
   try{ if(window.Notification&&Notification.permission==='granted') new Notification('ريدِي سايتس — '+SHOP.name,{body:what+' وصل — افتح الداشبورد'}); }catch(e){}
 }
+/* الرقم الافتراضي 01000000000 مش رقم حقيقي: ميتعرضش ولا بيتطبع في أي حاجة العملاء بتشوفها */
+function shopPhone(){ const v=String((SHOP&&SHOP.phone)||''); const x=v.replace(/\D/g,''); return (x&&!/0{6,}$/.test(x))?v:''; }
 function setupSteps(){
   const t=tplOf(), def=(t.defaults||{});
   const realPhone=(SHOP&&SHOP.phone||'').replace(/\D/g,'');
@@ -980,9 +982,10 @@ function paintInfo(){
     <label>اسم المحل</label><input id="iName" aria-label="اسم المحل" value="${esc(SHOP.name||'')}">
     <label>وصف قصير</label><input id="iTag" aria-label="وصف قصير" value="${esc(SHOP.tagline||'')}" placeholder="مثال: قهوة مختصة وأكل طازة">
     <div class="opt-row">
-      <div><label>الموبايل</label><input id="iPhone" aria-label="الموبايل" value="${esc(SHOP.phone||'')}" inputmode="tel"></div>
+      <div><label>الموبايل</label><input id="iPhone" aria-label="الموبايل" value="${esc(shopPhone())}" placeholder="01xxxxxxxxx" inputmode="tel"></div>
       <div><label>واتساب</label><input id="iWa" aria-label="واتساب" value="${esc(SHOP.whatsapp||'')}" placeholder="201xxxxxxxxx" inputmode="tel"></div>
     </div>
+    ${(String((SHOP&&SHOP.phone)||'').replace(/\D/g,'')&&!shopPhone())?`<div class="tiny muted" style="margin-top:.35rem">الرقم الافتراضي (01000000000) مش بيتعرض للعملاء — اكتب رقمك الحقيقي عشان يبان في صفحة المحل والفواتير.</div>`:''}
     <div class="opt-row">
       <div><label>المواعيد</label><input id="iHours" aria-label="المواعيد" value="${esc(SHOP.hours||'')}"></div>
       <div><label>العملة</label><input id="iCur" aria-label="العملة" value="${esc(SHOP.currency||'ج.م')}"></div>
@@ -1204,13 +1207,14 @@ async function paintReviews(){
 function ticketHtml(o){
   const cur=SHOP.currency||'ج.م';
   const m=v=>(Number(v)||0).toLocaleString('ar-EG');
+  const head=[shopPhone(),String(SHOP.address||'')].filter(Boolean).map(esc).join(' · ');
   const its=(o.items||[]);
   const sub=its.reduce((s,i)=>s+Number(i.price||0)*Number(i.qty||0),0);
   const rows=its.map(i=>`<tr><td style="text-align:right">${esc(i.name)}</td><td style="text-align:center">${(Number(i.qty)||0).toLocaleString('ar-EG')}</td><td style="text-align:left">${m(Number(i.price||0)*Number(i.qty||0))}</td></tr>`).join('');
   const when=new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
   return `<div class="tk-bar"><button onclick="window.print()">اطبع</button><button onclick="document.body.classList.remove('tk')">إغلاق</button></div>
     <div style="text-align:center;font-weight:800;font-size:1.05rem">${esc(SHOP.name||'')}</div>
-    <div style="text-align:center;font-size:.78rem">${esc(SHOP.phone||'')}${SHOP.address?' · '+esc(SHOP.address):''}</div>
+    ${head?`<div style="text-align:center;font-size:.78rem">${head}</div>`:''}
     <div style="border-top:1px dashed #000;margin:8px 0"></div>
     <div style="display:flex;justify-content:space-between;font-size:.82rem"><span>طلب #${esc(o.code)}</span><span>${esc(when)}</span></div>
     <div style="font-size:.82rem;margin-top:4px">${esc(o.customer||'عميل')} · <span dir="ltr">${esc(o.phone||'')}</span></div>
