@@ -338,7 +338,7 @@ function paintOrders(){
           <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
-        <div class="items">${items}${o.address?'<div class="o-addr">📍 '+esc(o.address)+(/^https?:\/\//i.test(o.address)||o.address==='استلام من الفرع'?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">الخريطة ↗</a>')+'</div>':''}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
+        <div class="items">${items}${o.address?'<div class="o-addr">📍 '+esc(o.address)+(/^https?:\/\//i.test(o.address)||o.address==='استلام من الفرع'?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">افتح الخريطة</a>')+'</div>':''}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
         <div class="acts">
           <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
           ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
@@ -431,7 +431,7 @@ function paintProducts(){
         <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
       </div>`).join('') || `<div class="empty tiny">مفيش منتجات — اضغط "أضف منتج"</div>`;
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ if(!confirm('تحذف المنتج ده؟ لازم تضغط "حفظ المنتجات" بعدها عشان يتشال نهائي.')) return; readProds(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
-    list.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=()=>{ readProds(); const p=PRODUCTS[+b.dataset.vadd]; if(!p) return; p.variants=Array.isArray(p.variants)?p.variants:[]; p.variants.push({name:'',price:Number(p.price)||0}); rows(); });
+    list.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=()=>{ readProds(); const p=PRODUCTS[+b.dataset.vadd]; if(!p) return; p.variants=Array.isArray(p.variants)?p.variants:[]; if(p.variants.length>=10){ toast('الحد الأقصى 10 خيارات للمنتج الواحد'); return; } p.variants.push({name:'',price:Number(p.price)||0}); rows(); });
     list.querySelectorAll('[data-vrm]').forEach(b=>b.onclick=()=>{ readProds(); const q=b.dataset.vrm.split(':').map(Number); const p=PRODUCTS[q[0]]; if(!p||!Array.isArray(p.variants)) return; p.variants.splice(q[1],1); if(!p.variants.length) delete p.variants; rows(); });
     list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>pickImageFor(b));
     list.querySelectorAll('.pn').forEach(f=>f.oninput=()=>{ f.classList.remove('bad'); const w=f.closest('.pf'); const e=w&&w.querySelector('.pf-err'); if(e) e.remove(); });
