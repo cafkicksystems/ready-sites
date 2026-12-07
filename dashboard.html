@@ -242,6 +242,18 @@ function alertNew(n){
 }
 /* الرقم الافتراضي 01000000000 مش رقم حقيقي: ميتعرضش ولا بيتطبع في أي حاجة العملاء بتشوفها */
 function shopPhone(){ const v=String((SHOP&&SHOP.phone)||''); const x=v.replace(/\D/g,''); return (x&&!/0{6,}$/.test(x))?v:''; }
+/* وقت بنظام ٢٤ ساعة: بنقبل ٢٢:٠٠ أو 2200 أو ٢٢:٠٠ وبنرجع HH:MM */
+function normTime(v){
+  const raw=(typeof arDigits==='function'?arDigits(String(v||'')):String(v||'')).replace(/[^0-9:]/g,'');
+  if(!raw) return null;
+  let h,m;
+  if(raw.indexOf(':')>=0){ const p=raw.split(':'); h=p[0]; m=p[1]||'0'; }
+  else if(raw.length<=2){ h=raw; m='0'; }
+  else { h=raw.slice(0,-2); m=raw.slice(-2); }
+  const H=parseInt(h,10), M=parseInt(m,10);
+  if(!isFinite(H)||!isFinite(M)||H<0||H>23||M<0||M>59) return null;
+  return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0');
+}
 function setupSteps(){
   const t=tplOf(), def=(t.defaults||{});
   const realPhone=(SHOP&&SHOP.phone||'').replace(/\D/g,'');
@@ -544,7 +556,7 @@ function paintSlotBookings(){
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
       ${RMOVE===b.id?`<div class="bk-move">
         <div><label>اليوم</label><input type="date" id="mvD" value="${esc(b.b_date)}" min="${todayISO()}"></div>
-        <div><label>الساعة</label><input type="time" id="mvT" value="${esc(b.b_time)}" step="${Number(s.step)||30}"></div>
+        <div><label>الساعة (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="mvT" value="${esc(b.b_time)}" placeholder="14:30"></div>
         ${s.staff.length?`<div><label>الموظف</label><select id="mvS"><option value="">أي حد</option>${s.staff.map(x=>`<option value="${esc(x.id)}" ${String(b.staff_id)===String(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
         <button class="btn btn-primary btn-sm" id="mvGo" data-id="${b.id}">حفظ</button>
         <button class="btn btn-ghost btn-sm" id="mvX">إلغاء</button></div>`:''}
@@ -568,8 +580,8 @@ function paintSlotBookings(){
     <div class="sect"><h2>إعدادات المواعيد</h2>
       <p class="tiny muted">دي المواعيد اللي بتظهر للعميل على الموقع: من كام لكام، كل قد إيه، وكام حد في نفس الوقت.</p>
       <div class="opt-row">
-        <div><label>يفتح</label><input type="time" id="sOpen" value="${esc(s.open)}"></div>
-        <div><label>يقفل</label><input type="time" id="sClose" value="${esc(s.close)}"></div>
+        <div><label>يفتح (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sOpen" value="${esc(s.open)}" placeholder="10:00"></div>
+        <div><label>يقفل (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sClose" value="${esc(s.close)}" placeholder="23:00"></div>
         <div><label>كل (دقايق)</label><input type="text" inputmode="decimal" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
         <div><label>عدد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"></div>
       </div>
@@ -596,7 +608,9 @@ function paintSlotBookings(){
   const mvg=el.querySelector('#mvGo');
   if(mvg) mvg.onclick=async()=>{
     const id=+mvg.dataset.id;
-    const d=el.querySelector('#mvD').value, t=el.querySelector('#mvT').value, stf=(el.querySelector('#mvS')||{}).value||'';
+    const d=el.querySelector('#mvD').value, tRaw=normTime(el.querySelector('#mvT').value), stf=(el.querySelector('#mvS')||{}).value||'';
+    if(!tRaw){ toast('الوقت لازم يكون بالشكل 14:30 (٢٤ ساعة)'); return; }
+    const t=tRaw;
     mvg.disabled=true; mvg.innerHTML='<span class="spin"></span>';
     try{
       const r=await SB.bookingMove(SLUG,id,d,t,stf);
@@ -610,7 +624,9 @@ function paintSlotBookings(){
     const names=(el.querySelector('#sStaff').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
     const cur=bkSet().staff;
     const staff=names.map(n=>{ const ex=cur.find(x=>x.name===n); return ex?ex:{id:'s'+Math.random().toString(36).slice(2,7),name:n}; });
-    const patch={open:el.querySelector('#sOpen').value||'10:00',close:el.querySelector('#sClose').value||'23:00',step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff};
+    const op=normTime(el.querySelector('#sOpen').value), clt=normTime(el.querySelector('#sClose').value);
+    if(!op||!clt){ toast('الوقت لازم يكون بالشكل 10:00 (٢٤ ساعة)'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
+    const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff};
     try{
       const r=await SB.bookingSettings(SLUG,patch);
       if(r&&r.ok){ BSET=r.settings||patch; toast('اتحفظت الإعدادات'); paintSlotBookings(); }
