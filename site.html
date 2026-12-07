@@ -43,8 +43,9 @@ const app=document.getElementById('app'), sheet=document.getElementById('sheet')
 function guardFab(){
   const f=document.querySelector('.wafab'); if(!f) return;
   const r=f.getBoundingClientRect(); if(!r.width) return;
-  const under=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
-  const hit=under && under!==f && !f.contains(under) && under.closest('button,a,[data-add],[data-inc],[data-dec],[data-open],input,select,textarea');
+  const stack=document.elementsFromPoint(r.left+r.width/2, r.top+r.height/2)||[];
+  const under=stack.find(e=>e!==f && !f.contains(e));
+  const hit=under && under.closest('button,a,[data-add],[data-inc],[data-dec],[data-open],input,select,textarea');
   f.classList.toggle('fab-guard', !!hit);
 }
 window.addEventListener('scroll',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); },{passive:true});
