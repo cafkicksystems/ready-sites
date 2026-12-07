@@ -159,12 +159,20 @@ button{font:inherit;cursor:pointer}
     };
   }
 
-  let POLL=null;
-  function stopPoll(){ if(POLL){ clearInterval(POLL); POLL=null; } }
+  let POLL=null, PAIR=null;
+  function stopPoll(){ if(POLL){ clearInterval(POLL); POLL=null; } PAIR=null; }
+  function armPoll(){ if(POLL||!PAIR) return; POLL=setInterval(tick,30000); }
   function startPoll(code, phone){
-    stopPoll();
-    POLL=setInterval(async function(){
-      if(document.hidden) return;
+    stopPoll(); PAIR={code:code,phone:phone}; armPoll();
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(!PAIR) return;
+    if(document.hidden){ if(POLL){ clearInterval(POLL); POLL=null; } }
+    else { armPoll(); tick(); }
+  });
+  async function tick(){
+      if(document.hidden||!PAIR) return;
+      const code=PAIR.code, phone=PAIR.phone;
       try{
         const r=await SB.trackOrder(code, phone);
         if(!r || !r.code || !CUR) return;
@@ -179,7 +187,6 @@ button{font:inherit;cursor:pointer}
         }
         if(r.status==='done'||r.status==='cancelled') stopPoll();
       }catch(e){}
-    }, 30000);
   }
 
   async function look(){
