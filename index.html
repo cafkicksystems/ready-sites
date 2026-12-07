@@ -49,6 +49,11 @@ body{background:#fff}
 .stepc i{font-style:normal;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-weight:900;margin-bottom:.6rem}
 .stepc b{display:block;margin-bottom:.15rem}
 .stepc span{color:var(--muted);font-size:.88rem}
+.faq{display:grid;gap:.8rem;margin-top:.4rem}
+@media(min-width:720px){.faq{grid-template-columns:1fr 1fr}}
+.qa{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.1rem 1.2rem}
+.qa b{display:block;margin-bottom:.3rem}
+.qa span{color:var(--muted);font-size:.88rem;line-height:1.75}
 .sec{padding:2.2rem 0 .4rem}
 .tpls{display:grid;gap:.85rem;grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.tpls{grid-template-columns:repeat(3,1fr)}}
@@ -113,7 +118,7 @@ body{background:#fff}
 <body>
 <nav class="nav"><div class="wrap"><div class="in">
   <div class="lg">ر</div><b>ريدِي سايتس</b>
-  <div class="links"><a class="opt" href="#how">إزاي بيشتغل</a><a class="opt" href="dashboard.html">دخول</a><a href="#build">ابدأ الآن</a></div>
+  <div class="links"><a class="opt" href="#how">إزاي بيشتغل</a><a class="opt" href="#price">بكام</a><a class="opt" href="dashboard.html">دخول</a><a href="#build">ابدأ الآن</a></div>
 </div></div></nav>
 
 <section class="hero2"><div class="wrap"><div class="cols">
@@ -146,6 +151,16 @@ body{background:#fff}
     </div>
     <p class="sub" style="margin-top:1rem">السعر بيتأكد معاك قبل أي دفع. مفيش كارت بيتسحب من غير موافقتك، ومفيش نسبة على طلباتك.</p>
     <div class="cta" style="justify-content:center;margin-top:.6rem"><a class="btn btn-primary btn-lg" href="#build">ابدأ اعمل موقعك</a></div>
+  </section>
+
+  <section class="how" id="faq">
+    <h2>أسئلة بتتكرر</h2><p class="sub">اللي بيسأل عنه كل صاحب محل قبل ما يبدأ</p>
+    <div class="faq">
+      <div class="qa"><b>محتاج دومين؟</b><span>لأ. محلك بيطلع بلينك جاهز على ريدِي سايتس، وتقدر توصله بدومين خاص بعدين لو حبيت.</span></div>
+      <div class="qa"><b>الطلبات بتوصلني إزاي؟</b><span>العميل بيكمل الطلب من صفحة محلك، والطلب بيظهر في الداشبورد على طول، وتقدر تكلمه أو تبعته واتساب بضغطة.</span></div>
+      <div class="qa"><b>أقدر أغيّر التصميم بعدين؟</b><span>أي وقت، من تاب التصميم، والمعاينة بتتغير قبل ما تحفظ.</span></div>
+      <div class="qa"><b>ومش فاضي أجهّز المنتجات؟</b><span>تلزق قايمة منتجاتك من إكسل مرة واحدة وتشوف معاينة قبل الإضافة، وإحنا نساعدك على واتساب لو حبيت.</span></div>
+    </div>
   </section>
 
   <section class="sec" id="build">
