@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
 <link rel="stylesheet" href="app.css?v=20">
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -374,7 +374,8 @@ function paintProducts(){
   const el=document.getElementById('p-products');
   el.innerHTML = `<div class="sect">
     <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem"><h2 style="margin:0">المنتجات</h2>
-      <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف منتج</button></div>
+      <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="impProds">⤓ استيراد قايمة</button><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف منتج</button></div>
+    <div id="impBox"></div>
     <div id="prodList"></div>
   </div>
   <div class="savebar"><button class="btn btn-primary btn-block" id="saveProds">حفظ المنتجات</button></div>`;
@@ -418,16 +419,58 @@ function paintProducts(){
       const so=r.querySelector('.psold'); if(so) p.sold_out=so.checked;
     });
   }
-  el.querySelector('#saveProds').onclick=async()=>{
+  async function saveProds(btn, okMsg){
     readProds();
-    if(markNameless(list)){ toast('فيه منتج من غير اسم — اكتب اسمه الأول'); return; }
-    const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
+    if(markNameless(list)){ toast('فيه منتج من غير اسم — اكتب اسمه الأول'); return false; }
+    if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...'; }
     try{
       const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),soldOut:!!p.sold_out}));
       await SB.saveShop(SLUG,{},payload);
-      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast('اتحفظت المنتجات'); paintChecklist();
-    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
-    btn.disabled=false; btn.textContent='حفظ المنتجات';
+      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
+      return true;
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); return false; }
+    finally{ if(btn){ btn.disabled=false; btn.textContent='حفظ المنتجات'; } }
+  }
+  el.querySelector('#saveProds').onclick=()=>saveProds(el.querySelector('#saveProds'));
+
+  /* استيراد: الصق صفوف من إكسل، شوف معاينة، وبعدين أضف — الأصناف بتتحفظ على طول */
+  el.querySelector('#impProds').onclick=()=>{
+    const box=el.querySelector('#impBox');
+    if(box.dataset.open==='1'){ box.innerHTML=''; box.dataset.open='0'; return; }
+    box.dataset.open='1';
+    box.innerHTML = `<div style="border:1px solid var(--border);border-radius:.8rem;padding:.7rem;margin-bottom:.7rem">
+      <div class="tiny muted" style="margin-bottom:.45rem">الصق الصفوف من إكسل أو شيتس: الاسم، السعر، القسم، الوصف — كل صنف في سطر. النسخ من إكسل بييجي مفصول بـTab، والكومّا والفاصلة المنقوطة شغالين كمان.</div>
+      <textarea id="impText" rows="6" aria-label="صفوف الأصناف" placeholder="كابتشينو	45	مشروبات	وسط"></textarea>
+      <div style="display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="impPrev" type="button">معاينة</button>
+        <button class="btn btn-ghost btn-sm" id="impCancel" type="button">إلغاء</button>
+      </div>
+      <div id="impOut" style="margin-top:.5rem"></div>
+    </div>`;
+    box.querySelector('#impCancel').onclick=()=>{ box.innerHTML=''; box.dataset.open='0'; };
+    box.querySelector('#impPrev').onclick=()=>{
+      const r=window.parseProductRows(box.querySelector('#impText').value);
+      const out=box.querySelector('#impOut');
+      const parts=[];
+      if(r.rows.length){
+        parts.push(`<div class="tiny" style="font-weight:600;margin-bottom:.3rem">${r.rows.length} صنف جاهز${r.header?' — سيبنا سطر العناوين':''}</div>`);
+        parts.push('<div class="tiny muted">'+r.rows.slice(0,5).map(x=>esc(x.name)+' — '+money(x.price)+' — '+esc(x.category||'من غير قسم')).join('<br>')+(r.rows.length>5?'<br>…':'')+'</div>');
+      }else{
+        parts.push('<div class="tiny muted">مفيش صفوف نضيفة نضيفها.</div>');
+      }
+      if(r.tooMany) parts.push(`<div class="tiny" style="color:#b4232a;margin-top:.3rem">أكتر من ${r.max} صنف — قسّمهم على دفعتين.</div>`);
+      if(r.errors.length) parts.push('<div class="tiny" style="color:#b4232a;margin-top:.35rem">'+r.errors.slice(0,5).map(e=>'سطر '+e.line+': '+esc(e.msg)).join('<br>')+(r.errors.length>5?'<br>…':'')+'</div>');
+      if(r.rows.length) parts.push('<div style="margin-top:.5rem"><button class="btn btn-primary btn-sm" id="impAdd" type="button">أضف '+r.rows.length+' صنف</button></div>');
+      out.innerHTML=parts.join('');
+      const add=out.querySelector('#impAdd');
+      if(add) add.onclick=async()=>{
+        readProds();
+        r.rows.forEach(x=>PRODUCTS.push({name:x.name,price:x.price,category:x.category,image:'',descr:x.descr,active:true}));
+        rows();
+        const ok=await saveProds(null,'اتضافوا '+r.rows.length+' صنف');
+        if(ok){ box.innerHTML=''; box.dataset.open='0'; }
+      };
+    };
   };
 }
 

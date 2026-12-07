@@ -433,6 +433,53 @@
     });
   };
 
+  /* bulk add: the owner pastes rows from a spreadsheet, one product per line.
+     Columns: name, price, category, description, separated by a tab (Excel), a semicolon or a comma.
+     Bad input never throws: every rejected line comes back with its line number and why. */
+  window.parseProductRows = function (text, opts) {
+    var o = opts || {};
+    var max = o.max || 200, nameMax = o.nameMax || 80, catMax = o.catMax || 40, descMax = o.descMax || 120;
+    var lines = String(text == null ? '' : text).split(/\r?\n/);
+    var rows = [], errors = [], header = false, seen = 0;
+    function cells(line) {
+      var sep = line.indexOf('\t') >= 0 ? '\t' : (line.indexOf(';') >= 0 && line.indexOf(',') < 0 ? ';' : ',');
+      if (sep !== ',') return line.split(sep);
+      var out = [], cur = '', q = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line.charAt(i);
+        if (ch === '"') { if (q && line.charAt(i + 1) === '"') { cur += '"'; i++; } else { q = !q; } }
+        else if (ch === ',' && !q) { out.push(cur); cur = ''; }
+        else { cur += ch; }
+      }
+      out.push(cur);
+      return out;
+    }
+    function clean(v) { return String(v == null ? '' : v).trim().replace(/^"(.*)"$/, '$1').trim(); }
+    for (var n = 0; n < lines.length; n++) {
+      /* a blank line is skipped but still counts, so a line number matches what the owner pasted */
+      if (lines[n].trim() === '') continue;
+      var c = cells(lines[n]).map(clean);
+      var name = c[0] || '', rawPrice = c[1] || '';
+      var first = seen === 0;
+      seen++;
+      /* a first row of headings is not a product */
+      if (first && (/(اسم|الاسم|name|صنف|منتج|product)/i.test(name) || /(سعر|price)/i.test(rawPrice))) { header = true; continue; }
+      if (!name && !rawPrice) continue;
+      var digits = window.arDigits(rawPrice).replace(/[^\d.\-]/g, '');
+      var price = digits === '' ? NaN : Number(digits);
+      if (!name) { errors.push({ line: n + 1, msg: 'مفيش اسم' }); continue; }
+      if (name.length > nameMax) { errors.push({ line: n + 1, msg: 'الاسم أطول من ' + nameMax + ' حرف' }); continue; }
+      if (!isFinite(price) || price < 0 || price > 999999) { errors.push({ line: n + 1, msg: 'السعر مش رقم صح' }); continue; }
+      rows.push({
+        line: n + 1, name: name, price: Math.round(price * 100) / 100,
+        category: (c[2] || '').slice(0, catMax), descr: (c[3] || '').slice(0, descMax)
+      });
+    }
+    var tooMany = rows.length > max;
+    if (tooMany) rows = rows.slice(0, max);
+    return { rows: rows, errors: errors, header: header, tooMany: tooMany, max: max };
+  };
+
   /* one line-icon per shop type, drawn here so a card never shows an OS emoji */
   window.VI_ICONS = {
     'barber': '<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 3.5 8.4 15.1"/><path d="M14.6 14.9 20 20.5"/><path d="M8.4 8.9 12 12.5"/>',
