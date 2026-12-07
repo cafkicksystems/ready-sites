@@ -588,6 +588,6 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 @media (max-width:420px){.pv-r{grid-template-columns:1fr 4.5rem auto}}
 
 /* شريط المحل التجريبي */
-.demo-bar{background:var(--surface);color:var(--text);text-align:center;font-size:.82rem;line-height:1.5;padding:.5rem .9rem;border-bottom:1px solid var(--border)}
+.demo-bar{background:#fff7ed;color:#7c2d12;text-align:center;font-size:.82rem;line-height:1.5;padding:.5rem .9rem;border-bottom:1px solid #fed7aa}
 .demo-bar b{font-weight:800}
 .demo-bar::before{content:"👁 ";font-size:.9em}
