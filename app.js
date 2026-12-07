@@ -30,6 +30,28 @@
       try { return this.save(await this.call('token?grant_type=refresh_token', { refresh_token: s.refresh_token })).access_token; }
       catch (e) { if (e.status && e.status < 500) this.clear(); return null; }
     },
+    async recover(email) {
+      const res = await fetch(URL_ + '/auth/v1/recover', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, redirect_to: location.origin + '/reset' }) });
+      if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.error_description || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
+      return true;
+    },
+    async setPassword(pw) {
+      const tok = await AUTH.token();
+      if (!tok) { const e = new Error('login'); e.status = 401; throw e; }
+      const res = await fetch(URL_ + '/auth/v1/user', { method: 'PUT', headers: { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+      if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.error_description || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
+      return true;
+    },
+    adoptHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h) return false;
+      const q = new URLSearchParams(h);
+      const at = q.get('access_token'), rt = q.get('refresh_token');
+      if (!at) return false;
+      AUTH.save({ access_token: at, refresh_token: rt || '', expires_in: Number(q.get('expires_in') || 3600) });
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      return true;
+    },
     async signOut() {
       const s = this.get(); this.clear();
       if (s) { try { await fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: KEY_, Authorization: 'Bearer ' + s.access_token } }); } catch (e) {} }
@@ -144,10 +166,21 @@
             '<label style="font-size:.8rem">الباسورد</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;direction:ltr">' +
             '<div id="aErr" role="alert" style="color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-bottom:8px">' + (err || '') + '</div>' +
             '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:var(--on-p,#fff);font:inherit;font-weight:700;cursor:pointer">' + (up ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-            '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:#475569;font:inherit;cursor:pointer">' + (up ? 'عندي حساب، تسجيل دخول' : 'مفيش حساب؟ أنشئ حساب جديد') + '</button>' +
+            (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:#2563eb;font:inherit;font-size:.85rem;cursor:pointer">نسيت الباسورد؟</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:#475569;font:inherit;cursor:pointer">' + (up ? 'عندي حساب، تسجيل دخول' : 'مفيش حساب؟ أنشئ حساب جديد') + '</button>' +
             (opts.cancel ? '<button id="aX" type="button" style="width:100%;padding:6px;border:0;background:none;color:#94a3b8;font:inherit;cursor:pointer">إلغاء</button>' : '') +
             '</form>';
           wrap.querySelector('#aSw').onclick = function () { mode = up ? 'in' : 'up'; paint(); };
+          const fg = wrap.querySelector('#aFg');
+          if (fg) fg.onclick = async function () {
+            const email = wrap.querySelector('#aEmail').value.trim();
+            if (!email) return paint('اكتب الإيميل الأول، وبعدين اضغط نسيت الباسورد');
+            fg.disabled = true; fg.textContent = '...';
+            try {
+              await SB.auth.recover(email);
+              paint('بعتنالك لينك على ' + email + ' — افتحه وحدد باسورد جديد');
+              const e2 = wrap.querySelector('#aErr'); if (e2) e2.style.color = '#15803d';
+            } catch (e) { paint(msgs[e.code] || 'مش عارفين نبعت اللينك دلوقتي — جرب تاني'); }
+          };
           const x = wrap.querySelector('#aX'); if (x) x.onclick = function () { wrap.remove(); reject(new Error('cancelled')); };
           wrap.querySelector('#authForm').onsubmit = async function (e) {
             e.preventDefault();

@@ -1,0 +1,73 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>باسورد جديد — ريدِي سايتس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="/app.js?v=15"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px}
+.box{background:#fff;border:1px solid rgba(15,29,24,.09);border-radius:20px;box-shadow:0 20px 50px -30px rgba(15,29,24,.6);max-width:420px;width:100%;padding:22px}
+h1{font-size:1.25rem;margin:0 0 4px}
+p.sub{color:#66756e;font-size:.85rem;margin:0 0 16px}
+label{font-size:.8rem;font-weight:700;color:#66756e;display:block;margin-bottom:.3rem}
+input{width:100%;padding:.7rem .8rem;border:1.5px solid rgba(15,29,24,.12);border-radius:12px;font:inherit;font-size:.95rem;direction:ltr}
+input:focus{outline:none;border-color:#1f6f5c;box-shadow:0 0 0 3px rgba(31,111,92,.13)}
+button{width:100%;margin-top:14px;padding:.85rem;border:0;border-radius:12px;background:linear-gradient(135deg,#2f9c7e,#1f6f5c);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{font-size:.85rem;margin-top:10px;min-height:1.2em}
+.msg.bad{color:#b42318}
+.msg.ok{color:#15803d}
+a{color:#1f6f5c;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="ttl">باسورد جديد</h1>
+  <p class="sub" id="sub">اكتب باسورد جديد لحسابك.</p>
+  <div id="form">
+    <label for="em" id="emLbl">الإيميل</label>
+    <input id="em" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="pw" id="pwLbl" style="margin-top:.7rem;display:none">الباسورد الجديد</label>
+    <input id="pw" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل" style="display:none">
+    <button id="go">كمّل</button>
+    <div class="msg" id="msg"></div>
+  </div>
+  <p class="sub" style="margin-top:14px"><a href="/dashboard.html">رجوع للداشبورد</a></p>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const say=(t,cls)=>{ const m=$('msg'); m.textContent=t; m.className='msg '+(cls||''); };
+  let mode='set';
+  function showSet(){
+    mode='set'; $('ttl').textContent='باسورد جديد'; $('sub').textContent='اكتب باسورد جديد لحسابك، وبعدها هتقدر تدخل بيه.';
+    $('emLbl').style.display='none'; $('em').style.display='none'; $('pwLbl').style.display='block'; $('pw').style.display='block';
+    $('go').textContent='احفظ الباسورد';
+  }
+  function showAsk(){
+    mode='ask'; $('ttl').textContent='استعادة الباسورد'; $('sub').textContent='اكتب إيميلك وهنبعتلك لينك تحدده منه.';
+    $('emLbl').style.display='block'; $('em').style.display='block'; $('pwLbl').style.display='none'; $('pw').style.display='none';
+    $('go').textContent='ابعت اللينك';
+  }
+  $('go').onclick=async()=>{
+    const b=$('go'); b.disabled=true; const t=b.textContent; b.textContent='...';
+    try{
+      if(mode==='ask'){
+        const em=$('em').value.trim();
+        if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){ say('اكتب إيميل صح','bad'); }
+        else { await SB.auth.recover(em); say('بعتنالك لينك على '+em+' — افتحه من الإيميل','ok'); }
+      } else {
+        const pw=$('pw').value;
+        if(pw.length<8){ say('الباسورد لازم 8 حروف على الأقل','bad'); }
+        else { await SB.auth.setPassword(pw); say('اتحفظ الباسورد ✓ — جاري تحويلك للداشبورد','ok'); setTimeout(()=>{ location.href='/dashboard.html'; },900); }
+      }
+    }catch(e){ console.error(e); say(e&&e.code==='same_password'?'الباسورد الجديد زي القديم — اكتب واحد مختلف':'مش عارفين نكمل دلوقتي — جرب تاني','bad'); }
+    b.disabled=false; b.textContent=t;
+  };
+  const had = SB.auth.adoptHash();
+  if(had || SB.auth.get()){ showSet(); } else { showAsk(); }
+})();
+</script>
+</body></html>
