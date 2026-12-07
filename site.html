@@ -19,7 +19,7 @@
 <button class="cartbar" id="cartbar" aria-label="عرض السلة"></button>
 <div class="toast" id="toast"></div>
 <script>
-const slug = qs('site') || slugFromPath();
+let slug = qs('site') || slugFromPath();
 const TPL = ()=>((window.TEMPLATES||{})[shop&&shop.template])||{};
 const needAddr = ()=> TPL().needAddr===true;
 const isBook = ()=> /^احجز/.test(TPL().cta||'');
@@ -56,6 +56,7 @@ async function boot(){
     const d = await SB.getShop(slug);
     if(!d || !d.shop){ return fail('الموقع مش موجود'); }
     shop=d.shop; products=d.products||[];
+    if(shop.slug) slug=shop.slug;  /* the address may be the shop's handle; every call below needs the internal slug */
     if(TPL().rental===true){
       const r=await SB.rentalPublic(slug);
       if(r&&r.units) products=r.units;
