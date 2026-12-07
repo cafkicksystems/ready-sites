@@ -554,6 +554,7 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
   .ord .acts .spacer{display:none}
   .ord .acts .btn-primary{grid-column:1/-1;order:-1}
   .ord .acts>b{grid-column:1/-1;text-align:start;border-top:1px dashed var(--border);padding-top:.45rem;font-size:1rem}
+  .ord .acts [data-del]{grid-column:1/-1}
   .p-head{flex-wrap:wrap}
   .p-head h2{flex:1 1 100%;margin-bottom:.1rem}
   .dash-head .in{gap:.4rem}

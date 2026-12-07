@@ -34,15 +34,23 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
     <button id="go">كمّل</button>
     <div class="msg" id="msg"></div>
   </div>
+  <p class="sub" id="swRow" style="margin-top:10px;display:none"><a href="#" id="sw2">مش حسابك؟ اطلع من الحساب ده</a></p>
   <p class="sub" style="margin-top:14px"><a href="/dashboard.html">رجوع للداشبورد</a></p>
 </div>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
   const say=(t,cls)=>{ const m=$('msg'); m.textContent=t; m.className='msg '+(cls||''); };
-  let mode='set';
-  function showSet(){
-    mode='set'; $('ttl').textContent='باسورد جديد'; $('sub').textContent='اكتب باسورد جديد لحسابك، وبعدها هتقدر تدخل بيه.';
+  let mode='set', fromLink=false;
+  function showSet(fromRecoveryLink){
+    mode='set';
+    const s=SB.auth.get();
+    $('ttl').textContent='باسورد جديد';
+    /* a signed-in owner must know whose password they are about to change */
+    $('sub').textContent = fromRecoveryLink || !(s&&s.email)
+      ? 'اكتب باسورد جديد لحسابك، وبعدها هتقدر تدخل بيه.'
+      : 'انت داخل بالفعل بحساب '+s.email+' — الباسورد اللي هتكتبه هو باسورد الحساب ده.';
+    $('swRow').style.display = fromRecoveryLink ? 'none' : (s&&s.email ? 'block' : 'none');
     $('emLbl').style.display='none'; $('em').style.display='none'; $('pwLbl').style.display='block'; $('pw').style.display='block';
     $('go').textContent='احفظ الباسورد';
   }
@@ -66,8 +74,9 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
     }catch(e){ console.error(e); say(e&&e.code==='same_password'?'الباسورد الجديد زي القديم — اكتب واحد مختلف':'مش عارفين نكمل دلوقتي — جرب تاني','bad'); }
     b.disabled=false; b.textContent=t;
   };
+  $('sw2').onclick=async(e)=>{ e.preventDefault(); await SB.auth.signOut(); $('pw').value=''; showAsk(); };
   const had = SB.auth.adoptHash();
-  if(had || SB.auth.get()){ showSet(); } else { showAsk(); }
+  if(had || SB.auth.get()){ showSet(had); } else { showAsk(); }
 })();
 </script>
 </body></html>
