@@ -90,6 +90,7 @@ async function boot(){
     const d = await SB.getShop(slug);
     if(!d || !d.shop){ return fail('الموقع مش موجود'); }
     shop=d.shop; products=d.products||[];
+    shop.reviews=d.reviews||[]; shop.review_count=d.review_count||0; shop.review_avg=d.review_avg||0;
     if(shop.slug) slug=shop.slug;  /* the address may be the shop's handle; every call below needs the internal slug */
     if(TPL().rental===true){
       const r=await SB.rentalPublic(slug);
