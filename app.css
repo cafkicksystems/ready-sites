@@ -80,6 +80,10 @@ body[data-hero="split"] .hero .meta span{background:color-mix(in srgb,var(--p) 1
 /* ---------- chips + grid ---------- */
 .chips{display:flex;gap:.45rem;overflow-x:auto;padding:.9rem 0 .4rem;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+/* تدرّج خفيف على الحافة اللي فيها باقي أقسام — بيتحدد بالجافاسكريبت حسب اتجاه الزحلقة */
+.chips.more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent)}
+.chips.more-start{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
+.chips.more-end.more-start{-webkit-mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
 .chip{padding:.45rem .85rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);
   font-size:.84rem;font-weight:700;white-space:nowrap;color:var(--muted);transition:.15s}
 .chip.on{background:var(--p);color:var(--on-p,#fff);border-color:var(--p)}
