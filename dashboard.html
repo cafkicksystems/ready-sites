@@ -6,6 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=20">
 <script src="app.js?v=34"></script>
+<script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -869,6 +870,36 @@ function paintDesign(){
     btn.disabled=false; btn.textContent='حفظ التصميم';
   };
 }
+function drawShopQR(scope){
+  const cv=(scope||document).querySelector('#qrCanvas');
+  if(!cv || !window.QR) return;
+  const url=siteUrl();
+  let m;
+  try{ m=window.QR.encode(url); }catch(e){ console.error(e); cv.style.display='none'; return; }
+  const n=m.length, quiet=4, scale=10, total=(n+quiet*2)*scale;
+  cv.width=total; cv.height=total;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,total,total);
+  ctx.fillStyle='#0f172a';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(m[r][c]) ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+  cv.setAttribute('aria-label','\u0631\u0645\u0632 QR \u0644\u0644\u064a\u0646\u0643 '+url);
+  const b=(scope||document).querySelector('#dlQR');
+  if(!b) return;
+  b.onclick=function(){
+    b.disabled=true;
+    cv.toBlob(function(blob){
+      b.disabled=false;
+      if(!blob){ toast('\u0645\u0634 \u0639\u0627\u0631\u0641\u064a\u0646 \u0646\u0646\u0632\u0644 \u0627\u0644\u0635\u0648\u0631\u0629'); return; }
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='qr-'+((SHOP&&SHOP.handle)||SLUG||'shop')+'.png';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); },1500);
+      toast('\u0627\u062a\u0646\u0632\u0644\u062a \u0635\u0648\u0631\u0629 \u0627\u0644\u0631\u0645\u0632');
+    },'image/png');
+  };
+}
+
 function paintInfo(){
   const el=document.getElementById('p-info');
   el.innerHTML = `<div class="sect"><h2>بيانات المحل</h2>
@@ -911,7 +942,15 @@ function paintInfo(){
       <div id="siteLinkText" style="flex:1;font-size:.78rem;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(siteUrl())}</div>
       <button class="btn btn-ghost btn-sm" id="copySite">نسخ</button>
     </div>
-    <div style="margin-top:.8rem"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(siteUrl())}" width="150" height="150" alt="QR" style="border-radius:12px"></div>
+    <div style="margin-top:.9rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:.4rem;flex:none">
+        <canvas id="qrCanvas" width="0" height="0" role="img" style="display:block;width:150px;height:150px;image-rendering:pixelated" aria-label="QR"></canvas>
+      </div>
+      <div style="flex:1;min-width:150px">
+        <p class="tiny" style="margin:0 0 .5rem">رمز الينك بتاعك — اطبعه وحطه على الكاشير، أو ابعته للعملاء على واتساب.</p>
+        <button class="btn btn-ghost btn-sm" id="dlQR">نزّل الصورة</button>
+      </div>
+    </div>
   </div>
   <div class="sect" style="margin-top:.9rem">
     <h2>الطلبات</h2>
@@ -954,6 +993,7 @@ function paintInfo(){
     b.disabled=false; b.textContent='حفظ';
   };
   el.querySelector('#copySite').onclick=async()=>{ try{ await navigator.clipboard.writeText(siteUrl()); toast('اتنسخ'); }catch(e){ toast(siteUrl()); } };
+  drawShopQR(el);
   const cl=el.querySelector('#iClosed');
   if(cl) cl.onchange=async()=>{
     cl.disabled=true;
