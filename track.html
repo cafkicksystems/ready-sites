@@ -33,7 +33,7 @@ button{font:inherit;cursor:pointer}
 .t-pill.ready{background:#dcfce7;color:#166534}
 .t-pill.done{background:#f1f5f9;color:#475569}
 .t-pill.cancelled{background:#fee2e2;color:#991b1b}
-.t-steps{list-style:none;margin:16px 0 6px;padding:0;position:relative}
+.t-steps{list-style:none;margin:16px 0 0;padding:0;position:relative}
 .t-steps:before{content:"";position:absolute;inset-inline-start:13px;top:12px;bottom:12px;width:2px;background:rgba(15,29,24,.1);border-radius:2px}
 .t-step{position:relative;padding-inline-start:38px;padding-bottom:16px;font-size:.9rem;color:#98a29c;font-weight:700}
 .t-step:last-child{padding-bottom:0}
@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer}
 .t-step.done{color:#475569}
 .t-step.done .t-dot{background:#dcfce7;color:#166534}
 .t-step small{display:block;font-size:.72rem;font-weight:600;color:#98a29c;margin-top:2px}
-.t-cancel{background:#fee2e2;color:#991b1b;border-radius:14px;padding:.8rem .9rem;font-size:.85rem;font-weight:700;margin:14px 0 0}
+.t-cancel{background:#fee2e2;color:#991b1b;border-radius:14px;padding:.8rem .9rem;font-size:.85rem;font-weight:700;margin:12px 0 0}
 .t-items{border-top:1px solid rgba(15,29,24,.08);margin-top:14px;padding-top:12px;font-size:.85rem;color:#334155}
 .t-row{display:flex;justify-content:space-between;gap:.6rem;padding:.2rem 0}
 .t-total{display:flex;justify-content:space-between;font-weight:900;margin-top:.5rem;font-size:.95rem}
@@ -106,7 +106,8 @@ button{font:inherit;cursor:pointer}
     }).join('');
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${Number(i.qty)||1}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
-    $('items').innerHTML = (o.address?`<div class="t-row" style="color:#66756e"><span>${o.address==='استلام من الفرع'?'استلام من المحل':'التوصيل على'}</span><span>${esc(o.address)}</span></div>`:'') + items + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
+    const pickup = o.address==='استلام من الفرع';
+    $('items').innerHTML = (o.address?`<div class="t-row" style="color:#66756e"><span>${pickup?'الاستلام':'التوصيل على'}</span><span>${esc(pickup?'من المحل':o.address)}</span></div>`:'') + items + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
     const wa=(s.whatsapp||s.phone||'').replace(/\D/g,'').replace(/^0/,'20');
     const tel=(s.phone||'').replace(/[^\d+]/g,'');
     $('acts').innerHTML = `<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن طلب رقم '+o.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`
