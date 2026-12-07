@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -26,7 +26,7 @@ const isBook = ()=> /^احجز/.test(TPL().cta||'');
 const isRental = ()=> TPL().rental===true;
 const unitWord = ()=> TPL().unitWord||'ليلة';
 const isSlotBook = ()=> isBook() && !isRental();
-let bset=null, bbusy=[], bSvcId=null, bDate='', bTime='', bStaff='', bStep='pick', bLast=null;
+let bset=null, bbusy=[], bSvcIds=[], bDate='', bTime='', bStaff='', bStep='pick', bLast=null;
 const I = {
   cart:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -308,38 +308,48 @@ function bkCard(p){
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span><button class="add" data-add="${esc(p.id)}">احجز</button></div></div>
   </article>`;
 }
+function bkSel(){ return bSvcIds.map(x=>byId(x)).filter(Boolean); }
+function bkTotals(){ const sel=bkSel(); return { n:sel.length,
+  dur: sel.reduce((s,p)=>s+Math.max(5,Number(p.dur_min)||30),0),
+  price: sel.reduce((s,p)=>s+Number(p.price||0),0) }; }
 function openBooking(id){
   const p=byId(id); if(!p) return;
-  bSvcId=id; bStep='pick'; bTime=''; bStaff='';
+  if(sheet.classList.contains('on') && bStep==='pick'){
+    const i=bSvcIds.findIndex(x=>String(x)===String(id));
+    if(i>=0) bSvcIds.splice(i,1); else bSvcIds.push(id);
+    bTime=''; renderBookSheet(); return;
+  }
+  bSvcIds=[id]; bStep='pick'; bTime=''; bStaff='';
   if(!bDate || bDate<todayISO()) bDate=todayISO();
   sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false');
   renderBookSheet();
 }
-function bkSummary(p,s){
-  const dur=Math.max(5,Number(p.dur_min)||30);
+function bkSummary(s){
+  const T=bkTotals();
   const who = bStaff? ((s.staff.find(x=>String(x.id)===String(bStaff))||{}).name||'') : (s.staff.length?'أي حد متاح':'');
+  const names = bkSel().map(x=>x.name).join(' + ');
   return `<div class="bk-sum">
-    <div><span>الخدمة</span><b>${esc(p.name)}</b></div>
+    <div><span>الخدمات</span><b>${esc(names)}</b></div>
     <div><span>الميعاد</span><b>${bTime?esc(fmtTime(bTime))+' · '+esc(fmtDay(bDate)):'اختار الميعاد'}</b></div>
     ${who?`<div><span>الموظف</span><b>${esc(who)}</b></div>`:''}
-    <div><span>المدة</span><b>${esc(durLabel(dur))}</b></div>
+    <div><span>المدة</span><b>${esc(durLabel(T.dur))}</b></div>
   </div>`;
 }
 function renderBookSheet(){
-  const p=byId(bSvcId); if(!p){ sheetBody.innerHTML='<div class="empty">اختار خدمة الأول</div>'; sheetFoot.innerHTML=''; return; }
-  const s=bkSettings(), dur=Math.max(5,Number(p.dur_min)||30);
+  const s=bkSettings(); const T=bkTotals(); const dur=T.dur;
   const t=document.getElementById('sheetTitle');
   if(t) t.textContent = bStep==='form'?'بيانات الحجز':(bStep==='done'?'تم الحجز':'اختار ميعادك');
   if(bStep==='done'){
     const o=bLast||{};
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>تم استلام حجزك</h2>
       <p class="muted tiny">رقم الحجز</p><div class="code">${esc(o.code||'')}</div>
-      <p class="tiny" style="margin-top:.5rem">${esc(o.service||'')}</p>
+      <p class="tiny" style="margin-top:.5rem">${(o.items&&o.items.length?o.items.map(i=>esc(i.name)).join(' + '):esc(o.service||''))}</p>
       <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(fmtTime(o.time||''))}${o.staff_name?' · '+esc(o.staff_name):''}</p>
       <p class="tiny">الإجمالي: <b>${money(o.total,shop.currency)}</b></p>
       <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(o.phone||'')} للتأكيد.</p></div>`;
     const wa=waNum();
-    const msg = 'حجز رقم '+(o.code||'')+' من '+shop.name+' · '+o.service+' · '+fmtDay(o.date||'')+' الساعة '+fmtTime(o.time||'');
+    const list = (o.items&&o.items.length? o.items.map(i=>i.name).join(' + ') : (o.service||''));
+    const msg = 'حجز رقم '+(o.code||'')+' من '+shop.name+'\n'+list+'\n'+fmtDay(o.date||'')+' الساعة '+fmtTime(o.time||'');
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
       ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">ابعته واتساب للمحل</a>`:''}
       <button class="btn btn-ghost btn-block" id="bkDone">تمام</button></div>`;
@@ -347,13 +357,13 @@ function renderBookSheet(){
     return;
   }
   if(bStep==='form'){
-    sheetBody.innerHTML = `${bkSummary(p,s)}
+    sheetBody.innerHTML = `${bkSummary(s)}
       <div class="sect" style="margin:.8rem 0 0">
         <label for="bName">الاسم</label><input id="bName" aria-label="الاسم" placeholder="اسمك" value="${esc(cust.name)}">
         <label for="bPhone">الموبايل</label><input id="bPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
         <label for="bNotes">ملاحظات (اختياري)</label><textarea id="bNotes" aria-label="ملاحظات" rows="2" placeholder="أي حاجة تحب تقولها للمحل">${esc(cust.notes)}</textarea>
       </div>`;
-    sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(p.price,shop.currency)}</span></div>
+    sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(T.price,shop.currency)}</span></div>
       <button class="btn btn-primary btn-block" id="bkGo">تأكيد الحجز</button>
       <button class="btn btn-ghost btn-block" id="bkBack" style="margin-top:.45rem">تغيير الميعاد</button>`;
     document.getElementById('bkBack').onclick=()=>{ readBookForm(); bStep='pick'; renderBookSheet(); };
@@ -361,10 +371,18 @@ function renderBookSheet(){
     return;
   }
   const slots=[]; const open=t2m(s.open), close=t2m(s.close), stepN=Number(s.step)||30;
-  for(let m=open; m+dur<=close; m+=stepN){ slots.push({m, hm:m2t(m), free: bkSlotFree(m,dur,s)}); }
+  if(dur>0) for(let m=open; m+dur<=close; m+=stepN){ slots.push({m, hm:m2t(m), free: bkSlotFree(m,dur,s)}); }
   const anyFree = slots.some(x=>x.free);
   const days=bkDays();
-  sheetBody.innerHTML = `<div class="bk-svc"><div><b>${esc(p.name)}</b><small>${esc(durLabel(dur))} · ${money(p.price,shop.currency)}</small></div></div>
+  const svcRows = products.map(p=>{
+    const on=bSvcIds.some(x=>String(x)===String(p.id));
+    return `<button type="button" class="bk-svcrow${on?' on':''}" data-svc="${esc(p.id)}">
+      <span class="bk-chk">${on?'✓':'+'}</span>
+      <span class="bk-svcname">${esc(p.name)}</span>
+      <span class="bk-svcmeta">${esc(durLabel(Math.max(5,Number(p.dur_min)||30)))} · ${money(p.price,cur())}</span></button>`;
+  }).join('');
+  sheetBody.innerHTML = `<div class="bk-sec"><label>الخدمات (اختار واحدة أو أكتر)</label><div class="bk-svclist">${svcRows}</div>
+      <div class="bk-run"><b>${T.n.toLocaleString('ar-EG')} ${T.n===1?'خدمة':'خدمات'}</b><span>${T.dur?esc(durLabel(T.dur))+' · '+money(T.price,shop.currency):'اختار خدمة الأول'}</span></div></div>
     <div class="bk-sec"><label>اليوم</label><div class="bk-days">${days.map(d=>{
       const dt=new Date(d+'T00:00:00');
       const wd=dt.toLocaleDateString('ar-EG',{weekday:'short'});
@@ -375,10 +393,15 @@ function renderBookSheet(){
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">أي حد متاح</button>
       ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(st.name)}</button>`).join('')}
     </div></div>`:''}
-    <div class="bk-sec"><label>الميعاد</label>${anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(fmtTime(x.hm))}</button>`).join('')}</div>`
-      :`<div class="empty tiny">مفيش مواعيد فاضية اليوم ده. جرّب يوم تاني.</div>`}</div>`;
-  sheetFoot.innerHTML = `<div class="bk-foot"><div><small>الإجمالي</small><b>${money(p.price,shop.currency)}</b></div>
-    <button class="btn btn-primary" id="bkNext" ${bTime?'':'disabled'}>${bTime?'متابعة':'اختار ميعاد'}</button></div>`;
+    <div class="bk-sec"><label>الميعاد</label>${!dur?`<div class="empty tiny">اختار خدمة عشان تشوف المواعيد.</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(fmtTime(x.hm))}</button>`).join('')}</div>`
+      :`<div class="empty tiny">مفيش مواعيد فاضية اليوم ده. جرّب يوم تاني.</div>`)}</div>`;
+  sheetFoot.innerHTML = `<div class="bk-foot"><div><small>الإجمالي</small><b>${money(T.price,shop.currency)}</b></div>
+    <button class="btn btn-primary" id="bkNext" ${(bTime&&dur)?'':'disabled'}>${bTime?'متابعة':'اختار ميعاد'}</button></div>`;
+  sheetBody.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.svc, i=bSvcIds.findIndex(x=>String(x)===String(id));
+    if(i>=0) bSvcIds.splice(i,1); else bSvcIds.push(id);
+    bTime=''; renderBookSheet();
+  });
   sheetBody.querySelectorAll('.bk-day').forEach(b=>b.onclick=()=>{ bDate=b.dataset.d; bTime=''; renderBookSheet(); });
   sheetBody.querySelectorAll('.bk-chip').forEach(b=>b.onclick=()=>{ bStaff=b.dataset.st; bTime=''; renderBookSheet(); });
   sheetBody.querySelectorAll('.bk-slot').forEach(b=>b.onclick=()=>{ bTime=b.dataset.t; renderBookSheet(); });
@@ -389,13 +412,13 @@ function readBookForm(){
   cust.name=g('bName'); cust.phone=g('bPhone'); cust.notes=g('bNotes');
 }
 async function submitBooking(){
-  const p=byId(bSvcId); if(!p) return;
+  if(!bSvcIds.length) return;
   readBookForm();
   if(!cust.name){ toast('اكتب اسمك'); return; }
   if(!/^[0-9+\-\s]{7,}$/.test(cust.phone)){ toast('اكتب رقم موبايل صح'); return; }
   const btn=document.getElementById('bkGo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحجز...';
   try{
-    const r=await SB.bookingCreate(slug,{service:p.id,date:bDate,time:bTime,staff:bStaff,customer:cust.name,phone:cust.phone,notes:cust.notes});
+    const r=await SB.bookingCreateMulti(slug,{services:bSvcIds.map(id=>({id:Number(id)})),date:bDate,time:bTime,staff:bStaff,customer:cust.name,phone:cust.phone,notes:cust.notes});
     if(!r || r.ok!==true){
       const err=(r&&r.error)||'';
       if(err==='full'){ toast('الميعاد ده اتحجز، اختار ميعاد تاني'); bStep='pick'; bTime=''; await bkRefresh(); renderBookSheet(); }
@@ -405,7 +428,7 @@ async function submitBooking(){
       else { toast('مش عارفين نحجز، جرب تاني'); }
       btn.disabled=false; btn.textContent='تأكيد الحجز'; return;
     }
-    bLast={code:r.code, phone:cust.phone, total:r.total, date:r.date, time:r.time, staff_name:r.staff_name, service:p.name};
+    bLast={code:r.code, phone:cust.phone, total:r.total, date:r.date, time:r.time, staff_name:r.staff_name, service:r.service_name||'', items:r.items||[]};
     await bkRefresh(); bStep='done'; renderBookSheet();
   }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent='تأكيد الحجز'; }
 }
