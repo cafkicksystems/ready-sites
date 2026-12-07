@@ -70,6 +70,14 @@
     rentalStatus(slug, id, status) { return this.rpc('rental_status', { p_slug: slug, p_id: id, p_status: status }, true); },
     rentalDelete(slug, id) { return this.rpc('rental_delete', { p_slug: slug, p_id: id }, true); },
     rentalBlock(slug, b) { return this.rpc('rental_block', { p_slug: slug, p_unit: b.unit, p_from: b.from, p_to: b.to, p_note: b.note }, true); },
+    /* booking verticals: appointments with a time, a duration and a staff member */
+    bookingPublic(slug) { return this.rpc('booking_public', { p_slug: slug }); },
+    bookingCreate(slug, b) { return this.rpc('booking_create', { p_slug: slug, p_service: b.service, p_date: b.date, p_time: b.time, p_staff: b.staff || '', p_customer: b.customer, p_phone: b.phone, p_notes: b.notes || '' }); },
+    bookingAdmin(slug) { return this.rpc('booking_admin', { p_slug: slug }, true); },
+    bookingStatus(slug, id, status) { return this.rpc('booking_status', { p_slug: slug, p_id: id, p_status: status }, true); },
+    bookingMove(slug, id, date, time, staff) { return this.rpc('booking_reschedule', { p_slug: slug, p_id: id, p_date: date, p_time: time, p_staff: staff || '' }, true); },
+    bookingDelete(slug, id) { return this.rpc('booking_delete', { p_slug: slug, p_id: id }, true); },
+    bookingSettings(slug, settings) { return this.rpc('booking_settings_save', { p_slug: slug, p_settings: settings }, true); },
     rentalUnblock(slug, id) { return this.rpc('rental_unblock', { p_slug: slug, p_id: id }, true); }
   };
   window.SB = SB;
@@ -286,6 +294,24 @@
   /* ranges are [from, to): the last day is the hand-back day, so one booking can start when another ends */
   window.rangeHit = function (a1, a2, b1, b2) { return a1 < b2 && a2 > b1; };
 
+  /* booking verticals: per-template opening hours, slot length and capacity */
+  window.BOOK_DEFAULTS = {
+    barber:  { open: '10:00', close: '23:00', step: 30, capacity: 1, staff: [] },
+    carwash: { open: '09:00', close: '23:00', step: 30, capacity: 2, staff: [] },
+    beauty:  { open: '10:00', close: '22:00', step: 30, capacity: 1, staff: [] },
+    gym:     { open: '06:00', close: '23:00', step: 60, capacity: 3, staff: [] },
+    dental:  { open: '14:00', close: '22:00', step: 30, capacity: 1, staff: [] }
+  };
+  window.t2m = function (hm) { const p = String(hm || '0:0').split(':'); return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0); };
+  window.m2t = function (n) { n = Math.max(0, Math.round(n)); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+  window.fmtTime = function (hm) { const n = t2m(hm); const d = new Date(2026, 0, 1, Math.floor(n / 60), n % 60); return d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true }); };
+  window.durLabel = function (min) {
+    min = Math.max(5, Number(min) || 30);
+    const h = Math.floor(min / 60), m = min % 60, A = n => n.toLocaleString('ar-EG');
+    if (h && m) return A(h) + ' ساعة و' + A(m) + ' دقيقة';
+    if (h) return h === 1 ? 'ساعة' : A(h) + ' ساعات';
+    return A(m) + ' دقيقة';
+  };
   window.money = function (n, cur) { return (Number(n) || 0).toLocaleString('ar-EG') + ' ' + (cur || 'ج.م'); };
   window.moneyHtml = function (n, cur) { return '<b>' + (Number(n) || 0).toLocaleString('ar-EG') + '</b><small>' + (cur || 'ج.م') + '</small>'; };
   window.esc = function (s) {
