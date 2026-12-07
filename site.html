@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=31">
+<link rel="stylesheet" href="/app.css?v=32">
 <script src="/app.js?v=37"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -40,6 +40,8 @@ let busy=[], rFrom='', rTo='';
 let mode='delivery', cust={name:'',phone:'',addr:'',notes:'',coupon:''};
 let cp=null; /* the coupon the customer applied */
 const app=document.getElementById('app'), sheet=document.getElementById('sheet'), bg=document.getElementById('bg');
+window.addEventListener('resize',()=>{ if(typeof markChips==='function') markChips(); });
+window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips(); });
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
 
@@ -242,6 +244,16 @@ function paintChips(){
   if(cats.length<=2){ el.parentNode.style.display='none'; return; }
   el.innerHTML = cats.map(c=>`<button class="chip ${c===curCat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{curCat=b.dataset.c;paintChips();paintList();});
+  markChips();
+}
+/* تدرّج على الحافة اللي فيها أقسام مخفية، وبس على الحافة دي */
+function markChips(){
+  const el=document.getElementById('chips'); if(!el) return;
+  const max=el.scrollWidth-el.clientWidth;
+  if(max<=2){ el.classList.remove('more-end','more-start'); return; }
+  const x=Math.abs(el.scrollLeft||0);
+  el.classList.toggle('more-start', x>2);
+  el.classList.toggle('more-end', x<max-2);
 }
 function cardHtml(p){
   if(isRental()) return rtCard(p);
