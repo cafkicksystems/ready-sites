@@ -511,10 +511,10 @@ body:not(.has-bar) .wafab{bottom:16px}
 /* shop page: sold-out product */
 .p-card.sold{opacity:.92}
 .p-card.sold .ph img{filter:grayscale(1);opacity:.5}
-.sold-b{position:absolute;inset-inline-start:.5rem;top:.5rem;background:#111827;color:#fff;font-size:.7rem;font-weight:800;padding:.18rem .5rem;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sold-b{position:absolute;inset-inline-end:.5rem;top:.5rem;background:#111827;color:#fff;font-size:.7rem;font-weight:800;padding:.18rem .5rem;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
 .p-card.sold .nm,.p-card.sold .ds{opacity:.65}
 .p-card.sold .pr{opacity:.6}
-.sold-pill{font-size:.78rem;font-weight:800;color:#6b7280;background:color-mix(in srgb,var(--muted) 10%,var(--surface));border:1px solid var(--border);border-radius:999px;padding:.35rem .7rem;white-space:nowrap}
+.sold-pill{font-size:.74rem;font-weight:800;color:#6b7280;background:color-mix(in srgb,var(--muted) 10%,var(--surface));border:1px solid var(--border);border-radius:999px;padding:.3rem .55rem;white-space:nowrap}
 button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 
 /* dashboard: sold-out switch on a product row */
