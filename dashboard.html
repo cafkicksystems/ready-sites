@@ -306,7 +306,17 @@ function paintOrders(){
   if(isRental()) return paintBookings();
   if(isSlot()) return paintSlotBookings();
   const el=document.getElementById('p-orders');
-  if(!ORDERS.length){ el.innerHTML=`<div class="sect empty">مفيش طلبات لسه.<br><span class="tiny">جرّب تعمل طلب من الموقع وشوفه هنا.</span></div>`; return; }
+  if(!ORDERS.length){
+    /* first run: the one thing a new owner needs next is their own link to hand out */
+    el.innerHTML=`<div class="sect empty">مفيش طلبات لسه.<br><span class="tiny">جرّب تعمل طلب من الموقع وشوفه هنا.</span>
+      <div style="margin-top:.9rem"><button class="btn btn-ghost btn-sm" id="goShare">لينك محلك والـQR</button></div></div>`;
+    const gs=document.getElementById('goShare');
+    if(gs) gs.onclick=()=>{
+      const tb=main.querySelector('.tab[data-t="design"]'); if(tb) tb.click();
+      const pd=document.getElementById('p-design'); if(pd) pd.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+    return;
+  }
   const stt=o=>o.status||'new';
   const isOpen=o=>['new','preparing','ready'].indexOf(stt(o))>=0;
   const groups={all:()=>true,open:isOpen,done:o=>stt(o)==='done'};
