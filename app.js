@@ -402,6 +402,29 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+
+  /* one line-icon per shop type, drawn here so a card never shows an OS emoji */
+  window.VI_ICONS = {
+    'barber': '<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 3.5 8.4 15.1"/><path d="M14.6 14.9 20 20.5"/><path d="M8.4 8.9 12 12.5"/>',
+    'cafe': '<path d="M4 8.5h12V14a4.5 4.5 0 0 1-4.5 4.5H8.5A4.5 4.5 0 0 1 4 14V8.5Z"/><path d="M16 10h1.8a2.7 2.7 0 0 1 0 5.4H16"/><path d="M4 21.5h12"/><path d="M8 3.5v2M12 3.5v2"/>',
+    'market': '<path d="M3.5 9.5h17l-1.7 8.6a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6L3.5 9.5Z"/><path d="M8.6 9.5 10.4 4M15.4 9.5 13.6 4"/><path d="M9.5 13v3M14.5 13v3"/>',
+    'clothes': '<path d="M9 3.5 5.2 5.3A1.6 1.6 0 0 0 4.3 7.1l.6 2.6a1 1 0 0 0 1 .8h1.3v8.2a1.8 1.8 0 0 0 1.8 1.8h6a1.8 1.8 0 0 0 1.8-1.8V10.5h1.3a1 1 0 0 0 1-.8l.6-2.6a1.6 1.6 0 0 0-.9-1.8L15 3.5a3 3 0 0 1-6 0Z"/>',
+    'elec': '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.8 18.6h2.4"/>',
+    'bakery': '<path d="M4 20.5v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6"/><path d="M4 16.2c1.2 0 1.6 1.4 2.8 1.4s1.6-1.4 2.8-1.4 1.6 1.4 2.8 1.4 1.6-1.4 2.8-1.4 1.6 1.4 2.8 1.4 1.6-1.4 2-1.4"/><path d="M3 20.5h18"/><path d="M8 12.5V9M12 12.5V8.5M16 12.5V9"/>',
+    'flowers': '<path d="M12 4.2a2 2 0 0 1 2 2 2 2 0 0 1 1.4 3.4A2 2 0 0 1 12 11.6a2 2 0 0 1-3.4-1.4A2 2 0 0 1 10 6.2a2 2 0 0 1 2-2Z"/><circle cx="12" cy="8" r="1.1"/><path d="M12 11.6V21"/><path d="M12 17c1.9 0 3.2-1 3.6-2.5-1.9-.4-3.2.7-3.6 2.5Z"/>',
+    'pharmacy': '<path d="M10.8 20.6 20.6 10.8a3.8 3.8 0 0 0-5.4-5.4L5.4 15.2a3.8 3.8 0 0 0 5.4 5.4Z"/><path d="M8.2 8.2 15.8 15.8"/>',
+    'beauty': '<path d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2M6 6l2.3 2.3M15.7 15.7 18 18M18 6l-2.3 2.3M8.3 15.7 6 18"/>',
+    'gym': '<path d="M6.5 7v10M17.5 7v10"/><path d="M3 9.5v5M21 9.5v5"/><path d="M6.5 12h11"/>',
+    'dental': '<path d="M12 5.4C10.6 3.9 9.2 3.3 7.9 3.9 6.1 4.7 5.3 6.4 5.3 8.7c0 1.9.4 3.1.9 5.2.4 1.6.6 3.1.9 4.3.2.9.6 1.3 1.1 1.3.7 0 1-.7 1.3-2.1.3-1.5.6-2.5 2.5-2.5s2.2 1 2.5 2.5c.3 1.4.6 2.1 1.3 2.1.5 0 .9-.4 1.1-1.3.3-1.2.5-2.7.9-4.3.5-2.1.9-3.3.9-5.2 0-2.3-.8-4-2.6-4.8-1.3-.6-2.7 0-4.1 1.5Z"/>',
+    'carwash': '<path d="M4.5 17.5v-3.2c0-.5.2-.9.7-1.1l1.6-.7 1.7-3.6c.3-.7 1-1.1 1.7-1.1h5.6c.7 0 1.4.4 1.7 1.1l1.7 3.6 1.6.7c.5.2.7.6.7 1.1v3.2"/><path d="M4.5 17.5h15"/><circle cx="7.5" cy="17.6" r="1.6"/><circle cx="16.5" cy="17.6" r="1.6"/>',
+    'apt': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15.2l2.2 2.2 3.8-3.8"/>',
+    'car': '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M3.6 10.4h5.9M14.5 10.4h5.9M12 14.4V20.6"/>',
+    '_': '<path d="M4 9.5h16l-1.2 9a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 9.5Z"/><path d="M8.5 9.5V7a3.5 3.5 0 0 1 7 0v2.5"/>',
+  };
+  window.viIcon = function (key, cls) {
+    const body = window.VI_ICONS[key] || window.VI_ICONS._;
+    return '<svg class="vi-ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  };
   function lum(hex) {
     const h = String(hex || '#000').replace('#', '');
     const f = h.length === 3 ? h.split('').map(c => c + c).join('') : h;

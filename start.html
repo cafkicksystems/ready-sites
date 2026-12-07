@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#4f46e5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=11">
-<script src="app.js?v=23"></script>
+<link rel="stylesheet" href="app.css?v=12">
+<script src="app.js?v=24"></script>
 <style>
 :root{--p:#4f46e5;--p2:#06b6d4;--bg:#fff;--surface:#f6f7fb;--text:#0f172a;--muted:#5b6475;--border:rgba(15,23,42,.09);--ok:#0f7a5a}
 *{box-sizing:border-box}
@@ -37,7 +37,8 @@ body{background:#fff;color:var(--text);font-family:Cairo,system-ui,sans-serif}
 .s-tpl{border:2px solid var(--border);border-radius:16px;background:#fff;padding:0;overflow:hidden;cursor:pointer;font:inherit;color:inherit;text-align:right;transition:.15s}
 .s-tpl:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.1)}
 .s-tpl.s-on{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
-.s-tpl .s-im{height:82px;display:grid;place-items:center;font-size:1.8rem;background:linear-gradient(135deg,#e0e7ff,#cffafe)}
+.s-tpl .s-im{height:82px;display:grid;place-items:center;color:#4338ca;background:linear-gradient(135deg,#eef2ff,#ecfeff)}
+.s-tpl .s-im .vi-ic{width:34px;height:34px}
 .s-tpl .s-tx{padding:.55rem .65rem .65rem}
 .s-tpl b{display:block;font-size:.86rem}
 .s-tpl small{color:var(--muted);font-size:.7rem}
@@ -153,8 +154,8 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
     $('tpls').innerHTML=Object.keys(TPL).map(k=>{
       const t=TPL[k];
       return `<button class="s-tpl ${k===tpl?'s-on':''}" data-k="${esc(k)}">
-        <div class="s-im">${esc(t.emoji||'🏪')}</div>
-        <div class="s-tx"><b>${esc(t.label||k)}</b><small>${(t.products||[]).length} بند جاهز</small></div></button>`;
+        <div class="s-im">${viIcon(k)}</div>
+        <div class="s-tx"><b>${esc(t.label||k)}</b><small><bdi>${(t.products||[]).length.toLocaleString('ar-EG')}</bdi> ${t.rental?'وحدة':'عنصر'} جاهز</small></div></button>`;
     }).join('');
     $('tpls').querySelectorAll('.s-tpl').forEach(b=>b.onclick=()=>{
       tpl=b.dataset.k; look=(TPL[tpl]||{}).preset||look;
