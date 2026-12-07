@@ -559,7 +559,7 @@ function paintInfo(){
     </div>
     <p class="tiny" id="hErr" style="display:none;color:#c0392b;margin:.35rem 0 0"></p>
     <div style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.5rem">
-      <div style="flex:1;font-size:.78rem;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(siteUrl())}</div>
+      <div id="siteLinkText" style="flex:1;font-size:.78rem;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(siteUrl())}</div>
       <button class="btn btn-ghost btn-sm" id="copySite">نسخ</button>
     </div>
     <div style="margin-top:.8rem"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(siteUrl())}" width="150" height="150" alt="QR" style="border-radius:12px"></div>
@@ -569,7 +569,7 @@ function paintInfo(){
     const inp=el.querySelector('#iHandle'), err=el.querySelector('#hErr'), b=el.querySelector('#saveHandle');
     b.disabled=true; b.textContent='...';
     try{ const r=await SB.setHandle(SLUG, inp.value.trim());
-      if(r&&r.ok){ SHOP.handle=r.handle; inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
+      if(r&&r.ok){ SHOP.handle=r.handle; inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); const lt=el.querySelector('#siteLinkText'); if(lt) lt.textContent=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
       else { const m={taken:'اللينك ده محجوز لمحل تاني — جرّب اسم تاني',format:'اللينك قصير أوي: ٣ حروف على الأقل (إنجليزي وأرقام و-)',reserved:'الاسم ده محجوز للنظام — جرّب اسم تاني',auth:'مش مسموح'}; err.textContent=m[(r&&r.error)]||'مش عارفين نحفظ'; err.style.display='block'; }
     }catch(e){ err.textContent='مش عارفين نحفظ'; err.style.display='block'; }
     b.disabled=false; b.textContent='حفظ';
