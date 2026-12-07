@@ -259,7 +259,7 @@ function paintChecklist(){
   const box=document.getElementById('setup'); if(!box) return;
   const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
   box.innerHTML = `<div class="setup ${all?'done':''}">
-    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${done} من ${st.length}</span></div>
+    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${done.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}</span></div>
     ${all?'':'<div class="bar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'}
     <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc(x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">ظبطها ›</button>`}</li>`).join('')}</ul>
   </div>`;
@@ -278,8 +278,8 @@ function paintStats(){
     const todays=live.filter(b=>String(b.b_date)===today).length;
     const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
     document.getElementById('stats').innerHTML = `
-      <div class="stat"><b>${fresh}</b><span>مواعيد جديدة</span></div>
-      <div class="stat"><b>${todays}</b><span>مواعيد النهاردة</span></div>
+      <div class="stat"><b>${fresh.toLocaleString('ar-EG')}</b><span>مواعيد جديدة</span></div>
+      <div class="stat"><b>${todays.toLocaleString('ar-EG')}</b><span>مواعيد النهاردة</span></div>
       <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الخدمات</span></div>`;
     return;
   }
@@ -290,8 +290,8 @@ function paintStats(){
     const upcoming=live.filter(b=>b.d_to>=today).length;
     const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
     document.getElementById('stats').innerHTML = `
-      <div class="stat"><b>${fresh}</b><span>حجوزات جديدة</span></div>
-      <div class="stat"><b>${upcoming}</b><span>حجوزات جاية</span></div>
+      <div class="stat"><b>${fresh.toLocaleString('ar-EG')}</b><span>حجوزات جديدة</span></div>
+      <div class="stat"><b>${upcoming.toLocaleString('ar-EG')}</b><span>حجوزات جاية</span></div>
       <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الإيجار</span></div>`;
     return;
   }
@@ -299,8 +299,8 @@ function paintStats(){
   const fresh = ORDERS.filter(o=>o.status==='new'||o.status==='preparing').length;
   const sum = live.reduce((s,o)=>s+(Number(o.total)||0),0);
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><b>${fresh}</b><span>محتاجة شغل</span></div>
-    <div class="stat"><b>${live.length}</b><span>إجمالي الطلبات</span></div>
+    <div class="stat"><b>${fresh.toLocaleString('ar-EG')}</b><span>محتاجة شغل</span></div>
+    <div class="stat"><b>${live.length.toLocaleString('ar-EG')}</b><span>إجمالي الطلبات</span></div>
     <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي المبيعات</span></div>`;
 }
 const OCHIP={new:'جديد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'};
@@ -491,7 +491,7 @@ function paintProducts(){
       }else{
         parts.push('<div class="tiny muted">مفيش صفوف نضيفة نضيفها.</div>');
       }
-      if(r.tooMany) parts.push(`<div class="tiny" style="color:#b4232a;margin-top:.3rem">أكتر من ${r.max} صنف — قسّمهم على دفعتين.</div>`);
+      if(r.tooMany) parts.push(`<div class="tiny" style="color:#b4232a;margin-top:.3rem">أكتر من ${r.max.toLocaleString('ar-EG')} صنف — قسّمهم على دفعتين.</div>`);
       if(r.errors.length) parts.push('<div class="tiny" style="color:#b4232a;margin-top:.35rem">'+r.errors.slice(0,5).map(e=>'سطر '+e.line+': '+esc(e.msg)).join('<br>')+(r.errors.length>5?'<br>…':'')+'</div>');
       if(r.rows.length) parts.push('<div style="margin-top:.5rem"><button class="btn btn-primary btn-sm" id="impAdd" type="button">أضف '+r.rows.length+' صنف</button></div>');
       out.innerHTML=parts.join('');
