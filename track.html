@@ -141,7 +141,7 @@ button{font:inherit;cursor:pointer}
       if(!STAR) return;
       const b=$('revGo'); b.disabled=true; b.textContent='بنبعت...';
       try{
-        const r=await SB.reviewCreate(s.slug,{code:o.code,phone:($('ph').value||'').replace(/\D/g,''),rating:STAR,text:($('revText').value||'').trim()});
+        const r=await SB.reviewCreate(s.slug,{code:o.code,phone:arDigits($('ph').value||'').replace(/\D/g,''),rating:STAR,text:($('revText').value||'').trim()});
         if(r&&r.ok){ box.innerHTML='<p class="t-thanks">شكرًا! تقييمك وصل للمحل.</p>'; return; }
         const m={order:'مش عارفين نلاقي الطلب ده',not_done:'التقييم بيتفتح بعد ما تستلم الطلب',exists:'انت قيّمت الطلب ده قبل كده',rating:'اختار عدد النجوم'};
         $('revMsg').textContent=m[r&&r.error]||'مش عارفين نبعت التقييم دلوقتي'; $('revMsg').className='t-msg bad';
@@ -151,8 +151,8 @@ button{font:inherit;cursor:pointer}
   }
 
   async function look(){
-    const code=($('c').value||'').trim().toUpperCase();
-    const phone=($('ph').value||'').replace(/\D/g,'');
+    const code=arDigits(($('c').value||'').trim()).toUpperCase();
+    const phone=arDigits($('ph').value||'').replace(/\D/g,'');
     if(code.length<4){ say('اكتب رقم الطلب زي ما خدته','bad'); return; }
     if(phone.length<4){ say('اكتب آخر ٤ أرقام من موبايلك','bad'); return; }
     const b=$('go'); b.disabled=true; const t=b.textContent; b.textContent='بندور...';
