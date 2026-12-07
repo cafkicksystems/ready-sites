@@ -64,7 +64,7 @@ async function boot(){
     }
     if(isSlotBook()){
       const r=await SB.bookingPublic(slug);
-      if(r){ if(r.shop) shop=r.shop; if(r.services) products=r.services; bset=r.settings||{}; bbusy=r.busy||[]; }
+      if(r){ if(r.shop) shop=Object.assign({},shop,r.shop); if(r.services) products=r.services; bset=r.settings||{}; bbusy=r.busy||[]; }
     }
     let th=shop.theme||{};
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th; }catch(e){} }
