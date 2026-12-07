@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -14,6 +14,19 @@
 .swatches{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.8rem}
 .swb{width:30px;height:30px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--border)}
 .swb.on{box-shadow:0 0 0 2.5px var(--text)}
+.setup{background:#fff;border:1px solid var(--border);border-radius:16px;padding:.9rem 1rem;margin-bottom:.9rem}
+.setup .hd{display:flex;align-items:center;gap:.5rem;margin-bottom:.55rem}
+.setup .hd b{font-size:.92rem}
+.setup .hd .cnt{margin-inline-start:auto;font-size:.74rem;color:var(--muted);font-feature-settings:"tnum"}
+.setup .bar{height:7px;border-radius:99px;background:rgba(0,0,0,.07);overflow:hidden;margin-bottom:.6rem}
+.setup .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),#22b07d);border-radius:99px;transition:width .5s}
+.setup ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem}
+.setup li{display:flex;align-items:center;gap:.5rem;font-size:.82rem}
+.setup li .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;background:#f1f3f2;color:#98a29c}
+.setup li.ok .dot{background:rgba(34,176,125,.15);color:#1a7a56}
+.setup li.ok span{color:var(--muted);text-decoration:line-through}
+.setup li button{margin-inline-start:auto;font-size:.72rem;font-weight:800;color:var(--p);background:none;border:none;font-family:inherit;cursor:pointer}
+.setup.done{background:linear-gradient(150deg,#f2fbf7,#eaf7f1);border-color:rgba(34,176,125,.35)}
 .looks{grid-template-columns:repeat(2,1fr)}
 @media(min-width:640px){.looks{grid-template-columns:repeat(4,1fr)}}
 </style></head>
@@ -109,6 +122,7 @@ function shell(){
   const rt=isRental();
   main.innerHTML = `
     <div class="stats" id="stats"></div>
+    <div id="setup"></div>
     <div class="tabs">
       <button class="tab on" data-t="orders">${isSlot()?'المواعيد':(rt?'الحجوزات':'الطلبات')}</button>
       <button class="tab" data-t="products">${isSlot()?'الخدمات':(rt?'الوحدات':'المنتجات')}</button>
@@ -123,8 +137,35 @@ function shell(){
     tab=b.dataset.t;
     main.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
     main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));
+    paintChecklist();
   });
-  paintStats(); paintOrders(); paintProducts(); paintDesign(); paintInfo();
+  paintStats(); paintOrders(); paintProducts(); paintDesign(); paintInfo(); paintChecklist();
+}
+function setupSteps(){
+  const t=tplOf(), def=(t.defaults||{});
+  const realPhone=(SHOP&&SHOP.phone||'').replace(/\D/g,'');
+  const hasPhoto=!!(SHOP&&SHOP.hero)||PRODUCTS.some(p=>p&&p.image);
+  return [
+    {k:'name', ok:!!(SHOP&&SHOP.name)&&SHOP.name!==def.name, t:'اسم المحل', tab:'info'},
+    {k:'phone', ok:realPhone.length>=8&&realPhone!=='01000000000', t:'رقم موبايل حقيقي', tab:'info'},
+    {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim()), t:'العنوان', tab:'info'},
+    {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim()), t:'مواعيد العمل', tab:'info'},
+    {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
+    {k:'photo', ok:hasPhoto, t:'صورة واحدة على الأقل', tab:'products'}
+  ];
+}
+function paintChecklist(){
+  const box=document.getElementById('setup'); if(!box) return;
+  const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
+  box.innerHTML = `<div class="setup ${all?'done':''}">
+    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${done} من ${st.length}</span></div>
+    ${all?'':'<div class="bar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'}
+    <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc(x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">ظبطها ›</button>`}</li>`).join('')}</ul>
+  </div>`;
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    const t=b.dataset.go, tabBtn=main.querySelector('.tab[data-t="'+t+'"]'); if(tabBtn) tabBtn.click();
+    const p=document.getElementById('p-'+t); if(p) p.scrollIntoView({behavior:'smooth',block:'start'});
+  });
 }
 function paintStats(){
   if(isSlot()){
@@ -623,6 +664,8 @@ function paintInfo(){
   };
   el.querySelector('#copySite').onclick=async()=>{ try{ await navigator.clipboard.writeText(siteUrl()); toast('اتنسخ'); }catch(e){ toast(siteUrl()); } };
   el.querySelector('#saveInfo').onclick=async()=>{
+    const ph=el.querySelector('#iPhone').value.replace(/\D/g,'');
+    if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),
       phone:el.querySelector('#iPhone').value.trim(),whatsapp:el.querySelector('#iWa').value.replace(/\D/g,''),
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
