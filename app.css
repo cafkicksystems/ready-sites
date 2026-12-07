@@ -119,7 +119,7 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
   box-shadow:0 -20px 50px rgba(0,0,0,.25)}
 .sheet.on{transform:translateY(0)}
 .sheet.tall{min-height:82vh}
-.sheet .toast{position:absolute;top:.6rem;left:1rem;right:1rem;bottom:auto;transform:translateY(-8px)}
+.sheet .toast{position:absolute;top:3.6rem;left:1rem;right:1rem;bottom:auto;transform:translateY(-8px)}
 .sheet .toast.on{transform:translateY(0)}
 @media(min-width:760px){.sheet{inset:0 0 0 auto;width:420px;border-radius:0;max-height:100vh;transform:translateX(102%)}
  .sheet.on{transform:translateX(0)}}
