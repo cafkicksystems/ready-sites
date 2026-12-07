@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="app.css?v=23">
+<link rel="stylesheet" href="app.css?v=24">
 <script src="app.js?v=37"></script>
 <script src="qr.js?v=1"></script>
 <style>
@@ -266,6 +266,8 @@ function paintChecklist(){
     const p=document.getElementById('p-'+t); if(p) p.scrollIntoView({behavior:'smooth',block:'start'});
   });
 }
+/* the currency in a stat card is a unit, not part of the number: keep it small and separate so "٠ ج.م" never reads like a decimal */
+function moneyStat(n,cur){ return (Number(n)||0).toLocaleString('ar-EG')+' <small class="cur">'+esc(cur||'ج.م')+'</small>'; }
 function paintStats(){
   if(isSlot()){
     const today=todayISO();
@@ -276,7 +278,7 @@ function paintStats(){
     document.getElementById('stats').innerHTML = `
       <div class="stat"><b>${fresh}</b><span>مواعيد جديدة</span></div>
       <div class="stat"><b>${todays}</b><span>مواعيد النهاردة</span></div>
-      <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>إجمالي الخدمات</span></div>`;
+      <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الخدمات</span></div>`;
     return;
   }
   if(isRental()){
@@ -288,7 +290,7 @@ function paintStats(){
     document.getElementById('stats').innerHTML = `
       <div class="stat"><b>${fresh}</b><span>حجوزات جديدة</span></div>
       <div class="stat"><b>${upcoming}</b><span>حجوزات جاية</span></div>
-      <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>إجمالي الإيجار</span></div>`;
+      <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الإيجار</span></div>`;
     return;
   }
   const live = ORDERS.filter(o=>o.status!=='cancelled');
@@ -297,7 +299,7 @@ function paintStats(){
   document.getElementById('stats').innerHTML = `
     <div class="stat"><b>${fresh}</b><span>محتاجة شغل</span></div>
     <div class="stat"><b>${live.length}</b><span>إجمالي الطلبات</span></div>
-    <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>إجمالي المبيعات</span></div>`;
+    <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي المبيعات</span></div>`;
 }
 const OCHIP={new:'جديد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'};
 const ONEXT={new:['preparing','ابدأ التحضير'],preparing:['ready','جاهز'],ready:['done','تم التسليم']};
@@ -803,8 +805,8 @@ function paintReports(){
       </div>
       <div class="stats rep-stats" style="margin:0 0 .8rem">
         <div class="stat"><b>${live.length.toLocaleString('ar-EG')}</b><span>طلبات</span></div>
-        <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>مبيعات</span></div>
-        <div class="stat"><b>${money(avg,SHOP.currency)}</b><span>متوسط الطلب</span></div>
+        <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>مبيعات</span></div>
+        <div class="stat"><b>${moneyStat(avg,SHOP.currency)}</b><span>متوسط الطلب</span></div>
         <div class="stat"><b>${repeat.toLocaleString('ar-EG')}</b><span>عملاء راجعين</span></div>
       </div>
       ${live.length?'':'<div class="empty tiny">مفيش طلبات في الفترة دي.</div>'}
