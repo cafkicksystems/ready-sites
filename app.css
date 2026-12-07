@@ -523,3 +523,5 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .sold-tog{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;font-weight:800;color:#6b7280;background:color-mix(in srgb,var(--muted) 10%,var(--surface));border:1px solid var(--border);border-radius:999px;padding:.3rem .65rem;cursor:pointer;user-select:none}
 .sold-tog input{width:auto;margin:0;accent-color:#111827}
 .sold-tog:has(input:checked){background:#111827;color:#fff;border-color:#111827}
+/* line icons for the shop types */
+.vi-ic{width:1em;height:1em;flex:0 0 auto;vertical-align:-.12em}
