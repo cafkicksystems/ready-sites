@@ -169,6 +169,8 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 /* every field in the editor keeps a small label, so a filled box is never a guessing game */
 .prod-row .pf{display:grid;gap:.15rem;min-width:0}
 .prod-row .pf>span{font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.2}
+.prod-row .pf.bad input{border-color:#dc2626;background:#fff7f7}
+.prod-row .pf-err{font-size:.72rem;font-weight:700;color:#b91c1c}
 .prod-row .pi{direction:ltr;text-align:left}
 .prod-row .two-price .pp{text-align:center;direction:ltr}
 .looks{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
