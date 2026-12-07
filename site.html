@@ -245,7 +245,7 @@ function cardHtml(p){
   if(isSlotBook()) return bkCard(p);
   const n=qtyOf(p.id), e=TPL().emoji||'🛍️', sold=!!p.sold_out, hv=varsOf(p).length>0;
   const act = sold? `<span class="sold-pill">خلص دلوقتي</span>`
-    : hv? `<button class="add" data-open="${esc(p.id)}">${n?I.cart+' '+n+' خيارات':'اختار ▾'}</button>`
+    : hv? `<button class="add" data-open="${esc(p.id)}">${I.cart} ${n?n+' · ':''}اختار ▾</button>`
     : n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقص">−</button><span>${n}</span><button data-inc="${esc(p.id)}" aria-label="زود">+</button></div>`
     : `<button class="add" data-add="${esc(p.id)}">${isBook()?'احجز':I.cart+' أضف للسلة'}</button>`;
   return `<article class="p-card${sold?' sold':''}">
