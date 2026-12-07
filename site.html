@@ -97,6 +97,8 @@ function pruneCart(){
   return true;
 }
 const cur=()=>shop&&shop.currency;
+/* رقم المحل: القيمة الافتراضية في القوالب (01000000000) مش رقم حقيقي، فمش بنعرضه ولا بنتصل بيه */
+const phOk=v=>{const x=String(v||'').replace(/\D/g,''); return (x && !/0{6,}$/.test(x))?String(v):'';};
 
 async function refreshShop(){
   try{
@@ -137,7 +139,7 @@ async function boot(){
 function fail(msg){
   app.innerHTML = `<div class="center"><div><h2>${esc(msg)}</h2><p class="muted">اتأكد إن اللينك صح، أو كلّم صاحب المحل.</p><a class="btn btn-ghost" href="/">رجوع للرئيسية</a></div></div>`;
 }
-const waNum=()=>(shop.whatsapp||shop.phone||'').replace(/\D/g,'').replace(/^0/,'20');
+const waNum=()=>(phOk(shop.whatsapp)||phOk(shop.phone)||'').replace(/\D/g,'').replace(/^0/,'20');
 function paint(){
   const initial = (shop.name||'م').trim().charAt(0);
   const mapUrl = shop.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
@@ -145,7 +147,7 @@ function paint(){
   const rvwCnt=(Number(shop.review_count)||0).toLocaleString('ar-EG');
   const info = [
     shop.hours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>مواعيد العمل</small><span class="v">${esc(shop.hours)}</span></div></div>`:'',
-    shop.phone?`<a href="tel:${esc(shop.phone)}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>اتصل بنا</small><span class="v" dir="ltr" style="text-align:right">${esc(shop.phone)}</span></div></a>`:'',
+    phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>اتصل بنا</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
     shop.address?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>العنوان</small><span class="v">${esc(shop.address)}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
@@ -159,7 +161,7 @@ function paint(){
   </div></div></header>
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(shop.name)}">`:''}
     <div class="txt"><h1>${esc(shop.name)}</h1><p>${esc(shop.tagline||'')}</p>
-      <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?'شوف الوحدات':(isBook()?'شوف الخدمات':'تصفح المنتجات')}</a>${shop.phone?`<a class="btn btn-w" href="tel:${esc(shop.phone)}">${I.phone.replace('<svg','<svg class="ic"')} اتصل</a>`:''}</div>
+      <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?'شوف الوحدات':(isBook()?'شوف الخدمات':'تصفح المنتجات')}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} اتصل</a>`:''}</div>
     </div></div></section>
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
@@ -178,7 +180,7 @@ function paint(){
   <footer class="foot"><div class="wrap"><div class="fcols">
     <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(shop.name)}</b><div class="tiny">${esc(shop.tagline||'')}</div></div></div></div>
     <div><h3>تواصل معنا</h3>
-      ${shop.phone?`<a class="fl" href="tel:${esc(shop.phone)}">${I.phone}<span dir="ltr">${esc(shop.phone)}</span></a>`:''}
+      ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(phOk(shop.phone))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>واتساب</span></a>`:''}
       ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(shop.address)}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
