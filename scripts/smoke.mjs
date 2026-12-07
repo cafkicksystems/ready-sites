@@ -164,6 +164,47 @@ async function main() {
       document.querySelector('[data-add]').click();
       return true;
     `);
+    /* 2b. if the shop has a product with options, exercise that path too:
+       find the card that opens the options sheet, clear what the search added,
+       then pick the last option and add it. */
+    const variant = await evaluate(cdp, sid, `
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const pmOn = () => { const pm = document.querySelector('#pm'); return !!(pm && pm.classList.contains('on')); };
+      const cards = [...document.querySelectorAll('[data-open],[data-add]')].slice(0, 20);
+      let target = null;
+      for (const c of cards) {
+        c.click();
+        await sleep(60);
+        if (pmOn()) { target = c; break; }
+      }
+      const clearCart = async () => {
+        if (pmOn()) document.getElementById('pmX').click();
+        const bar = document.querySelector('#cartbar');
+        if (bar && bar.classList.contains('on')) {
+          bar.click(); await sleep(200);
+          const clr = document.getElementById('clr'); if (clr) clr.click();
+          const x = document.getElementById('closeSheet'); if (x) x.click();
+          await sleep(200);
+        }
+      };
+      await clearCart();
+      if (!target) return '';
+      target.click();
+      await sleep(150);
+      const opts = [...document.querySelectorAll('#pm [data-vr]')];
+      const b = opts[opts.length - 1];
+      if (!b) return '';
+      const name = b.dataset.vr;
+      b.click();
+      await sleep(80);
+      const add = document.getElementById('pmAdd');
+      const label = (add.textContent || '').trim();
+      add.click();
+      await sleep(150);
+      return name + ' | ' + label;
+    `);
+    if (variant) pass('pick option', variant);
+
     const cartOn = await waitFor(cdp, sid,
       "document.querySelector('#cartbar') && document.querySelector('#cartbar').classList.contains('on')",
       8000, 'cart bar');
@@ -174,6 +215,13 @@ async function main() {
     await evaluate(cdp, sid, "document.querySelector('#cartbar').click(); return true;");
     await waitFor(cdp, sid, "!!document.querySelector('#next')", 8000, 'cart sheet');
     const total = await evaluate(cdp, sid, "return (document.querySelector('#sheetFoot .total')||{}).innerText || '';");
+    if (variant) {
+      const name = variant.split(' | ')[0];
+      const line = await evaluate(cdp, sid,
+        "return [...document.querySelectorAll('#sheetBody .ci')].map(e => e.innerText).join(' ~ ');");
+      if (!line.includes(name)) throw new Error('cart line does not show the chosen option ' + name + ': ' + line.slice(0, 120));
+      pass('option in cart', name + ' appears on the cart line');
+    }
     await evaluate(cdp, sid, "document.querySelector('#next').click(); return true;");
     await waitFor(cdp, sid, "!!document.querySelector('#fName')", 8000, 'checkout form');
     pass('cart → checkout', (total || '').replace(/\s+/g, ' ').trim().slice(0, 40));
