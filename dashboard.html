@@ -622,7 +622,7 @@ function paintReports(){
   const per=[['7','٧ أيام',7],['30','٣٠ يوم',30],['0','الكل',0]];
   el.innerHTML = `<div class="sect">
       <div class="ordtabs">${per.map(p=>`<button class="ordtab${String(RPERIOD)===p[0]?' on':''}" data-r="${p[2]}">${p[1]}</button>`).join('')}</div>
-      <div class="stats" style="margin:0 0 .8rem">
+      <div class="stats rep-stats" style="margin:0 0 .8rem">
         <div class="stat"><b>${live.length.toLocaleString('ar-EG')}</b><span>طلبات</span></div>
         <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>مبيعات</span></div>
         <div class="stat"><b>${money(avg,SHOP.currency)}</b><span>متوسط الطلب</span></div>
