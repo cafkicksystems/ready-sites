@@ -1,0 +1,86 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الخصوصية — ريدِي سايتس</title>
+<meta name="description" content="إيه البيانات اللي بتتخزن في ريدي سايتس، فين، مين بيشوفها، وإزاي صاحب المحل يحذفها.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://ready-sites.pages.dev/privacy.html">
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
+<link rel="stylesheet" href="app.css?v=20">
+<style>
+.legal{padding:2rem 0 3rem}
+.legal h1{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:900;margin:0 0 .4rem}
+.legal .lead{color:var(--muted);margin:0 0 1.6rem}
+.legal section{background:#fff;border:1px solid rgba(15,23,42,.09);border-radius:16px;padding:1rem 1.1rem;margin-bottom:.8rem}
+.legal h2{font-size:1rem;font-weight:900;margin:0 0 .5rem}
+.legal p,.legal li{font-size:.92rem;line-height:1.9;color:#243041;margin:.35rem 0}
+.legal ul{margin:.2rem 0;padding-inline-start:1.1rem}
+.legal .back{display:inline-block;margin-top:1rem}
+.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav .in{display:flex;align-items:center;gap:.7rem;padding:.7rem 0}
+.nav .lg{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-weight:900}
+.nav b{font-weight:900;font-size:1.05rem}
+.nav .links{margin-inline-start:auto;display:flex;gap:1.2rem;font-weight:700;font-size:.9rem;color:var(--muted)}
+.nav .links a:hover{color:var(--p)}
+@media(max-width:560px){.nav .links a.opt{display:none}}
+.foot2{margin-top:3rem;background:#0f172a;color:#cbd5e1;padding:2rem 0;font-size:.85rem}
+.foot2 .row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.foot2 b{color:#fff}
+</style>
+</head><body>
+<nav class="nav"><div class="wrap"><div class="in">
+  <div class="lg">ر</div><b>ريدِي سايتس</b>
+  <div class="links"><a class="opt" href="index.html">الرئيسية</a><a class="opt" href="dashboard.html">دخول</a><a href="index.html#build">ابدأ الآن</a></div>
+</div></div></nav>
+
+<main class="wrap legal">
+  <h1>الخصوصية</h1>
+  <p class="lead">آخر تحديث: ٧ ديسمبر ٢٠٢٦. الصفحة دي بتقول بصراحة إيه اللي بيتخزن، وفين، ومين بيشوفه، وإزاي يتشال.</p>
+
+  <section>
+    <h2>إيه اللي بنجمعه</h2>
+    <ul>
+      <li><b>بيانات صاحب المحل:</b> البريد الإلكتروني وكلمة السر (كلمة السر متخزنة مشفّرة، وإحنا مش بنشوفها)، واسم المحل، ورقم الموبايل، والعنوان، ومواعيد العمل، واللينكات الاجتماعية اللي تختار تضيفها، وصور المنتجات اللي ترفعها.</li>
+      <li><b>بيانات المحل نفسه:</b> الأصناف والأسعار والأقسام والوصف، والمواعيد المتاحة لو المحل بيحجز.</li>
+      <li><b>بيانات الطلبات:</b> اسم العميل، ورقم موبايله، والعنوان اللي كتبه، والملاحظات، والأصناف، والإجمالي. دي بيانات العميل ومحتاجة عشان الطلب يوصله.</li>
+      <li><b>في متصفحك إنت:</b> جلسة الدخول بتاعتك، وسلة المشتريات لو إنت عميل. الاتنين في المتصفح، ومش بنستخدمهم للتتبع.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>فين بيتخزن</h2>
+    <p>البيانات في قاعدة بيانات على Supabase (Postgres) على سيرفراتهم، والموقع نفسه بيتقدّم من Cloudflare Pages. مفيش أدوات تحليل إعلاني ولا بيكسلات تتبع على الموقع، والخطوط والصور بتتحمّل من الموقع نفسه مش من سيرفر خارجي.</p>
+  </section>
+
+  <section>
+    <h2>مين بيشوف إيه</h2>
+    <ul>
+      <li><b>صاحب المحل:</b> بيشوف بيانات محله وطلباته بس، من داشبورد محله.</li>
+      <li><b>أي زائر:</b> بيشوف اللي المحل نشره: الاسم، والوصف، والأصناف والأسعار، والعنوان، والموبايل، والمواعيد. مش بيشوف الطلبات ولا بيانات العملاء.</li>
+      <li><b>إحنا (القائمين على المنصة):</b> بنقدر نوصل للبيانات تقنيًا عشان نشغّل الخدمة ونساعد في المشاكل. مش بنبيع بيانات ولا بنشاركها مع طرف تالت لأغراض تسويق.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>مدة الاحتفاظ والحذف</h2>
+    <p>البيانات بتفضل موجودة طول ما المحل موجود. صاحب المحل يقدر يحذف محله بنفسه من الداشبورد: <b>بيانات المحل ← احذف المحل نهائي</b>، وبيكتب اسم المحل للتأكيد. الحذف بيشيل المحل ومعاه المنتجات والطلبات والمواعيد نهائيًا، ومفيش رجوع بعدها.</p>
+    <p>لو محتاج تشيل حسابك نفسه (البريد الإلكتروني)، ابعتلنا من نفس البريد وهنشيله.</p>
+  </section>
+
+  <section>
+    <h2>حقوقك</h2>
+    <p>تقدر تطلب نسخة من بيانات محلك، أو تصحّح أي بيانات غلط، أو تطلب حذفها. الطلبات بتتنفّذ على نفس البريد المسجّل عندنا.</p>
+  </section>
+
+  <section>
+    <h2>تغييرات على الصفحة دي</h2>
+    <p>لو اتغير حاجة في اللي بنجمعه أو إزاي بنستخدمه، هنحدّث الصفحة دي والتاريخ اللي فوق، ولو التغيير مهم هنقول لأصحاب المحلات في الداشبورد.</p>
+  </section>
+
+  <a class="btn btn-ghost back" href="index.html">رجوع للرئيسية</a>
+</main>
+
+<footer class="foot2"><div class="wrap"><div class="row">
+  <span><b>ريدِي سايتس</b> · مواقع جاهزة للمشاريع الصغيرة</span>
+  <span><a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a> · <a href="dashboard.html">دخول أصحاب المحلات</a> · الصور من Pexels (مجانية الاستخدام)</span>
+</div></div></footer>
+</body></html>
