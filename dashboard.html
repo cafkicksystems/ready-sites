@@ -674,6 +674,42 @@ function paintUnits(){
   };
 }
 let RPERIOD=7;
+/* طلبات الفترة اللي على الشاشة، في ملف إكسل يفتح عند أي حد */
+function csvCell(v){ return '"' + String(v==null?'':v).replace(/\r?\n/g,' ').replace(/"/g,'""') + '"'; }
+function ordersCSV(){
+  const now=Date.now();
+  const rows=ORDERS.filter(o=>RPERIOD===0?true:(now-new Date(o.created_at).getTime())<=RPERIOD*864e5)
+    .slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const ST={new:'جديد',preparing:'بيتحضر',ready:'جاهز',done:'اتسلم',cancelled:'ملغي'};
+  const head=['كود الطلب','التاريخ','الحالة','العميل','الموبايل','العنوان','المنطقة','الأصناف','الإجمالي','التوصيل','الخصم','الكوبون','ملاحظات'];
+  const lines=[head.map(csvCell).join(',')];
+  rows.forEach(o=>{
+    const d=new Date(o.created_at);
+    const when=isNaN(d)?'':(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));
+    const items=(o.items||[]).map(i=>(i.name||'')+' × '+(i.qty||1)).join(' | ');
+    const phone=String(o.phone||'').replace(/\s+/g,'');
+    /* الموبايل بيتكتب ="01..." عشان إكسل يسيب الصفر اللي في الأول */
+    lines.push([
+      csvCell(o.code||''), csvCell(when), csvCell(ST[o.status]||o.status||''), csvCell(o.customer||''),
+      phone?'="'+phone+'"':'""',
+      csvCell(o.address||''), csvCell(o.area||''), csvCell(items),
+      csvCell(Number(o.total)||0), csvCell(Number(o.fee)||0), csvCell(Number(o.discount)||0), csvCell(o.coupon||''), csvCell(o.notes||'')
+    ].join(','));
+  });
+  return {text:'\ufeff'+lines.join('\r\n'), count:rows.length};
+}
+function downloadOrders(){
+  const r=ordersCSV();
+  if(!r.count){ toast('مفيش طلبات في الفترة دي'); return; }
+  const blob=new Blob([r.text],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(SLUG||'orders')+'-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); },1500);
+  toast('اتنزّل ملف فيه '+r.count.toLocaleString('ar-EG')+' طلب');
+}
+
 function paintReports(){
   const el=document.getElementById('p-reports'); if(!el) return;
   if(isSlot()||isRental()){ el.innerHTML=`<div class="sect empty tiny">التقارير بتظهر لمحلات الطلبات.</div>`; return; }
@@ -699,6 +735,11 @@ function paintReports(){
   const per=[['7','٧ أيام',7],['30','٣٠ يوم',30],['0','الكل',0]];
   el.innerHTML = `<div class="sect">
       <div class="ordtabs">${per.map(p=>`<button class="ordtab${String(RPERIOD)===p[0]?' on':''}" data-r="${p[2]}">${p[1]}</button>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .7rem">
+        <span class="tiny muted">نزّل طلبات الفترة دي كملف تفتحه في إكسل أو جوجل شيتس.</span>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm" id="csvOrders">نزّل الطلبات (CSV)</button>
+      </div>
       <div class="stats rep-stats" style="margin:0 0 .8rem">
         <div class="stat"><b>${live.length.toLocaleString('ar-EG')}</b><span>طلبات</span></div>
         <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>مبيعات</span></div>
@@ -724,6 +765,7 @@ function paintReports(){
       }).join(''):'<div class="empty tiny">لسه مفيش عملاء — أول طلب هيظهر هنا.</div>'}
     </div>`;
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ RPERIOD=Number(b.dataset.r); paintReports(); });
+  const csvBtn=el.querySelector('#csvOrders'); if(csvBtn) csvBtn.onclick=downloadOrders;
   paintReviews();
 }
 function paintDesign(){
