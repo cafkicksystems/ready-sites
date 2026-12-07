@@ -1,0 +1,225 @@
+#!/usr/bin/env node
+/* Customer smoke test — walks what a customer does, in a real browser, before a merge.
+   open shop → add to cart → checkout form → order → /track.
+
+   No dependencies: drives headless Chrome over the DevTools protocol with node's
+   built-in WebSocket (node >= 22).
+
+   Usage:
+     node scripts/smoke.mjs                          # demo shop on the live site
+     node scripts/smoke.mjs --base http://localhost:8788 --shop hlwyat-alsaada
+     node scripts/smoke.mjs --keep                   # leave the order in place (debugging)
+
+   It creates ONE real order on the demo shop (that is the point: the write path is
+   what breaks). Clean it up with the code it prints:
+     delete from orders where code = '<CODE>';
+   Exit code 0 = all steps passed, 1 = something failed (prints which step).
+*/
+
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2);
+const arg = (name, dflt) => {
+  const i = args.indexOf('--' + name);
+  return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : dflt;
+};
+const BASE = arg('base', 'https://ready-sites.pages.dev').replace(/\/$/, '');
+const SHOP = arg('shop', 'hlwyat-alsaada');
+const KEEP = args.includes('--keep');
+const PORT = 9333 + Math.floor(Math.random() * 200);
+const NAME = 'عميل تجربة';
+const PHONE = '01099998877';
+const ADDR = 'شارع التحرير 15، الدور التاني';
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const results = [];
+let failed = 0;
+
+function pass(step, note) {
+  results.push('PASS  ' + step + (note ? ' — ' + note : ''));
+}
+function fail(step, note) {
+  failed++;
+  results.push('FAIL  ' + step + (note ? ' — ' + note : ''));
+}
+
+/* ---------- CDP plumbing ---------- */
+async function versionWs() {
+  for (let i = 0; i < 80; i++) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${PORT}/json/version`);
+      if (r.ok) {
+        const j = await r.json();
+        if (j.webSocketDebuggerUrl) return j.webSocketDebuggerUrl;
+      }
+    } catch (e) { /* not up yet */ }
+    await sleep(150);
+  }
+  throw new Error('chrome did not start');
+}
+
+class CDP {
+  constructor(ws) {
+    this.ws = ws;
+    this.id = 0;
+    this.pending = new Map();
+    this.exceptions = [];
+    ws.addEventListener('message', ev => {
+      let m;
+      try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.id && this.pending.has(m.id)) {
+        const p = this.pending.get(m.id);
+        this.pending.delete(m.id);
+        m.error ? p.rej(new Error(m.error.message)) : p.res(m.result);
+        return;
+      }
+      if (m.method === 'Runtime.exceptionThrown') {
+        const d = m.params && m.params.exceptionDetails;
+        this.exceptions.push((d && (d.text || (d.exception && d.exception.description))) || 'exception');
+      }
+    });
+  }
+  send(method, params = {}, sessionId) {
+    const id = ++this.id;
+    return new Promise((res, rej) => {
+      this.pending.set(id, { res, rej });
+      this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    });
+  }
+}
+
+async function evaluate(cdp, sid, expression) {
+  const r = await cdp.send('Runtime.evaluate', {
+    expression: `(async () => { ${expression} })()`,
+    returnByValue: true,
+    awaitPromise: true,
+  }, sid);
+  if (r.exceptionDetails) {
+    const d = r.exceptionDetails;
+    throw new Error((d.exception && d.exception.description) || d.text || 'eval failed');
+  }
+  return r.result ? r.result.value : undefined;
+}
+
+async function waitFor(cdp, sid, expression, timeout = 20000, label = expression) {
+  const until = Date.now() + timeout;
+  let last;
+  while (Date.now() < until) {
+    try {
+      last = await evaluate(cdp, sid, 'return (' + expression + ');');
+      if (last) return last;
+    } catch (e) { last = e.message; }
+    await sleep(200);
+  }
+  throw new Error('timeout waiting for ' + label + (last ? ' (last: ' + String(last).slice(0, 120) + ')' : ''));
+}
+
+async function navigate(cdp, sid, url) {
+  await cdp.send('Page.navigate', { url }, sid);
+  await waitFor(cdp, sid, "document.readyState === 'complete'", 25000, 'page load ' + url);
+}
+
+/* ---------- the walk ---------- */
+async function main() {
+  const profile = mkdtempSync(join(tmpdir(), 'smoke-'));
+  const chrome = spawn('google-chrome', [
+    '--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run',
+    '--disable-dev-shm-usage', '--window-size=390,844',
+    '--user-data-dir=' + profile, '--remote-debugging-port=' + PORT, 'about:blank',
+  ], { stdio: 'ignore' });
+
+  let cdp;
+  try {
+    const ws = new WebSocket(await versionWs());
+    await new Promise((res, rej) => {
+      ws.addEventListener('open', res, { once: true });
+      ws.addEventListener('error', () => rej(new Error('ws error')), { once: true });
+    });
+    cdp = new CDP(ws);
+    const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+    const { sessionId: sid } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+    await cdp.send('Page.enable', {}, sid);
+    await cdp.send('Runtime.enable', {}, sid);
+
+    const shopUrl = `${BASE}/s/${SHOP}`;
+
+    /* 1. the shop opens and has something to add */
+    await navigate(cdp, sid, shopUrl);
+    const adds = await waitFor(cdp, sid, "document.querySelectorAll('[data-add]').length", 15000, 'products');
+    pass('open shop', `${adds} add buttons on ${shopUrl}`);
+
+    /* 2. add to cart */
+    await evaluate(cdp, sid, `
+      const of = window.fetch;
+      window.fetch = async (...a) => {
+        const r = await of(...a);
+        try {
+          if (String(a[0]).includes('order_create')) window.__lastOrder = await r.clone().json();
+        } catch (e) {}
+        return r;
+      };
+      document.querySelector('[data-add]').click();
+      return true;
+    `);
+    const cartOn = await waitFor(cdp, sid,
+      "document.querySelector('#cartbar') && document.querySelector('#cartbar').classList.contains('on')",
+      8000, 'cart bar');
+    if (!cartOn) throw new Error('cart bar did not appear');
+    pass('add to cart', 'cart bar visible with the item');
+
+    /* 3. cart sheet → checkout form */
+    await evaluate(cdp, sid, "document.querySelector('#cartbar').click(); return true;");
+    await waitFor(cdp, sid, "!!document.querySelector('#next')", 8000, 'cart sheet');
+    const total = await evaluate(cdp, sid, "return (document.querySelector('#sheetFoot .total')||{}).innerText || '';");
+    await evaluate(cdp, sid, "document.querySelector('#next').click(); return true;");
+    await waitFor(cdp, sid, "!!document.querySelector('#fName')", 8000, 'checkout form');
+    pass('cart → checkout', (total || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+
+    /* 4. fill and send */
+    const filled = await evaluate(cdp, sid, `
+      const set = (id, v) => { const e = document.getElementById(id); if (!e) return false;
+        e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; };
+      const okName = set('fName', ${JSON.stringify(NAME)});
+      const okPhone = set('fPhone', ${JSON.stringify(PHONE)});
+      const okAddr = set('fAddr', ${JSON.stringify(ADDR)});
+      const send = document.getElementById('send');
+      if (!send) return 'no send button';
+      send.click();
+      return [okName, okPhone, okAddr].join(',');
+    `);
+    if (filled !== 'true,true,true') throw new Error('form fields missing: ' + filled);
+    const order = await waitFor(cdp, sid, "window.__lastOrder && window.__lastOrder.code", 25000, 'order response');
+    if (!order) throw new Error('no order code');
+    pass('place order', 'code ' + order + ' on ' + SHOP);
+
+    /* 5. the customer can track it */
+    const trackUrl = `${BASE}/track?code=${encodeURIComponent(order)}&phone=${encodeURIComponent(PHONE)}`;
+    await navigate(cdp, sid, trackUrl);
+    const shown = await waitFor(cdp, sid,
+      "document.body.innerText.includes(" + JSON.stringify(order) + ")", 15000, 'order on track page');
+    if (!shown) throw new Error('order not shown on track page');
+    const status = await evaluate(cdp, sid, "return (document.body.innerText||'').replace(/\\s+/g,' ').slice(0,160);");
+    pass('track order', status.slice(0, 80));
+
+    /* 6. no uncaught exceptions anywhere */
+    if (cdp.exceptions.length) fail('no page errors', cdp.exceptions.slice(0, 2).join(' | '));
+    else pass('no page errors');
+
+    if (order) console.log('ORDER ' + order + (KEEP ? ' (kept)' : ''));
+  } catch (e) {
+    fail('walk', e.message);
+  } finally {
+    try { if (cdp) await cdp.send('Browser.close'); } catch (e) {}
+    try { chrome.kill('SIGKILL'); } catch (e) {}
+    try { rmSync(profile, { recursive: true, force: true }); } catch (e) {}
+  }
+
+  console.log('\n' + results.join('\n'));
+  console.log(failed ? `\nSMOKE FAILED (${failed})` : '\nSMOKE OK');
+  process.exit(failed ? 1 : 0);
+}
+
+main();

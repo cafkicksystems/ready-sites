@@ -201,6 +201,11 @@ function startPolling(){
   if(_pollTimer) return;
   _pollTimer=setInterval(pollNew, 30000);
   pollNew();
+  document.addEventListener('visibilitychange',function(){
+    if(!_pollTimer) return;
+    if(document.hidden){ clearInterval(_pollTimer); _pollTimer=null; }
+    else { _pollTimer=setInterval(pollNew, 30000); pollNew(); }
+  });
   const bell=document.getElementById('bellBtn');
   if(bell) bell.onclick=async()=>{
     if(!('Notification' in window)) return toast('المتصفح ده مش بيدعم تنبيهات');
