@@ -341,8 +341,9 @@ body.has-bar .foot{padding-bottom:5.5rem}
 .foot .fl svg{width:17px;height:17px;color:var(--p);flex:0 0 auto}
 .foot .copy{margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--border);text-align:center}
 
-@media(max-width:639px){.info{display:flex;overflow-x:auto;scrollbar-width:none;gap:.5rem;margin-inline:-1rem;padding:0 1rem}
- .info::-webkit-scrollbar{display:none}.info a,.info div.i{flex:0 0 auto;min-width:170px;max-width:240px;padding:.55rem .7rem}}
+@media(max-width:639px){.info{display:grid;grid-template-columns:1fr;gap:.5rem;margin:1rem 0 .4rem;overflow:visible}
+ .info a,.info div.i{min-width:0;max-width:none}
+ .info span.v{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}}
 body:not(.has-bar) .wafab{bottom:16px}
 
 /* ---------- rentals: date bar, availability badges, booking sheet ---------- */
