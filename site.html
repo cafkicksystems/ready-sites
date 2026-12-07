@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=20">
+<link rel="stylesheet" href="/app.css?v=21">
 <script src="/app.js?v=37"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -105,6 +105,9 @@ async function boot(){
     const d = await SB.getShop(slug);
     if(!d || !d.shop){ return fail('الموقع مش موجود'); }
     shop=d.shop; products=d.products||[];
+    /* a shop that never set a real number must not publish the placeholder as its phone */
+    const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
+    if(shop){ if(!realNum(shop.phone)) shop.phone=''; if(!realNum(shop.whatsapp)) shop.whatsapp=''; }
     shop.reviews=d.reviews||[]; shop.review_count=d.review_count||0; shop.review_avg=d.review_avg||0;
     if(shop.slug) slug=shop.slug;  /* the address may be the shop's handle; every call below needs the internal slug */
     if(TPL().rental===true){
