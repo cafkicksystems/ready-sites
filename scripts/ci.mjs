@@ -40,7 +40,9 @@ for (const page of pages) {
     if (/^\/(s\/|api\/)/.test(raw)) continue;
     const rel = raw.replace(/^\//, '');
     if (!rel || rel.endsWith('/')) continue;
-    if (!existsSync(join(root, rel))) errors.push(page + ' references a missing file: ' + raw);
+    /* clean URLs: /start resolves to start.html on Cloudflare Pages */
+    const found = existsSync(join(root, rel)) || existsSync(join(root, rel + '.html')) || existsSync(join(root, rel, 'index.html'));
+    if (!found) errors.push(page + ' references a missing file: ' + raw);
   }
 }
 const same = (map, label) => {
