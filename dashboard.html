@@ -930,7 +930,7 @@ function paintInfo(){
     const ph=arDigits(el.querySelector('#iPhone').value).replace(/\D/g,'');
     if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),
-      phone:el.querySelector('#iPhone').value.trim(),whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
+      phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim(),
       schedule_on:!!el.querySelector('#iSched').checked,
