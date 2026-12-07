@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css?v=13">
-<script src="/app.js?v=25"></script>
+<script src="/app.js?v=26"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -471,7 +471,7 @@ function renderBookSheet(){
 }
 function readBookForm(){
   const g=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():'';};
-  cust.name=g('bName'); cust.phone=g('bPhone'); cust.notes=g('bNotes');
+  cust.name=g('bName'); cust.phone=arDigits(g('bPhone')).replace(/\s+/g,''); cust.notes=g('bNotes');
 }
 async function submitBooking(){
   if(!bSvcIds.length) return;
@@ -656,7 +656,7 @@ async function submitRental(){
 }
 function readForm(){
   const g=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():'';};
-  cust.name=g('fName'); cust.phone=g('fPhone'); cust.addr=g('fAddr'); cust.notes=g('fNotes');
+  cust.name=g('fName'); cust.phone=arDigits(g('fPhone')).replace(/\s+/g,''); cust.addr=g('fAddr'); cust.notes=g('fNotes');
   const ar=document.getElementById('fArea'); if(ar) cust.area=ar.value;
   const wh=document.getElementById('fWhen'); if(wh) cust.when=wh.value;
 }
