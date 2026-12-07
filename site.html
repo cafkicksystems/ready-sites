@@ -43,14 +43,19 @@ const app=document.getElementById('app'), sheet=document.getElementById('sheet')
 function guardFab(){
   const f=document.querySelector('.wafab'); if(!f) return;
   const r=f.getBoundingClientRect(); if(!r.width) return;
-  const stack=document.elementsFromPoint(r.left+r.width/2, r.top+r.height/2)||[];
-  const under=stack.find(e=>e!==f && !f.contains(e));
-  const hit=under && under.closest('button,a,[data-add],[data-inc],[data-dec],input,select,textarea');
-  f.classList.toggle('fab-guard', !!hit);
+  const hit=[...document.querySelectorAll('button,a,[data-add],[data-inc],[data-dec],input,select,textarea')].some(e=>{
+    if(e===f||f.contains(e)) return false;
+    const b=e.getBoundingClientRect();
+    if(b.width<8||b.height<8||b.bottom<0||b.top>innerHeight) return false;
+    return b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top;
+  });
+  f.classList.toggle('fab-guard', hit);
 }
-window.addEventListener('scroll',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); },{passive:true});
-window.addEventListener('resize',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); });
-window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFab==='function') guardFab(); });
+let fabTick=false;
+function guardFabSoon(){ if(fabTick) return; fabTick=true; requestAnimationFrame(()=>{ fabTick=false; guardFab(); }); }
+window.addEventListener('scroll',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFabSoon==='function') guardFabSoon(); },{passive:true});
+window.addEventListener('resize',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFabSoon==='function') guardFabSoon(); });
+window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFabSoon==='function') guardFabSoon(); });
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
 
