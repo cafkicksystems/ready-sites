@@ -60,7 +60,17 @@
       return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items });
     },
     setStatus(slug, id, status) { return this.rpc('order_status', { p_slug: slug, p_order: id, p_status: status }, true); },
-    delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); }
+    delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); },
+    /* rentals: units booked by date range */
+    rentalPublic(slug) { return this.rpc('rental_public', { p_slug: slug }); },
+    rentalBook(slug, b) {
+      return this.rpc('rental_book', { p_slug: slug, p_unit: b.unit, p_from: b.from, p_to: b.to, p_customer: b.customer, p_phone: b.phone, p_notes: b.notes });
+    },
+    rentalAdmin(slug) { return this.rpc('rental_admin', { p_slug: slug }, true); },
+    rentalStatus(slug, id, status) { return this.rpc('rental_status', { p_slug: slug, p_id: id, p_status: status }, true); },
+    rentalDelete(slug, id) { return this.rpc('rental_delete', { p_slug: slug, p_id: id }, true); },
+    rentalBlock(slug, b) { return this.rpc('rental_block', { p_slug: slug, p_unit: b.unit, p_from: b.from, p_to: b.to, p_note: b.note }, true); },
+    rentalUnblock(slug, id) { return this.rpc('rental_unblock', { p_slug: slug, p_id: id }, true); }
   };
   window.SB = SB;
   /* login / signup modal, resolves when the owner is signed in */
@@ -216,6 +226,65 @@
   add("dental", {"label": "عيادة أسنان", "emoji": "🦷", "preset": "fresh", "accent": "#0891b2", "cta": "احجز كشف", "needAddr": false, "hero": 12427085, "defaults": {"name": "عيادة د. أحمد للأسنان", "tagline": "ابتسامتك تهمنا", "phone": "01000000000", "hours": "2 م - 10 م", "address": "الدقي، الجيزة"}, "categories": ["كشف وعلاج", "تجميل", "أطفال"], "products": [{"name": "كشف وفحص", "price": 200, "category": "كشف وعلاج", "image": 3881313, "descr": "كشف شامل وخطة علاج"}, {"name": "تنظيف جير", "price": 350, "category": "كشف وعلاج", "image": 3958092, "descr": "جلسة تنظيف وتلميع"}, {"name": "تبييض أسنان", "price": 1800, "category": "تجميل", "image": 5622271, "descr": "جلسة واحدة بالليزر"}, {"name": "تقويم أسنان", "price": 9000, "category": "تجميل", "image": 6529116, "descr": "شامل متابعة شهرية"}, {"name": "حشو عادي", "price": 400, "category": "كشف وعلاج", "image": 7800562, "descr": "حشو تجميلي بلون السن"}, {"name": "كشف أطفال", "price": 180, "category": "أطفال", "image": 6501922, "descr": "بأسلوب لطيف وهادي"}, {"name": "أشعة بانوراما", "price": 250, "category": "كشف وعلاج", "image": 4266933, "descr": "أشعة رقمية"}, {"name": "استشارة تجميل", "price": 150, "category": "تجميل", "image": 4266940, "descr": "استشارة وخطة ابتسامة"}]});
   add("carwash", {"label": "مغسلة وخدمات سيارات", "emoji": "🚗", "preset": "bold", "accent": "#1d4ed8", "cta": "احجز خدمة", "needAddr": false, "hero": 29504457, "defaults": {"name": "مغسلة النخبة", "tagline": "غسيل وتلميع وصيانة سريعة", "phone": "01000000000", "hours": "9 ص - 11 م", "address": "الشيخ زايد، الجيزة"}, "categories": ["غسيل", "تلميع وحماية", "صيانة"], "products": [{"name": "غسيل خارجي", "price": 120, "category": "غسيل", "image": 6873121, "descr": "رغوة وتجفيف"}, {"name": "تنظيف داخلي", "price": 250, "category": "غسيل", "image": 5233285, "descr": "شفط وتنظيف المقاعد"}, {"name": "تلميع الجسم", "price": 600, "category": "تلميع وحماية", "image": 20042050, "descr": "تلميع وإزالة الخدوش"}, {"name": "غسيل موتور", "price": 150, "category": "غسيل", "image": 18180571, "descr": "غسيل وتلميع الموتور"}, {"name": "تغيير زيت", "price": 500, "category": "صيانة", "image": 10490621, "descr": "زيت وفلتر"}, {"name": "تغيير كاوتش", "price": 300, "category": "صيانة", "image": 17600886, "descr": "فك وتركيب وترصيص"}, {"name": "حماية سيراميك", "price": 3500, "category": "تلميع وحماية", "image": 10463764, "descr": "طبقة حماية طويلة المدى"}, {"name": "ديتيلينج كامل", "price": 1800, "category": "تلميع وحماية", "image": 37809558, "descr": "داخلي وخارجي بالتفصيل"}]});
 })();
+
+  /* rentals: one fixed unit per product, rented from one date to another */
+  (function () {
+    const T = window.TEMPLATES;
+    const IMG = (id) => window.px(id);
+    const add = (k, t) => { t.hero = IMG(t.hero); t.products.forEach(p => p.image = IMG(p.image)); T[k] = t; };
+    add("apt", {
+      label: "شقق وفيلات للإيجار", emoji: "🏠", preset: "royal", accent: "#1b2a4e",
+      cta: "احجز", needAddr: false, rental: true, unitWord: "ليلة", hero: 1643383,
+      defaults: { name: "شقق النخبة للإيجار", tagline: "شقق وفيلات مفروشة للإيجار اليومي", phone: "01000000000", hours: "9 ص - 11 م", address: "المهندسين، الجيزة" },
+      categories: ["شقق", "فيلات", "شاليهات"],
+      products: [
+        { name: "شقة غرفتين، المهندسين", price: 900, category: "شقق", image: 271624, descr: "85م مفروشة، 2 غرفة نوم", minDays: 1 },
+        { name: "شقة 3 غرف، مدينة نصر", price: 1200, category: "شقق", image: 1643383, descr: "120م، صالة كبيرة ومطبخ", minDays: 1 },
+        { name: "استوديو، المعادي", price: 600, category: "شقق", image: 271816, descr: "استوديو مفروش لشخصين", minDays: 1 },
+        { name: "شقة مفروشة، الدقي", price: 850, category: "شقق", image: 1571460, descr: "قريبة من المترو", minDays: 1 },
+        { name: "دوبلكس، الشيخ زايد", price: 2000, category: "شقق", image: 1457842, descr: "3 غرف وروف", minDays: 2 },
+        { name: "فيلا، الرحاب", price: 3500, category: "فيلات", image: 106399, descr: "4 غرف وحديقة", minDays: 2 },
+        { name: "شاليه، العين السخنة", price: 1800, category: "شاليهات", image: 323780, descr: "عالقرن، على البحر", minDays: 3 },
+        { name: "شقة طلبة، فيصل", price: 400, category: "شقق", image: 2119713, descr: "غرفة في شقة مشتركة", minDays: 1 }
+      ]
+    });
+    add("car", {
+      label: "عربيات للإيجار", emoji: "🚗", preset: "carbon", accent: "#a3e635",
+      cta: "احجز", needAddr: false, rental: true, unitWord: "يوم", hero: 170811,
+      defaults: { name: "عربيات النخبة للإيجار", tagline: "إيجار يومي بعقد وتأمين", phone: "01000000000", hours: "9 ص - 11 م", address: "الشيخ زايد، الجيزة" },
+      categories: ["سيدان", "SUV", "دفع رباعي", "سبورت"],
+      products: [
+        { name: "BMW 320i موديل 2022", price: 1800, category: "سيدان", image: 170811, descr: "أوتوماتيك، بنزين", minDays: 1 },
+        { name: "مرسيدس C180", price: 2200, category: "سيدان", image: 120049, descr: "سيدان فخمة", minDays: 1 },
+        { name: "أودي A4", price: 1600, category: "سيدان", image: 244206, descr: "سيدان موديل حديث", minDays: 1 },
+        { name: "رينج روفر إيفوك", price: 2500, category: "SUV", image: 116675, descr: "SUV أوتوماتيك", minDays: 1 },
+        { name: "بيك أب دوبل كابينة", price: 1400, category: "دفع رباعي", image: 1149137, descr: "4x4 للطرق الصعبة", minDays: 1 },
+        { name: "مرسيدس AMG GT", price: 5000, category: "سبورت", image: 112460, descr: "سبورت، رخصة قيادة سارية", minDays: 2 },
+        { name: "كورفيت C8", price: 6000, category: "سبورت", image: 358070, descr: "سبورت، تأمين إضافي", minDays: 2 },
+        { name: "فيراري 488", price: 7000, category: "سبورت", image: 210019, descr: "سبورت، تأمين إضافي", minDays: 2 }
+      ]
+    });
+  })();
+
+  /* rental dates: plain calendar days (yyyy-mm-dd), no clock, no timezone shifting */
+  window.todayISO = function () {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  window.addDays = function (iso, n) {
+    const d = new Date(String(iso) + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  window.daysBetween = function (a, b) {
+    return Math.round((new Date(String(b) + 'T00:00:00') - new Date(String(a) + 'T00:00:00')) / 86400000);
+  };
+  window.fmtDay = function (iso) {
+    if (!iso) return '';
+    return new Date(String(iso) + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+  };
+  /* ranges are [from, to): the last day is the hand-back day, so one booking can start when another ends */
+  window.rangeHit = function (a1, a2, b1, b2) { return a1 < b2 && a2 > b1; };
 
   window.money = function (n, cur) { return (Number(n) || 0).toLocaleString('ar-EG') + ' ' + (cur || 'ج.م'); };
   window.moneyHtml = function (n, cur) { return '<b>' + (Number(n) || 0).toLocaleString('ar-EG') + '</b><small>' + (cur || 'ج.م') + '</small>'; };
