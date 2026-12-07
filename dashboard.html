@@ -32,10 +32,13 @@
 <script>
 const SLUG = qs('site'), KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
-let SHOP=null, PRODUCTS=[], ORDERS=[], tab='orders';
+let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], tab='orders';
 const main=document.getElementById('main');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
 const siteUrl = () => new URL('site.html?site='+encodeURIComponent(SLUG), location.href).href;
+const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
+const isRental = () => tplOf().rental===true;
+const unitWord = () => tplOf().unitWord||'ليلة';
 
 async function boot(){
   try{
@@ -45,6 +48,7 @@ async function boot(){
     const d = await SB.admin(SLUG);
     if(!d || !d.shop){ return errorScreen('المحل ده مش على حسابك'); }
     SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
+    if(isRental()){ const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[]; }
     applyTheme(SHOP.theme||{});
     document.title = 'داشبورد · ' + SHOP.name;
     document.getElementById('dname').innerHTML = esc(SHOP.name)+'<small>داشبورد المحل</small>';
@@ -78,11 +82,12 @@ function errorScreen(msg){
   addLogout();
 }
 function shell(){
+  const rt=isRental();
   main.innerHTML = `
     <div class="stats" id="stats"></div>
     <div class="tabs">
-      <button class="tab on" data-t="orders">الطلبات</button>
-      <button class="tab" data-t="products">المنتجات</button>
+      <button class="tab on" data-t="orders">${rt?'الحجوزات':'الطلبات'}</button>
+      <button class="tab" data-t="products">${rt?'الوحدات':'المنتجات'}</button>
       <button class="tab" data-t="design">التصميم</button>
       <button class="tab" data-t="info">بيانات المحل</button>
     </div>
@@ -98,6 +103,18 @@ function shell(){
   paintStats(); paintOrders(); paintProducts(); paintDesign(); paintInfo();
 }
 function paintStats(){
+  if(isRental()){
+    const today=todayISO();
+    const live=BOOKINGS.filter(b=>b.status!=='cancelled' && b.status!=='blocked');
+    const fresh=BOOKINGS.filter(b=>b.status==='new').length;
+    const upcoming=live.filter(b=>b.d_to>=today).length;
+    const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
+    document.getElementById('stats').innerHTML = `
+      <div class="stat"><b>${fresh}</b><span>حجوزات جديدة</span></div>
+      <div class="stat"><b>${upcoming}</b><span>حجوزات جاية</span></div>
+      <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>إجمالي الإيجار</span></div>`;
+    return;
+  }
   const fresh = ORDERS.filter(o=>o.status==='new').length;
   const sum = ORDERS.reduce((s,o)=>s+(Number(o.total)||0),0);
   document.getElementById('stats').innerHTML = `
@@ -106,6 +123,7 @@ function paintStats(){
     <div class="stat"><b>${money(sum,SHOP.currency)}</b><span>إجمالي المبيعات</span></div>`;
 }
 function paintOrders(){
+  if(isRental()) return paintBookings();
   const el=document.getElementById('p-orders');
   if(!ORDERS.length){ el.innerHTML=`<div class="sect empty">مفيش طلبات لسه.<br><span class="tiny">جرّب تعمل طلب من الموقع وشوفه هنا.</span></div>`; return; }
   el.innerHTML = ORDERS.map(o=>{
@@ -136,6 +154,7 @@ function paintOrders(){
   });
 }
 function paintProducts(){
+  if(isRental()) return paintUnits();
   const el=document.getElementById('p-products');
   el.innerHTML = `<div class="sect">
     <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem"><h2 style="margin:0">المنتجات</h2>
@@ -179,6 +198,125 @@ function paintProducts(){
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast('اتحفظت المنتجات');
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
     btn.disabled=false; btn.textContent='حفظ المنتجات';
+  };
+}
+function paintBookings(){
+  const el=document.getElementById('p-orders');
+  const unitName=id=>{ const u=PRODUCTS.find(p=>String(p.id)===String(id)); return u?u.name:'وحدة مش موجودة'; };
+  const blocks=BOOKINGS.filter(b=>b.status==='blocked');
+  const book=BOOKINGS.filter(b=>b.status!=='blocked');
+  const row=b=>{
+    const st=b.status;
+    const when=new Date(b.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+    const wa=(b.phone||'').replace(/\D/g,'');
+    const acts = st==='blocked'
+      ? `<button class="btn btn-ghost btn-sm" data-unblock="${b.id}">فك الحجز</button>`
+      : `${st!=='confirmed'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
+         ${st!=='cancelled'?`<button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>`:`<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه جديد</button>`}
+         <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
+    return `<div class="ord">
+      <div class="top"><span class="who">${esc(b.customer||'محجوز لصاحب المحل')}</span>
+        <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'محجوز'}</span>
+        <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}${esc(when)}</span></div>
+      <div class="items">${esc(unitName(b.product_id))}<br>📅 ${fmtDay(b.d_from)} ← ${fmtDay(b.d_to)} · ${Number(b.nights).toLocaleString('ar-EG')} ${esc(unitWord())}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="acts">
+        ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>`:''}
+        ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
+        ${acts}
+        <div class="spacer"></div><b>${st==='blocked'?'':money(b.total,SHOP.currency)}</b>
+      </div></div>`;
+  };
+  el.innerHTML = `<div class="sect">
+      <h2>${book.length} حجز</h2>
+      <div id="bkList">${book.length?book.map(row).join(''):`<div class="empty tiny">مفيش حجوزات لسه. جرّب تحجز من الموقع وشوفه هنا.</div>`}</div>
+    </div>
+    <div class="sect">
+      <h2>تواريخ مقفولة</h2>
+      <p class="tiny muted">اقفل تواريخ للصيانة أو لاستخدامك انت، ومش هتظهر متاحة للزباين.</p>
+      <div class="rt-block">
+        <select id="blkUnit">${PRODUCTS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+        <div class="row3">
+          <div><label>من</label><input type="date" id="blkFrom" min="${todayISO()}" value="${todayISO()}"></div>
+          <div><label>إلى</label><input type="date" id="blkTo" min="${todayISO()}" value="${addDays(todayISO(),1)}"></div>
+          <div><label>ملاحظة</label><input id="blkNote" placeholder="صيانة مثلًا"></div>
+        </div>
+        <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="blkGo">اقفل التواريخ دي</button></div>
+      </div>
+      <div style="margin-top:.8rem">${blocks.length?blocks.map(row).join(''):`<div class="empty tiny">مفيش تواريخ مقفولة.</div>`}</div>
+    </div>`;
+  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
+    const id=+b.dataset.id, next=b.dataset.st;
+    try{ await SB.rentalStatus(SLUG,id,next); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=next; paintBookings(); paintStats(); toast('اتحدث'); }
+    catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('تحذف الحجز؟ التواريخ هترجع متاحة.')) return;
+    try{ await SB.rentalDelete(SLUG,+b.dataset.del); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintBookings(); paintStats(); toast('اتحذف'); }
+    catch(e){ console.error(e); toast('مش عارفين نحذف'); }
+  });
+  el.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=async()=>{
+    try{ await SB.rentalUnblock(SLUG,+b.dataset.unblock); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.unblock); paintBookings(); toast('اتفك'); }
+    catch(e){ console.error(e); toast('مش عارفين نفك'); }
+  });
+  const go=el.querySelector('#blkGo');
+  go.onclick=async()=>{
+    const unit=el.querySelector('#blkUnit').value, from=el.querySelector('#blkFrom').value, to=el.querySelector('#blkTo').value, note=el.querySelector('#blkNote').value;
+    go.disabled=true; go.innerHTML='<span class="spin"></span> بنقفل...';
+    try{
+      const r=await SB.rentalBlock(SLUG,{unit:unit,from:from,to:to,note:note});
+      if(!r||r.ok!==true){ toast(r&&r.error==='booked'?'في حجز في التواريخ دي':'التواريخ غلط'); }
+      else { const a=await SB.rentalAdmin(SLUG); BOOKINGS=(a&&a.bookings)||[]; paintBookings(); paintStats(); toast('اتقفلت'); return; }
+    }catch(e){ console.error(e); toast('مش عارفين نقفل'); }
+    go.disabled=false; go.textContent='اقفل التواريخ دي';
+  };
+}
+function paintUnits(){
+  const el=document.getElementById('p-products');
+  el.innerHTML = `<div class="sect">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem"><h2 style="margin:0">الوحدات</h2>
+      <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف وحدة</button></div>
+    <p class="tiny muted">كل وحدة ليها تقويمها لوحدها. السعر هو سعر ${esc(unitWord())}، وأقل مدة أقل عدد ${esc(unitWord())} للحجز.</p>
+    <div id="prodList"></div>
+  </div>
+  <div class="savebar"><button class="btn btn-primary btn-block" id="saveProds">حفظ الوحدات</button></div>`;
+  const list=el.querySelector('#prodList');
+  const rows=()=>{
+    list.innerHTML = PRODUCTS.map((p,i)=>`
+      <div class="prod-row" data-i="${i}">
+        <img src="${esc(p.image||'')}" alt="" onerror="this.style.opacity=.12">
+        <div class="f">
+          <div class="two"><input class="pn" value="${esc(p.name||'')}" placeholder="اسم الوحدة">
+            <input class="pp" type="number" value="${Number(p.price)||0}" placeholder="السعر"></div>
+          <div class="two"><input class="pc" value="${esc(p.category||'')}" placeholder="التصنيف">
+            <input class="pm" type="number" min="1" value="${Math.max(1,Number(p.min_days)||1)}" placeholder="أقل مدة"></div>
+          <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
+          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...)">
+        </div>
+        <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
+      </div>`).join('') || `<div class="empty tiny">مفيش وحدات — اضغط "أضف وحدة"</div>`;
+    list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ readUnits(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
+  };
+  rows();
+  el.querySelector('#addProd').onclick=()=>{ readUnits(); PRODUCTS.push({name:'وحدة جديدة',price:0,category:'',image:'',descr:'',min_days:1,active:true}); rows(); };
+  function readUnits(){
+    list.querySelectorAll('.prod-row').forEach(r=>{
+      const i=+r.dataset.i, p=PRODUCTS[i]; if(!p) return;
+      p.name=r.querySelector('.pn').value; p.price=Number(r.querySelector('.pp').value)||0;
+      p.category=r.querySelector('.pc').value; p.min_days=Math.max(1,Number(r.querySelector('.pm').value)||1);
+      p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
+    });
+  }
+  el.querySelector('#saveProds').onclick=async()=>{
+    readUnits();
+    const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
+    try{
+      const payload = PRODUCTS.map((p,i)=>({name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
+      await SB.saveShop(SLUG,{},payload);
+      const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
+      const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
+      rows(); paintStats(); toast('اتحفظت الوحدات');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    btn.disabled=false; btn.textContent='حفظ الوحدات';
   };
 }
 function paintDesign(){

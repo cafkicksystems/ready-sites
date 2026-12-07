@@ -176,8 +176,8 @@ function renderTpls(){
   tplsEl.innerHTML = Object.keys(TEMPLATES).map(k=>{
     const t = TEMPLATES[k];
     return `<button class="tpl ${k===chosenTpl?'on':''}" data-k="${k}">
-      <div class="im"><img src="${small(t.hero).replace('w=260&h=260','w=420&h=300')}" alt="${esc(t.label)}" onerror="this.remove()"><span class="kind">${isStore(t)?'متجر':'حجز'}</span></div>
-      <div class="tx"><b>${t.emoji} ${esc(t.label)}</b><span class="s">${t.products.length} منتج جاهز</span></div>
+      <div class="im"><img src="${small(t.hero).replace('w=260&h=260','w=420&h=300')}" alt="${esc(t.label)}" onerror="this.remove()"><span class="kind">${t.rental?'إيجار':(isStore(t)?'متجر':'حجز')}</span></div>
+      <div class="tx"><b>${t.emoji} ${esc(t.label)}</b><span class="s">${t.products.length} ${t.rental?'وحدة جاهزة':'منتج جاهز'}</span></div>
     </button>`;
   }).join('');
   tplsEl.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
@@ -223,7 +223,7 @@ document.getElementById('create').onclick = async function(){
     const theme = themeFor(chosenPreset);
     if(!SB.auth.get()){ btn.disabled=false; btn.textContent='اعمل الموقع'; try{ await AuthUI.open({mode:'up',cancel:true,note:'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.'}); }catch(e){ return; } btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...'; }
     const created = await SB.createShop(chosenTpl, name, theme);
-    const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true}));
+    const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1}));
     const shop = Object.assign({}, t.defaults, {name:name, theme:theme, hero:t.hero, currency:'ج.م'});
     await SB.saveShop(created.slug, shop, products);
     const base = new URL('.', location.href).href;
