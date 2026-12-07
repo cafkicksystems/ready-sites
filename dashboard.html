@@ -3,8 +3,8 @@
 <title>داشبورد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=12">
-<script src="app.js?v=24"></script>
+<link rel="stylesheet" href="app.css?v=13">
+<script src="app.js?v=25"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -50,7 +50,7 @@
   <div class="logo" id="dlogo">م</div>
   <div class="brand" id="dname">داشبورد</div>
   <div class="spacer"></div>
-  <button class="btn btn-ghost btn-sm" id="bellBtn" aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات">🔔</button>
+  <button class="btn btn-ghost btn-sm" id="bellBtn" aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات"><svg class="vi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9.2a6 6 0 1 0-12 0c0 4.1-1.6 5.3-1.6 5.3h15.2S18 13.3 18 9.2Z"/><path d="M10.3 18.4a1.9 1.9 0 0 0 3.4 0"/></svg></button>
   <a class="btn btn-ghost btn-sm" id="openSite" target="_blank" rel="noopener">افتح الموقع ↗</a>
 </div></div></div>
 
@@ -360,7 +360,7 @@ function paintProducts(){
           <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
           <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...) أو ارفع من الموبايل">
           <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem;flex-wrap:wrap">
-            <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">📷 صورة من الموبايل</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">${viIcon('camera')} صورة من الموبايل</button>
             ${(!isSlot()&&!isRental())?`<label class="sold-tog"><input type="checkbox" class="psold" ${p.sold_out?'checked':''}> <span>خلص</span></label>`:''}
             <span class="tiny muted" data-upmsg="${i}"></span>
           </div>
@@ -599,7 +599,7 @@ function paintUnits(){
           <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
           <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...) أو ارفع من الموبايل">
           <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem">
-            <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">📷 صورة من الموبايل</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">${viIcon('camera')} صورة من الموبايل</button>
             <span class="tiny muted" data-upmsg="${i}"></span>
           </div>
         </div>
@@ -718,7 +718,7 @@ function paintDesign(){
       <label>لينك صورة الغلاف</label>
       <div style="display:flex;gap:.4rem;align-items:center">
         <input id="heroUrl" aria-label="لينك صورة الغلاف" value="${esc(SHOP.hero||'')}" placeholder="https://..." style="flex:1">
-        <button class="btn btn-ghost btn-sm" type="button" id="heroUp">📷 ارفع</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="heroUp">${viIcon('camera')} ارفع</button>
       </div>
     </div>
     <div class="sect"><h2>معاينة حية</h2><p class="tiny muted">دي صفحة موقعك الحقيقية بالتصميم اللي اخترته (لسه ما اتحفظش).</p>
@@ -802,7 +802,7 @@ function paintInfo(){
     </div>
     <label>صور المحل <span class="tiny muted">(بتظهر في صفحة المحل — أقصى ١٢ صورة)</span></label>
     <div id="galBox" style="display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .4rem"></div>
-    <div><button class="btn btn-ghost btn-sm" type="button" id="galAdd">📷 أضف صور</button></div>
+    <div><button class="btn btn-ghost btn-sm" type="button" id="galAdd">${viIcon('camera')} أضف صور</button></div>
     <label>لينكس السوشيال <span class="tiny muted">(بتظهر في فوتر الموقع)</span></label>
     <div class="opt-row">
       <div><input id="iFb" dir="ltr" placeholder="https://facebook.com/..." aria-label="فيسبوك" value="${esc((SHOP.social||{}).facebook||'')}"></div>

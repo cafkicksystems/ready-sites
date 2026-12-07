@@ -420,6 +420,8 @@
     'apt': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15.2l2.2 2.2 3.8-3.8"/>',
     'car': '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M3.6 10.4h5.9M14.5 10.4h5.9M12 14.4V20.6"/>',
     '_': '<path d="M4 9.5h16l-1.2 9a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 9.5Z"/><path d="M8.5 9.5V7a3.5 3.5 0 0 1 7 0v2.5"/>',
+    'camera': '<path d="M3.6 8.9h2.8l1.4-2.1h8.4l1.4 2.1h2.8a1.7 1.7 0 0 1 1.7 1.7v7.3a1.7 1.7 0 0 1-1.7 1.7H3.6a1.7 1.7 0 0 1-1.7-1.7v-7.3a1.7 1.7 0 0 1 1.7-1.7Z"/><circle cx="12" cy="13.7" r="3.3"/>',
+    'bell': '<path d="M18 9.2a6 6 0 1 0-12 0c0 4.1-1.6 5.3-1.6 5.3h15.2S18 13.3 18 9.2Z"/><path d="M10.3 18.4a1.9 1.9 0 0 0 3.4 0"/>',
   };
   window.viIcon = function (key, cls) {
     const body = window.VI_ICONS[key] || window.VI_ICONS._;
