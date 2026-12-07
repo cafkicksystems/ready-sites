@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=33">
+<link rel="stylesheet" href="/app.css?v=34">
 <script src="/app.js?v=37"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -59,7 +59,10 @@ window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
 
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+function toast(m){const t=document.getElementById('toast');
+  const host=(typeof sheet!=='undefined'&&sheet&&sheet.classList.contains('on'))?sheet:document.body;
+  if(t.parentNode!==host) host.appendChild(t);
+  t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
 function cartKey(){return 'rs_cart_'+slug;}
 function loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey())||'{}');cart=c&&typeof c==='object'?c:{}}catch(e){cart={}}}
 function saveCart(){try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}
@@ -549,6 +552,7 @@ document.getElementById('closeSheet').onclick=closeSheet; bg.onclick=closeSheet;
 
 function renderSheet(){
   const bk=isBook();
+  sheet.classList.toggle('tall', step==='form'||step==='done');
   document.getElementById('sheetTitle').textContent = step==='cart'?(bk?'حجزك':'طلبك'):(step==='form'?(bk?'بيانات الحجز':'بيانات الطلب'):(bk?'تم الحجز':'تم الطلب'));
   const entries = Object.entries(cart).map(([k,q])=>({l:lineOf(k),q,k})).filter(e=>e.l);
   if(step==='done'){
