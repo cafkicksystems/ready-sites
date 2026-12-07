@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -804,6 +804,22 @@ function paintInfo(){
     <div class="opt-row" style="margin-top:.5rem"><div><label>أقل مدة تحضير (دقايق)</label><input id="iPrep" type="number" min="5" max="240" step="5" aria-label="مدة التحضير" value="${Number(SHOP.prep_minutes)||30}"></div></div>
     <p class="tiny muted" style="margin:.4rem 0 0">لما تقفله، الزوار يشوفوا إن المحل مقفول ومش يقدروا يبعتوا طلبات، وترجع تفتحه بزرار واحد.</p>
   </div>
+  <div class="sect">
+    <h2>كوبونات الخصم</h2>
+    <p class="tiny muted">العميل بيكتب الكود في السلة وياخد خصم. النسبة بتتحسب على قيمة الطلب من غير التوصيل.</p>
+    <div id="cpList"><p class="tiny muted">بنحمّل الكوبونات...</p></div>
+    <div class="opt-row" style="margin-top:.6rem">
+      <div><label>الكود</label><input id="cpCode" dir="ltr" placeholder="WELCOME10" aria-label="كود الخصم"></div>
+      <div><label>النوع</label><select id="cpKind" aria-label="نوع الخصم"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت</option></select></div>
+      <div><label>القيمة</label><input id="cpVal" type="number" min="0" step="1" aria-label="قيمة الخصم"></div>
+    </div>
+    <div class="opt-row">
+      <div><label>أقل مبلغ للطلب</label><input id="cpMin" type="number" min="0" step="1" value="0" aria-label="أقل مبلغ للطلب"></div>
+      <div><label>أقصى عدد استخدامات</label><input id="cpMax" type="number" min="1" step="1" placeholder="من غير حد" aria-label="أقصى عدد استخدامات"></div>
+      <div><label>ينتهي في</label><input id="cpExp" type="date" aria-label="تاريخ انتهاء الكوبون"></div>
+    </div>
+    <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="cpAdd">أضف الكوبون</button></div>
+  </div>
   <div class="savebar"><button class="btn btn-primary btn-block" id="saveInfo">حفظ البيانات</button></div>
   <div class="sect danger">
     <h2>منطقة الخطر</h2>
@@ -842,6 +858,23 @@ function paintInfo(){
     }catch(e){ console.error(e); toast('مش عارفين نحذف'); }
     db.innerHTML='احذف المحل نهائي'; syncDel();
   };
+  const cpAdd=el.querySelector('#cpAdd');
+  if(cpAdd) cpAdd.onclick=async()=>{
+    const body={code:el.querySelector('#cpCode').value,kind:el.querySelector('#cpKind').value,value:Number(el.querySelector('#cpVal').value)||0,
+      min_order:Number(el.querySelector('#cpMin').value)||0,max_uses:el.querySelector('#cpMax').value||'',expires_at:el.querySelector('#cpExp').value||''};
+    if(!body.code.trim()){ toast('اكتب الكود'); el.querySelector('#cpCode').focus(); return; }
+    cpAdd.disabled=true; cpAdd.innerHTML='<span class="spin"></span> بنحفظ...';
+    try{
+      const r=await SB.couponSave(SLUG,body);
+      if(r&&r.ok){
+        toast('اتضاف الكوبون');
+        ['#cpCode','#cpVal','#cpMax','#cpExp'].forEach(x=>{const e=el.querySelector(x); if(e) e.value='';});
+        paintCoupons();
+      } else { const m={code:'الكود لازم من ٢ لـ٢٠ حرف إنجليزي أو رقم',dup:'الكود ده موجود بالفعل عندك'}; toast(m[r&&r.error]||'مش عارفين نحفظ'); }
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    cpAdd.disabled=false; cpAdd.textContent='أضف الكوبون';
+  };
+  paintCoupons();
   el.querySelector('#saveInfo').onclick=async()=>{
     const ph=el.querySelector('#iPhone').value.replace(/\D/g,'');
     if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
@@ -866,5 +899,38 @@ function paintInfo(){
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
 }
+async function paintCoupons(){
+  const box=document.getElementById('cpList'); if(!box) return;
+  const cur=SHOP.currency||'ج.م';
+  const val=c=> c.kind==='percent' ? (Number(c.value)||0).toLocaleString('ar-EG')+'%' : (Number(c.value)||0).toLocaleString('ar-EG')+' '+cur;
+  try{
+    const list=await SB.coupons(SLUG);
+    if(!Array.isArray(list)){ box.innerHTML='<p class="tiny muted">مقدرناش نجيب الكوبونات دلوقتي.</p>'; return; }
+    if(!list.length){ box.innerHTML='<p class="tiny muted">مفيش كوبونات لسه — اعمل واحد من تحت.</p>'; return; }
+    box.innerHTML=list.map(c=>`<div style="display:flex;align-items:center;gap:.45rem;border:1px solid var(--border);border-radius:12px;padding:.5rem .6rem;margin:.35rem 0;${c.active?'':'opacity:.55'}">
+      <b dir="ltr" style="flex:1;font-size:.9rem">${esc(c.code)}</b>
+      <span class="tiny">${val(c)}</span>
+      <span class="tiny muted">${(Number(c.used)||0).toLocaleString('ar-EG')}${c.max_uses?'/'+(Number(c.max_uses)||0).toLocaleString('ar-EG'):''}</span>
+      <button class="btn btn-ghost btn-sm" data-toggle="${esc(c.id)}">${c.active?'إيقاف':'تشغيل'}</button>
+      <button class="btn btn-ghost btn-sm" data-del="${esc(c.id)}">حذف</button></div>`).join('');
+    box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('تحذف الكوبون؟ العملا اللي استخدموه مش هيتأثروا.')) return;
+      b.disabled=true;
+      try{ const ok=await SB.couponDelete(SLUG,b.dataset.del); if(ok===true){ toast('اتحذف'); paintCoupons(); } else toast('مش عارفين نحذف'); }
+      catch(e){ console.error(e); toast('مش عارفين نحذف'); }
+      b.disabled=false;
+    });
+    box.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{
+      const c=list.find(x=>String(x.id)===String(b.dataset.toggle)); if(!c) return;
+      b.disabled=true;
+      try{
+        const r=await SB.couponSave(SLUG,{id:c.id,code:c.code,kind:c.kind,value:c.value,min_order:c.min_order,max_uses:c.max_uses,active:!c.active,expires_at:c.expires_at||''});
+        if(r&&r.ok){ toast(!c.active?'الكوبون اشتغل':'الكوبون اتوقف'); paintCoupons(); } else toast('مش عارفين نحفظ');
+      }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+      b.disabled=false;
+    });
+  }catch(e){ console.error(e); box.innerHTML='<p class="tiny muted">مقدرناش نجيب الكوبونات دلوقتي.</p>'; }
+}
+
 boot();
 </script></body></html>
