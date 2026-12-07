@@ -50,7 +50,13 @@ function count(){return Object.values(cart).reduce((a,b)=>a+b,0);}
 function total(){return Object.entries(cart).reduce((s,[id,q])=>{const p=byId(id);return s+(p?Number(p.price)*q:0)},0);}
 const areas=()=> (Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).filter(a=>a&&a.name);
 const areaFee=()=>{ const a=areas().find(x=>x.name===cust.area); return a?Math.max(0,Number(a.fee)||0):null; };
-const shopFee=()=> (isBook()||isRental()||mode==='pickup') ? 0 : (areaFee()!==null?areaFee():(Number(shop.delivery_fee)||0));
+const shopFee=()=>{
+  if(isBook()||isRental()||mode==='pickup') return 0;
+  const f=areaFee();
+  if(f!==null) return f;
+  if(areas().length) return Math.max(0,Number(areas()[0].fee)||0);
+  return Number(shop.delivery_fee)||0;
+};
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 const grand=()=> total()+shopFee();
 function byId(id){return products.find(x=>String(x.id)===String(id));}
@@ -494,7 +500,7 @@ function renderSheet(){
       <button class="btn btn-ghost btn-block" id="back" style="margin-top:.45rem">رجوع</button>`;
     const arSel=document.getElementById('fArea');
     if(arSel && !cust.area){ cust.area=arSel.value; }
-    if(arSel) arSel.onchange=()=>{ readForm(); const t=document.querySelector('.sheet-foot .total span:last-child'); if(t) t.textContent=money(grand(),shop.currency); };
+    if(arSel) arSel.onchange=()=>{ readForm(); renderSheet(); };
     document.getElementById('back').onclick=()=>{readForm();step='cart';renderSheet();};
     document.getElementById('send').onclick=submitOrder;
     sheetBody.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{readForm();mode=b.dataset.mode;renderSheet();const f=document.getElementById('fAddr');if(f&&mode==='delivery')f.focus();});
