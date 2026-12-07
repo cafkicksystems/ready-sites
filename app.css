@@ -137,6 +137,7 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 .dash-head .in{display:flex;align-items:center;gap:.6rem;padding:.6rem 0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.8rem}
+.stat b .cur{font-size:.5em;font-weight:800;color:var(--muted);margin-inline-start:.2rem;vertical-align:.15em}
 .stat b{display:block;font-size:1.4rem;line-height:1.1}
 .stat span{font-size:.76rem;color:var(--muted)}
 .tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.2rem 0 .8rem;scrollbar-width:none}
