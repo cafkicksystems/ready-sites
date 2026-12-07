@@ -472,5 +472,4 @@ body:not(.has-bar) .wafab{bottom:16px}
 .cust-v b{display:block;font-size:.84rem}
 .cust-v small{color:#66756e;font-size:.68rem}
 .cust-a{display:flex;gap:.3rem}
-.rep-stats{grid-template-columns:repeat(2,1fr)!important}
-@media(min-width:760px){.rep-stats{grid-template-columns:repeat(4,1fr)!important}}
+.rep-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
