@@ -118,6 +118,9 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
   max-height:88vh;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
   box-shadow:0 -20px 50px rgba(0,0,0,.25)}
 .sheet.on{transform:translateY(0)}
+.sheet.tall{min-height:82vh}
+.sheet .toast{position:absolute;top:.6rem;left:1rem;right:1rem;bottom:auto;transform:translateY(-8px)}
+.sheet .toast.on{transform:translateY(0)}
 @media(min-width:760px){.sheet{inset:0 0 0 auto;width:420px;border-radius:0;max-height:100vh;transform:translateX(102%)}
  .sheet.on{transform:translateX(0)}}
 .sheet header{display:flex;align-items:center;gap:.5rem;padding:1rem;border-bottom:1px solid var(--border)}
