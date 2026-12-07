@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css?v=7">
-<script src="/app.js?v=21"></script>
+<script src="/app.js?v=22"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -59,6 +59,7 @@ const shopFee=()=>{
   return Number(shop.delivery_fee)||0;
 };
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
+const gal=()=>(Array.isArray(shop.gallery)?shop.gallery:[]).filter(u=>typeof u==='string' && /^https?:\/\//i.test(u));
 const SOCIAL=[['facebook','فيسبوك'],['instagram','إنستجرام'],['tiktok','تيك توك'],['x','إكس'],['youtube','يوتيوب']];
 const social=()=>SOCIAL.filter(x=>{const v=(shop.social||{})[x[0]]; return typeof v==='string' && /^https?:\/\//i.test(v);}).map(x=>({url:shop.social[x[0]],label:x[1]}));
 const grand=()=> total()+shopFee();
@@ -135,6 +136,7 @@ function paint(){
     </div></div></section>
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
+    ${gal().length?`<section class="gal"><h2>صور المحل</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(shop.name)}" loading="lazy"></a>`).join('')}</div></section>`:''}
     <div class="tools" id="menu">
       <label class="search">${I.search}<input id="q" type="search" aria-label="بحث" placeholder="${isBook()?'دور على خدمة':'دور على منتج'}" value="${esc(q)}"></label>
       <select class="sort" id="sort" aria-label="ترتيب">
@@ -143,6 +145,8 @@ function paint(){
     ${isRental()?dateBarHtml():''}
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
+    ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>تقييمات العملاء</h2><span class="rvw-avg">★ ${Number(shop.review_avg||0).toLocaleString('ar-EG')} · ${(Number(shop.review_count)||0).toLocaleString('ar-EG')} تقييم</span></div>
+      <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b>${esc(r.name||'عميل')}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p>${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
   </main>
   <footer class="foot"><div class="wrap"><div class="fcols">
     <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(shop.name)}</b><div class="tiny">${esc(shop.tagline||'')}</div></div></div></div>

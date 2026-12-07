@@ -4,7 +4,7 @@
 <title>متابعة الطلب — ريدِي سايتس</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script src="/app.js?v=21"></script>
+<script src="/app.js?v=22"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -52,6 +52,13 @@ button{font:inherit;cursor:pointer}
 .t-btn.p{background:linear-gradient(135deg,#2f9c7e,#1f6f5c);color:#fff;border:0}
 .t-again{display:block;width:100%;margin-top:10px;background:none;border:0;color:#66756e;font-size:.8rem;font-weight:700;padding:.5rem}
 .t-hide{display:none}
+.t-rev h2{font-size:1.05rem;margin:0 0 .2rem}
+.t-rev p{font-size:.82rem;color:#66756e;margin:0 0 .7rem;line-height:1.6}
+.t-stars{display:flex;gap:.35rem;direction:ltr;justify-content:center;margin:.2rem 0 .7rem}
+.t-star{background:none;border:0;font-size:1.9rem;line-height:1;color:#d7ded9;padding:0 .1rem}
+.t-star.on{color:#f5b301}
+.t-rev textarea{width:100%;padding:.7rem .8rem;border:1.5px solid rgba(15,29,24,.12);border-radius:12px;font:inherit;font-size:.9rem;resize:vertical;min-height:70px}
+.t-thanks{text-align:center;font-weight:800;color:#166534;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -77,6 +84,7 @@ button{font:inherit;cursor:pointer}
     <div class="t-acts" id="acts"></div>
     <button class="t-again" id="again">متابعة طلب تاني</button>
   </div>
+  <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
 <script>
 (function(){
@@ -115,6 +123,33 @@ button{font:inherit;cursor:pointer}
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
   }
 
+  let CUR=null, STAR=0;
+  function showReview(o){
+    const box=$('rev'); const s=o.shop||{};
+    if(o.status!=='done' || !s.slug){ box.classList.add('t-hide'); return; }
+    STAR=0;
+    box.className='t-card t-rev';
+    box.innerHTML = `<h2>قيّم طلبك</h2>
+      <p>رأيك بيوصل للمحل، وهو اللي بيقرر ينشره على صفحته أو لأ.</p>
+      <div class="t-stars" id="stars">${[1,2,3,4,5].map(i=>`<button class="t-star" data-s="${i}" aria-label="${i} نجوم">★</button>`).join('')}</div>
+      <textarea id="revText" maxlength="600" placeholder="اكتب رأيك (اختياري)"></textarea>
+      <button class="t-go" id="revGo" disabled>ابعت التقييم</button>
+      <div class="t-msg" id="revMsg"></div>`;
+    const stars=[...box.querySelectorAll('.t-star')];
+    stars.forEach(b=>b.onclick=()=>{ STAR=Number(b.dataset.s); stars.forEach(x=>x.classList.toggle('on', Number(x.dataset.s)<=STAR)); $('revGo').disabled=false; });
+    $('revGo').onclick=async()=>{
+      if(!STAR) return;
+      const b=$('revGo'); b.disabled=true; b.textContent='بنبعت...';
+      try{
+        const r=await SB.reviewCreate(s.slug,{code:o.code,phone:($('ph').value||'').replace(/\D/g,''),rating:STAR,text:($('revText').value||'').trim()});
+        if(r&&r.ok){ box.innerHTML='<p class="t-thanks">شكرًا! تقييمك وصل للمحل.</p>'; return; }
+        const m={order:'مش عارفين نلاقي الطلب ده',not_done:'التقييم بيتفتح بعد ما تستلم الطلب',exists:'انت قيّمت الطلب ده قبل كده',rating:'اختار عدد النجوم'};
+        $('revMsg').textContent=m[r&&r.error]||'مش عارفين نبعت التقييم دلوقتي'; $('revMsg').className='t-msg bad';
+      }catch(e){ console.error(e); $('revMsg').textContent='مش عارفين نبعت التقييم دلوقتي'; $('revMsg').className='t-msg bad'; }
+      b.disabled=false; b.textContent='ابعت التقييم';
+    };
+  }
+
   async function look(){
     const code=($('c').value||'').trim().toUpperCase();
     const phone=($('ph').value||'').replace(/\D/g,'');
@@ -124,13 +159,13 @@ button{font:inherit;cursor:pointer}
     try{
       const r=await SB.trackOrder(code, phone);
       if(!r || !r.code){ say('مفيش طلب بالرقم ده. اتأكد من رقم الطلب والأرقام الأربعة وجرب تاني.','bad'); }
-      else { say(''); paint(r); }
+      else { say(''); paint(r); showReview(r); }
     }catch(e){ console.error(e); say('مش عارفين نجيب الطلب دلوقتي — جرب تاني','bad'); }
     b.disabled=false; b.textContent=t;
   }
   $('go').onclick=look;
   $('ph').onkeydown=e=>{ if(e.key==='Enter') look(); };
-  $('again').onclick=()=>{ $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title='متابعة الطلب — ريدِي سايتس'; };
+  $('again').onclick=()=>{ $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title='متابعة الطلب — ريدِي سايتس'; };
   const c0=qs('code'), p0=qs('phone');
   if(c0){ $('c').value=c0.toUpperCase(); }
   if(p0){ $('ph').value=p0.replace(/\D/g,'').slice(-4); }
