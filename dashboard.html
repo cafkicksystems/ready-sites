@@ -3,8 +3,8 @@
 <title>داشبورد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=6">
-<script src="app.js?v=7"></script>
+<link rel="stylesheet" href="app.css?v=7">
+<script src="app.js?v=8"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -116,7 +116,7 @@ function paintOrders(){
       <div class="top"><span class="who">${esc(o.customer||'عميل')}</span>
         <span class="st ${o.status==='new'?'new':'done'}">${o.status==='new'?'جديد':'تم'}</span>
         <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
-      <div class="items">${items}${o.address?'<br>📍 '+esc(o.address):''}${o.notes?'<br>📝 '+esc(o.notes):''}</div>
+      <div class="items">${items}${o.address?'<div class="o-addr">📍 '+esc(o.address)+(/^https?:\/\//i.test(o.address)||o.address==='استلام من الفرع'?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">الخريطة ↗</a>')+'</div>':''}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
       <div class="acts">
         <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
         ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
