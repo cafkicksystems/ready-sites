@@ -17,7 +17,7 @@
 */
 
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -29,6 +29,7 @@ const arg = (name, dflt) => {
 const BASE = arg('base', 'https://ready-sites.pages.dev').replace(/\/$/, '');
 const SHOP = arg('shop', 'hlwyat-alsaada');
 const KEEP = args.includes('--keep');
+const SHOTS = args.includes('--shots');
 const PORT = 9333 + Math.floor(Math.random() * 200);
 const NAME = 'عميل تجربة';
 const PHONE = '01099998877';
@@ -117,6 +118,17 @@ async function waitFor(cdp, sid, expression, timeout = 20000, label = expression
   throw new Error('timeout waiting for ' + label + (last ? ' (last: ' + String(last).slice(0, 120) + ')' : ''));
 }
 
+async function shot(cdp, sid, name) {
+  if (!SHOTS) return;
+  try {
+    mkdirSync('/downloads', { recursive: true });
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' }, sid);
+    const file = '/downloads/smoke-' + Date.now() + '-' + name + '.png';
+    writeFileSync(file, Buffer.from(data, 'base64'));
+    console.log('SHOT ' + file);
+  } catch (e) { console.log('SHOT FAILED ' + name + ': ' + e.message); }
+}
+
 async function navigate(cdp, sid, url) {
   await cdp.send('Page.navigate', { url }, sid);
   await waitFor(cdp, sid, "document.readyState === 'complete'", 25000, 'page load ' + url);
@@ -150,6 +162,7 @@ async function main() {
     await navigate(cdp, sid, shopUrl);
     const adds = await waitFor(cdp, sid, "document.querySelectorAll('[data-add]').length", 15000, 'products');
     pass('open shop', `${adds} add buttons on ${shopUrl}`);
+    await shot(cdp, sid, 'shop');
 
     /* 2. add to cart */
     await evaluate(cdp, sid, `
@@ -174,8 +187,12 @@ async function main() {
       let target = null;
       for (const c of cards) {
         c.click();
-        await sleep(60);
-        if (pmOn()) { target = c; break; }
+        await sleep(80);
+        if (pmOn()) {
+          if (document.querySelectorAll('#pm [data-vr]').length) { target = c; break; }
+          const x = document.getElementById('pmX'); if (x) x.click();
+          await sleep(60);
+        }
       }
       const clearCart = async () => {
         if (pmOn()) document.getElementById('pmX').click();
@@ -188,7 +205,11 @@ async function main() {
         }
       };
       await clearCart();
-      if (!target) return '';
+      if (!target) {
+        const plain = document.querySelector('[data-add]');
+        if (plain) { plain.click(); await sleep(120); }
+        return '';
+      }
       target.click();
       await sleep(150);
       const opts = [...document.querySelectorAll('#pm [data-vr]')];
@@ -225,6 +246,7 @@ async function main() {
     await evaluate(cdp, sid, "document.querySelector('#next').click(); return true;");
     await waitFor(cdp, sid, "!!document.querySelector('#fName')", 8000, 'checkout form');
     pass('cart → checkout', (total || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+    await shot(cdp, sid, 'cart');
 
     /* 4. fill and send */
     const filled = await evaluate(cdp, sid, `
@@ -242,6 +264,7 @@ async function main() {
     const order = await waitFor(cdp, sid, "window.__lastOrder && window.__lastOrder.code", 25000, 'order response');
     if (!order) throw new Error('no order code');
     pass('place order', 'code ' + order + ' on ' + SHOP);
+    await shot(cdp, sid, 'done');
 
     /* 5. the customer can track it */
     const trackUrl = `${BASE}/track?code=${encodeURIComponent(order)}&phone=${encodeURIComponent(PHONE)}`;
@@ -251,6 +274,7 @@ async function main() {
     if (!shown) throw new Error('order not shown on track page');
     const status = await evaluate(cdp, sid, "return (document.body.innerText||'').replace(/\\s+/g,' ').slice(0,160);");
     pass('track order', status.slice(0, 80));
+    await shot(cdp, sid, 'track');
 
     /* 6. no uncaught exceptions anywhere */
     if (cdp.exceptions.length) fail('no page errors', cdp.exceptions.slice(0, 2).join(' | '));
