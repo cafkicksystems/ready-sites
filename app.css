@@ -166,6 +166,9 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 .prod-row .two>*{min-width:0}
 /* price gets a fixed column sized for a five-digit price, the name takes whatever is left */
 .prod-row .two-price{grid-template-columns:minmax(0,1fr) 7rem}
+/* every field in the editor keeps a small label, so a filled box is never a guessing game */
+.prod-row .pf{display:grid;gap:.15rem;min-width:0}
+.prod-row .pf>span{font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.2}
 .prod-row .two-price .pp{text-align:center;direction:ltr}
 .looks{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
 @media(min-width:640px){.looks{grid-template-columns:repeat(3,1fr)}}

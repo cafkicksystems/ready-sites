@@ -3,8 +3,8 @@
 <title>داشبورد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=15">
-<script src="app.js?v=28"></script>
+<link rel="stylesheet" href="app.css?v=16">
+<script src="app.js?v=29"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -353,12 +353,16 @@ function paintProducts(){
       <div class="prod-row${p.sold_out?' sold':''}" data-i="${i}">
         ${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.opacity=.12">`:`<span class="pimg-empty" aria-hidden="true">صورة</span>`}
         <div class="f">
-          <div class="two two-price"><input class="pn" value="${esc(p.name||'')}" placeholder="اسم المنتج">
-            <input class="pp" type="text" inputmode="decimal" value="${Number(p.price)||0}" placeholder="السعر"></div>
-          <div class="two"><input class="pc" value="${esc(p.category||'')}" placeholder="التصنيف">
-            ${isSlot()?`<input class="pdur" type="text" inputmode="decimal" min="5" step="5" value="${Number(p.dur_min)||30}" placeholder="المدة بالدقايق">`:`<input class="ps" type="text" inputmode="decimal" value="${i}" placeholder="ترتيب">`}</div>
-          <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
-          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...) أو ارفع من الموبايل">
+          <div class="two two-price">
+            <label class="pf"><span>الاسم</span><input class="pn" value="${esc(p.name||'')}" placeholder="مثال: كابتشينو"></label>
+            <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${Number(p.price)||0}" placeholder="0"></label>
+          </div>
+          <div class="two">
+            <label class="pf"><span>القسم</span><input class="pc" value="${esc(p.category||'')}" placeholder="مثال: مشروبات"></label>
+            ${isSlot()?`<label class="pf"><span>المدة</span><input class="pdur" type="text" inputmode="decimal" min="5" step="5" value="${Number(p.dur_min)||30}" placeholder="30"></label>`:`<label class="pf"><span>الترتيب</span><input class="ps" type="text" inputmode="decimal" value="${i}" placeholder="1"></label>`}
+          </div>
+          <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="مثال: حار وبدون سكر"></label>
+          <label class="pf"><span>الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
           <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem;flex-wrap:wrap">
             <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">${viIcon('camera')} صورة من الموبايل</button>
             ${(!isSlot()&&!isRental())?`<label class="sold-tog"><input type="checkbox" class="psold" ${p.sold_out?'checked':''}> <span>خلص</span></label>`:''}
@@ -592,12 +596,16 @@ function paintUnits(){
       <div class="prod-row" data-i="${i}">
         ${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.opacity=.12">`:`<span class="pimg-empty" aria-hidden="true">صورة</span>`}
         <div class="f">
-          <div class="two two-price"><input class="pn" value="${esc(p.name||'')}" placeholder="اسم الوحدة">
-            <input class="pp" type="text" inputmode="decimal" value="${Number(p.price)||0}" placeholder="السعر"></div>
-          <div class="two"><input class="pc" value="${esc(p.category||'')}" placeholder="التصنيف">
-            <input class="pm" type="text" inputmode="decimal" min="1" value="${Math.max(1,Number(p.min_days)||1)}" placeholder="أقل مدة"></div>
-          <input class="pd" value="${esc(p.descr||'')}" placeholder="وصف قصير يظهر تحت الاسم">
-          <input class="pi" value="${esc(p.image||'')}" placeholder="لينك صورة (https://...) أو ارفع من الموبايل">
+          <div class="two two-price">
+            <label class="pf"><span>الاسم</span><input class="pn" value="${esc(p.name||'')}" placeholder="مثال: شقة غرفتين"></label>
+            <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${Number(p.price)||0}" placeholder="0"></label>
+          </div>
+          <div class="two">
+            <label class="pf"><span>القسم</span><input class="pc" value="${esc(p.category||'')}" placeholder="مثال: شقق"></label>
+            <label class="pf"><span>أقل مدة</span><input class="pm" type="text" inputmode="decimal" min="1" value="${Math.max(1,Number(p.min_days)||1)}" placeholder="1"></label>
+          </div>
+          <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="مثال: دور تالت، فيها بلكونة"></label>
+          <label class="pf"><span>الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
           <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem">
             <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">${viIcon('camera')} صورة من الموبايل</button>
             <span class="tiny muted" data-upmsg="${i}"></span>
