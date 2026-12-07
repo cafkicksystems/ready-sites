@@ -286,6 +286,7 @@ function paintOrders(){
           <span class="st ${esc(stt(o))}">${esc(OCHIP[stt(o)]||stt(o))}</span>
           <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
+        ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${o.address?'<div class="o-addr">📍 '+esc(o.address)+(/^https?:\/\//i.test(o.address)||o.address==='استلام من الفرع'?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">الخريطة ↗</a>')+'</div>':''}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
         <div class="acts">
           <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
