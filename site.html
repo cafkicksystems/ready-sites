@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css?v=7">
-<script src="/app.js?v=19"></script>
+<script src="/app.js?v=20"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -59,6 +59,19 @@ const shopFee=()=>{
 };
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 const grand=()=> total()+shopFee();
+function slots(){
+  if(!shop.schedule_on) return [];
+  const prep=Number(shop.prep_minutes)||30;
+  const out=[]; const now=new Date(); const t0=new Date(now.getTime()+prep*60000);
+  t0.setMinutes(Math.ceil(t0.getMinutes()/15)*15, 0, 0);
+  let end=new Date(now); end.setHours(23,0,0,0);
+  const m=(shop.hours||'').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+  if(m){ end=new Date(now); end.setHours(Number(m[3]), Number(m[4]), 0, 0); }
+  for(let t=new Date(t0); t<=end && out.length<16; t=new Date(t.getTime()+30*60000)){
+    out.push({v:t.toISOString(), l:t.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})});
+  }
+  return out;
+}
 function byId(id){return products.find(x=>String(x.id)===String(id));}
 const cur=()=>shop&&shop.currency;
 
@@ -464,6 +477,7 @@ function renderSheet(){
       <p class="muted tiny">${bk?'رقم الحجز':'رقم الطلب'}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">الإجمالي: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
       ${lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${lastOrder.pickup?'الاستلام من المحل':'التوصيل على: '+esc(lastOrder.addr)}</p>`:''}
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">منها ${money(lastOrder.fee,shop.currency)} توصيل</p>`:''}
+      ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(lastOrder.phone)} للتأكيد.</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${Number(lastOrder.nights).toLocaleString('ar-EG')} ${esc(unitWord())}</p>`:''}</div>`;
     const wa = waNum();
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
@@ -493,6 +507,11 @@ function renderSheet(){
       <div id="pickBox"${mode==='delivery'?' style="display:none"':''}>
         <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?'الاستلام من المحل: '+esc(shop.address):'هنكلمك لتأكيد الاستلام من المحل.'}</p>
       </div>`}
+      ${(!bk&&slots().length)?`<label for="fWhen">وقت ${mode==='pickup'?'الاستلام':'التوصيل'}</label>
+      <select id="fWhen" aria-label="وقت الطلب">
+        <option value="">في أقرب وقت</option>
+        ${slots().map(s2=>`<option value="${esc(s2.v)}" ${cust.when===s2.v?'selected':''}>${esc(s2.l)}</option>`).join('')}
+      </select>`:''}
       <label for="fNotes">ملاحظات (اختياري)</label><textarea id="fNotes" aria-label="ملاحظات" rows="2" placeholder="وقت مناسب؟ ملاحظات على ${bk?'الحجز':'الطلب'}؟">${esc(cust.notes)}</textarea>
     </div>`;
     sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grand(),shop.currency)}</span></div>
@@ -582,6 +601,7 @@ function readForm(){
   const g=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():'';};
   cust.name=g('fName'); cust.phone=g('fPhone'); cust.addr=g('fAddr'); cust.notes=g('fNotes');
   const ar=document.getElementById('fArea'); if(ar) cust.area=ar.value;
+  const wh=document.getElementById('fWhen'); if(wh) cust.when=wh.value;
 }
 function validAddr(s){
   s=(s||'').trim();
@@ -634,12 +654,14 @@ async function submitOrder(){
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
   try{
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
-    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName});
+    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null});
     if(r&&r.error==='area'){ toast('اختار منطقة التوصيل من القايمة'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
+    if(r&&r.error==='when_early'){ toast('الوقت ده قريب أوي — أقرب ميعاد بعد '+(r.prep||30)+' دقيقة'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
+    if(r&&r.error==='when_far'){ toast('اختار وقت أقرب من أسبوع'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='closed'){ toast('المحل مقفول مؤقتًا — مش بناخد طلبات دلوقتي'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='min'){ toast('الحد الأدنى للطلب '+money(r.min,shop.currency)+' — ناقصك '+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(!r||!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,addr:addr,pickup:(!bk&&mode==='pickup')};
+    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,addr:addr,pickup:(!bk&&mode==='pickup'),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
     cart={}; saveCart(); step='done'; renderSheet();
   }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; }
 }
