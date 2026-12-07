@@ -61,7 +61,7 @@
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const SLUG = qs('site'), KEY = qs('key');
+let SLUG = qs('site'); const KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='';
 const main=document.getElementById('main');
@@ -114,8 +114,14 @@ async function boot(){
     if(!SB.auth.get()){ await AuthUI.open({note:'ادخل بحسابك عشان تفتح داشبورد المحل.'}); }
     if(SLUG&&KEY){ try{ await SB.claim(SLUG,KEY); }catch(e){} }
     if(!SLUG){ return chooser(); }
-    const d = await SB.admin(SLUG);
-    if(!d || !d.shop){ return errorScreen('المحل ده مش على حسابك'); }
+    let d = await SB.admin(SLUG);
+    if(!d || !d.shop){
+      /* العنوان ممكن يكون اللينك العام للمحل (handle) مش السلاج الداخلي: بنجيب السلاج الأول، وبعدين اللينك، وبنحوّل عليه */
+      let pub=null; try{ pub=await SB.getShop(SLUG); }catch(e){}
+      const real=(pub&&pub.shop&&pub.shop.slug)||'';
+      if(real && real!==SLUG){ const d2=await SB.admin(real); if(d2&&d2.shop){ SLUG=real; d=d2; history.replaceState(null,'',location.pathname+'?site='+encodeURIComponent(SLUG)); } }
+      if(!d || !d.shop){ return errorScreen((pub&&pub.shop)?'المحل ده مش على حسابك':'مفيش محل باللينك ده'); }
+    }
     SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
     if(isRental()){ const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[]; }
     else if(isSlot()){ const r=await SB.bookingAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[]; BSET=(r&&r.settings)||{}; BSERVICES=(r&&r.services)||PRODUCTS; if(!BDAY) BDAY=todayISO(); }
