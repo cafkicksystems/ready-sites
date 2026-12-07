@@ -59,6 +59,8 @@ const shopFee=()=>{
   return Number(shop.delivery_fee)||0;
 };
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
+const SOCIAL=[['facebook','فيسبوك'],['instagram','إنستجرام'],['tiktok','تيك توك'],['x','إكس'],['youtube','يوتيوب']];
+const social=()=>SOCIAL.filter(x=>{const v=(shop.social||{})[x[0]]; return typeof v==='string' && /^https?:\/\//i.test(v);}).map(x=>({url:shop.social[x[0]],label:x[1]}));
 const grand=()=> total()+shopFee();
 const disc=()=> (cp&&cp.code)?Math.min(Number(cp.discount)||0,total()):0;
 const grandD=()=> Math.max(0,grand()-disc());
@@ -147,7 +149,8 @@ function paint(){
     <div><h3>تواصل معنا</h3>
       ${shop.phone?`<a class="fl" href="tel:${esc(shop.phone)}">${I.phone}<span dir="ltr">${esc(shop.phone)}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>واتساب</span></a>`:''}
-      ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(shop.address)}</span></a>`:''}</div>
+      ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(shop.address)}</span></a>`:''}
+      ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
     <div><h3>مواعيد العمل</h3>${shop.hours?`<div class="fl">${I.clock}<span>${esc(shop.hours)}</span></div>`:'<div class="tiny">—</div>'}</div>
   </div><p class="tiny copy">© ${esc(shop.name)} · اتعمل بـ ready-sites</p></div></footer>
   ${waNum()?`<a class="wafab" target="_blank" rel="noopener" aria-label="واتساب" href="https://wa.me/${waNum()}">${I.wa}</a>`:''}`;

@@ -797,6 +797,12 @@ function paintInfo(){
       <div><label>رسوم التوصيل</label><input id="iFee" type="number" min="0" step="1" aria-label="رسوم التوصيل" value="${Number(SHOP.delivery_fee)||0}"></div>
       <div><label>الحد الأدنى للطلب</label><input id="iMin" type="number" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${Number(SHOP.min_order)||0}"></div>
     </div>
+    <label>لينكس السوشيال <span class="tiny muted">(بتظهر في فوتر الموقع)</span></label>
+    <div class="opt-row">
+      <div><input id="iFb" dir="ltr" placeholder="https://facebook.com/..." aria-label="فيسبوك" value="${esc((SHOP.social||{}).facebook||'')}"></div>
+      <div><input id="iIg" dir="ltr" placeholder="https://instagram.com/..." aria-label="إنستجرام" value="${esc((SHOP.social||{}).instagram||'')}"></div>
+      <div><input id="iTk" dir="ltr" placeholder="https://tiktok.com/@..." aria-label="تيك توك" value="${esc((SHOP.social||{}).tiktok||'')}"></div>
+    </div>
     <label>مناطق التوصيل <span class="tiny muted">(كل سطر: المنطقة | الرسوم — لو كتبت مناطق، الرسوم بتتحدد بالمنطقة)</span></label>
     <textarea id="iAreas" rows="3" aria-label="مناطق التوصيل" placeholder="المعادي | 15&#10;الدقي | 20">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).map(a=>a.name+' | '+(Number(a.fee)||0)).join('\n')}</textarea>
     <div style="display:none">
@@ -904,6 +910,7 @@ function paintInfo(){
       address:el.querySelector('#iAddr').value.trim(),
       schedule_on:!!el.querySelector('#iSched').checked,
       prep_minutes:Math.min(240,Math.max(5,Number(el.querySelector('#iPrep').value)||30)),
+      social:{facebook:el.querySelector('#iFb').value.trim(),instagram:el.querySelector('#iIg').value.trim(),tiktok:el.querySelector('#iTk').value.trim()},
       delivery_fee:Math.max(0,Number(el.querySelector('#iFee').value)||0),
       min_order:Math.max(0,Number(el.querySelector('#iMin').value)||0),
       delivery_areas:(el.querySelector('#iAreas').value||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
