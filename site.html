@@ -3,7 +3,7 @@
 <title>متجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app.css?v=8">
+<link rel="stylesheet" href="/app.css?v=10">
 <script src="/app.js?v=22"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -84,6 +84,13 @@ function slots(){
 }
 function byId(id){return products.find(x=>String(x.id)===String(id));}
 const cur=()=>shop&&shop.currency;
+
+async function refreshShop(){
+  try{
+    const d = await SB.getShop(slug);
+    if(d && d.products && !isRental()){ products=d.products||[]; paintList(); paintCount(); }
+  }catch(e){}
+}
 
 async function boot(){
   try{
@@ -220,12 +227,13 @@ function paintChips(){
 function cardHtml(p){
   if(isRental()) return rtCard(p);
   if(isSlotBook()) return bkCard(p);
-  const n=cart[p.id]||0, e=TPL().emoji||'🛍️';
-  const act = n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقص">−</button><span>${n}</span><button data-inc="${esc(p.id)}" aria-label="زود">+</button></div>`
+  const n=cart[p.id]||0, e=TPL().emoji||'🛍️', sold=!!p.sold_out;
+  const act = sold? `<span class="sold-pill">خلص دلوقتي</span>`
+    : n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقص">−</button><span>${n}</span><button data-inc="${esc(p.id)}" aria-label="زود">+</button></div>`
     : `<button class="add" data-add="${esc(p.id)}">${isBook()?'احجز':I.cart+' أضف للسلة'}</button>`;
-  return `<article class="p-card">
+  return `<article class="p-card${sold?' sold':''}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
-      ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}${n?`<span class="inc">${n}×</span>`:''}</div>
+      ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}${sold?`<span class="sold-b">خلص</span>`:''}${n&&!sold?`<span class="inc">${n}×</span>`:''}</div>
     <div class="body"><div class="nm" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds">${esc(p.descr||'')}</div>
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${act}</div></div>
   </article>`;
@@ -253,6 +261,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.open){ openProduct(t.dataset.open); }
 });
 function add(id,quiet){
+  const pr=byId(id); if(pr&&pr.sold_out&&!isSlotBook()){ toast('المنتج ده خلص دلوقتي — جرب حاجة تانية'); return; }
   if(isSlotBook()){ openBooking(id); return; }
   if(isRental()){ cart={}; cart[id]=1; saveCart(); step='cart'; openSheet(); return; }
   cart[id]=(cart[id]||0)+1; saveCart(); paintCount(); paintList(); if(!quiet) toast(isBook()?'اتضاف للحجز':'اتضاف للسلة');
@@ -295,11 +304,11 @@ function renderPm(){
       <h2>${esc(p.name)}</h2>${p.descr?`<p>${esc(p.descr)}</p>`:''}
       <div class="pr pm-price">${moneyHtml(p.price,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="نقص">−</button><span>${pmQty}</span><button id="pmP" aria-label="زود">+</button></div>
-        <button class="add" id="pmAdd">${isBook()?'احجز':'أضف للسلة'} · ${(Number(p.price)*pmQty).toLocaleString('ar-EG')} ${esc(cur()||'ج.م')}</button></div></div>`;
+        ${p.sold_out?`<button class="add" disabled>خلص دلوقتي</button>`:`<button class="add" id="pmAdd">${isBook()?'احجز':'أضف للسلة'} · ${(Number(p.price)*pmQty).toLocaleString('ar-EG')} ${esc(cur()||'ج.م')}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
   document.getElementById('pmP').onclick=()=>{ pmQty++; renderPm(); };
-  document.getElementById('pmAdd').onclick=()=>{ cart[p.id]=(cart[p.id]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); toast(isBook()?'اتضاف للحجز':'اتضاف للسلة'); };
+  const pmA=document.getElementById('pmAdd'); if(pmA) pmA.onclick=()=>{ cart[p.id]=(cart[p.id]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); toast(isBook()?'اتضاف للحجز':'اتضاف للسلة'); };
 }
 function renderPmRental(p,e){
   const st=unitState(p), min=Math.max(1,Number(p.min_days)||1);
@@ -701,6 +710,7 @@ async function submitOrder(){
     if(r&&r.error==='coupon'){ cp=null; toast('كود الخصم مش صح أو مش ساري — شيله وجرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='coupon_min'){ cp=null; toast('كود الخصم للطلبات من '+money(r.min,shop.currency)+' وأكتر'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='closed'){ toast('المحل مقفول مؤقتًا — مش بناخد طلبات دلوقتي'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
+    if(r&&r.error==='sold_out'){ toast('خلص: '+((r.names||[]).join('، ')||'حاجة في السلة')+' — شيلهم من السلة وجرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; refreshShop(); return; }
     if(r&&r.error==='min'){ toast('الحد الأدنى للطلب '+money(r.min,shop.currency)+' — ناقصك '+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(!r||!r.code){ throw new Error('no code'); }
     lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',addr:addr,pickup:(!bk&&mode==='pickup'),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
