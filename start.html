@@ -216,12 +216,13 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
     const v=validate(); if(!v) return;
     const btn=$('go'); btn.disabled=true; const label=btn.textContent; btn.textContent='بنجهز موقعك...';
     try{
-      if(!SB.auth.get()){
-        try{ await SB.auth.signUp(v.email,v.pass); }
-        catch(e){
-          if(/already|exists|registered/i.test(e.message||'')) { toast('الإيميل ده متسجل قبل كده — سجّل دخولك الأول'); throw e; }
-          throw e;
-        }
+      if(SB.auth.get()){ try{ await SB.auth.signOut(); }catch(e){} }
+      try{ await SB.auth.signUp(v.email,v.pass); }
+      catch(e){
+        if(/already|exists|registered/i.test(e.message||'')){
+          try{ await SB.auth.signIn(v.email,v.pass); }
+          catch(e2){ toast('الإيميل ده متسجل قبل كده بباسورد مختلف — سجّل دخولك من صفحة الدخول'); throw e2; }
+        } else { throw e; }
       }
       const t=TPL[tpl]||{}, p=PR[look]||{};
       const theme={preset:look,primary:(look===(t.preset)&&t.accent)?t.accent:(p.primary||'#4f46e5'),bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,
