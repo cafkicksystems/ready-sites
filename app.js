@@ -116,6 +116,8 @@
     },
     setStatus(slug, id, status) { return this.rpc('order_status', { p_slug: slug, p_order: id, p_status: status }, true); },
     delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); },
+    /* customer side: order number + last 4 digits of the phone */
+    trackOrder(code, phone) { return this.rpc('order_track', { p_code: code, p_phone: phone }); },
     /* rentals: units booked by date range */
     rentalPublic(slug) { return this.rpc('rental_public', { p_slug: slug }); },
     rentalBook(slug, b) {

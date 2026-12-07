@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css?v=7">
-<script src="/app.js?v=15"></script>
+<script src="/app.js?v=16"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -455,6 +455,7 @@ function renderSheet(){
     const wa = waNum();
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
       ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?((bk?'حجز رقم ':'طلب رقم ')+lastOrder.code+' من '+shop.name+' · من '+lastOrder.from+' إلى '+lastOrder.to):orderMsg(lastOrder,bk))}">ابعته واتساب للمحل</a>`:''}
+      ${(!bk&&!lastOrder.from&&lastOrder.code)?`<a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(lastOrder.code)}&phone=${encodeURIComponent(lastOrder.phone||'')}">تابع طلبك ↗</a>`:''}
       <button class="btn btn-ghost btn-block" id="doneBtn">تمام</button></div>`;
     document.getElementById('doneBtn').onclick=()=>{closeSheet();paintList();};
     return;

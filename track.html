@@ -1,0 +1,140 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>متابعة الطلب — ريدِي سايتس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="/app.js?v=16"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
+.t-wrap{width:100%;max-width:460px;margin:10px 0 30px}
+.t-card{background:#fff;border:1px solid rgba(15,29,24,.09);border-radius:20px;box-shadow:0 20px 50px -30px rgba(15,29,24,.6);padding:20px}
+.t-brand{display:flex;align-items:center;gap:.5rem;font-weight:900;font-size:.85rem;color:#66756e;margin-bottom:10px}
+.t-brand i{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#2f9c7e,#1f6f5c);display:block}
+h1{font-size:1.3rem;margin:0 0 4px}
+.t-sub{color:#66756e;font-size:.85rem;margin:0 0 16px;line-height:1.7}
+label{font-size:.8rem;font-weight:700;color:#66756e;display:block;margin-bottom:.3rem}
+input{width:100%;padding:.75rem .8rem;border:1.5px solid rgba(15,29,24,.12);border-radius:12px;font:inherit;font-size:.95rem;background:#fff}
+input:focus{outline:none;border-color:#1f6f5c;box-shadow:0 0 0 3px rgba(31,111,92,.13)}
+.t-code-in{letter-spacing:.18em;text-transform:uppercase;direction:ltr;text-align:center;font-weight:800}
+.t-phone-in{direction:ltr;text-align:center;letter-spacing:.1em}
+button{font:inherit;cursor:pointer}
+.t-go{width:100%;margin-top:14px;padding:.9rem;border:0;border-radius:12px;background:linear-gradient(135deg,#2f9c7e,#1f6f5c);color:#fff;font-weight:800;font-size:.95rem}
+.t-go:disabled{opacity:.6}
+.t-msg{font-size:.85rem;margin-top:10px;min-height:1.2em}
+.t-msg.bad{color:#b42318}
+.t-shop{font-size:.78rem;color:#66756e;margin:0 0 2px}
+.t-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.2rem}
+.t-big{font-size:1.5rem;font-weight:900;letter-spacing:.16em;direction:ltr}
+.t-pill{font-size:.72rem;font-weight:800;padding:.22rem .6rem;border-radius:999px;background:#f1f5f9;color:#475569}
+.t-pill.new{background:#fef3c7;color:#92400e}
+.t-pill.preparing{background:#dbeafe;color:#1e3a8a}
+.t-pill.ready{background:#dcfce7;color:#166534}
+.t-pill.done{background:#f1f5f9;color:#475569}
+.t-pill.cancelled{background:#fee2e2;color:#991b1b}
+.t-steps{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.t-steps:before{content:"";position:absolute;inset-inline-start:13px;top:12px;bottom:12px;width:2px;background:rgba(15,29,24,.1);border-radius:2px}
+.t-step{position:relative;padding-inline-start:38px;padding-bottom:16px;font-size:.9rem;color:#98a29c;font-weight:700}
+.t-step:last-child{padding-bottom:0}
+.t-step .t-dot{position:absolute;inset-inline-start:0;top:-1px;width:28px;height:28px;border-radius:50%;background:#f1f3f2;border:2px solid #fff;display:grid;place-items:center;font-size:.75rem;color:#98a29c;box-shadow:0 0 0 1px rgba(15,29,24,.08)}
+.t-step.on{color:#0f1d18}
+.t-step.on .t-dot{background:linear-gradient(135deg,#2f9c7e,#1f6f5c);color:#fff;box-shadow:0 0 0 4px rgba(31,111,92,.14)}
+.t-step.done{color:#475569}
+.t-step.done .t-dot{background:#dcfce7;color:#166534}
+.t-step small{display:block;font-size:.72rem;font-weight:600;color:#98a29c;margin-top:2px}
+.t-cancel{background:#fee2e2;color:#991b1b;border-radius:14px;padding:.8rem .9rem;font-size:.85rem;font-weight:700;margin:12px 0 0}
+.t-items{border-top:1px solid rgba(15,29,24,.08);margin-top:14px;padding-top:12px;font-size:.85rem;color:#334155}
+.t-row{display:flex;justify-content:space-between;gap:.6rem;padding:.2rem 0}
+.t-total{display:flex;justify-content:space-between;font-weight:900;margin-top:.5rem;font-size:.95rem}
+.t-acts{display:grid;gap:.5rem;margin-top:16px}
+.t-btn{display:block;text-align:center;text-decoration:none;padding:.8rem;border-radius:12px;font-weight:800;font-size:.9rem;border:1px solid rgba(15,29,24,.12);color:#0f1d18;background:#fff}
+.t-btn.p{background:linear-gradient(135deg,#2f9c7e,#1f6f5c);color:#fff;border:0}
+.t-again{display:block;width:100%;margin-top:10px;background:none;border:0;color:#66756e;font-size:.8rem;font-weight:700;padding:.5rem}
+.t-hide{display:none}
+</style>
+</head>
+<body>
+<div class="t-wrap">
+  <div class="t-card" id="ask">
+    <div class="t-brand"><i></i> ريدِي سايتس</div>
+    <h1>متابعة الطلب</h1>
+    <p class="t-sub">اكتب رقم الطلب اللي خدته وانت بتطلب، وآخر ٤ أرقام من موبايلك، وشوف طلبك وصل لفين.</p>
+    <label for="c">رقم الطلب</label>
+    <input id="c" class="t-code-in" inputmode="text" autocomplete="off" maxlength="10" placeholder="ABC123">
+    <label for="ph" style="margin-top:.7rem">آخر ٤ أرقام من الموبايل</label>
+    <input id="ph" class="t-phone-in" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1234">
+    <button class="t-go" id="go">شوف الطلب</button>
+    <div class="t-msg" id="msg"></div>
+  </div>
+
+  <div class="t-card t-hide" id="res">
+    <div class="t-shop" id="shopName"></div>
+    <div class="t-head"><span class="t-big" id="code"></span><span class="t-pill" id="pill"></span></div>
+    <ol class="t-steps" id="steps"></ol>
+    <div class="t-cancel t-hide" id="cancelNote">الطلب ده اتلغى. لو محتاج تعرف السبب كلم المحل.</div>
+    <div class="t-items" id="items"></div>
+    <div class="t-acts" id="acts"></div>
+    <button class="t-again" id="again">متابعة طلب تاني</button>
+  </div>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=(n,c)=>Number(n||0).toLocaleString('ar-EG')+' '+(c||'ج.م');
+  const STEPS=[['new','تم استلام الطلب','وصلنا طلبك'],['preparing','بيتجهز','المحل شغال عليه'],['ready','جاهز','مستني الاستلام أو المندوب'],['done','تم التسليم','بالهنا والشفا']];
+  const say=(t,cls)=>{ const m=$('msg'); m.textContent=t||''; m.className='t-msg '+(cls||''); };
+  const qs=k=>new URLSearchParams(location.search).get(k)||'';
+
+  function fmt(ts){ try{ return new Date(ts).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
+
+  function paint(o){
+    $('ask').classList.add('t-hide');
+    $('res').classList.remove('t-hide');
+    const s=o.shop||{};
+    document.title='طلب '+o.code+' — '+ (s.name||'ريدِي سايتس');
+    $('shopName').textContent=(s.name||'')+(s.handle?' · '+s.handle:'');
+    $('code').textContent=o.code;
+    const pill=$('pill'); pill.textContent=({new:'جديد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'})[o.status]||o.status;
+    pill.className='t-pill '+(o.status||'new');
+    const idx=STEPS.findIndex(x=>x[0]===o.status);
+    $('steps').innerHTML = STEPS.map((s2,i)=>{
+      const cls = o.status==='cancelled' ? (i===0?'done':'') : (i<idx?'done':(i===idx?'on':''));
+      const mark = (cls==='done')?'✓':String(i+1);
+      return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${(i===idx&&o.status_at)?' · '+esc(fmt(o.status_at)):''}</small></li>`;
+    }).join('');
+    $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
+    const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${Number(i.qty)||1}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
+    const pickup = o.address==='استلام من الفرع';
+    $('items').innerHTML = (o.address?`<div class="t-row" style="color:#66756e"><span>${pickup?'الاستلام':'التوصيل على'}</span><span>${esc(pickup?'من المحل':o.address)}</span></div>`:'') + items + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
+    const wa=(s.whatsapp||s.phone||'').replace(/\D/g,'').replace(/^0/,'20');
+    const tel=(s.phone||'').replace(/[^\d+]/g,'');
+    $('acts').innerHTML = `<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن طلب رقم '+o.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`
+      + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
+      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
+  }
+
+  async function look(){
+    const code=($('c').value||'').trim().toUpperCase();
+    const phone=($('ph').value||'').replace(/\D/g,'');
+    if(code.length<4){ say('اكتب رقم الطلب زي ما خدته','bad'); return; }
+    if(phone.length<4){ say('اكتب آخر ٤ أرقام من موبايلك','bad'); return; }
+    const b=$('go'); b.disabled=true; const t=b.textContent; b.textContent='بندور...';
+    try{
+      const r=await SB.trackOrder(code, phone);
+      if(!r || !r.code){ say('مفيش طلب بالرقم ده. اتأكد من رقم الطلب والأرقام الأربعة وجرب تاني.','bad'); }
+      else { say(''); paint(r); }
+    }catch(e){ console.error(e); say('مش عارفين نجيب الطلب دلوقتي — جرب تاني','bad'); }
+    b.disabled=false; b.textContent=t;
+  }
+  $('go').onclick=look;
+  $('ph').onkeydown=e=>{ if(e.key==='Enter') look(); };
+  $('again').onclick=()=>{ $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title='متابعة الطلب — ريدِي سايتس'; };
+  const c0=qs('code'), p0=qs('phone');
+  if(c0){ $('c').value=c0.toUpperCase(); }
+  if(p0){ $('ph').value=p0.replace(/\D/g,'').slice(-4); }
+  if(c0 && p0){ look(); }
+})();
+</script>
+</body></html>

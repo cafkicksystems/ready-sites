@@ -4,4 +4,5 @@ Disallow: /dashboard.html
 Disallow: /site.html
 Disallow: /status.html
 Disallow: /status.json
+Disallow: /track.html
 Sitemap: https://ready-sites.pages.dev/sitemap.xml
