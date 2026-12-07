@@ -35,6 +35,7 @@ const I = {
 };
 let shop=null, products=[], cart={}, curCat='الكل', step='cart', lastOrder=null, q='', sortBy='def', pmId=null, pmQty=1;
 let busy=[], rFrom='', rTo='';
+let mode='delivery', cust={name:'',phone:'',addr:'',notes:''};
 const app=document.getElementById('app'), sheet=document.getElementById('sheet'), bg=document.getElementById('bg');
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
@@ -266,26 +267,42 @@ function renderSheet(){
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>${bk?'تم استلام حجزك':'تم استلام طلبك'}</h2>
       <p class="muted tiny">${bk?'رقم الحجز':'رقم الطلب'}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">الإجمالي: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
+      ${lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${lastOrder.pickup?'الاستلام من المحل':'التوصيل على: '+esc(lastOrder.addr)}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(lastOrder.phone)} للتأكيد.</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${Number(lastOrder.nights).toLocaleString('ar-EG')} ${esc(unitWord())}</p>`:''}</div>`;
     const wa = waNum();
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent((bk?'حجز رقم ':'طلب رقم ')+lastOrder.code+' من '+shop.name+(lastOrder.from?' · من '+lastOrder.from+' إلى '+lastOrder.to:''))}">ابعته واتساب للمحل</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?((bk?'حجز رقم ':'طلب رقم ')+lastOrder.code+' من '+shop.name+' · من '+lastOrder.from+' إلى '+lastOrder.to):orderMsg(lastOrder,bk))}">ابعته واتساب للمحل</a>`:''}
       <button class="btn btn-ghost btn-block" id="doneBtn">تمام</button></div>`;
     document.getElementById('doneBtn').onclick=()=>{closeSheet();paintList();};
     return;
   }
   if(step==='form'){
     sheetBody.innerHTML = `<div class="sect" style="margin:0">
-      <label>الاسم</label><input id="fName" aria-label="الاسم" placeholder="اسمك">
-      <label>الموبايل</label><input id="fPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx">
-      <label>${needAddr()?'العنوان':'ملاحظات (اختياري)'}</label><input id="fAddr" aria-label="العنوان" placeholder="${needAddr()?'العنوان بالتفصيل':'أي ملاحظات'}"${needAddr()?'':' style="display:none"'}>
-      <label>ملاحظات</label><textarea id="fNotes" aria-label="ملاحظات" rows="2" placeholder="وقت مناسب؟ ملاحظات على ${bk?'الحجز':'الطلب'}؟"></textarea>
+      <label for="fName">الاسم</label><input id="fName" aria-label="الاسم" placeholder="اسمك" value="${esc(cust.name)}">
+      <label for="fPhone">الموبايل</label><input id="fPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
+      ${bk?'':`<label id="modeLbl">طريقة الاستلام</label>
+      <div class="seg" role="group" aria-labelledby="modeLbl">
+        <button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">توصيل للعنوان</button>
+        <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">استلام من المحل</button>
+      </div>
+      <div id="addrBox"${mode==='pickup'?' style="display:none"':''}>
+        <label for="fAddr">العنوان <span class="req">مطلوب</span></label>
+        <textarea id="fAddr" aria-label="العنوان" aria-required="true" rows="2" placeholder="الشارع، رقم العمارة، الدور، وأقرب علامة">${esc(cust.addr)}</textarea>
+        <div class="addr-tools"><button type="button" class="btn btn-ghost btn-sm" id="locBtn">📍 استخدم موقعي الحالي</button></div>
+        <p class="tiny muted" style="margin:.35rem 0 0">لو استخدمت موقعك هنكتب أقرب عنوان ليه، وتقدر تعدّله قبل التأكيد.</p>
+      </div>
+      <div id="pickBox"${mode==='delivery'?' style="display:none"':''}>
+        <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?'الاستلام من المحل: '+esc(shop.address):'هنكلمك لتأكيد الاستلام من المحل.'}</p>
+      </div>`}
+      <label for="fNotes">ملاحظات (اختياري)</label><textarea id="fNotes" aria-label="ملاحظات" rows="2" placeholder="وقت مناسب؟ ملاحظات على ${bk?'الحجز':'الطلب'}؟">${esc(cust.notes)}</textarea>
     </div>`;
-    sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(total(),shop.currency)}</span></div>
+    sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):total(),shop.currency)}</span></div>
       <button class="btn btn-primary btn-block" id="send">${bk?'تأكيد الحجز':'تأكيد الطلب'}</button>
       <button class="btn btn-ghost btn-block" id="back" style="margin-top:.45rem">رجوع</button>`;
-    document.getElementById('back').onclick=()=>{step='cart';renderSheet();};
+    document.getElementById('back').onclick=()=>{readForm();step='cart';renderSheet();};
     document.getElementById('send').onclick=submitOrder;
+    sheetBody.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{readForm();mode=b.dataset.mode;renderSheet();const f=document.getElementById('fAddr');if(f&&mode==='delivery')f.focus();});
+    const lb=document.getElementById('locBtn'); if(lb) lb.onclick=useLocation;
     return;
   }
   if(bk && isRental()){ renderRentalCart(); return; }
@@ -356,24 +373,65 @@ async function submitRental(){
     step='done'; renderSheet(); paintList();
   }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent='تأكيد الحجز'; }
 }
+function readForm(){
+  const g=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():'';};
+  cust.name=g('fName'); cust.phone=g('fPhone'); cust.addr=g('fAddr'); cust.notes=g('fNotes');
+}
+function validAddr(s){
+  s=(s||'').trim();
+  if(s.length<8) return false;
+  return /[A-Za-z\u0600-\u06FF]/.test(s) || /^https?:\/\//i.test(s);
+}
+function useLocation(){
+  const btn=document.getElementById('locBtn'), f=document.getElementById('fAddr');
+  if(!btn||!f) return;
+  if(!navigator.geolocation){ toast('المتصفح مش بيدعم تحديد الموقع، اكتب العنوان'); return; }
+  const label=btn.innerHTML; btn.disabled=true; btn.textContent='بنجيب موقعك...';
+  const restore=()=>{ btn.disabled=false; btn.innerHTML=label; };
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat=pos.coords.latitude.toFixed(6), lon=pos.coords.longitude.toFixed(6);
+    let txt='';
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ar&lat='+lat+'&lon='+lon);
+      if(r.ok){ const j=await r.json(); txt=String(j.display_name||'').trim(); }
+    }catch(e){}
+    restore(); f.value=txt||('https://maps.google.com/?q='+lat+','+lon); f.focus();
+    toast('اتكتب العنوان من موقعك، عدّله لو محتاج');
+  }, err=>{
+    restore();
+    toast(err&&err.code===1?'لازم تسمح للمتصفح بالوصول لموقعك، أو اكتب العنوان':'مش عارفين نجيب موقعك، اكتب العنوان');
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+function orderMsg(o,bk){
+  const l=[(bk?'حجز رقم ':'طلب رقم ')+o.code+' من '+shop.name];
+  if(o.pickup) l.push('الاستلام من المحل');
+  else if(o.addr) l.push('العنوان: '+o.addr);
+  if(o.total!=null) l.push('الإجمالي: '+money(o.total,shop.currency));
+  return l.join('\n');
+}
 async function submitOrder(){
   if(isRental()) return submitRental();
-  const name=(document.getElementById('fName').value||'').trim();
-  const phone=(document.getElementById('fPhone').value||'').trim();
-  const addrEl=document.getElementById('fAddr');
-  const addr=addrEl&&addrEl.style.display!=='none'?(addrEl.value||'').trim():'';
-  const notes=(document.getElementById('fNotes').value||'').trim();
-  if(!name){ toast('اكتب اسمك'); return; }
-  if(!/^[0-9+\-\s]{7,}$/.test(phone)){ toast('اكتب رقم موبايل صح'); return; }
-  if(needAddr() && !addr){ toast('اكتب العنوان'); return; }
+  readForm();
+  const bk=isBook();
+  if(!cust.name){ toast('اكتب اسمك'); return; }
+  if(!/^[0-9+\-\s]{7,}$/.test(cust.phone)){ toast('اكتب رقم موبايل صح'); return; }
+  let addr='';
+  if(!bk){
+    if(mode==='pickup'){ addr='استلام من الفرع'; }
+    else{
+      if(!validAddr(cust.addr)){ toast('اكتب العنوان بالتفصيل: الشارع ورقم العمارة'); const f=document.getElementById('fAddr'); if(f) f.focus(); return; }
+      addr=cust.addr;
+    }
+  }
   const items = Object.entries(cart).map(([id,q])=>{const p=byId(id);return p?{id:p.id,qty:q}:null;}).filter(Boolean);
   if(!items.length){ toast('السلة فاضية'); return; }
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
   try{
-    const r = await SB.createOrder(slug,{customer:name,phone:phone,address:addr,notes:notes,items:items});
+    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items});
     if(!r||!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:phone,total:r.total}; cart={}; saveCart(); step='done'; renderSheet();
-  }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent=isBook()?'تأكيد الحجز':'تأكيد الطلب'; }
+    lastOrder={code:r.code,phone:cust.phone,total:r.total,addr:addr,pickup:(!bk&&mode==='pickup')};
+    cart={}; saveCart(); step='done'; renderSheet();
+  }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; }
 }
 boot();
 </script></body></html>

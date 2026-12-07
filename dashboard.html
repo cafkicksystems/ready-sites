@@ -134,7 +134,7 @@ function paintOrders(){
       <div class="top"><span class="who">${esc(o.customer||'عميل')}</span>
         <span class="st ${o.status==='new'?'new':'done'}">${o.status==='new'?'جديد':'تم'}</span>
         <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
-      <div class="items">${items}${o.address?'<br>📍 '+esc(o.address):''}${o.notes?'<br>📝 '+esc(o.notes):''}</div>
+      <div class="items">${items}${o.address?'<div class="o-addr">📍 '+esc(o.address)+(/^https?:\/\//i.test(o.address)||o.address==='استلام من الفرع'?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">الخريطة ↗</a>')+'</div>':''}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
       <div class="acts">
         <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
         ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
