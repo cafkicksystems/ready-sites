@@ -81,7 +81,7 @@
         headers: { apikey: this.key, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
         body: JSON.stringify(body || {})
       });
-      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} if (authed && res.status === 401) AUTH.clear(); const e = new Error(fn + ' ' + res.status + ' ' + t); e.status = res.status; throw e; }
+      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} if (authed && res.status === 401) authExpired(); const e = new Error(fn + ' ' + res.status + ' ' + t); e.status = res.status; throw e; }
       const txt = await res.text();
       return txt ? JSON.parse(txt) : null;
     },
@@ -104,7 +104,7 @@
         headers: { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': blob.type, 'cache-control': 'public, max-age=31536000' },
         body: blob
       });
-      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} const e = new Error('upload ' + res.status + ' ' + t); e.status = res.status; throw e; }
+      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} if (res.status === 401) authExpired(); const e = new Error('upload ' + res.status + ' ' + t); e.status = res.status; throw e; }
       return URL_ + '/storage/v1/object/public/shop-images/' + path;
     },
     admin(slug) { return this.rpc('shop_admin', { p_slug: slug }, true); },
@@ -151,6 +151,12 @@
     rentalUnblock(slug, id) { return this.rpc('rental_unblock', { p_slug: slug, p_id: id }, true); }
   };
   window.SB = SB;
+  /* the session died under the owner: drop it and tell the page, so it can ask for a fresh login
+     instead of leaving them with a bare "we can't save" on every try */
+  function authExpired() {
+    AUTH.clear();
+    try { window.dispatchEvent(new CustomEvent('rs:auth-expired')); } catch (e) {}
+  }
   /* login / signup modal, resolves when the owner is signed in */
   window.AuthUI = {
     open(opts) {

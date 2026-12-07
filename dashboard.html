@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=20">
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -92,6 +92,21 @@ const isRental = () => tplOf().rental===true;
 const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
 const isSlot = () => isBookTpl() && !isRental();
 const unitWord = () => tplOf().unitWord||'ليلة';
+
+/* the session expired while the owner was working: ask for the password again
+   without touching what they typed, then let them press save once more */
+let authAsk = false;
+window.addEventListener('rs:auth-expired', function () {
+  setTimeout(async function () {
+    if (authAsk || document.getElementById('authModal')) return;
+    authAsk = true;
+    try {
+      await AuthUI.open({ note: 'خلصت جلسة الدخول (بتحصل بعد فترة للآمان). سجل دخول تاني — اللي كتبته في الصفحة زي ما هو، وبعدها اضغط حفظ تاني.', cancel: true });
+      toast('رجعنا ندخل — اضغط حفظ تاني');
+    } catch (e) { /* cancelled: leave the page as it is */ }
+    authAsk = false;
+  }, 400);
+});
 
 async function boot(){
   try{
