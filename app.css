@@ -473,3 +473,9 @@ body:not(.has-bar) .wafab{bottom:16px}
 .cust-v small{color:#66756e;font-size:.68rem}
 .cust-a{display:flex;gap:.3rem}
 .rep-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
+
+/* danger zone */
+.btn-danger{background:#dc2626;color:#fff;border:0}
+.btn-danger:disabled{opacity:.45}
+.sect.danger{border-color:rgba(220,38,38,.28);background:#fff8f8}
+.sect.danger h2{color:#991b1b}

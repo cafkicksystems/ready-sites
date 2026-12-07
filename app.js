@@ -110,6 +110,8 @@
     admin(slug) { return this.rpc('shop_admin', { p_slug: slug }, true); },
     mine() { return this.rpc('shop_mine', {}, true); },
     claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },
+    /* deleting a shop needs its exact name typed, and only the owner can do it */
+    deleteShop(slug, name) { return this.rpc('shop_delete', { p_slug: slug, p_confirm: name }, true); },
     /* the browser sends only product ids and quantities; the server prices the order */
     createOrder(slug, o) {
       return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items });
