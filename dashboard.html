@@ -32,7 +32,7 @@
   /* order ticket: 80mm receipt, hidden until the owner taps اطبع */
   #ticket{display:none}
   body.tk::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:98}
-  body.tk #ticket{display:block;position:fixed;inset:0;z-index:99;background:#fff;color:#000;overflow:auto;padding:14px 12px;max-width:320px;margin:0 auto;font-family:ui-sans-serif,system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  body.tk #ticket{display:block;position:fixed;top:0;left:0;right:0;max-height:100vh;z-index:99;background:#fff;color:#000;overflow:auto;padding:14px 12px;max-width:320px;margin:0 auto;font-family:ui-sans-serif,system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 0 40px rgba(0,0,0,.4)}
   .tk-bar{display:flex;gap:.5rem;justify-content:center;margin:0 0 10px}
   .tk-bar button{flex:1;padding:.55rem .7rem;border-radius:10px;border:1px solid #000;background:#000;color:#fff;font:inherit;font-weight:700}
   .tk-bar button+button{background:#fff;color:#000}
