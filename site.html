@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css?v=7">
-<script src="/app.js?v=18"></script>
+<script src="/app.js?v=19"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -48,7 +48,9 @@ function loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey())||'{}'
 function saveCart(){try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}
 function count(){return Object.values(cart).reduce((a,b)=>a+b,0);}
 function total(){return Object.entries(cart).reduce((s,[id,q])=>{const p=byId(id);return s+(p?Number(p.price)*q:0)},0);}
-const shopFee=()=> (isBook()||isRental()||mode==='pickup') ? 0 : (Number(shop.delivery_fee)||0);
+const areas=()=> (Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).filter(a=>a&&a.name);
+const areaFee=()=>{ const a=areas().find(x=>x.name===cust.area); return a?Math.max(0,Number(a.fee)||0):null; };
+const shopFee=()=> (isBook()||isRental()||mode==='pickup') ? 0 : (areaFee()!==null?areaFee():(Number(shop.delivery_fee)||0));
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 const grand=()=> total()+shopFee();
 function byId(id){return products.find(x=>String(x.id)===String(id));}
@@ -475,6 +477,8 @@ function renderSheet(){
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">استلام من المحل</button>
       </div>
       <div id="addrBox"${mode==='pickup'?' style="display:none"':''}>
+        ${(!bk&&areas().length)?`<label for="fArea">المنطقة <span class="req">مطلوب</span></label>
+        <select id="fArea" aria-label="المنطقة">${areas().map(a=>`<option value="${esc(a.name)}" ${cust.area===a.name?'selected':''}>${esc(a.name)} — ${money(Number(a.fee)||0,shop.currency)}</option>`).join('')}</select>`:''}
         <label for="fAddr">العنوان <span class="req">مطلوب</span></label>
         <textarea id="fAddr" aria-label="العنوان" aria-required="true" rows="2" placeholder="الشارع، رقم العمارة، الدور، وأقرب علامة">${esc(cust.addr)}</textarea>
         <div class="addr-tools"><button type="button" class="btn btn-ghost btn-sm" id="locBtn">📍 استخدم موقعي الحالي</button></div>
@@ -488,6 +492,9 @@ function renderSheet(){
     sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grand(),shop.currency)}</span></div>
       <button class="btn btn-primary btn-block" id="send">${bk?'تأكيد الحجز':'تأكيد الطلب'}</button>
       <button class="btn btn-ghost btn-block" id="back" style="margin-top:.45rem">رجوع</button>`;
+    const arSel=document.getElementById('fArea');
+    if(arSel && !cust.area){ cust.area=arSel.value; }
+    if(arSel) arSel.onchange=()=>{ readForm(); const t=document.querySelector('.sheet-foot .total span:last-child'); if(t) t.textContent=money(grand(),shop.currency); };
     document.getElementById('back').onclick=()=>{readForm();step='cart';renderSheet();};
     document.getElementById('send').onclick=submitOrder;
     sheetBody.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{readForm();mode=b.dataset.mode;renderSheet();const f=document.getElementById('fAddr');if(f&&mode==='delivery')f.focus();});
@@ -568,6 +575,7 @@ async function submitRental(){
 function readForm(){
   const g=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():'';};
   cust.name=g('fName'); cust.phone=g('fPhone'); cust.addr=g('fAddr'); cust.notes=g('fNotes');
+  const ar=document.getElementById('fArea'); if(ar) cust.area=ar.value;
 }
 function validAddr(s){
   s=(s||'').trim();
@@ -619,7 +627,9 @@ async function submitOrder(){
   if(!items.length){ toast('السلة فاضية'); return; }
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
   try{
-    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup')});
+    const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
+    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName});
+    if(r&&r.error==='area'){ toast('اختار منطقة التوصيل من القايمة'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='closed'){ toast('المحل مقفول مؤقتًا — مش بناخد طلبات دلوقتي'); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(r&&r.error==='min'){ toast('الحد الأدنى للطلب '+money(r.min,shop.currency)+' — ناقصك '+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?'تأكيد الحجز':'تأكيد الطلب'; return; }
     if(!r||!r.code){ throw new Error('no code'); }
