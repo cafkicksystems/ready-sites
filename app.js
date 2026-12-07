@@ -30,6 +30,16 @@
       try { return this.save(await this.call('token?grant_type=refresh_token', { refresh_token: s.refresh_token })).access_token; }
       catch (e) { if (e.status && e.status < 500) this.clear(); return null; }
     },
+    /* a stored session can outlive the account: ask the server before showing a signed-in screen */
+    async verify() {
+      const s = this.get(); if (!s) return false;
+      const tok = await this.token(); if (!tok) return false;
+      try {
+        const res = await fetch(URL_ + '/auth/v1/user', { headers: { apikey: KEY_, Authorization: 'Bearer ' + tok } });
+        if (res.status === 401 || res.status === 403) { this.clear(); return false; }
+        return true;
+      } catch (e) { return true; }
+    },
     async recover(email) {
       const res = await fetch(URL_ + '/auth/v1/recover', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, redirect_to: location.origin + '/reset' }) });
       if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.error_description || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
