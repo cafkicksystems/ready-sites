@@ -3,7 +3,7 @@
 <title>داشبورد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 <script src="app.js?v=22"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -974,7 +974,7 @@ async function paintReviews(){
     if(!Array.isArray(list)){ box.innerHTML='<div class="sect"><h2>تقييمات العملاء</h2><p class="tiny muted">مقدرناش نجيب التقييمات دلوقتي.</p></div>'; return; }
     const avg=list.length? (list.reduce((s,r)=>s+(Number(r.rating)||0),0)/list.length) : 0;
     const pub=list.filter(r=>r.approved).length;
-    box.innerHTML=`<div class="sect"><h2>تقييمات العملاء <span class="tiny muted">${list.length?(avg.toLocaleString('ar-EG',{maximumFractionDigits:1})+' ★ · '+list.length.toLocaleString('ar-EG')+' تقييم · '+pub.toLocaleString('ar-EG')+' منشور'):''}</span></h2>
+    box.innerHTML=`<div class="sect"><h2>تقييمات العملاء <span class="tiny muted">${list.length?('<bdi>'+avg.toLocaleString('ar-EG',{minimumFractionDigits:1,maximumFractionDigits:1})+'</bdi> ★ · <bdi dir="rtl">'+list.length.toLocaleString('ar-EG')+' تقييم</bdi> · <bdi dir="rtl">'+pub.toLocaleString('ar-EG')+' منشور</bdi>'):''}</span></h2>
       <p class="tiny muted">التقييم بيوصل من العميل بعد ما يستلم. اللي تنشره بيظهر على صفحة المحل.</p>
       ${list.length?list.map(r=>`<div style="border:1px solid var(--border);border-radius:12px;padding:.55rem .7rem;margin:.4rem 0;${r.approved?'':'opacity:.65'}">
         <div style="display:flex;align-items:center;gap:.5rem"><b>${esc(r.name||'عميل')}</b><span style="color:#f5b301">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span>

@@ -3,7 +3,7 @@
 <title>متجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app.css?v=7">
+<link rel="stylesheet" href="/app.css?v=8">
 <script src="/app.js?v=22"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -118,6 +118,8 @@ const waNum=()=>(shop.whatsapp||shop.phone||'').replace(/\D/g,'').replace(/^0/,'
 function paint(){
   const initial = (shop.name||'م').trim().charAt(0);
   const mapUrl = shop.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
+  const rvwAvg=(Math.round((Number(shop.review_avg)||0)*10)/10).toLocaleString('ar-EG',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const rvwCnt=(Number(shop.review_count)||0).toLocaleString('ar-EG');
   const info = [
     shop.hours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>مواعيد العمل</small><span class="v">${esc(shop.hours)}</span></div></div>`:'',
     shop.phone?`<a href="tel:${esc(shop.phone)}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>اتصل بنا</small><span class="v" dir="ltr" style="text-align:right">${esc(shop.phone)}</span></div></a>`:'',
@@ -146,7 +148,7 @@ function paint(){
     ${isRental()?dateBarHtml():''}
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
-    ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>تقييمات العملاء</h2><span class="rvw-avg">★ ${Number(shop.review_avg||0).toLocaleString('ar-EG')} · ${(Number(shop.review_count)||0).toLocaleString('ar-EG')} تقييم</span></div>
+    ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>تقييمات العملاء</h2><span class="rvw-avg" title="متوسط التقييم من ٥"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="rtl">${rvwCnt} تقييم</bdi></span></div>
       <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b>${esc(r.name||'عميل')}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p>${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
   </main>
   <footer class="foot"><div class="wrap"><div class="fcols">
