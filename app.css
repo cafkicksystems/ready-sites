@@ -435,3 +435,15 @@ body:not(.has-bar) .wafab{bottom:16px}
 .bk-move > div { display:flex; flex-direction:column; gap:.2rem; }
 .bk-move label { font-size:.72rem; color:var(--muted); }
 .bk-move input, .bk-move select { padding:.45rem .5rem; border:1px solid var(--border); border-radius:8px; font:inherit; background:var(--surface); color:var(--text); }
+
+/* ---------- booking: service picker with a running total ---------- */
+.bk-svclist { display:grid; gap:.4rem; }
+.bk-svcrow { display:grid; grid-template-columns:22px 1fr auto; align-items:center; gap:.55rem; width:100%; text-align:right; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:calc(var(--radius) * .6); padding:.55rem .7rem; font:inherit; cursor:pointer; transition:border-color .15s, background .15s; }
+.bk-svcrow:hover { border-color:var(--p); }
+.bk-svcrow.on { border-color:var(--p); box-shadow:inset 0 0 0 1px var(--p); }
+.bk-chk { width:22px; height:22px; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:.8rem; color:var(--muted); }
+.bk-svcrow.on .bk-chk { background:var(--p); border-color:var(--p); color:var(--on-p); }
+.bk-svcname { font-size:.9rem; font-weight:600; }
+.bk-svcmeta { font-size:.72rem; color:var(--muted); white-space:nowrap; }
+.bk-run { display:flex; justify-content:space-between; align-items:center; margin-top:.5rem; padding:.5rem .7rem; border-radius:calc(var(--radius) * .55); background:var(--bg); border:1px dashed var(--border); font-size:.8rem; }
+.bk-run span { color:var(--muted); }

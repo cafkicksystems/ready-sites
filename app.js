@@ -73,6 +73,7 @@
     /* booking verticals: appointments with a time, a duration and a staff member */
     bookingPublic(slug) { return this.rpc('booking_public', { p_slug: slug }); },
     bookingCreate(slug, b) { return this.rpc('booking_create', { p_slug: slug, p_service: b.service, p_date: b.date, p_time: b.time, p_staff: b.staff || '', p_customer: b.customer, p_phone: b.phone, p_notes: b.notes || '' }); },
+    bookingCreateMulti(slug, b) { return this.rpc('booking_create_multi', { p_slug: slug, p_services: b.services, p_date: b.date, p_time: b.time, p_staff: b.staff || '', p_customer: b.customer, p_phone: b.phone, p_notes: b.notes || '' }); },
     bookingAdmin(slug) { return this.rpc('booking_admin', { p_slug: slug }, true); },
     bookingStatus(slug, id, status) { return this.rpc('booking_status', { p_slug: slug, p_id: id, p_status: status }, true); },
     bookingMove(slug, id, date, time, staff) { return this.rpc('booking_reschedule', { p_slug: slug, p_id: id, p_date: date, p_time: time, p_staff: staff || '' }, true); },

@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -235,7 +235,8 @@ function paintSlotBookings(){
   const waNum=b=>(b.phone||'').replace(/\D/g,'').replace(/^0/,'20');
   const row=b=>{
     const w=waNum(b);
-    const msg='تذكير بموعدك في '+SHOP.name+' · '+(b.service_name||'')+' · '+fmtDay(b.b_date)+' الساعة '+fmtTime(b.b_time);
+    const names=(Array.isArray(b.items)&&b.items.length? b.items.map(i=>i.name).join(' + ') : (b.service_name||''));
+    const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+fmtDay(b.b_date)+' الساعة '+fmtTime(b.b_time);
     const acts = b.status==='cancelled'
       ? `<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه</button>`
       : `${b.status==='new'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
@@ -249,7 +250,7 @@ function paintSlotBookings(){
         <span class="who">${esc(b.customer||'عميل')}</span>
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
-      <div class="items">${esc(b.service_name||'')}${b.staff_name?' · '+esc(b.staff_name):''} · ${Number(b.dur_min||30).toLocaleString('ar-EG')} دقيقة${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>esc(i.name)+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · '+esc(b.staff_name):''} · ${Number(b.dur_min||30).toLocaleString('ar-EG')} دقيقة${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>`:''}${acts}
         <div class="spacer"></div><b>${money(b.total,SHOP.currency)}</b></div>
       ${RMOVE===b.id?`<div class="bk-move">
