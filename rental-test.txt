@@ -1,3 +1,0 @@
-line one
-سطر تاني with "quotes" and $dollar
-const x = 1;
