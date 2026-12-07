@@ -226,7 +226,7 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
       }
       const t=TPL[tpl]||{}, p=PR[look]||{};
       const theme={preset:look,primary:(look===(t.preset)&&t.accent)?t.accent:(p.primary||'#4f46e5'),bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,
-        radius:p.radius,hero:p.hero,font:p.font,layout:p.layout,card:p.s-card,dark:p.dark,ratio:p.ratio,price:p.price,btn:p.btn};
+        radius:p.radius,hero:p.hero,font:p.font,layout:p.layout,card:p.card,dark:p.dark,ratio:p.ratio,price:p.price,btn:p.btn};
       const created=await SB.createShop(tpl,v.name,theme);
       const products=(t.products||[]).map((x,i)=>Object.assign({},x,{sort:i,active:true,minDays:x.minDays||1}));
       const shop=Object.assign({},t.defaults||{},{name:v.name,theme:theme,hero:t.hero,currency:'ج.م',phone:v.phone,whatsapp:v.phone});
