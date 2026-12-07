@@ -5,3 +5,11 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
+
+/status.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/status.json
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

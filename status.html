@@ -1,0 +1,193 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة البناء — ريدِي سايتس</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f1d18">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1d18; --muted:#66756e; --line:rgba(15,29,24,.09); --bg:#f2f5f2; --card:#fff;
+  --brand:#1f6f5c; --brand2:#2f9c7e; --amber:#a9701b; --amberbg:rgba(169,112,27,.1);
+  --danger:#a83f2c; --shadow:0 1px 2px rgba(15,29,24,.05),0 14px 34px -22px rgba(15,29,24,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:radial-gradient(120% 60% at 100% 0%,#e7f0ea 0%,var(--bg) 46%) no-repeat,var(--bg);
+  color:var(--ink); font-family:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased; padding:14px 14px 40px; line-height:1.5;
+}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;gap:10px;padding:6px 4px 0}
+.mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;
+  background:linear-gradient(140deg,var(--brand2),var(--brand));box-shadow:0 6px 16px -8px rgba(31,111,92,.8)}
+.top b{display:block;font-size:1.02rem;font-weight:800;letter-spacing:-.01em}
+.top .sub{display:block;font-size:.72rem;color:var(--muted);margin-top:-2px}
+.spacer{flex:1}
+.ghost{border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:.78rem;font-weight:700;
+  padding:.45rem .8rem;border-radius:11px;cursor:pointer;display:flex;align-items:center;gap:.35rem}
+.ghost:active{transform:scale(.97)}
+.ghost svg{width:14px;height:14px}
+.hero{padding:16px;background:linear-gradient(150deg,#fff 0%,#eff7f2 100%)}
+.hero .row{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--brand2);box-shadow:0 0 0 4px rgba(47,156,126,.14)}
+.hero .big{display:flex;align-items:flex-end;gap:10px;margin:10px 0 2px}
+.hero .big b{font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1;font-feature-settings:"tnum"}
+.hero .big span{font-size:.8rem;color:var(--muted);padding-bottom:6px}
+.bar{height:10px;border-radius:99px;background:rgba(31,111,92,.12);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.num{padding:13px 14px;position:relative;overflow:hidden}
+.num .k{font-size:.72rem;color:var(--muted);font-weight:600}
+.num .v{font-size:clamp(24px,7.4vw,30px);font-weight:800;letter-spacing:-.02em;font-feature-settings:"tnum";line-height:1.15;margin-top:2px}
+.num .h{font-size:.66rem;color:var(--muted);margin-top:2px}
+.num.warn{background:linear-gradient(160deg,#fff,#fdf6ec)}
+.num.warn .v{color:var(--amber)}
+h2{font-size:.95rem;font-weight:800;margin:8px 2px 0;display:flex;align-items:baseline;gap:8px}
+h2 small{font-size:.7rem;font-weight:600;color:var(--muted)}
+.road{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.road li{display:flex;gap:10px;padding:12px 14px;align-items:flex-start}
+.road .idx{flex:0 0 26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:.72rem;font-weight:800;
+  background:#f0f3f0;color:var(--muted);font-feature-settings:"tnum"}
+.road .body{flex:1;min-width:0}
+.road .t{font-size:.86rem;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.road .n{font-size:.75rem;color:var(--muted);margin-top:3px}
+.road .d{font-size:.66rem;color:var(--muted);font-feature-settings:"tnum"}
+.pill{font-size:.62rem;font-weight:800;padding:.16rem .5rem;border-radius:99px;letter-spacing:.01em}
+.pill.done{background:rgba(31,111,92,.11);color:var(--brand)}
+.pill.doing{background:var(--amberbg);color:var(--amber)}
+.pill.next{background:#eef1ee;color:#77837c}
+.pill.deferred{background:#f3f1ef;color:#8a8078;border:1px dashed rgba(138,128,120,.5)}
+.road li.is-done .idx{background:rgba(31,111,92,.12);color:var(--brand)}
+.road li.is-doing{border-color:rgba(169,112,27,.35);box-shadow:0 1px 2px rgba(169,112,27,.06),0 14px 30px -24px rgba(169,112,27,.7)}
+.road li.is-doing .idx{background:var(--amberbg);color:var(--amber)}
+.wait,.defer{display:flex;flex-direction:column;gap:8px}
+.item{padding:12px 14px}
+.item .t{font-size:.84rem;font-weight:700}
+.item .n{font-size:.74rem;color:var(--muted);margin-top:2px}
+.item.q{border-right:3px solid var(--amber)}
+.item.m{border-right:3px solid #cfc6bd}
+.empty{padding:14px;color:var(--muted);font-size:.78rem}
+footer{text-align:center;color:var(--muted);font-size:.68rem;padding:6px 0 0}
+footer a{color:var(--brand);text-decoration:none;font-weight:700}
+.skel{background:linear-gradient(90deg,#eef1ee,#f6f8f6,#eef1ee);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:8px;color:transparent!important}
+@keyframes sh{0%{background-position:0 0}100%{background-position:-200% 0}}
+@media(min-width:760px){
+  body{padding:26px 22px 60px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .road{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hero{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}.skel{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="mark">ر</div>
+    <div><b>ريدِي سايتس</b><span class="sub">لوحة البناء — الحالة الحقيقية</span></div>
+    <div class="spacer"></div>
+    <button class="ghost" id="refresh" aria-label="تحديث">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+      تحديث
+    </button>
+  </div>
+
+  <section class="card hero">
+    <div class="row"><span class="dot"></span><span>بيانات حية من الداتا</span><span class="spacer"></span><span id="stamp">—</span></div>
+    <div class="big"><b id="pct">—</b><span>خلصنا <span id="doneCount">—</span> من <span id="allCount">—</span> بند</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </section>
+
+  <section class="grid" id="nums" aria-live="polite">
+    <div class="card num"><div class="k">محلات</div><div class="v skel" id="n-shops">0</div><div class="h">كل المحلات في الداتا</div></div>
+    <div class="card num"><div class="k">أصحاب محلات</div><div class="v skel" id="n-owners">0</div><div class="h">حسابات مربوطة بمحل</div></div>
+    <div class="card num"><div class="k">منتجات وخدمات</div><div class="v skel" id="n-products">0</div><div class="h">معروضة للعملاء</div></div>
+    <div class="card num"><div class="k">أوردرات</div><div class="v skel" id="n-orders">0</div><div class="h">طلبات مسجلة</div></div>
+    <div class="card num"><div class="k">مواعيد محجوزة</div><div class="v skel" id="n-bookings">0</div><div class="h">حجوزات مؤكدة</div></div>
+    <div class="card num warn" id="c-reach"><div class="k">محلات جاهزة للعميل</div><div class="v skel" id="n-reach">0</div><div class="h">لينك + رقم حقيقي</div></div>
+  </section>
+
+  <h2>الخطة <small>بالترتيب اللي بنشتغل بيه</small></h2>
+  <ol class="road" id="road"></ol>
+
+  <h2>مستني قرارك <small id="waitCount"></small></h2>
+  <div class="wait" id="wait"></div>
+
+  <h2>مأجل لأنه بفلوس <small>مفيش أي شراء من غير موافقتك</small></h2>
+  <div class="defer" id="defer"></div>
+
+  <footer>
+    الصفحة بتقرأ الأرقام من الداتا كل دقيقة، وآخر تحديث للخطة <span id="planStamp">—</span>.<br>
+    <a href="/" id="prodLink">افتح المنتج</a> · صفحة داخلية، مش مفهرسة في جوجل
+  </footer>
+</div>
+<script>
+(function(){
+  const SB='https://qsowtwpnpgbvfhdpeeox.supabase.co';
+  const K='sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num=n=>Number(n||0).toLocaleString('en-US');
+  const ST={done:'خلص',doing:'شغالين عليه',next:'التالي',deferred:'مؤجل'};
+  let plan=null;
+
+  async function counts(){
+    const r=await fetch(SB+'/rest/v1/rpc/status_counts',{method:'POST',
+      headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:'{}'});
+    if(!r.ok) throw new Error('rpc '+r.status);
+    return r.json();
+  }
+  async function loadPlan(){
+    const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('plan '+r.status);
+    return r.json();
+  }
+  function paintPlan(p){
+    plan=p;
+    const items=(p.roadmap||[]);
+    const done=items.filter(x=>x.state==='done').length;
+    const total=items.length;
+    $('pct').textContent=total?Math.round(done/total*100)+'%':'—';
+    $('doneCount').textContent=done; $('allCount').textContent=total;
+    $('barFill').style.width=(total?done/total*100:0)+'%';
+    $('road').innerHTML=items.map((x,i)=>{
+      const st=x.state||'next';
+      return '<li class="card is-'+esc(st)+'">'+
+        '<div class="idx">'+(st==='done'?'✓':(i+1))+'</div>'+
+        '<div class="body"><div class="t">'+esc(x.title)+
+          '<span class="pill '+esc(st)+'">'+esc(ST[st]||st)+'</span>'+
+          (x.date?'<span class="d">'+esc(x.date)+'</span>':'')+'</div>'+
+          (x.note?'<div class="n">'+esc(x.note)+'</div>':'')+'</div></li>';
+    }).join('');
+    $('wait').innerHTML=(p.waiting||[]).map(x=>'<div class="card item q"><div class="t">'+esc(x.title)+'</div><div class="n">'+esc(x.detail)+'</div></div>').join('')||'<div class="card empty">مفيش حاجة مستنية قرار.</div>';
+    $('defer').innerHTML=(p.deferred||[]).map(x=>'<div class="card item m"><div class="t">'+esc(x.title)+'</div><div class="n">'+esc(x.detail)+'</div></div>').join('')||'<div class="card empty">مفيش حاجة مؤجلة.</div>';
+    $('waitCount').textContent=(p.waiting||[]).length?('('+(p.waiting||[]).length+')'):'';
+    if(p.product&&p.product.url){ $('prodLink').href=p.product.url; }
+    if(p.generated_at){ const d=new Date(p.generated_at); $('planStamp').textContent=isNaN(d)?p.generated_at:d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}); }
+  }
+  function paintCounts(c){
+    const map={shops:'n-shops',owners:'n-owners',products:'n-products',orders:'n-orders',bookings:'n-bookings',reachable:'n-reach'};
+    Object.keys(map).forEach(k=>{ const el=$(map[k]); if(el){ el.textContent=num(c[k]); el.classList.remove('skel'); } });
+    const reach=Number(c.reachable||0);
+    $('c-reach').classList.toggle('warn',reach<1);
+    $('stamp').textContent='آخر قراءة '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  }
+  async function refresh(){
+    const btn=$('refresh'); btn.disabled=true; btn.style.opacity=.6;
+    try{
+      const [c,p]=await Promise.all([counts().catch(e=>{console.warn(e);return null;}), loadPlan().catch(e=>{console.warn(e);return null;})]);
+      if(c) paintCounts(c);
+      if(p) paintPlan(p);
+      if(!c&&!p) $('stamp').textContent='مش قادرين نجيب البيانات دلوقتي';
+    } finally { btn.disabled=false; btn.style.opacity=1; }
+  }
+  $('refresh').onclick=refresh;
+  refresh();
+  setInterval(refresh,60000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
+})();
+</script>
+</body></html>

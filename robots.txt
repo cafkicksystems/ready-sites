@@ -2,4 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /dashboard.html
 Disallow: /site.html
+Disallow: /status.html
+Disallow: /status.json
 Sitemap: https://ready-sites.pages.dev/sitemap.xml
