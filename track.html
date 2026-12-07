@@ -51,6 +51,10 @@ button{font:inherit;cursor:pointer}
 .t-btn{display:block;text-align:center;text-decoration:none;padding:.8rem;border-radius:12px;font-weight:800;font-size:.9rem;border:1px solid rgba(15,29,24,.12);color:#0f1d18;background:#fff}
 .t-btn.p{background:linear-gradient(135deg,#2f9c7e,#1f6f5c);color:#fff;border:0}
 .t-again{display:block;width:100%;margin-top:10px;background:none;border:0;color:#66756e;font-size:.8rem;font-weight:700;padding:.5rem}
+.t-changed{background:#e8f7f1;color:#0f7a4f;border-radius:10px;padding:.5rem .7rem;font-size:.85rem;font-weight:800;margin:0 0 10px}
+.t-live{display:flex;align-items:center;gap:.35rem;font-size:.76rem;color:#66756e;margin:0 0 10px}
+.t-live i{width:7px;height:7px;border-radius:50%;background:#2f9c8a;animation:tPulse 2s infinite}
+@keyframes tPulse{0%,100%{opacity:.35}50%{opacity:1}}
 .t-hide{display:none}
 .t-rev h2{font-size:1.05rem;margin:0 0 .2rem}
 .t-rev p{font-size:.82rem;color:#66756e;margin:0 0 .7rem;line-height:1.6}
@@ -78,7 +82,9 @@ button{font:inherit;cursor:pointer}
   <div class="t-card t-hide" id="res">
     <div class="t-shop" id="shopName"></div>
     <div class="t-head"><span class="t-big" id="code"></span><span class="t-pill" id="pill"></span></div>
+    <div class="t-changed t-hide" id="changed"></div>
     <ol class="t-steps" id="steps"></ol>
+    <p class="t-live" id="liveNote"><i></i>الصفحة بتتحدّث لوحدها — سيبها مفتوحة.</p>
     <div class="t-cancel t-hide" id="cancelNote">الطلب ده اتلغى. لو محتاج تعرف السبب كلم المحل.</div>
     <div class="t-items" id="items"></div>
     <div class="t-acts" id="acts"></div>
@@ -106,6 +112,7 @@ button{font:inherit;cursor:pointer}
     $('code').textContent=o.code;
     const pill=$('pill'); pill.textContent=({new:'جديد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'})[o.status]||o.status;
     pill.className='t-pill '+(o.status||'new');
+    if($('liveNote')) $('liveNote').classList.toggle('t-hide', o.status==='done'||o.status==='cancelled');
     const idx=STEPS.findIndex(x=>x[0]===o.status);
     $('steps').innerHTML = STEPS.map((s2,i)=>{
       const cls = o.status==='cancelled' ? (i===0?'done':'') : (i<idx?'done':(i===idx?'on':''));
@@ -150,6 +157,29 @@ button{font:inherit;cursor:pointer}
     };
   }
 
+  let POLL=null;
+  function stopPoll(){ if(POLL){ clearInterval(POLL); POLL=null; } }
+  function startPoll(code, phone){
+    stopPoll();
+    POLL=setInterval(async function(){
+      if(document.hidden) return;
+      try{
+        const r=await SB.trackOrder(code, phone);
+        if(!r || !r.code || !CUR) return;
+        if(r.status!==CUR.status || String(r.status_at||'')!==String(CUR.status_at||'')){
+          const before=CUR.status;
+          CUR=r; paint(r); showReview(r);
+          if(r.status!==before){
+            const m={new:'\u0637\u0644\u0628\u0643 \u0631\u062c\u0639 \u062c\u062f\u064a\u062f \u0639\u0646\u062f \u0627\u0644\u0645\u062d\u0644',preparing:'\u0637\u0644\u0628\u0643 \u0628\u062f\u0623 \u064a\u062a\u062c\u0647\u0632',ready:'\u0637\u0644\u0628\u0643 \u062c\u0627\u0647\u0632 \u062f\u0644\u0648\u0642\u062a\u064a',done:'\u0637\u0644\u0628\u0643 \u0627\u062a\u0633\u0644\u0645 \u2014 \u0628\u0627\u0644\u0647\u0646\u0627 \u0648\u0627\u0644\u0634\u0641\u0627',cancelled:'\u0627\u0644\u0637\u0644\u0628 \u0627\u062a\u0644\u063a\u0649 \u2014 \u0643\u0644\u0645 \u0627\u0644\u0645\u062d\u0644 \u0644\u0648 \u0641\u064a\u0647 \u062d\u0627\u062c\u0629'};
+            const el=document.getElementById('changed');
+            if(el){ el.textContent=m[r.status]||'\u062d\u0627\u0644\u0629 \u0637\u0644\u0628\u0643 \u0627\u062a\u063a\u064a\u0631\u062a'; el.classList.remove('t-hide'); setTimeout(function(){ el.classList.add('t-hide'); }, 9000); }
+          }
+        }
+        if(r.status==='done'||r.status==='cancelled') stopPoll();
+      }catch(e){}
+    }, 30000);
+  }
+
   async function look(){
     const code=arDigits(($('c').value||'').trim()).toUpperCase();
     const phone=arDigits($('ph').value||'').replace(/\D/g,'');
@@ -159,13 +189,13 @@ button{font:inherit;cursor:pointer}
     try{
       const r=await SB.trackOrder(code, phone);
       if(!r || !r.code){ say('مفيش طلب بالرقم ده. اتأكد من رقم الطلب والأرقام الأربعة وجرب تاني.','bad'); }
-      else { say(''); paint(r); showReview(r); }
+      else { say(''); CUR=r; paint(r); showReview(r); startPoll(code, phone); }
     }catch(e){ console.error(e); say('مش عارفين نجيب الطلب دلوقتي — جرب تاني','bad'); }
     b.disabled=false; b.textContent=t;
   }
   $('go').onclick=look;
   $('ph').onkeydown=e=>{ if(e.key==='Enter') look(); };
-  $('again').onclick=()=>{ $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title='متابعة الطلب — ريدِي سايتس'; };
+  $('again').onclick=()=>{ stopPoll(); $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title='متابعة الطلب — ريدِي سايتس'; };
   const c0=qs('code'), p0=qs('phone');
   if(c0){ $('c').value=c0.toUpperCase(); }
   if(p0){ $('ph').value=p0.replace(/\D/g,'').slice(-4); }
