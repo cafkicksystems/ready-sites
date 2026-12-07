@@ -3,8 +3,8 @@
 <title>متجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=6">
-<script src="app.js?v=7"></script>
+<link rel="stylesheet" href="app.css?v=7">
+<script src="app.js?v=8"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -23,6 +23,8 @@ const slug = qs('site') || slugFromPath();
 const TPL = ()=>((window.TEMPLATES||{})[shop&&shop.template])||{};
 const needAddr = ()=> TPL().needAddr===true;
 const isBook = ()=> /^احجز/.test(TPL().cta||'');
+const isRental = ()=> TPL().rental===true;
+const unitWord = ()=> TPL().unitWord||'ليلة';
 const I = {
   cart:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -32,6 +34,7 @@ const I = {
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.3 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5zM12 20.2a9.1 9.1 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3a9.2 9.2 0 1 1 7.4 4zm5-6.8c-.3-.1-1.6-.8-1.9-.9s-.5-.1-.6.1-.7.9-.9 1.1-.3.2-.6.1a7.5 7.5 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.5a.5.5 0 0 0 0-.5l-.9-2c-.2-.5-.5-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.900 11.900 0 0 0 4.600 4.100c1.700.7 2.300.8 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3z"/></svg>'
 };
 let shop=null, products=[], cart={}, curCat='الكل', step='cart', lastOrder=null, q='', sortBy='def', pmId=null, pmQty=1;
+let busy=[], rFrom='', rTo='';
 const app=document.getElementById('app'), sheet=document.getElementById('sheet'), bg=document.getElementById('bg');
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
@@ -50,6 +53,12 @@ async function boot(){
     const d = await SB.getShop(slug);
     if(!d || !d.shop){ return fail('الموقع مش موجود'); }
     shop=d.shop; products=d.products||[];
+    if(TPL().rental===true){
+      const r=await SB.rentalPublic(slug);
+      if(r&&r.units) products=r.units;
+      busy=(r&&r.busy)||[];
+      if(!rFrom){ rFrom=todayISO(); rTo=addDays(rFrom,2); }
+    }
     let th=shop.theme||{};
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th; }catch(e){} }
     applyTheme(th); document.title=shop.name;
@@ -78,7 +87,7 @@ function paint(){
   </div></div></header>
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(shop.name)}">`:''}
     <div class="txt"><h1>${esc(shop.name)}</h1><p>${esc(shop.tagline||'')}</p>
-      <div class="acts"><a class="btn btn-primary" href="#menu">${isBook()?'شوف الخدمات':'تصفح المنتجات'}</a>${shop.phone?`<a class="btn btn-w" href="tel:${esc(shop.phone)}">${I.phone.replace('<svg','<svg class="ic"')} اتصل</a>`:''}</div>
+      <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?'شوف الوحدات':(isBook()?'شوف الخدمات':'تصفح المنتجات')}</a>${shop.phone?`<a class="btn btn-w" href="tel:${esc(shop.phone)}">${I.phone.replace('<svg','<svg class="ic"')} اتصل</a>`:''}</div>
     </div></div></section>
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
@@ -87,6 +96,7 @@ function paint(){
       <select class="sort" id="sort" aria-label="ترتيب">
         <option value="def">الترتيب</option><option value="asc">الأقل سعر</option><option value="desc">الأعلى سعر</option></select>
     </div>
+    ${isRental()?dateBarHtml():''}
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
   </main>
@@ -102,7 +112,51 @@ function paint(){
   document.getElementById('cartBtn').onclick = openSheet;
   const qi=document.getElementById('q'); qi.oninput=()=>{q=qi.value;paintList();};
   const so=document.getElementById('sort'); so.value=sortBy; so.onchange=()=>{sortBy=so.value;paintList();};
-  paintChips(); paintList(); paintCount();
+  paintChips(); paintList(); paintCount(); bindDates();
+}
+function rtHint(){
+  if(!rFrom||!rTo) return 'اختار تاريخ الاستلام والتسليم عشان تشوف المتاح';
+  const n=daysBetween(rFrom,rTo);
+  if(n<=0) return 'تاريخ التسليم لازم يكون بعد الاستلام';
+  return n.toLocaleString('ar-EG')+' '+unitWord()+' · '+fmtDay(rFrom)+' ← '+fmtDay(rTo);
+}
+function dateBarHtml(){
+  return `<div class="rt-bar">
+    <div class="rt-f"><label for="dFrom">الاستلام</label><input type="date" id="dFrom" value="${esc(rFrom)}" min="${todayISO()}"></div>
+    <div class="rt-f"><label for="dTo">التسليم</label><input type="date" id="dTo" value="${esc(rTo)}" min="${todayISO()}"></div>
+    <div class="rt-hint" id="rtHint">${esc(rtHint())}</div>
+  </div>`;
+}
+function bindDates(){
+  const a=document.getElementById('dFrom'), b=document.getElementById('dTo');
+  if(!a||!b) return;
+  const upd=()=>{ rFrom=a.value; rTo=b.value;
+    const h=document.getElementById('rtHint'); if(h) h.textContent=rtHint();
+    paintList(); };
+  a.onchange=upd; b.onchange=upd;
+}
+function unitBusy(p){ return busy.filter(b=>String(b.u)===String(p.id)); }
+function unitState(p){
+  const min=Math.max(1, Number(p.min_days)||1);
+  const n=(rFrom&&rTo)?daysBetween(rFrom,rTo):0;
+  if(!rFrom||!rTo) return {ok:false, cls:'none', label:'اختار التواريخ', nights:0};
+  if(n<=0) return {ok:false, cls:'none', label:'تاريخ غلط', nights:0};
+  if(n<min) return {ok:false, cls:'min', label:'أقل مدة '+min+' '+unitWord(), nights:n};
+  const hit=unitBusy(p).find(b=>rangeHit(rFrom,rTo,b.a,b.b));
+  if(hit) return {ok:false, cls:'no', label:'محجوز '+fmtDay(hit.a)+' - '+fmtDay(hit.b), nights:n};
+  return {ok:true, cls:'yes', label:'متاح', nights:n, total:n*Number(p.price||0)};
+}
+function rtCard(p){
+  const st=unitState(p), e=TPL().emoji||'🏠';
+  const btn = st.ok
+    ? `<button class="add" data-add="${esc(p.id)}">احجز</button>`
+    : `<button class="add off" disabled>${st.cls==='no'?'محجوز':'مش متاح'}</button>`;
+  return `<article class="p-card${st.ok?'':' rt-off'}">
+    <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
+      ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}<span class="rt-badge ${st.cls}">${esc(st.label)}</span></div>
+    <div class="body"><div class="nm" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds">${esc(p.descr||'')}</div>
+      <div class="row"><span class="pr">${moneyHtml(p.price,cur())}<em class="rt-per">/ ${esc(unitWord())}</em></span>${btn}</div></div>
+  </article>`;
 }
 function paintChips(){
   const cats = ['الكل'].concat([...new Set(products.map(p=>p.category).filter(Boolean))]);
@@ -112,6 +166,7 @@ function paintChips(){
   el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{curCat=b.dataset.c;paintChips();paintList();});
 }
 function cardHtml(p){
+  if(isRental()) return rtCard(p);
   const n=cart[p.id]||0, e=TPL().emoji||'🛍️';
   const act = n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقص">−</button><span>${n}</span><button data-inc="${esc(p.id)}" aria-label="زود">+</button></div>`
     : `<button class="add" data-add="${esc(p.id)}">${isBook()?'احجز':I.cart+' أضف للسلة'}</button>`;
@@ -144,8 +199,16 @@ document.addEventListener('click',e=>{
   else if(t.dataset.dec){ const id=t.dataset.dec; cart[id]=(cart[id]||0)-1; if(cart[id]<=0) delete cart[id]; saveCart(); paintCount(); paintList(); }
   else if(t.dataset.open){ openProduct(t.dataset.open); }
 });
-function add(id,quiet){ cart[id]=(cart[id]||0)+1; saveCart(); paintCount(); paintList(); if(!quiet) toast(isBook()?'اتضاف للحجز':'اتضاف للسلة'); }
+function add(id,quiet){
+  if(isRental()){ cart={}; cart[id]=1; saveCart(); step='cart'; openSheet(); return; }
+  cart[id]=(cart[id]||0)+1; saveCart(); paintCount(); paintList(); if(!quiet) toast(isBook()?'اتضاف للحجز':'اتضاف للسلة');
+}
 function paintCount(){
+  if(isRental()){
+    const t0=document.getElementById('cartTxt'); if(t0) t0.innerHTML='';
+    cartbar.classList.remove('on'); document.body.classList.remove('has-bar');
+    return;
+  }
   const c=count(); const tt=document.getElementById('cartTxt');
   if(tt) tt.innerHTML = c?`<span class="badge">${c}</span>`:'';
   cartbar.classList.toggle('on', c>0 && !sheet.classList.contains('on'));
@@ -165,6 +228,7 @@ pmBg.onclick=closePm;
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePm(); closeSheet(); } });
 function renderPm(){
   const p=byId(pmId); if(!p) return; const e=TPL().emoji||'🛍️';
+  if(isRental()) return renderPmRental(p,e);
   pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.parentNode.textContent='${e}'">`:e}<button class="pm-x" id="pmX" aria-label="إغلاق">✕</button></div>
     <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(p.category)}</span>`:''}
       <h2>${esc(p.name)}</h2>${p.descr?`<p>${esc(p.descr)}</p>`:''}
@@ -175,6 +239,20 @@ function renderPm(){
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
   document.getElementById('pmP').onclick=()=>{ pmQty++; renderPm(); };
   document.getElementById('pmAdd').onclick=()=>{ cart[p.id]=(cart[p.id]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); toast(isBook()?'اتضاف للحجز':'اتضاف للسلة'); };
+}
+function renderPmRental(p,e){
+  const st=unitState(p), min=Math.max(1,Number(p.min_days)||1);
+  const taken=unitBusy(p).slice(0,6).map(b=>`<li>${fmtDay(b.a)} - ${fmtDay(b.b)}</li>`).join('');
+  pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.parentNode.textContent='${e}'">`:e}<button class="pm-x" id="pmX" aria-label="إغلاق">✕</button></div>
+    <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(p.category)}</span>`:''}
+      <h2>${esc(p.name)}</h2>${p.descr?`<p>${esc(p.descr)}</p>`:''}
+      <div class="pr pm-price">${moneyHtml(p.price,cur())}<em class="rt-per">/ ${esc(unitWord())}</em></div>
+      <p class="tiny muted">أقل مدة ${min.toLocaleString('ar-EG')} ${esc(unitWord())}</p>
+      <div class="rt-state ${st.cls}">${esc(st.label)}</div>
+      ${taken?`<div class="rt-taken"><b>محجوز قريب:</b><ul>${taken}</ul></div>`:''}
+      <div class="pm-act"><button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?'احجز '+fmtDay(rFrom)+' - '+fmtDay(rTo):'اختار تواريخ متاحة'}</button></div></div>`;
+  document.getElementById('pmX').onclick=closePm;
+  const b=document.getElementById('pmAdd'); if(b) b.onclick=()=>{ closePm(); add(p.id); };
 }
 
 function openSheet(){ step='cart'; sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); renderSheet(); }
@@ -188,10 +266,10 @@ function renderSheet(){
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>${bk?'تم استلام حجزك':'تم استلام طلبك'}</h2>
       <p class="muted tiny">${bk?'رقم الحجز':'رقم الطلب'}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">الإجمالي: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
-      <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(lastOrder.phone)} للتأكيد.</p></div>`;
+      <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(lastOrder.phone)} للتأكيد.</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${Number(lastOrder.nights).toLocaleString('ar-EG')} ${esc(unitWord())}</p>`:''}</div>`;
     const wa = waNum();
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent((bk?'حجز رقم ':'طلب رقم ')+lastOrder.code+' من '+shop.name)}">ابعته واتساب للمحل</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent((bk?'حجز رقم ':'طلب رقم ')+lastOrder.code+' من '+shop.name+(lastOrder.from?' · من '+lastOrder.from+' إلى '+lastOrder.to:''))}">ابعته واتساب للمحل</a>`:''}
       <button class="btn btn-ghost btn-block" id="doneBtn">تمام</button></div>`;
     document.getElementById('doneBtn').onclick=()=>{closeSheet();paintList();};
     return;
@@ -210,6 +288,7 @@ function renderSheet(){
     document.getElementById('send').onclick=submitOrder;
     return;
   }
+  if(bk && isRental()){ renderRentalCart(); return; }
   if(!entries.length){
     sheetBody.innerHTML = `<div class="empty">${bk?'لسه مفيش حاجة في الحجز':'السلة فاضية'}<div style="margin-top:.8rem"><button class="btn btn-ghost" onclick="closeSheet()">اختار من القائمة</button></div></div>`;
     sheetFoot.innerHTML=''; return;
@@ -229,7 +308,56 @@ function renderSheet(){
   document.getElementById('clr').onclick=()=>{cart={};saveCart();paintCount();paintList();renderSheet();};
 }
 
+function renderRentalCart(){
+  const p=byId(Object.keys(cart)[0]);
+  if(!p || !rFrom || !rTo){ sheetBody.innerHTML=`<div class="empty">اختار التواريخ والوحدة الأول</div>`; sheetFoot.innerHTML=''; return; }
+  const st=unitState(p);
+  sheetBody.innerHTML = `<div class="ci"><img src="${esc(p.image||'')}" alt="" onerror="this.style.opacity=.15">
+    <div><div class="nm">${esc(p.name)}</div><div class="tiny muted">${money(p.price,shop.currency)} / ${esc(unitWord())}</div></div></div>
+    <div class="rt-sum">
+      <div><span>الاستلام</span><b>${fmtDay(rFrom)}</b></div>
+      <div><span>التسليم</span><b>${fmtDay(rTo)}</b></div>
+      <div><span>المدة</span><b>${Number(st.nights||0).toLocaleString('ar-EG')} ${esc(unitWord())}</b></div>
+    </div>
+    ${st.ok?'':`<p class="tiny" style="color:#b91c1c;margin-top:.6rem">${esc(st.label)}</p>`}`;
+  sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(st.total||0,shop.currency)}</span></div>
+    <button class="btn btn-primary btn-block" id="next" ${st.ok?'':'disabled'}>متابعة</button>
+    <button class="btn btn-ghost btn-block" id="back2" style="margin-top:.45rem">تغيير التواريخ</button>`;
+  const nx=document.getElementById('next'); if(nx) nx.onclick=()=>{ if(st.ok){ step='form'; renderSheet(); } };
+  document.getElementById('back2').onclick=closeSheet;
+}
+async function refreshBusy(){
+  try{ const r=await SB.rentalPublic(slug); if(r&&r.units) products=r.units; busy=(r&&r.busy)||[]; }catch(e){}
+}
+async function submitRental(){
+  const name=(document.getElementById('fName').value||'').trim();
+  const phone=(document.getElementById('fPhone').value||'').trim();
+  const notes=(document.getElementById('fNotes').value||'').trim();
+  const p=byId(Object.keys(cart)[0]);
+  if(!p) return;
+  if(!name){ toast('اكتب اسمك'); return; }
+  if(!/^[0-9+\-\s]{7,}$/.test(phone)){ toast('اكتب رقم موبايل صح'); return; }
+  const st=unitState(p);
+  if(!st.ok){ toast(st.label); step='cart'; renderSheet(); return; }
+  const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحجز...';
+  try{
+    const r = await SB.rentalBook(slug,{unit:p.id,from:rFrom,to:rTo,customer:name,phone:phone,notes:notes});
+    if(!r || r.ok!==true){
+      const err=(r&&r.error)||'';
+      await refreshBusy();
+      if(err==='booked'){ toast('التواريخ دي اتحجزت، اختار تواريخ تانية'); step='cart'; renderSheet(); paintList(); }
+      else if(err==='min_days'){ toast('أقل مدة '+r.min_days+' '+unitWord()); }
+      else if(err==='past'){ toast('التاريخ فات، اختار تاريخ جديد'); }
+      else { toast('مش عارفين نحجز، جرب تاني'); }
+      btn.disabled=false; btn.textContent='تأكيد الحجز'; return;
+    }
+    lastOrder={code:r.code, phone:phone, total:r.total, from:rFrom, to:rTo, nights:r.nights, name:p.name};
+    cart={}; saveCart(); await refreshBusy();
+    step='done'; renderSheet(); paintList();
+  }catch(e){ console.error(e); toast('مش عارفين نبعت، جرب تاني'); btn.disabled=false; btn.textContent='تأكيد الحجز'; }
+}
 async function submitOrder(){
+  if(isRental()) return submitRental();
   const name=(document.getElementById('fName').value||'').trim();
   const phone=(document.getElementById('fPhone').value||'').trim();
   const addrEl=document.getElementById('fAddr');
