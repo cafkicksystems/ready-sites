@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="app.css?v=25">
+<link rel="stylesheet" href="app.css?v=26">
 <script src="app.js?v=37"></script>
 <script src="qr.js?v=1"></script>
 <style>
@@ -414,6 +414,14 @@ function paintProducts(){
           </div>
           <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="مثال: حار وبدون سكر"></label>
           <label class="pf"><span>الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
+          ${(!isSlot()&&!isRental())?`<div class="pvars">
+            <div class="pv-h"><span class="tiny muted">خيارات (اختياري) — لو ضفتهم، العميل يختار واحد والسعر بيجي من الخيار</span><button class="btn btn-ghost btn-sm" type="button" data-vadd="${i}">＋ خيار</button></div>
+            ${(Array.isArray(p.variants)?p.variants:[]).map((v,j)=>`<div class="pv-r">
+              <input class="pvn" value="${esc(v.name||'')}" placeholder="مثال: كبير" aria-label="اسم الخيار">
+              <input class="pvp" type="text" inputmode="decimal" value="${Number(v.price)||0}" aria-label="سعر الخيار">
+              <button class="btn btn-ghost btn-sm" type="button" data-vrm="${i}:${j}" aria-label="احذف الخيار">✕</button>
+            </div>`).join('')}
+          </div>`:''}
           <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem;flex-wrap:wrap">
             <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">${viIcon('camera')} صورة من الموبايل</button>
             ${(!isSlot()&&!isRental())?`<label class="sold-tog"><input type="checkbox" class="psold" ${p.sold_out?'checked':''}> <span>خلص</span></label>`:''}
@@ -423,6 +431,8 @@ function paintProducts(){
         <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
       </div>`).join('') || `<div class="empty tiny">مفيش منتجات — اضغط "أضف منتج"</div>`;
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ if(!confirm('تحذف المنتج ده؟ لازم تضغط "حفظ المنتجات" بعدها عشان يتشال نهائي.')) return; readProds(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
+    list.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=()=>{ readProds(); const p=PRODUCTS[+b.dataset.vadd]; if(!p) return; p.variants=Array.isArray(p.variants)?p.variants:[]; p.variants.push({name:'',price:Number(p.price)||0}); rows(); });
+    list.querySelectorAll('[data-vrm]').forEach(b=>b.onclick=()=>{ readProds(); const q=b.dataset.vrm.split(':').map(Number); const p=PRODUCTS[q[0]]; if(!p||!Array.isArray(p.variants)) return; p.variants.splice(q[1],1); if(!p.variants.length) delete p.variants; rows(); });
     list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>pickImageFor(b));
     list.querySelectorAll('.pn').forEach(f=>f.oninput=()=>{ f.classList.remove('bad'); const w=f.closest('.pf'); const e=w&&w.querySelector('.pf-err'); if(e) e.remove(); });
   };
@@ -436,6 +446,8 @@ function paintProducts(){
       const du=r.querySelector('.pdur'); if(du) p.dur_min=Math.max(5,numOf(du.value)||30);
       p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
       const so=r.querySelector('.psold'); if(so) p.sold_out=so.checked;
+      const pv=[...r.querySelectorAll('.pv-r')].map(x=>({name:(x.querySelector('.pvn').value||'').trim(),price:numOf(x.querySelector('.pvp').value)||0})).filter(v=>v.name);
+      if(pv.length) p.variants=pv; else delete p.variants;
     });
   }
   async function saveProds(btn, okMsg){
@@ -443,7 +455,7 @@ function paintProducts(){
     if(markNameless(list)){ toast('فيه منتج من غير اسم — اكتب اسمه الأول'); return false; }
     if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...'; }
     try{
-      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),soldOut:!!p.sold_out}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.length)?p.variants:null}));
       await SB.saveShop(SLUG,{},payload);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
       return true;

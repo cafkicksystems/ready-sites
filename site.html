@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=25">
+<link rel="stylesheet" href="/app.css?v=26">
 <script src="/app.js?v=37"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -35,7 +35,7 @@ const I = {
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.3 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5zM12 20.2a9.1 9.1 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3a9.2 9.2 0 1 1 7.4 4zm5-6.8c-.3-.1-1.6-.8-1.9-.9s-.5-.1-.6.1-.7.9-.9 1.1-.3.2-.6.1a7.5 7.5 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.5a.5.5 0 0 0 0-.5l-.9-2c-.2-.5-.5-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.900 11.900 0 0 0 4.600 4.100c1.700.7 2.300.8 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3z"/></svg>'
 };
-let shop=null, products=[], cart={}, curCat='الكل', step='cart', lastOrder=null, q='', sortBy='def', pmId=null, pmQty=1;
+let shop=null, products=[], cart={}, curCat='الكل', step='cart', lastOrder=null, q='', sortBy='def', pmId=null, pmQty=1, pmVar='';
 let busy=[], rFrom='', rTo='';
 let mode='delivery', cust={name:'',phone:'',addr:'',notes:'',coupon:''};
 let cp=null; /* the coupon the customer applied */
@@ -48,7 +48,7 @@ function cartKey(){return 'rs_cart_'+slug;}
 function loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey())||'{}');cart=c&&typeof c==='object'?c:{}}catch(e){cart={}}}
 function saveCart(){try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}
 function count(){return Object.values(cart).reduce((a,b)=>a+b,0);}
-function total(){return Object.entries(cart).reduce((s,[id,q])=>{const p=byId(id);return s+(p?Number(p.price)*q:0)},0);}
+function total(){return Object.entries(cart).reduce((s,[k,q])=>{const l=lineOf(k);return s+(l?l.price*q:0)},0);}
 const areas=()=> (Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).filter(a=>a&&a.name);
 const areaFee=()=>{ const a=areas().find(x=>x.name===cust.area); return a?Math.max(0,Number(a.fee)||0):null; };
 const shopFee=()=>{
@@ -83,8 +83,13 @@ function slots(){
   return out;
 }
 function byId(id){return products.find(x=>String(x.id)===String(id));}
+function varsOf(p){return (p&&Array.isArray(p.variants))?p.variants.filter(v=>v&&v.name):[];}
+function vKey(id,v){return v?String(id)+'|'+v:String(id);}
+function parseKey(k){const s=String(k),i=s.indexOf('|');return i<0?{id:s,v:''}:{id:s.slice(0,i),v:s.slice(i+1)};}
+function lineOf(k){const q=parseKey(k),p=byId(q.id);if(!p)return null;const vv=q.v?(varsOf(p).find(x=>String(x.name)===q.v)||null):null;return {p,v:vv,vk:vv?String(vv.name):'',price:vv?Number(vv.price):Number(p.price),key:k};}
+function qtyOf(id){return Object.entries(cart).reduce((n,[k,q])=>n+(parseKey(k).id===String(id)?q:0),0);}
 function pruneCart(){
-  const gone=Object.keys(cart).filter(id=>!byId(id));
+  const gone=Object.keys(cart).filter(k=>{const q=parseKey(k),p=byId(q.id);if(!p) return true;return q.v?!varsOf(p).some(x=>String(x.name)===q.v):false;});
   if(!gone.length) return false;
   gone.forEach(id=>{ delete cart[id]; });
   saveCart(); paintCount(); paintList();
@@ -238,8 +243,9 @@ function paintChips(){
 function cardHtml(p){
   if(isRental()) return rtCard(p);
   if(isSlotBook()) return bkCard(p);
-  const n=cart[p.id]||0, e=TPL().emoji||'🛍️', sold=!!p.sold_out;
+  const n=qtyOf(p.id), e=TPL().emoji||'🛍️', sold=!!p.sold_out, hv=varsOf(p).length>0;
   const act = sold? `<span class="sold-pill">خلص دلوقتي</span>`
+    : hv? `<button class="add" data-open="${esc(p.id)}">${n?I.cart+' '+n+' خيارات':'اختار ▾'}</button>`
     : n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقص">−</button><span>${n}</span><button data-inc="${esc(p.id)}" aria-label="زود">+</button></div>`
     : `<button class="add" data-add="${esc(p.id)}">${isBook()?'احجز':I.cart+' أضف للسلة'}</button>`;
   return `<article class="p-card${sold?' sold':''}">
@@ -275,6 +281,7 @@ function add(id,quiet){
   const pr=byId(id); if(pr&&pr.sold_out&&!isSlotBook()){ toast('المنتج ده خلص دلوقتي — جرب حاجة تانية'); return; }
   if(isSlotBook()){ openBooking(id); return; }
   if(isRental()){ cart={}; cart[id]=1; saveCart(); step='cart'; openSheet(); return; }
+  if(pr&&varsOf(pr).length){ openProduct(id); return; }
   cart[id]=(cart[id]||0)+1; saveCart(); paintCount(); paintList(); if(!quiet) toast(isBook()?'اتضاف للحجز':'اتضاف للسلة');
 }
 function paintCount(){
@@ -301,7 +308,7 @@ function setQty(id,q){ cp=null; if(q<=0) delete cart[id]; else cart[id]=q; saveC
 function openProduct(id){
   const p=byId(id); if(!p) return;
   if(isSlotBook()){ openBooking(id); return; }
-  pmId=id; pmQty=1; renderPm();
+  pmId=id; pmQty=1; pmVar=''; renderPm();
   pm.classList.add('on'); pmBg.classList.add('on');
 }
 function closePm(){ pm.classList.remove('on'); pmBg.classList.remove('on'); }
@@ -310,16 +317,21 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePm(); closeS
 function renderPm(){
   const p=byId(pmId); if(!p) return; const e=TPL().emoji||'🛍️';
   if(isRental()) return renderPmRental(p,e);
+  const vs=varsOf(p), hv=vs.length>0;
+  if(hv && !vs.some(v=>String(v.name)===pmVar)) pmVar=String(vs[0].name);
+  const unit=hv?Number((vs.find(v=>String(v.name)===pmVar)||vs[0]).price):Number(p.price);
   pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.parentNode.textContent='${e}'">`:e}<button class="pm-x" id="pmX" aria-label="إغلاق">✕</button></div>
     <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(p.category)}</span>`:''}
       <h2>${esc(p.name)}</h2>${p.descr?`<p>${esc(p.descr)}</p>`:''}
-      <div class="pr pm-price">${moneyHtml(p.price,cur())}</div>
+      ${hv?`<div class="vrs" role="group" aria-label="اختار الخيار">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(v.name)}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
+      <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="نقص">−</button><span>${pmQty}</span><button id="pmP" aria-label="زود">+</button></div>
-        ${p.sold_out?`<button class="add" disabled>خلص دلوقتي</button>`:`<button class="add" id="pmAdd">${isBook()?'احجز':'أضف للسلة'} · ${(Number(p.price)*pmQty).toLocaleString('ar-EG')} ${esc(cur()||'ج.م')}</button>`}</div></div>`;
+        ${p.sold_out?`<button class="add" disabled>خلص دلوقتي</button>`:`<button class="add" id="pmAdd">${isBook()?'احجز':'أضف للسلة'} · ${(unit*pmQty).toLocaleString('ar-EG')} ${esc(cur()||'ج.م')}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
   document.getElementById('pmP').onclick=()=>{ pmQty++; renderPm(); };
-  const pmA=document.getElementById('pmAdd'); if(pmA) pmA.onclick=()=>{ cart[p.id]=(cart[p.id]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); toast(isBook()?'اتضاف للحجز':'اتضاف للسلة'); };
+  pm.querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{ pmVar=b.dataset.vr; renderPm(); });
+  const pmA=document.getElementById('pmAdd'); if(pmA) pmA.onclick=()=>{ const k=vKey(p.id, hv?pmVar:''); cart[k]=(cart[k]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); toast(isBook()?'اتضاف للحجز':'اتضاف للسلة'); };
 }
 function renderPmRental(p,e){
   const st=unitState(p), min=Math.max(1,Number(p.min_days)||1);
@@ -508,7 +520,7 @@ document.getElementById('closeSheet').onclick=closeSheet; bg.onclick=closeSheet;
 function renderSheet(){
   const bk=isBook();
   document.getElementById('sheetTitle').textContent = step==='cart'?(bk?'حجزك':'طلبك'):(step==='form'?(bk?'بيانات الحجز':'بيانات الطلب'):(bk?'تم الحجز':'تم الطلب'));
-  const entries = Object.entries(cart).map(([id,q])=>({p:byId(id),q})).filter(e=>e.p);
+  const entries = Object.entries(cart).map(([k,q])=>({l:lineOf(k),q,k})).filter(e=>e.l);
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>${bk?'تم استلام حجزك':'تم استلام طلبك'}</h2>
       <p class="muted tiny">${bk?'رقم الحجز':'رقم الطلب'}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">الإجمالي: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
@@ -590,11 +602,11 @@ function renderSheet(){
     sheetBody.innerHTML = `<div class="empty">${bk?'لسه مفيش حاجة في الحجز':'السلة فاضية'}<div style="margin-top:.8rem"><button class="btn btn-ghost" onclick="closeSheet()">اختار من القائمة</button></div></div>`;
     sheetFoot.innerHTML=''; return;
   }
-  sheetBody.innerHTML = entries.map(({p,q})=>`<div class="ci">
+  sheetBody.innerHTML = entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
     <img src="${esc(p.image||'')}" alt="" onerror="this.style.opacity=.15">
-    <div><div class="nm">${esc(p.name)}</div><div class="tiny muted">${money(p.price,shop.currency)}${q>1?' × '+q:''}</div><div class="ln">${money(Number(p.price)*q,shop.currency)}</div></div>
-    <div class="qty"><button data-m="${esc(p.id)}" aria-label="نقص">−</button><span>${q}</span><button data-p="${esc(p.id)}" aria-label="زود">+</button></div>
-  </div>`).join('');
+    <div><div class="nm">${esc(p.name)}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div><div class="tiny muted">${money(l.price,shop.currency)}${q>1?' × '+q:''}</div><div class="ln">${money(Number(l.price)*q,shop.currency)}</div></div>
+    <div class="qty"><button data-m="${esc(k)}" aria-label="نقص">−</button><span>${q}</span><button data-p="${esc(k)}" aria-label="زود">+</button></div>
+  </div>`}).join('');
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
   sheetBody.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setQty(b.dataset.m,(cart[b.dataset.m]||0)-1));
   const f=shopFee(), mo=minOrder(), short=Math.max(0,mo-total());
@@ -709,7 +721,7 @@ async function submitOrder(){
       addr=cust.addr;
     }
   }
-  const items = Object.entries(cart).map(([id,q])=>{const p=byId(id);return p?{id:p.id,qty:q}:null;}).filter(Boolean);
+  const items = Object.entries(cart).map(([k,q])=>{const l=lineOf(k);return l?{id:l.p.id,qty:q,variant:l.vk||undefined}:null;}).filter(Boolean);
   if(!items.length){ toast('السلة فاضية'); return; }
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
   try{
