@@ -1,0 +1,265 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اطلب موقعك — ريدِي سايتس</title>
+<meta name="description" content="اختار نشاطك وشكل موقعك، ابعت بياناتك، وموقع متجرك يبقى جاهز بلينك وداشبورد للطلبات.">
+<meta property="og:title" content="اطلب موقعك — ريدِي سايتس">
+<meta property="og:description" content="موقع متجر جاهز لمحلك في دقايق: اختار الشكل، ابعت بياناتك، واستلم اللينك.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://ready-sites.pages.dev/start">
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=7">
+<script src="app.js?v=12"></script>
+<style>
+:root{--p:#4f46e5;--p2:#06b6d4;--bg:#fff;--surface:#f6f7fb;--text:#0f172a;--muted:#5b6475;--border:rgba(15,23,42,.09);--ok:#0f7a5a}
+*{box-sizing:border-box}
+body{background:#fff;color:var(--text);font-family:Cairo,system-ui,sans-serif}
+.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav .in{display:flex;align-items:center;gap:.6rem;padding:.65rem 0}
+.nav .lg{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-weight:900;font-size:.95rem}
+.nav b{font-weight:900;font-size:1rem}
+.nav .sp{flex:1}
+.nav a.ghost{font-size:.82rem;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:.4rem .7rem;border-radius:10px}
+.head{padding:1.5rem 0 .4rem}
+.head h1{font-size:clamp(1.5rem,5.6vw,2.1rem);font-weight:900;margin:0 0 .35rem;line-height:1.25}
+.head p{color:var(--muted);margin:0;font-size:.95rem}
+.steps{display:flex;gap:.35rem;margin:1rem 0 0;flex-wrap:wrap}
+.steps span{font-size:.72rem;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:.3rem .6rem;border-radius:99px}
+.steps span.on{background:#eef2ff;color:var(--p);border-color:rgba(79,70,229,.3)}
+.steps span.done{background:rgba(15,122,90,.1);color:var(--ok);border-color:rgba(15,122,90,.25)}
+.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:1rem;margin-top:.9rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card h2{font-size:1rem;font-weight:900;margin:0 0 .2rem;display:flex;align-items:center;gap:.5rem}
+.card h2 i{font-style:normal;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-size:.75rem}
+.card .hint{color:var(--muted);font-size:.8rem;margin:0 0 .8rem}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(min-width:640px){.tpls{grid-template-columns:repeat(3,1fr)}}
+.tpl{border:2px solid var(--border);border-radius:16px;background:#fff;padding:0;overflow:hidden;cursor:pointer;font:inherit;color:inherit;text-align:right;transition:.15s}
+.tpl:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.1)}
+.tpl.on{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
+.tpl .im{height:82px;display:grid;place-items:center;font-size:1.8rem;background:linear-gradient(135deg,#e0e7ff,#cffafe)}
+.tpl .tx{padding:.55rem .65rem .65rem}
+.tpl b{display:block;font-size:.86rem}
+.tpl small{color:var(--muted);font-size:.7rem}
+.looks{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem}
+@media(min-width:640px){.looks{grid-template-columns:repeat(4,1fr)}}
+.look{border:2px solid var(--border);border-radius:14px;background:#fff;padding:.55rem;cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;gap:.45rem;transition:.15s}
+.look.on{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.13)}
+.look .sw{display:flex;gap:2px}
+.look .sw i{width:9px;height:20px;border-radius:4px;display:block}
+.look b{font-size:.76rem;font-weight:800}
+.f{display:grid;gap:.6rem}
+@media(min-width:560px){.f.two{grid-template-columns:1fr 1fr}}
+.f label{font-size:.78rem;font-weight:800;color:var(--muted);display:block;margin-bottom:.25rem}
+.f input,.f select,.f textarea{width:100%;font:inherit;font-size:.92rem;padding:.62rem .7rem;border:1.5px solid var(--border);border-radius:12px;background:#fff;color:var(--text)}
+.f input:focus,.f textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.f .err{color:#b42318;font-size:.75rem;margin-top:.2rem;display:none}
+.f .err.on{display:block}
+.pay{display:grid;gap:.5rem}
+.pm{display:flex;align-items:center;gap:.6rem;border:2px solid var(--border);border-radius:14px;padding:.7rem .8rem;cursor:pointer;background:#fff;font:inherit;color:inherit;text-align:right;width:100%}
+.pm.on{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.pm .ic{width:34px;height:34px;border-radius:10px;background:var(--surface);display:grid;place-items:center;font-size:1rem}
+.pm b{display:block;font-size:.85rem}
+.pm small{color:var(--muted);font-size:.72rem}
+.pm .tag{margin-inline-start:auto;font-size:.66rem;font-weight:800;color:var(--muted);background:var(--surface);padding:.2rem .5rem;border-radius:99px}
+.sum{background:linear-gradient(150deg,#f8faff,#eef4ff);border:1px solid rgba(79,70,229,.16);border-radius:18px;padding:.9rem 1rem;margin-top:.9rem}
+.sum .row{display:flex;justify-content:space-between;gap:.6rem;font-size:.84rem;padding:.28rem 0}
+.sum .row span{color:var(--muted)}
+.sum .row b{font-weight:800}
+.sum .total{border-top:1px dashed rgba(79,70,229,.25);margin-top:.4rem;padding-top:.5rem;font-size:.95rem}
+.sum .total b{font-size:1.05rem;color:var(--p)}
+.btn-go{width:100%;margin-top:.9rem;padding:.95rem;font-size:1rem;font-weight:900;border:none;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--p),#6366f1);box-shadow:0 12px 30px rgba(79,70,229,.3);cursor:pointer;font-family:inherit}
+.btn-go:disabled{opacity:.65;box-shadow:none}
+.note{font-size:.74rem;color:var(--muted);text-align:center;margin:.55rem 0 0;line-height:1.6}
+.done{text-align:center;padding:1.4rem 1rem}
+.done .ok{width:56px;height:56px;border-radius:50%;background:rgba(15,122,90,.12);color:var(--ok);display:grid;place-items:center;font-size:1.6rem;margin:0 auto .7rem}
+.done h2{font-size:1.2rem;justify-content:center}
+.links{display:grid;gap:.5rem;margin-top:1rem;text-align:right}
+.linkbox{border:1px solid var(--border);border-radius:14px;padding:.6rem .75rem;display:flex;align-items:center;gap:.5rem}
+.linkbox .u{flex:1;font-size:.74rem;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.linkbox a{font-size:.78rem;font-weight:800;color:var(--p);text-decoration:none}
+.toast{position:fixed;inset-inline:0;bottom:1rem;margin:auto;width:max-content;max-width:90%;background:#0f172a;color:#fff;padding:.6rem 1rem;border-radius:99px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.toast.on{opacity:1;transform:translateY(-4px)}
+footer{text-align:center;color:var(--muted);font-size:.72rem;padding:1.6rem 0 2rem}
+footer a{color:var(--p);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="nav"><div class="wrap"><div class="in">
+  <div class="lg">ر</div><b>ريدِي سايتس</b><div class="sp"></div>
+  <a class="ghost" href="/s/salwn-alanaqa" target="_blank" rel="noopener">شوف نموذج ↗</a>
+</div></div></div>
+
+<main class="wrap">
+  <div class="head">
+    <h1>موقع محلك جاهز في دقايق</h1>
+    <p>اختار نشاطك وشكل الموقع، ابعت بياناتك، والباقي علينا.</p>
+    <div class="steps" id="steps">
+      <span data-s="1" class="on">١ النشاط</span><span data-s="2">٢ الشكل</span><span data-s="3">٣ بياناتك</span><span data-s="4">٤ الدفع</span>
+    </div>
+  </div>
+
+  <section class="card" id="s1">
+    <h2><i>١</i> نشاطك إيه؟</h2>
+    <p class="hint">كل نشاط له تصميم وبنود جاهزة تقدر تعدلها بعد كده.</p>
+    <div class="tpls" id="tpls"></div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><i>٢</i> شكل الموقع</h2>
+    <p class="hint">تقدر تغيّره في أي وقت من الداشبورد.</p>
+    <div class="looks" id="looks"></div>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><i>٣</i> بياناتك</h2>
+    <p class="hint">بنستخدمها في الفاتورة والدخول على الداشبورد.</p>
+    <div class="f two">
+      <div><label for="shopName">اسم المحل</label><input id="shopName" placeholder="مثال: صالون الأناقة" autocomplete="organization"><div class="err" id="e-name">اكتب اسم المحل</div></div>
+      <div><label for="ownerName">اسمك</label><input id="ownerName" placeholder="اسم صاحب المحل" autocomplete="name"><div class="err" id="e-owner">اكتب اسمك</div></div>
+      <div><label for="phone">الموبايل / واتساب</label><input id="phone" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" dir="ltr"><div class="err" id="e-phone">رقم الموبايل ناقص</div></div>
+      <div><label for="email">الإيميل</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email" dir="ltr"><div class="err" id="e-email">الإيميل مش صح</div></div>
+      <div><label for="pass">باسورد للداشبورد</label><input id="pass" type="password" placeholder="٦ حروف على الأقل" autocomplete="new-password" dir="ltr"><div class="err" id="e-pass">الباسورد قصير — ٦ حروف على الأقل</div></div>
+      <div><label for="note">حاجة تحب تقولها؟ (اختياري)</label><input id="note" placeholder="مثال: عايز اللون أزرق"></div>
+    </div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><i>٤</i> الدفع</h2>
+    <p class="hint" id="payHint">اختار طريقة الدفع المناسبة، وهنأكد معاك قبل أي خصم.</p>
+    <div class="pay" id="pay"></div>
+    <div class="sum" id="sum"></div>
+    <button class="btn-go" id="go">اعمل موقعي</button>
+    <p class="note" id="goNote">مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.</p>
+  </section>
+
+  <div id="out"></div>
+  <footer>ريدِي سايتس · <a href="/">الرئيسية</a> · <a href="/status">حالة البناء</a></footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TPL=window.TEMPLATES||{}, PR=window.PRESETS||{};
+  let tpl=Object.keys(TPL)[0]||'barber', look=((TPL[tpl]||{}).preset)||'modern', pay='instapay', cfg=null;
+  function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600);}
+  function step(n){
+    document.querySelectorAll('#steps span').forEach(s=>{
+      const k=+s.dataset.s; s.classList.toggle('on',k===n); s.classList.toggle('done',k<n);
+    });
+  }
+  function renderTpls(){
+    $('tpls').innerHTML=Object.keys(TPL).map(k=>{
+      const t=TPL[k];
+      return `<button class="tpl ${k===tpl?'on':''}" data-k="${esc(k)}">
+        <div class="im">${esc(t.emoji||'🏪')}</div>
+        <div class="tx"><b>${esc(t.label||k)}</b><small>${(t.products||[]).length} بند جاهز</small></div></button>`;
+    }).join('');
+    $('tpls').querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
+      tpl=b.dataset.k; look=(TPL[tpl]||{}).preset||look;
+      renderTpls(); renderLooks(); step(2); $('shopName').placeholder='مثال: '+((TPL[tpl]||{}).defaults||{}).name;
+    });
+  }
+  function renderLooks(){
+    $('looks').innerHTML=Object.keys(PR).map(k=>{
+      const p=PR[k];
+      return `<button class="look ${k===look?'on':''}" data-k="${esc(k)}">
+        <span class="sw"><i style="background:${esc(p.primary)}"></i><i style="background:${esc(p.bg)}"></i><i style="background:${esc(p.surface)}"></i></span>
+        <b>${esc(p.name)}</b></button>`;
+    }).join('');
+    $('looks').querySelectorAll('.look').forEach(b=>b.onclick=()=>{ look=b.dataset.k; renderLooks(); step(3); });
+  }
+  function money(v){ return v==null?'—':Number(v).toLocaleString('en-US')+' '+(cfg&&cfg.plan&&cfg.plan.currency||'ج.م'); }
+  function renderPay(){
+    const on=!!(cfg&&cfg.payments&&cfg.payments.enabled);
+    const methods=[
+      ['card','كارت','فيزا / ماستركارد', on?'':'قريب'],
+      ['instapay','إنستاباي','تحويل فوري على المحفظة',''],
+      ['bank','تحويل بنكي','تحويل على الحساب','']
+    ];
+    $('pay').innerHTML=methods.map(([k,t,s,tag])=>{
+      const dis=(k==='card'&&!on);
+      return `<button class="pm ${k===pay?'on':''}" data-k="${k}" ${dis?'data-off="1"':''}>
+        <span class="ic">${k==='card'?'💳':(k==='instapay'?'⚡':'🏦')}</span>
+        <span><b>${esc(t)}</b><small>${esc(s)}</small></span>
+        ${tag?`<span class="tag">${esc(tag)}</span>`:''}</button>`;
+    }).join('');
+    $('pay').querySelectorAll('.pm').forEach(b=>b.onclick=()=>{
+      if(b.dataset.off){ toast('الدفع بالكارت لسه مش مفعّل — اختار إنستاباي أو تحويل'); return; }
+      pay=b.dataset.k; renderPay();
+    });
+    $('payHint').textContent = on ? 'اختار طريقة الدفع، وهنأكد الطلب قبل أي خصم.' : 'الدفع الإلكتروني مش مفعّل دلوقتي — بنسجل طلبك ونتواصل معاك لتأكيد الدفع.';
+    $('goNote').textContent = on ? 'مش هيتخصم أي مبلغ غير بعد تأكيدك.' : 'مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.';
+  }
+  function renderSum(){
+    const t=TPL[tpl]||{}, p=PR[look]||{};
+    const price=cfg&&cfg.plan?cfg.plan.price:null;
+    const method={card:'كارت',instapay:'إنستاباي',bank:'تحويل بنكي'}[pay]||pay;
+    $('sum').innerHTML=`
+      <div class="row"><span>النشاط</span><b>${esc(t.label||tpl)}</b></div>
+      <div class="row"><span>الشكل</span><b>${esc(p.name||look)}</b></div>
+      <div class="row"><span>طريقة الدفع</span><b>${esc(method)}</b></div>
+      <div class="row total"><span>${price==null?'الاشتراك الشهري':'الاشتراك الشهري'}</span><b>${price==null?'يتأكد معاك قبل الدفع':money(price)}</b></div>`;
+  }
+  function bad(id,on){ const e=$(id); if(e) e.classList.toggle('on',!!on); }
+  function validate(){
+    const name=$('shopName').value.trim(), owner=$('ownerName').value.trim();
+    const phone=$('phone').value.replace(/\D/g,''), email=$('email').value.trim(), pass=$('pass').value;
+    bad('e-name',name.length<2); bad('e-owner',owner.length<2);
+    bad('e-phone',phone.length<8); bad('e-email',!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)); bad('e-pass',pass.length<6);
+    const ok=name.length>=2&&owner.length>=2&&phone.length>=8&&/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)&&pass.length>=6;
+    if(!ok){ step(3); document.getElementById('s3').scrollIntoView({behavior:'smooth',block:'start'}); }
+    return ok?{name,owner,phone,email,pass}:null;
+  }
+  async function submit(){
+    const v=validate(); if(!v) return;
+    const btn=$('go'); btn.disabled=true; const label=btn.textContent; btn.textContent='بنجهز موقعك...';
+    try{
+      if(!SB.auth.get()){
+        try{ await SB.auth.signUp(v.email,v.pass); }
+        catch(e){
+          if(/already|exists|registered/i.test(e.message||'')) { toast('الإيميل ده متسجل قبل كده — سجّل دخولك الأول'); throw e; }
+          throw e;
+        }
+      }
+      const t=TPL[tpl]||{}, p=PR[look]||{};
+      const theme={preset:look,primary:(look===(t.preset)&&t.accent)?t.accent:(p.primary||'#4f46e5'),bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,
+        radius:p.radius,hero:p.hero,font:p.font,layout:p.layout,card:p.card,dark:p.dark,ratio:p.ratio,price:p.price,btn:p.btn};
+      const created=await SB.createShop(tpl,v.name,theme);
+      const products=(t.products||[]).map((x,i)=>Object.assign({},x,{sort:i,active:true,minDays:x.minDays||1}));
+      const shop=Object.assign({},t.defaults||{},{name:v.name,theme:theme,hero:t.hero,currency:'ج.م',phone:v.phone,whatsapp:v.phone});
+      await SB.saveShop(created.slug,shop,products);
+      let lead=null;
+      try{ lead=await SB.leadCreate({shop_slug:created.slug,template:tpl,preset:look,shop_name:v.name,owner_name:v.owner,
+        phone:v.phone,email:v.email,payment_method:pay,plan_price:(cfg&&cfg.plan&&cfg.plan.price)||'',note:$('note').value.trim()}); }catch(e){ console.warn(e); }
+      const base=new URL('.',location.href).href;
+      const site=base+'s/'+encodeURIComponent(created.handle||created.slug);
+      const dash=base+'dashboard.html?site='+encodeURIComponent(created.slug);
+      $('out').innerHTML=`<section class="card done">
+        <div class="ok">✓</div><h2>موقعك جاهز</h2>
+        <p class="note" style="font-size:.84rem">${esc(v.name)} شغال على اللينك ده، والداشبورد بيفتح بالإيميل <b dir="ltr">${esc(v.email)}</b> والباسورد اللي كتبته.</p>
+        <div class="links">
+          <div class="linkbox"><span class="u">${esc(site)}</span><a href="${esc(site)}" target="_blank" rel="noopener">افتح الموقع ↗</a></div>
+          <div class="linkbox"><span class="u">${esc(dash)}</span><a href="${esc(dash)}">الداشبورد ↗</a></div>
+        </div>
+        <p class="note" style="margin-top:.9rem">طلبك مسجل${lead&&lead.ok?' رقم #'+esc(lead.id):''} — هنكلمك على ${esc(v.phone)} نأكد الدفع ونظبط الباقي.</p>
+      </section>`;
+      document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='none';
+      document.getElementById('s3').style.display='none';document.getElementById('s4').style.display='none';
+      $('out').scrollIntoView({behavior:'smooth',block:'start'});
+      document.querySelectorAll('#steps span').forEach(s=>{s.classList.remove('on');s.classList.add('done');});
+    }catch(e){
+      console.error(e);
+      const msg=/already|exists|registered/i.test(e.message||'')?'الإيميل ده متسجل قبل كده — جرّب تدخل بيه أو استخدم إيميل تاني':'حصلت مشكلة، جرّب تاني';
+      toast(msg);
+    }
+    btn.disabled=false; btn.textContent=label;
+  }
+  $('go').onclick=submit;
+  ['shopName','ownerName','phone','email','pass'].forEach(id=>$(id).addEventListener('input',()=>{ if(id==='pass'||id==='email'||id==='phone') step(4); }));
+  renderTpls(); renderLooks(); renderPay(); renderSum(); step(1);
+  SB.settings().then(c=>{ cfg=c||{}; renderPay(); renderSum(); }).catch(()=>{ cfg={}; renderPay(); renderSum(); });
+})();
+</script>
+</body></html>
