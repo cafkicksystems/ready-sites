@@ -386,7 +386,7 @@ function paintProducts(){
     readProds();
     const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      const payload = PRODUCTS.map((p,i)=>({name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),soldOut:!!p.sold_out}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),soldOut:!!p.sold_out}));
       await SB.saveShop(SLUG,{},payload);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast('اتحفظت المنتجات'); paintChecklist();
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
@@ -622,7 +622,7 @@ function paintUnits(){
     readUnits();
     const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      const payload = PRODUCTS.map((p,i)=>({name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
       await SB.saveShop(SLUG,{},payload);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
