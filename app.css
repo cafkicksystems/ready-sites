@@ -761,3 +761,9 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .area-row .an,.area-row .af{width:100%}
 .area-x{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#a12222;font-weight:800;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
 .area-x:hover{background:#fef2f2}
+/* مفتاح اللغة: عربي/إنجليزي — فوق الأقسام وفي هيدر الورقة */
+.langbar{display:flex;gap:.25rem;justify-content:flex-end;margin:0 0 .5rem}
+.langseg{display:flex;gap:.15rem;margin-inline-end:.35rem}
+.lang-b{border:1px solid var(--line,#e5e0d8);background:#fff;color:inherit;font:inherit;font-size:.78rem;line-height:1;padding:.4rem .55rem;border-radius:.6rem;cursor:pointer}
+.lang-b.on{background:var(--primary,#8a4b2a);border-color:var(--primary,#8a4b2a);color:#fff}
+[dir="ltr"] .langbar{justify-content:flex-start}
