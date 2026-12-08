@@ -150,6 +150,25 @@
       if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} if (res.status === 401) authExpired(); const e = new Error('upload ' + res.status + ' ' + t); e.status = res.status; throw e; }
       return URL_ + '/storage/v1/object/public/shop-images/' + path;
     },
+    /* ملفات المحل: الحذف مسموح لصاحب المحل وحده، فالملف لازم يتمسح قبل ما الصف يختفي */
+    async deleteFiles(bucket, paths) {
+      const list = (paths || []).filter(Boolean);
+      if (!list.length) return 0;
+      const tok = await AUTH.token(); if (!tok) throw new Error('login');
+      const res = await fetch(URL_ + '/storage/v1/object/' + bucket, {
+        method: 'DELETE',
+        headers: { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prefixes: list })
+      });
+      if (!res.ok) throw new Error('delete ' + res.status);
+      let done = []; try { done = await res.json(); } catch (e) {}
+      return Array.isArray(done) ? done.length : 0;
+    },
+    /* مسار الصورة جوه bucket shop-images، من الرابط العام */
+    imagePath(url) {
+      const m = String(url || '').match(/\/storage\/v1\/object\/public\/shop-images\/(.+)$/);
+      return m ? m[1] : '';
+    },
     admin(slug) { return this.rpc('shop_admin', { p_slug: slug }, true); },
     mine() { return this.rpc('shop_mine', {}, true); },
     claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },
