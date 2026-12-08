@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=45">
+<link rel="stylesheet" href="/app.css?v=46">
 <script src="/app.js?v=43"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -465,6 +465,7 @@ function openBooking(id){
   if(!bDate || bDate<todayISO()) bDate=todayISO();
   bDate=bkNextOpen(bDate,bkSettings());
   sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false');
+  delete sheetBody.dataset.dayIn;
   renderBookSheet();
 }
 function bkSummary(s){
@@ -550,6 +551,12 @@ function renderBookSheet(){
   sheetBody.querySelectorAll('.bk-day').forEach(b=>b.onclick=()=>{ bDate=b.dataset.d; bTime=''; renderBookSheet(); });
   sheetBody.querySelectorAll('.bk-chip').forEach(b=>b.onclick=()=>{ bStaff=b.dataset.st; bTime=''; renderBookSheet(); });
   sheetBody.querySelectorAll('.bk-slot').forEach(b=>b.onclick=()=>{ bTime=b.dataset.t; renderBookSheet(); });
+  /* the day strip sits low in the sheet: bring it fully above the sticky footer once, when the
+     pick step first paints, and leave the user's own scrolling alone after that */
+  const dd=sheetBody.querySelector('.bk-days');
+  if(dd && !sheetBody.dataset.dayIn){ sheetBody.dataset.dayIn='1';
+    const rb=dd.getBoundingClientRect(), bb=sheetBody.getBoundingClientRect();
+    if(rb.bottom>bb.bottom-8 || rb.top<bb.top) dd.scrollIntoView({block:'nearest'}); }
   const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>{ bStep='form'; renderBookSheet(); };
 }
 function readBookForm(){
