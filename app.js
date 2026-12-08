@@ -99,6 +99,8 @@
     saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
     getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
     setHandle(slug, handle) { return this.rpc('shop_handle_set', { p_slug: slug, p_handle: handle }, true); },
+    /* منيو بس من غير سلة: بيشغلها ويطفيها صاحب المحل */
+    setMenu(slug, on) { return this.rpc('shop_menu_set', { p_slug: slug, p_on: !!on }, true); },
     settings() { return this.rpc('settings_public', {}); },
     shopPay(slug) { return this.rpc('shop_pay', { p_slug: slug }); },
     orderPayProof(code, phone, path, method) { return this.rpc('order_pay_proof', { p_code: code, p_phone: phone, p_path: path, p_method: method || '' }); },
