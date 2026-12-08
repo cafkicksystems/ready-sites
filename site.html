@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=73">
+<link rel="stylesheet" href="/app.css?v=74">
 <script src="/app.js?v=67"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -360,8 +360,8 @@ function cardHtml(p){
   return `<article class="p-card${sold?' sold':''}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}${sold?`<span class="sold-b">خلص</span>`:''}${n&&!sold?`<span class="inc">${arNum(n)}×</span>`:''}</div>
-    <div class="body"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(p.name))}</a><div class="ds">${esc(arNum(p.descr||''))}</div>
-      <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${act}</div></div>
+    <div class="body"><div class="top"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(p.name))}</a><span class="pr">${moneyHtml(p.price,cur())}</span></div><div class="ds">${esc(arNum(p.descr||''))}</div>
+      <div class="row act-row">${act}</div></div>
   </article>`;
 }
 function paintList(){
