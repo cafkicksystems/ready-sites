@@ -29,6 +29,11 @@ const tx=k=>(window.RS_T?window.RS_T(k):k);
 const SHOP_LOC='ar-EG-u-nu-latn';
 /* لافتة العملة بلغة الصفحة: «ج.م» في العربي وEGP في الإنجليزي */
 const CURTXT=c=>(window.RS_LANG&&RS_LANG()==='en')?'EGP':(c||'ج.م');
+/* bilingual fallback: English value when present and page is in English, else the Arabic original */
+const pname=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.name_en)?p.name_en:((p&&p.name)||'');
+const pdescr=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.descr_en)?p.descr_en:((p&&p.descr)||'');
+const catLabel=c=>{if(!(window.RS_LANG&&RS_LANG()==='en'))return c;const f=(typeof products!=='undefined'&&products?products:[]).find(x=>x.category===c&&x.category_en);return f?f.category_en:c;};
+
 window.money=function(n,cur){return (Number(n)||0).toLocaleString(SHOP_LOC)+' '+CURTXT(cur);};
 window.moneyHtml=function(n,cur){return '<b class="num">'+((Number(n)||0).toLocaleString(SHOP_LOC))+'</b><small class="cur">'+CURTXT(cur)+'</small>'};
 window.fmtTime=function(hm){const n=t2m(hm);const d=new Date(2026,0,1,Math.floor(n/60),n%60);return d.toLocaleTimeString(SHOP_LOC,{hour:'numeric',minute:'2-digit',hour12:true});};
@@ -351,8 +356,8 @@ function rtCard(p){
     : `<button class="add off" disabled>${st.cls==='no'?'محجوز':'مش متاح'}</button>`;
   return `<article class="p-card${st.ok?'':' rt-off'}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
-      ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}<span class="rt-badge ${st.cls}">${esc(st.label)}</span></div>
-    <div class="body"><a class="nm" dir="auto" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(p.name))}</a><div class="ds" dir="auto">${esc(arNum(p.descr||''))}</div>
+      ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}<span class="rt-badge ${st.cls}">${esc(st.label)}</span></div>
+    <div class="body"><a class="nm" dir="auto" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(pname(p)))}</a><div class="ds" dir="auto">${esc(arNum(pdescr(p)))}</div>
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}<em class="rt-per">/ ${esc(unitWord())}</em></span>${btn}</div></div>
   </article>`;
 }
@@ -360,7 +365,7 @@ function paintChips(){
   const cats = ['الكل'].concat([...new Set(products.map(p=>p.category).filter(Boolean))]);
   const el=document.getElementById('chips');
   if(cats.length<=2){ el.parentNode.style.display='none'; return; }
-  el.innerHTML = cats.map(c=>`<button class="chip ${c===curCat?'on':''}" data-c="${esc(c)}">${esc(c==='الكل'?tx('cat.all'):c)}</button>`).join('');
+  el.innerHTML = cats.map(c=>`<button class="chip ${c===curCat?'on':''}" data-c="${esc(c)}">${esc(c==='الكل'?tx('cat.all'):catLabel(c))}</button>`).join('');
   el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{curCat=b.dataset.c;paintChips();paintList();});
   el.onscroll=markChips;
   markChips();
@@ -377,7 +382,7 @@ function markChips(){
 function menuCard(p){
   const sold=!!p.sold_out;
   return `<article class="p-card menu-card${sold?' sold':''}">
-    <div class="body"><span class="nm">${esc(arNum(p.name))}</span><span class="ds">${esc(arNum(p.descr||''))}</span>
+    <div class="body"><span class="nm">${esc(arNum(pname(p)))}</span><span class="ds">${esc(arNum(pdescr(p)))}</span>
       <span class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${sold?'<span class="sold-pill">خلص</span>':''}</span></div>
   </article>`;
 }
@@ -392,8 +397,8 @@ function cardHtml(p){
     : `<button class="add" data-add="${esc(p.id)}" aria-label="${isBook()?tx('book'):tx('add')}">${isBook()?tx('book'):I.cart+' '+tx('addShort')}</button>`;
   return `<article class="p-card${sold?' sold':''}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
-      ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}${sold?`<span class="sold-b">خلص</span>`:''}${n&&!sold?`<span class="inc">${arNum(n)}×</span>`:''}</div>
-    <div class="body"><div class="top"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(p.name))}</a><span class="pr">${moneyHtml(p.price,cur())}</span></div><div class="ds">${esc(arNum(p.descr||''))}</div>
+      ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}${sold?`<span class="sold-b">خلص</span>`:''}${n&&!sold?`<span class="inc">${arNum(n)}×</span>`:''}</div>
+    <div class="body"><div class="top"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(pname(p)))}</a><span class="pr">${moneyHtml(p.price,cur())}</span></div><div class="ds">${esc(arNum(pdescr(p)))}</div>
       <div class="row act-row">${act}</div></div>
   </article>`;
 }
@@ -482,8 +487,8 @@ function renderPm(){
   if(hv && !vs.some(v=>String(v.name)===pmVar)) pmVar=String(vs[0].name);
   const unit=hv?Number((vs.find(v=>String(v.name)===pmVar)||vs[0]).price):Number(p.price);
   pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}<button class="pm-x" id="pmX" aria-label="إغلاق">✕</button></div>
-    <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(p.category)}</span>`:''}
-      <h2>${esc(arNum(p.name))}</h2>${p.descr?`<p>${esc(arNum(p.descr))}</p>`:''}
+    <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(catLabel(p.category))}</span>`:''}
+      <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
       ${hv?`<div class="vrs" role="group" aria-label="اختار الخيار">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(v.name)}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="نقص">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="زود">+</button></div>
@@ -498,8 +503,8 @@ function renderPmRental(p,e){
   const st=unitState(p), min=Math.max(1,Number(p.min_days)||1);
   const taken=unitBusy(p).slice(0,6).map(b=>`<li>${fmtDay(b.a)} - ${fmtDay(b.b)}</li>`).join('');
   pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.parentNode.textContent='${e}'">`:e}<button class="pm-x" id="pmX" aria-label="إغلاق">✕</button></div>
-    <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(p.category)}</span>`:''}
-      <h2>${esc(arNum(p.name))}</h2>${p.descr?`<p>${esc(arNum(p.descr))}</p>`:''}
+    <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(catLabel(p.category))}</span>`:''}
+      <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
       <div class="pr pm-price">${moneyHtml(p.price,cur())}<em class="rt-per">/ ${esc(unitWord())}</em></div>
       <p class="tiny muted">أقل مدة ${min.toLocaleString('ar-EG-u-nu-latn')} ${esc(unitWord())}</p>
       <div class="rt-state ${st.cls}">${esc(st.label)}</div>
@@ -557,7 +562,7 @@ function bkCard(p){
   const e=TPL().emoji||'📅';
   return `<article class="p-card">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
-      ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}</div>
+      ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}</div>
     <div class="body"><div class="nm" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds">${esc(p.descr||'')}</div>
       <div class="bk-meta"><span class="bk-dur">${esc(durLabel(dur))}</span></div>
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span><button class="add" data-add="${esc(p.id)}">احجز</button></div></div>
@@ -640,7 +645,7 @@ function renderBookSheet(){
   }).join('');
   const chosen=bkSel();
   const svcBlock = chosen.length
-    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(p.name))}</span><span class="bk-svcmeta">${esc(durLabel(Math.max(5,Number(p.dur_min)||30)))} · ${money(p.price,cur())}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">تغيير</button></div>`
+    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${esc(durLabel(Math.max(5,Number(p.dur_min)||30)))} · ${money(p.price,cur())}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">تغيير</button></div>`
     : `<div class="bk-svclist">${svcRows}</div>`;
   sheetBody.innerHTML = `<div class="bk-sec"><label>${chosen.length?'الخدمة المختارة':'الخدمات (اختار واحدة أو أكتر)'}</label>${svcBlock}
       <div class="bk-run"><b>${T.n.toLocaleString('ar-EG-u-nu-latn')} ${T.n===1?'خدمة':'خدمات'}</b><span>${T.dur?esc(durLabel(T.dur))+' · '+money(T.price,shop.currency):'اختار خدمة الأول'}</span></div></div>
@@ -817,7 +822,7 @@ function renderSheet(){
   const clrRow = `<div class="cart-top"><button type="button" class="cart-clear" id="clrTop">${bk?tx('cart.clearBook'):tx('cart.clearCart')}</button></div>`;
   sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
     ${p.image?`<img src="${esc(p.image)}" alt="">`:`<span class="ci-ph" aria-hidden="true">${PH()}</span>`}
-    <div><div class="nm">${esc(arNum(p.name))}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div>${q>1?`<div class="tiny muted">سعر القطعة ${money(l.price,shop.currency)} × ${q.toLocaleString('ar-EG-u-nu-latn')}</div><div class="ln"><small>الإجمالي</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
+    <div><div class="nm">${esc(arNum(pname(p)))}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div>${q>1?`<div class="tiny muted">سعر القطعة ${money(l.price,shop.currency)} × ${q.toLocaleString('ar-EG-u-nu-latn')}</div><div class="ln"><small>الإجمالي</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
     <div class="qty stp"><button data-m="${esc(k)}" aria-label="نقص">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="زود">+</button></div>
   </div>`}).join('');
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
