@@ -566,7 +566,7 @@ function paintProducts(){
     list.querySelectorAll('.prod-row').forEach(r=>{
       const i=+r.dataset.i, p=PRODUCTS[i]; if(!p) return;
       p.name=r.querySelector('.pn').value; p.price=numOf(r.querySelector('.pp').value)||0;
-      p.category=r.querySelector('.pc').value; p.sort=numOf(r.querySelector('.ps').value)||i;
+      p.category=r.querySelector('.pc').value; const ps=r.querySelector('.ps'); p.sort=ps?(numOf(ps.value)||i):i;
       const du=r.querySelector('.pdur'); if(du) p.dur_min=Math.max(5,numOf(du.value)||30);
       p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
       const ne=r.querySelector('.pne'), ce=r.querySelector('.pce'), de=r.querySelector('.pde');
