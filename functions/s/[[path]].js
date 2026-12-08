@@ -168,7 +168,8 @@ const NF = {
 export async function onRequestGet(ctx) {
   const { params, request, env } = ctx;
   const origin = new URL(request.url).origin;
-  const seg = String((params && params.path) || '').split('/').filter(Boolean);
+  const raw = params && params.path;
+  const seg = (Array.isArray(raw) ? raw : String(raw || '').split('/')).map(String).filter(Boolean);
   const handle = String(seg[0] || '').toLowerCase();
   const isProduct = seg.length === 3 && seg[1].toLowerCase() === 'p';
   const badTail = seg.length > 1 && !isProduct;
