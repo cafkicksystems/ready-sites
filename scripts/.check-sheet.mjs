@@ -30,6 +30,7 @@ const send = (method, params = {}, sessionId) => new Promise((res, rej) => { con
 const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
 const { sessionId: sid } = await send('Target.attachToTarget', { targetId, flatten: true });
 await send('Page.enable', {}, sid); await send('Runtime.enable', {}, sid);
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sid);
 const ev = async expr => { const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, returnByValue: true, awaitPromise: true }, sid); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0,200)); return r.result && r.result.value; };
 
 await send('Page.navigate', { url: `${BASE}/s/${SHOP}` }, sid);
@@ -71,5 +72,5 @@ const { data } = await send('Page.captureScreenshot', { format: 'png' }, sid);
 writeFileSync('/downloads/sheet-check.png', Buffer.from(data, 'base64'));
 console.log('SHOT /downloads/sheet-check.png');
 try { await send('Browser.close'); } catch (e) {}
-chrome.kill('SIGKILL'); rmSync(profile, { recursive: true, force: true });
+chrome.kill('SIGKILL'); try { rmSync(profile, { recursive: true, force: true }); } catch (e) {}
 process.exit(0);
