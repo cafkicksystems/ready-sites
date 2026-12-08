@@ -313,6 +313,9 @@ body[data-desc="0"] .p-card .ds{display:none}
   align-items:center;gap:.3rem;font-size:.8rem;font-weight:700;box-shadow:none;white-space:nowrap}
 .p-card .add:hover{background:color-mix(in srgb,var(--p) 9%,transparent)}
 .p-card .add svg{width:15px;height:15px;flex:0 0 auto}
+/* the card is half a phone wide: the price keeps its room and the button stays compact */
+.p-card .pr{min-width:0;flex:1 1 auto}
+.p-card .add{flex:0 0 auto;padding:.35rem .6rem;font-size:.78rem;gap:.25rem;max-width:62%}
 .p-card .add.off{border-color:var(--border);color:var(--muted)}
 .pr small{font-size:.68rem;font-weight:700;color:var(--muted)}
 .p-card .pr{color:var(--p)}
