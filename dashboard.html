@@ -567,7 +567,7 @@ function paintSlotBookings(){
         <button class="btn btn-ghost btn-sm" id="mvX">إلغاء</button></div>`:''}
     </div>`;
   };
-  const staffText = s.staff.map(x=>x.name).join('\n');
+  const staffText = s.staff.map(x=>x.name+(x.from&&x.to?' | '+x.from+'-'+x.to:'')).join('\n');
   el.innerHTML = `<div class="sect">
       <div class="bk-daynav">
         <button class="btn btn-ghost btn-sm" id="dPrev">‹</button>
@@ -589,9 +589,10 @@ function paintSlotBookings(){
         <div><label>يقفل (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sClose" value="${esc(s.close)}" placeholder="23:00"></div>
         <div><label>كل (دقايق)</label><input type="text" inputmode="decimal" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
         <div><label>عدد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"></div>
+        <div><label>الحجز لحد كام يوم لقدام</label><input type="text" inputmode="decimal" id="sHor" min="1" value="${Number(s.horizon)||21}"></div>
       </div>
-      <label>الموظفين (اسم في كل سطر)</label>
-      <textarea id="sStaff" rows="3" placeholder="أحمد&#10;محمود">${esc(staffText)}</textarea>
+      <label>الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00)</label>
+      <textarea id="sStaff" rows="3" placeholder="أحمد | 16:00-22:00&#10;محمود">${esc(staffText)}</textarea>
       <label style="margin-top:.6rem">أيام مقفولة</label>
       <div class="opt-row" id="sClosed" style="flex-wrap:wrap;gap:.35rem">${['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'].map((n,i)=>
         `<button type="button" class="chip-cd${(s.closed_days||[]).map(Number).includes(i)?' on':''}" data-cd="${i}">${n}</button>`).join('')}</div>
@@ -634,16 +635,28 @@ function paintSlotBookings(){
   };
   el.querySelector('#sSave').onclick=async()=>{
     const btn=el.querySelector('#sSave'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
-    const names=(el.querySelector('#sStaff').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    const lines=(el.querySelector('#sStaff').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
     const cur=bkSet().staff;
-    const staff=names.map(n=>{ const ex=cur.find(x=>x.name===n); return ex?ex:{id:'s'+Math.random().toString(36).slice(2,7),name:n}; });
+    const staff=[]; let badShift='';
+    lines.forEach(ln=>{
+      const parts=ln.split('|').map(x=>x.trim());
+      const name=parts[0]||''; if(!name) return;
+      const sh=(parts[1]||'').split('-').map(x=>normTime(x.trim()));
+      const from=sh[0]||'', to=sh[1]||'';
+      if((from&&!to)||(!from&&to)){ badShift=name; return; }
+      const ex=cur.find(x=>x.name===name)||{id:'s'+Math.random().toString(36).slice(2,7),name:name};
+      const row={id:ex.id,name:name};
+      if(from&&to){ row.from=from; row.to=to; }
+      staff.push(row);
+    });
+    if(badShift){ toast('شيفت '+badShift+' لازم يكون بالشكل 16:00-22:00'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
     const op=normTime(el.querySelector('#sOpen').value), clt=normTime(el.querySelector('#sClose').value);
     if(!op||!clt){ toast('الوقت لازم يكون بالشكل 10:00 (٢٤ ساعة)'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
     const cd=[...el.querySelectorAll('.chip-cd.on')].map(b=>Number(b.dataset.cd)).filter(n=>n>=0&&n<=6);
     const bf=normTime(el.querySelector('#sBrkFrom').value), bto=normTime(el.querySelector('#sBrkTo').value);
     if((bf&&!bto)||(!bf&&bto)){ toast('الفترة المقفولة محتاجة وقت البداية والنهاية'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
     const breaks=(bf&&bto)?[{from:bf,to:bto}]:[];
-    const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff,closed_days:cd,breaks:breaks};
+    const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff,closed_days:cd,breaks:breaks,horizon:Math.max(1,Math.min(60,numOf(el.querySelector('#sHor').value)||21))};
     try{
       const r=await SB.bookingSettings(SLUG,patch);
       if(r&&r.ok){ BSET=r.settings||patch; toast('اتحفظت الإعدادات'); paintSlotBookings(); }
