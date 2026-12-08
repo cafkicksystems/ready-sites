@@ -3,8 +3,8 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=56">
-<script src="/app.js?v=51"></script>
+<link rel="stylesheet" href="/app.css?v=57">
+<script src="/app.js?v=52"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -743,6 +743,9 @@ function renderSheet(){
   const f=shopFee(), mo=minOrder(), short=Math.max(0,mo-total());
   sheetFoot.innerHTML = `<div class="sub-r"><span>عدد ${bk?'الخدمات':'القطع'}</span><span>${count().toLocaleString('ar-EG')} ${bk?(count()===1?'خدمة':'خدمات'):(count()===1?'قطعة':(count()===2?'قطعتين':'قطع'))}</span></div>
     ${f>0?`<div class="sub-r"><span>التوصيل</span><span>${money(f,shop.currency)}</span></div>`:''}
+    ${(!bk&&mode!=='pickup'&&freeOver()>0)?(freeOver()>shipBase()
+      ?`<div class="ship-bar"><div class="ship-txt">باقي ${money(freeOver()-shipBase(),shop.currency)} وتوصيلك مجاني</div><div class="ship-tr"><i style="width:${Math.min(100,Math.round(shipBase()/freeOver()*100))}%"></i></div></div>`
+      :`<div class="ship-bar done"><div class="ship-txt">توصيلك مجاني ✓</div></div>`):''}
     ${disc()>0?`<div class="sub-r" style="color:#1a7f5a"><span>خصم (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
     <div class="total"><span>الإجمالي</span><span>${money(grandD(),shop.currency)}</span></div>
     ${short>0?`<div class="minw">الحد الأدنى للطلب ${money(mo,shop.currency)} — ناقصك ${money(short,shop.currency)}</div>`:''}
