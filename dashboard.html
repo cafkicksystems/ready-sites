@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=52">
-<script src="app.js?v=47"></script>
+<link rel="stylesheet" href="app.css?v=53">
+<script src="app.js?v=48"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -325,7 +325,7 @@ function paintStats(){
     <div class="stat"><b>${live.length.toLocaleString('ar-EG')}</b><span>إجمالي الطلبات</span></div>
     <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي المبيعات</span></div>`;
 }
-const OCHIP={new:'جديد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'};
+const OCHIP={new:'جديد',confirmed:'مؤكد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'};
 const ONEXT={new:['preparing','ابدأ التحضير'],preparing:['ready','جاهز'],ready:['done','تم التسليم']};
 let OFILTER='all';
 function paintOrders(){
@@ -363,7 +363,7 @@ function paintOrders(){
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${o.address?'<div class="o-addr">📍 '+esc(o.address)+(/^https?:\/\//i.test(o.address)||o.address==='استلام من الفرع'?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">افتح الخريطة</a>')+'</div>':''}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
-        ${o.pay_method?`<div class="pay-line"><span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(o.pay_method)}</span>${o.has_proof?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}${o.pay_state!=='confirmed'?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:''}${o.pay_state!=='rejected'?`<button class="btn btn-ghost btn-sm" data-pay="0" data-id="${o.id}">ارفض</button>`:''}</div>`:''}
+        ${o.pay_method?`<div class="pay-line"><span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(o.pay_method)}</span>${(o.proof_path||o.has_proof)?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}${o.pay_state!=='confirmed'?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:''}${o.pay_state!=='rejected'?`<button class="btn btn-ghost btn-sm" data-pay="0" data-id="${o.id}">ارفض</button>`:''}</div>`:''}
         <div class="acts">
           <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
           ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
@@ -1124,7 +1124,7 @@ function paintInfo(){
   </div>
   <div class="sect" style="margin-top:.9rem">
     <h2>الدفع</h2>
-    <p class="tiny muted">لو مختارتش طريقة، الطلب بيكمل عادي والدفع بيتفق عليه مع العميل. لما تختار طريقة، العميل بيشوف حسابك على صفحة المتابعة ويرفع صورة الإيصال، والطلب يقف عندك "بانتظار تأكيد الدفع" لحد ما توافق.</p>
+    <p class="tiny muted" style="text-align:start">لو مختارتش طريقة، الطلب بيكمل عادي والدفع بيتفق عليه مع العميل. لما تختار طريقة، العميل بيشوف حسابك على صفحة المتابعة ويرفع صورة الإيصال، والطلب يقف عندك "بانتظار تأكيد الدفع" لحد ما توافق.</p>
     <div class="pay-methods" id="payMethods">${['إنستاباي','فودافون كاش','تحويل بنكي','كاش عند الاستلام'].map(m=>`<label class="pay-m"><input type="checkbox" value="${m}" ${(PAY.methods||[]).indexOf(m)>=0?'checked':''}> <span>${m}</span></label>`).join('')}</div>
     <div class="opt-row" style="margin-top:.5rem"><div><label>رقم أو حساب التحويل</label><input id="payHandle" dir="ltr" placeholder="01000000000 أو name@instapay" value="${esc(PAY.handle||'')}"></div></div>
     <div class="opt-row"><div><label>ملاحظة للعميل (اختياري)</label><input id="payNote" placeholder="حوّل المبلغ الأول وبعدين ارفع صورة الإيصال." value="${esc(PAY.note||'')}"></div></div>
