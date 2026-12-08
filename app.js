@@ -100,6 +100,28 @@
     getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
     setHandle(slug, handle) { return this.rpc('shop_handle_set', { p_slug: slug, p_handle: handle }, true); },
     settings() { return this.rpc('settings_public', {}); },
+    shopPay(slug) { return this.rpc('shop_pay', { p_slug: slug }); },
+    orderPayProof(code, phone, path, method) { return this.rpc('order_pay_proof', { p_code: code, p_phone: phone, p_path: path, p_method: method || '' }); },
+    payVerify(slug, id, ok) { return this.rpc('order_pay_verify', { p_slug: slug, p_id: id, p_ok: !!ok }, true); },
+    /* a receipt is other people's payment data: it goes into a private bucket under the
+       order code, and only the owning shop can ever read it back, with its own token */
+    async uploadReceipt(code, file) {
+      const ext = file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
+      const path = String(code).toUpperCase() + '/' + Date.now() + '.' + ext;
+      const res = await fetch(this.url + '/storage/v1/object/receipts/' + path, {
+        method: 'POST',
+        headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': file.type || 'image/jpeg' },
+        body: file
+      });
+      if (!res.ok) { let tx = ''; try { tx = await res.text(); } catch (e) {} const er = new Error('upload ' + res.status + ' ' + tx); er.status = res.status; throw er; }
+      return path;
+    },
+    async receiptBlob(path) {
+      const bearer = await AUTH.token(); if (!bearer) { const e = new Error('login required'); e.status = 401; throw e; }
+      const res = await fetch(this.url + '/storage/v1/object/receipts/' + path, { headers: { apikey: this.key, Authorization: 'Bearer ' + bearer } });
+      if (!res.ok) { const e = new Error('receipt ' + res.status); e.status = res.status; throw e; }
+      return await res.blob();
+    },
     leadCreate(p) { return this.rpc('lead_create', { p: p }); },
     async uploadImage(file, slug) {
       if (!file || !/^image\//.test(file.type || '')) { const e = new Error('type'); e.code = 'type'; throw e; }

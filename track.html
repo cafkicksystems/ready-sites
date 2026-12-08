@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=44"></script>
+<script src="/app.js?v=45"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -63,6 +63,20 @@ button{font:inherit;cursor:pointer}
 .t-star.on{color:#f5b301}
 .t-rev textarea{width:100%;padding:.7rem .8rem;border:1.5px solid rgba(15,29,24,.12);border-radius:12px;font:inherit;font-size:.9rem;resize:vertical;min-height:70px}
 .t-thanks{text-align:center;font-weight:800;color:#166534;font-size:.95rem}
+
+  .t-pay{margin:1rem 0;padding:1rem;border:1px solid var(--border,#e2e8e6);border-radius:14px;background:#fff}
+  .t-pay h3{margin:0 0 .5rem;font-size:1rem}
+  .t-pay-state{display:inline-block;font-size:.8rem;font-weight:800;padding:.3rem .6rem;border-radius:999px;background:#f1f5f3;color:#3d5249;margin-bottom:.6rem}
+  .t-pay-state.awaiting{background:#fff4d6;color:#8a5b00}
+  .t-pay-state.confirmed{background:#e3f5ea;color:#116b3d}
+  .t-pay-state.rejected{background:#fde8e8;color:#a12222}
+  .t-pay-line{margin:.3rem 0;font-size:.92rem}
+  .t-pay-note{margin:.3rem 0;font-size:.8rem;color:#66756e}
+  .t-pay-methods{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+  .t-pay-m{border:1px solid var(--border,#e2e8e6);background:#fff;color:inherit;border-radius:999px;padding:.45rem .9rem;font:inherit;font-size:.85rem;cursor:pointer}
+  .t-pay-m.on{background:#1f6f5c;border-color:#1f6f5c;color:#fff}
+  .t-pay-file{display:inline-block;margin:.3rem 0;font-size:.85rem;font-weight:700;color:#1f6f5c;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .t-pay .t-btn{margin-top:.4rem}
 </style>
 </head>
 <body>
@@ -103,6 +117,57 @@ button{font:inherit;cursor:pointer}
 
   function fmt(ts){ try{ return new Date(ts).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
 
+  /* ---- الدفع بالتحويل: الحالة، وطرق الدفع من إعدادات المحل، ورفع صورة الإيصال ---- */
+  const PAY_LBL={awaiting:'بانتظار تأكيد الدفع',confirmed:'الدفع متأكد',rejected:'الإيصال مرفوض، ارفع صورة تانية'};
+  let PAYSET=null, PAYMETHOD='';
+  async function loadPay(slug){
+    if(PAYSET!==null) return PAYSET;
+    try{ PAYSET = await SB.shopPay(slug) || {methods:[]}; }catch(e){ PAYSET={methods:[]}; }
+    return PAYSET;
+  }
+  function payBoxEl(){
+    let b=document.getElementById('payBox');
+    if(!b){ b=document.createElement('div'); b.id='payBox'; b.className='t-pay'; const acts=$('acts'); acts.parentNode.insertBefore(b, acts); }
+    return b;
+  }
+  async function renderPay(o){
+    const s=o.shop||{};
+    const set=await loadPay(s.slug||'');
+    const methods=(set.methods||[]).filter(Boolean);
+    const box=payBoxEl();
+    if(!methods.length){ box.innerHTML=''; box.classList.add('t-hide'); return; }
+    box.classList.remove('t-hide');
+    const st=o.pay_state||'';
+    const chipTxt=st?PAY_LBL[st]||st:'اختار طريقة الدفع وارفع صورة الإيصال';
+    const canUpload = st==='' || st==='rejected';
+    box.innerHTML = `<h3>الدفع</h3>
+      <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
+      ${set.handle?`<p class="t-pay-line">حوّل <b>${esc(money(o.total, s.currency))}</b> على <b dir="ltr">${esc(set.handle)}</b></p>`:''}
+      ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
+      ${canUpload?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      <label class="t-pay-file">صورة الإيصال<input type="file" id="payFile" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <button type="button" class="t-btn p" id="payGo" disabled>ارفع الإيصال</button>
+      <p class="t-pay-note" id="payMsg"></p>`:''}`;
+    box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ PAYMETHOD=b.dataset.m; box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); const g=document.getElementById('payGo'); if(g) g.disabled=!(document.getElementById('payFile').files[0]); });
+    const fileIn=document.getElementById('payFile'), go=document.getElementById('payGo'), msg=document.getElementById('payMsg');
+    if(fileIn) fileIn.onchange=()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
+      if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ msg.textContent='الصورة لازم تكون JPG أو PNG أو WebP'; go.disabled=true; return; }
+      if(f.size>5*1024*1024){ msg.textContent='الصورة كبيرة، خليها أقل من ٥ ميجا'; go.disabled=true; return; }
+      msg.textContent=''; go.disabled=!(PAYMETHOD); if(!PAYMETHOD) msg.textContent='اختار طريقة الدفع الأول';
+    };
+    if(go) go.onclick=async()=>{
+      const f=fileIn.files[0]; if(!f) return;
+      if(!PAYMETHOD){ msg.textContent='اختار طريقة الدفع الأول'; return; }
+      go.disabled=true; go.textContent='بنرفع...';
+      try{
+        const path=await SB.uploadReceipt(o.code, f);
+        const r=await SB.orderPayProof(o.code, $('ph').value.trim(), path, PAYMETHOD);
+        if(r&&r.ok){ o.pay_state='awaiting'; o.has_proof=true; go.textContent='اترفع'; renderPay(o); }
+        else { msg.textContent='مش عارفين نربط الإيصال بالطلب، جرّب تاني'; go.disabled=false; go.textContent='ارفع الإيصال'; }
+      }catch(e){ console.error(e); msg.textContent='الرفع فشل، جرّب تاني'; go.disabled=false; go.textContent='ارفع الإيصال'; }
+    };
+  }
+
   function paint(o){
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
@@ -130,6 +195,7 @@ button{font:inherit;cursor:pointer}
     $('acts').innerHTML = (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن طلب رقم '+o.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`:'')
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
+    renderPay(o).catch(()=>{});
   }
 
 
