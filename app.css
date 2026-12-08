@@ -22,7 +22,7 @@ a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,select,textarea{font-family:inherit;font-size:1rem;width:100%;padding:.7rem .9rem;border:1px solid var(--border);
   border-radius:12px;background:var(--surface);color:var(--text);outline:none;transition:.15s}
-input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 72%,transparent)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 88%,transparent)}
 input:focus,select:focus,textarea:focus{border-color:var(--p);background:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
 label{font-size:.82rem;color:var(--muted);display:block;margin:.6rem 0 .25rem}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1rem}

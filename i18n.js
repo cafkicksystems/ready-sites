@@ -54,6 +54,10 @@
       'bk.errPast': 'الميعاد فات، اختار ميعاد جديد', 'bk.errFar': 'الميعاد ده بعيد، اختار يوم أقرب',
       'bk.errClosed': 'المحل مقفول في الميعاد ده، اختار يوم أو وقت تاني', 'bk.errSlot': 'الميعاد مش متاح، اختار تاني',
       'bk.errGen': 'مش عارفين نحجز، جرب تاني',
+            'done.fee': 'منها {x} توصيل', 'discount': 'خصم',
+      'msg.booking': 'حجز رقم {code} من {shop}', 'msg.order': 'طلب رقم {code} من {shop}',
+      'msg.pickup': 'الاستلام من المحل', 'msg.addr': 'العنوان: {x}', 'msg.total': 'الإجمالي: {x}',
+      'msg.from': 'من', 'msg.to': 'إلى',
       'form.name': 'الاسم', 'form.phone': 'الموبايل', 'form.notes': 'ملاحظات (اختياري)'
     },
     en: {
@@ -107,6 +111,10 @@
       'bk.errPast': 'That time has passed, pick a new one', 'bk.errFar': 'That time is too far ahead, pick a nearer day',
       'bk.errClosed': 'The shop is closed at that time, pick another day or time', 'bk.errSlot': 'That time is not available, pick another',
       'bk.errGen': "We couldn't book it, try again",
+            'done.fee': '{x} of that is delivery', 'discount': 'Discount',
+      'msg.booking': 'Booking {code} from {shop}', 'msg.order': 'Order {code} from {shop}',
+      'msg.pickup': 'Pickup from the shop', 'msg.addr': 'Address: {x}', 'msg.total': 'Total: {x}',
+      'msg.from': 'from', 'msg.to': 'to',
       'form.name': 'Name', 'form.phone': 'Mobile', 'form.notes': 'Notes (optional)'
     }
   };
