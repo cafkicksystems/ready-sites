@@ -77,6 +77,7 @@ button{font:inherit;cursor:pointer}
   .t-pay-m.on{background:#1f6f5c;border-color:#1f6f5c;color:#fff}
   .t-pay-file{display:inline-block;margin:.3rem 0;font-size:.85rem;font-weight:700;color:#1f6f5c;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .t-pay .t-btn{margin-top:.4rem}
+  .t-pay .t-btn[disabled]{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -185,7 +186,7 @@ button{font:inherit;cursor:pointer}
       return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${(i===idx&&o.status_at)?' · '+esc(fmt(o.status_at)):''}</small></li>`;
     }).join('');
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
-    const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${Number(i.qty)||1}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
+    const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.address==='استلام من الفرع';
     $('items').innerHTML = (o.address?`<div class="t-row" style="color:#66756e"><span>${pickup?'الاستلام':'التوصيل على'}</span><span>${esc(pickup?'من المحل':o.address)}</span></div>`:'') + items + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
     /* a placeholder number (01000000000) is not the shop's phone, so don't offer it */
