@@ -548,6 +548,9 @@ body:not(.has-bar) .wafab{bottom:16px}
   border-radius:999px;padding:.25rem;margin:.15rem 0 .1rem}
 .seg-b{padding:.5rem .5rem;border-radius:999px;font-size:.84rem;font-weight:700;color:var(--muted);transition:.15s}
 .seg-b.on{background:var(--p);color:var(--on-p,#fff);box-shadow:0 4px 12px color-mix(in srgb,var(--p) 28%,transparent)}
+/* منيو بس: قد إيه الطلب بياخد، سطر صغير تحت اختيار الأكل في المحل */
+.prep-note{margin:.45rem 0 0;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.35rem}
+.prep-note:before{content:"⏱";font-size:.9rem;line-height:1}
 /* three ways to order: each one keeps its own pill inside the row, so a long label wraps inside
    its own box instead of falling out of the control and reading as a caption */
 .seg-3{grid-template-columns:repeat(3,1fr);border-radius:16px}
