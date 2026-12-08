@@ -178,7 +178,7 @@
         const wrap = document.createElement('div');
         wrap.id = 'authModal';
         wrap.setAttribute('dir', 'rtl');
-        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);padding:16px;font-family:inherit';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text) 42%,transparent);backdrop-filter:blur(3px);padding:16px;font-family:inherit';
         document.body.appendChild(wrap);
         const msgs = {
           'invalid_credentials': 'الايميل أو الباسورد غلط',
@@ -194,11 +194,11 @@
           wrap.innerHTML = '<form id="authForm" style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
             '<h2 style="margin:0 0 4px;font-size:1.25rem">' + (up ? 'إنشاء حساب صاحب محل' : 'تسجيل دخول صاحب المحل') + '</h2>' +
             '<p style="margin:0 0 14px;color:#5b6770;font-size:.85rem"><span id="aNote"></span></p>' +
-            '<label style="font-size:.8rem">الايميل</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;direction:ltr">' +
-            '<label style="font-size:.8rem">الباسورد</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;direction:ltr">' +
+            '<label style="font-size:.8rem">الايميل</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
+            '<label style="font-size:.8rem">الباسورد</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
             '<div id="aErr" role="alert" style="color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
             '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:var(--on-p,#fff);font:inherit;font-weight:700;cursor:pointer">' + (up ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-            (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:#2563eb;font:inherit;font-size:.85rem;cursor:pointer">نسيت الباسورد؟</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:#475569;font:inherit;cursor:pointer">' + (up ? 'عندي حساب، تسجيل دخول' : 'مفيش حساب؟ أنشئ حساب جديد') + '</button>' +
+            (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:var(--p);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none">نسيت الباسورد؟</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none">' + (up ? 'عندي حساب، تسجيل دخول' : 'مفيش حساب؟ أنشئ حساب جديد') + '</button>' +
             (opts.cancel ? '<button id="aX" type="button" style="width:100%;padding:6px;border:0;background:none;color:#94a3b8;font:inherit;cursor:pointer">إلغاء</button>' : '') +
             '</form>';
           wrap.querySelector('#aNote').textContent = opts.note || 'الداشبورد محمي بحسابك، مش بلينك.';
