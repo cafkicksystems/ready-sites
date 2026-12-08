@@ -226,7 +226,7 @@ function netFail(){
   app.innerHTML = `<div class="center dead"><div><h2>مش قادرين نفتح المحل دلوقتي</h2>`+
     `<p class="muted">النت فصل أو السيرفر اتأخر. المحل موجود، جرّب تاني.</p>`+
     `<button class="btn btn-primary" id="netRetry">جرّب تاني</button>`+
-    `<p style="margin-top:.8rem"><a class="linkback" href="/">رجوع للرئيسية</a></p></div></div>`;
+    `<p style="margin-top:.8rem"><a class="linkback" href="/">${tx('cart.back')} للرئيسية</a></p></div></div>`;
   const b=document.getElementById('netRetry'); if(b) b.onclick=()=>{ b.disabled=true; b.textContent='بنحاول...'; location.reload(); };
 }
 /* no shop means no shop: drop the cart chrome so a stale link never shows a floating
@@ -236,7 +236,7 @@ function fail(msg, sub){
   document.title = 'الموقع مش موجود';
   const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content','الصفحة مش موجودة.');
   const nr=document.querySelector('meta[name="robots"]'); if(nr) nr.setAttribute('content','noindex');
-  app.innerHTML = `<div class="center dead"><div><h2>${esc(msg)}</h2><p class="muted">${esc(sub||'اتأكد إن اللينك صح، أو كلّم صاحب المحل.')}</p><a class="btn btn-primary" href="/">رجوع للرئيسية</a></div></div>`;
+  app.innerHTML = `<div class="center dead"><div><h2>${esc(msg)}</h2><p class="muted">${esc(sub||'اتأكد إن اللينك صح، أو كلّم صاحب المحل.')}</p><a class="btn btn-primary" href="/">${tx('cart.back')} للرئيسية</a></div></div>`;
 }
 const waNum=()=>(phOk(shop.whatsapp)||phOk(shop.phone)||'').replace(/\D/g,'').replace(/^0/,'20');
 function paint(){
@@ -277,7 +277,7 @@ function paint(){
         <option value="def">${tx('shop.sort')}</option><option value="asc">${tx('shop.sortLow')}</option><option value="desc">${tx('shop.sortHigh')}</option></select>
     </div>
     ${isRental()?dateBarHtml():''}
-    <div class="svc" id="svc" hidden><span class="svc-l">${tx('svc.q')}</span><button type="button" class="svc-b" data-svc="take">تيك أواي</button><button type="button" class="svc-b" data-svc="in">في المحل</button><label class="tn" id="tnWrap" hidden><span>رقم الترابيزة</span><input id="tn" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="رقم الترابيزة (اختياري)" placeholder="اختياري"></label></div>
+    <div class="svc" id="svc" hidden><span class="svc-l">${tx('svc.q')}</span><button type="button" class="svc-b" data-svc="take">${tx('svc.take')}</button><button type="button" class="svc-b" data-svc="in">${tx('svc.in')}</button><label class="tn" id="tnWrap" hidden><span>${tx('svc.table')}</span><input id="tn" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="${tx('svc.table')} (اختياري)" placeholder="اختياري"></label></div>
     <div class="langbar"><button type="button" class="lang-b" data-lang="ar">عربي</button><button type="button" class="lang-b" data-lang="en">EN</button></div>
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
@@ -597,7 +597,7 @@ function renderBookSheet(){
       <p class="muted tiny">رقم الحجز</p><div class="code">${esc(o.code||'')}</div>
       <p class="tiny" style="margin-top:.5rem">${(o.items&&o.items.length?o.items.map(i=>esc(i.name)).join(' + '):esc(o.service||''))}</p>
       <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(fmtTime(o.time||''))}${o.staff_name?' · '+esc(o.staff_name):''}</p>
-      <p class="tiny">الإجمالي: <b>${money(o.total,shop.currency)}</b></p>
+      <p class="tiny">${tx('cart.total')}: <b>${money(o.total,shop.currency)}</b></p>
       <p class="tiny muted" style="margin-top:.6rem">هنكلمك على ${esc(o.phone||'')} للتأكيد.</p></div>`;
     const wa=waNum();
     const list = (o.items&&o.items.length? o.items.map(i=>i.name).join(' + ') : (o.service||''));
@@ -611,11 +611,11 @@ function renderBookSheet(){
   if(bStep==='form'){
     sheetBody.innerHTML = `${bkSummary(s)}
       <div class="sect" style="margin:.8rem 0 0">
-        <label for="bName">الاسم</label><input id="bName" aria-label="الاسم" placeholder="" value="${esc(cust.name)}">
-        <label for="bPhone">الموبايل</label><input id="bPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
+        <label for="bName">${tx('form.name')}</label><input id="bName" aria-label="${tx('form.name')}" placeholder="" value="${esc(cust.name)}">
+        <label for="bPhone">${tx('form.phone')}</label><input id="bPhone" aria-label="${tx('form.phone')}" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
         <label for="bNotes">ملاحظات (اختياري)</label><textarea id="bNotes" aria-label="ملاحظات" rows="2" placeholder="أي حاجة تحب تقولها للمحل">${esc(cust.notes)}</textarea>
       </div>`;
-    sheetFoot.innerHTML = `<div class="total"><span>الإجمالي</span><span>${money(T.price,shop.currency)}</span></div>
+    sheetFoot.innerHTML = `<div class="total"><span>${tx('cart.total')}</span><span>${money(T.price,shop.currency)}</span></div>
       <button class="btn btn-primary btn-block" id="bkGo">تأكيد الحجز</button>
       <button class="btn btn-ghost btn-block" id="bkBack" style="margin-top:.45rem">تغيير الميعاد</button>`;
     document.getElementById('bkBack').onclick=()=>{ readBookForm(); bStep='pick'; renderBookSheet(); };
@@ -653,7 +653,7 @@ function renderBookSheet(){
     </div></div>`:''}
     <div class="bk-sec"><label>الميعاد</label>${!dur?`<div class="empty tiny">اختار خدمة عشان تشوف المواعيد.</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(fmtTime(x.hm))}</button>`).join('')}</div>`
       :`<div class="empty tiny">مفيش مواعيد فاضية اليوم ده. جرّب يوم تاني.</div>`)}</div>`;
-  sheetFoot.innerHTML = `<div class="bk-foot"><div><small>الإجمالي</small><b>${money(T.price,shop.currency)}</b></div>
+  sheetFoot.innerHTML = `<div class="bk-foot"><div><small>${tx('cart.total')}</small><b>${money(T.price,shop.currency)}</b></div>
     <button class="btn btn-primary" id="bkNext" ${(bTime&&dur)?'':'disabled'}>${bTime?'متابعة':'اختار ميعاد'}</button></div>`;
   const chg=document.getElementById('bkChange');
   if(chg) chg.onclick=()=>{ bSvcIds=[]; bTime=''; renderBookSheet(); };
