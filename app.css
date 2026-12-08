@@ -652,5 +652,5 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .pay-m:has(input:checked){border-color:#0f766e;background:#f0fdfa;color:#0f766e}
 .pay-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.5rem;padding-top:.5rem;border-top:1px dashed var(--border)}
 .pay-chip{font-size:.72rem;font-weight:800;border-radius:999px;padding:.15rem .5rem;background:#fef3c7;color:#92400e}
-.pay-chip.paid{background:#dcfce7;color:#166534}
+.pay-chip.confirmed{background:#dcfce7;color:#166534}
 .pay-chip.rejected{background:#fee2e2;color:#991b1b}
