@@ -178,7 +178,7 @@
         const wrap = document.createElement('div');
         wrap.id = 'authModal';
         wrap.setAttribute('dir', 'rtl');
-        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text) 42%,transparent);backdrop-filter:blur(3px);padding:16px;font-family:inherit';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,12,18,.58);backdrop-filter:blur(6px) saturate(.9);padding:16px;font-family:inherit';
         document.body.appendChild(wrap);
         const msgs = {
           'invalid_credentials': 'الايميل أو الباسورد غلط',
