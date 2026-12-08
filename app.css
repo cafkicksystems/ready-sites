@@ -673,3 +673,10 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .ship-tr{height:7px;border-radius:99px;background:#e7ece9;overflow:hidden}
 .ship-tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2bb673);transition:width .25s ease}
 .ship-bar.done .ship-txt{color:#116b3d}
+
+/* governorate rows: one line each, name + fee + remove */
+.area-rows{display:grid;gap:.4rem}
+.area-row{display:grid;grid-template-columns:1fr 88px 36px;gap:.4rem;align-items:center}
+.area-row .an,.area-row .af{width:100%}
+.area-x{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#a12222;font-weight:800;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
+.area-x:hover{background:#fef2f2}
