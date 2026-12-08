@@ -17,7 +17,9 @@
       'rt.unavail': 'مش متاح', 'rt.pickAvail': 'اختار تواريخ متاحة', 'rt.minPick': 'اخترت {u} والحد الأدنى {m}', 'rt.pickDates': 'اختار التواريخ', 'rt.bookedNear': 'محجوز قريب:',
 
       'demo.b': 'نموذج تجريبي', 'demo.t': 'ده محل للعرض، الطلبات هنا للتجربة ومش بتوصل لحد',
-      'svc.q': 'هتطلب إزاي؟', 'svc.take': 'تيك أواي', 'svc.in': 'في المحل', 'svc.table': 'رقم الترابيزة',
+      'svc.q': 'هتطلب إزاي؟', 'svc.take': 'تيك أواي', 'svc.in': 'في المحل', 'svc.table': 'رقم الترابيزة', 'svc.opt': 'اختياري',
+      'menu.bar': 'اطلب على واتساب', 'menu.ask': 'عايز أطلب من', 'menu.take': 'تيك أواي', 'menu.dine': 'قاعد في المحل', 'menu.table': 'ترابيزة',
+      'menu.takes': 'الطلب بياخد حوالي', 'menu.prepIn': 'التحضير حوالي', 'menu.mins': 'دقيقة',
       'cart.view': 'عرض السلة', 'cart.book': 'عرض الحجز', 'cart.empty': 'تفريغ السلة',
       'cart.items': 'عدد القطع', 'cart.total': 'الإجمالي', 'cart.send': 'اطلب أوردر',
       'cart.back': 'رجوع', 'add': 'أضف للسلة', 'soldout': 'خلص دلوقتي',
@@ -88,7 +90,9 @@
       'rt.unavail': 'Unavailable', 'rt.pickAvail': 'Pick available dates', 'rt.minPick': '{u} chosen, minimum {m}', 'rt.pickDates': 'Pick your dates', 'rt.bookedNear': 'Booked nearby:',
 
       'demo.b': 'Demo shop', 'demo.t': 'A sample store, orders here are for testing and reach no one',
-      'svc.q': 'How are you ordering?', 'svc.take': 'Takeaway', 'svc.in': 'Dine in', 'svc.table': 'Table number',
+      'svc.q': 'How are you ordering?', 'svc.take': 'Takeaway', 'svc.in': 'Dine in', 'svc.table': 'Table number', 'svc.opt': 'optional',
+      'menu.bar': 'Order on WhatsApp', 'menu.ask': 'I would like to order from', 'menu.take': 'Takeaway', 'menu.dine': 'Dining in', 'menu.table': 'table',
+      'menu.takes': 'An order takes about', 'menu.prepIn': 'ready in about', 'menu.mins': 'minutes',
       'cart.view': 'View cart', 'cart.book': 'View booking', 'cart.empty': 'Empty cart',
       'cart.items': 'Items', 'cart.total': 'Total', 'cart.send': 'Place order',
       'cart.back': 'Back', 'add': 'Add to cart', 'soldout': 'Sold out',

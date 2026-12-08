@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=85">
 <script src="/app.js?v=71"></script>
-<script src="/i18n.js?v=17"></script>
+<script src="/i18n.js?v=18"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -53,7 +53,13 @@ let svcMode=(()=>{try{return localStorage.getItem(SVC_KEY)==='in'?'in':'take'}ca
 let tableNo='';
 function tnDigits(){return (window.arDigits?arDigits(tableNo):tableNo).replace(/\D/g,'').slice(0,3)}
 function prepMin(){ return Math.max(5,Math.min(240,Number(shop&&shop.prep_minutes)||30)); }
-function svcText(){const t=tnDigits();return svcMode==='in'?('قاعد في المحل'+(t?' · ترابيزة '+t:'')):'تيك أواي'}
+/* الرسالة اللي العميل بيبعتها للمحل بتتكتب بلغة الصفحة اللي كان بيقرا بيها */
+function svcText(){const t=tnDigits();return svcMode==='in'?(tx('menu.dine')+(t?' · '+tx('menu.table')+' '+t:'')):tx('menu.take')}
+function menuMsg(){
+  const n=String((shop&&(shop.whatsapp||shop.phone))||'').replace(/\D/g,'');
+  const body=tx('menu.ask')+' '+((shop&&shop.name)||'')+' — '+svcText()+' · '+tx('menu.prepIn')+' '+prepMin()+' '+tx('menu.mins');
+  return 'https://wa.me/'+n+'?text='+encodeURIComponent(body);
+}
 function canEn(){ return true; }
 function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
   const show=canEn(); document.querySelectorAll('.langbar,.langseg').forEach(e=>{e.style.display=show?'':'none';});
@@ -71,7 +77,7 @@ function paintSvc(){
   const tw=document.getElementById('tnWrap'); if(tw) tw.hidden=svcMode!=='in';
   const mb=document.getElementById('menubar');
   const n=String((shop&&(shop.whatsapp||shop.phone))||'').replace(/\D/g,'');
-  if(mb&&n) mb.href='https://wa.me/'+n+'?text='+encodeURIComponent('عايز أطلب من '+((shop&&shop.name)||'المحل')+' — '+svcText()+' · التحضير حوالي '+prepMin()+' دقيقة');
+  if(mb&&n){ mb.textContent=tx('menu.bar'); mb.href=menuMsg(); }
 }
 const needAddr = ()=> TPL().needAddr===true;
 const isBook = ()=> /^احجز/.test(TPL().cta||'');
@@ -310,7 +316,7 @@ function paint(){
         <option value="def">${tx('shop.sort')}</option><option value="asc">${tx('shop.sortLow')}</option><option value="desc">${tx('shop.sortHigh')}</option></select>
     </div>
     ${isRental()?dateBarHtml():''}
-    <div class="svc" id="svc" hidden><span class="svc-l">${tx('svc.q')}</span><button type="button" class="svc-b" data-svc="take">${tx('svc.take')}</button><button type="button" class="svc-b" data-svc="in">${tx('svc.in')}</button><label class="tn" id="tnWrap" hidden><span>${tx('svc.table')}</span><input id="tn" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="${tx('svc.table')} (اختياري)" placeholder="اختياري"></label></div>
+    <div class="svc" id="svc" hidden><span class="svc-l">${tx('svc.q')}</span><button type="button" class="svc-b" data-svc="take">${tx('svc.take')}</button><button type="button" class="svc-b" data-svc="in">${tx('svc.in')}</button><label class="tn" id="tnWrap" hidden><span>${tx('svc.table')}</span><input id="tn" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="${tx('svc.table')} (${tx('svc.opt')})" placeholder="${tx('svc.opt')}"></label></div>
     <p class="prep-note" id="prepNote" hidden></p>
     ${canEn()?`<div class="langbar"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></div>`:''}
     <div class="catbar"><div class="chips" id="chips"></div></div>
@@ -338,7 +344,7 @@ function paint(){
     const tn=document.getElementById('tn');
     if(tn){ tn.value=tableNo; tn.oninput=()=>{ tableNo=tn.value; paintSvc(); }; }
     const pn=document.getElementById('prepNote');
-    if(pn){ const p=prepMin(); pn.textContent=(window.RS_LANG&&RS_LANG()==='en')?('An order takes about '+p+' minutes'):('الطلب بياخد حوالي '+arNum(p)+' دقيقة'); pn.hidden=false; }
+    if(pn){ const p=prepMin(); pn.textContent=tx('menu.takes')+' '+(window.RS_LANG&&RS_LANG()==='en'?p:arNum(p))+' '+tx('menu.mins'); pn.hidden=false; }
     paintSvc();
   }
   paintChips(); paintList(); paintCount(); bindDates();
