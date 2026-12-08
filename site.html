@@ -315,7 +315,7 @@ function paint(){
       <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b>${esc(r.name||'عميل')}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p>${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
   </main>
   <footer class="foot"><div class="wrap"><div class="fcols">
-    <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(shop.tagline||'')}</div></div></div></div>
+    <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div></div>
     <div><h3>${tx('contact')}</h3>
       ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(phOk(shop.phone))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>واتساب</span></a>`:''}
