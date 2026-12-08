@@ -674,7 +674,7 @@ function paintSlotBookings(){
         <button class="btn btn-ghost btn-sm" id="mvX">إلغاء</button></div>`:''}
     </div>`;
   };
-  const staffText = s.staff.map(x=>x.name+(x.from&&x.to?' | '+x.from+'-'+x.to:'')).join('\n');
+  const staffText = s.staff.map(x=>{ let ln=x.name; const sh=(x.from&&x.to)?x.from+'-'+x.to:''; const en=x.name_en||''; if(sh||en) ln+=' | '+sh; if(en) ln+=' | '+en; return ln; }).join('\n');
   el.innerHTML = `<div class="sect">
       <div class="bk-daynav">
         <button class="btn btn-ghost btn-sm" id="dPrev">‹</button>
@@ -698,8 +698,8 @@ function paintSlotBookings(){
         <div><label>عدد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"></div>
         <div><label>الحجز لحد كام يوم لقدام</label><input type="text" inputmode="decimal" id="sHor" min="1" value="${Number(s.horizon)||21}"></div>
       </div>
-      <label>الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00)</label>
-      <textarea id="sStaff" rows="3" placeholder="أحمد | 16:00-22:00&#10;محمود">${esc(staffText)}</textarea>
+      <label>الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00، والاسم بالإنجليزي بعده: أحمد | 16:00-22:00 | Ahmed)</label>
+      <textarea id="sStaff" rows="3" placeholder="أحمد | 16:00-22:00 | Ahmed&#10;محمود">${esc(staffText)}</textarea>
       <label style="margin-top:.6rem">أيام مقفولة</label>
       <div class="opt-row" id="sClosed" style="flex-wrap:wrap;gap:.35rem">${['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'].map((n,i)=>
         `<button type="button" class="chip-cd${(s.closed_days||[]).map(Number).includes(i)?' on':''}" data-cd="${i}">${n}</button>`).join('')}</div>
@@ -751,9 +751,11 @@ function paintSlotBookings(){
       const sh=(parts[1]||'').split('-').map(x=>normTime(x.trim()));
       const from=sh[0]||'', to=sh[1]||'';
       if((from&&!to)||(!from&&to)){ badShift=name; return; }
+      const en=(parts[2]||'').trim();
       const ex=cur.find(x=>x.name===name)||{id:'s'+Math.random().toString(36).slice(2,7),name:name};
       const row={id:ex.id,name:name};
       if(from&&to){ row.from=from; row.to=to; }
+      if(en) row.name_en=en;
       staff.push(row);
     });
     if(badShift){ toast('شيفت '+badShift+' لازم يكون بالشكل 16:00-22:00'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
