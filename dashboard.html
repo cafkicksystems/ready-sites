@@ -1177,6 +1177,14 @@ function paintInfo(){
     <div style="display:none">
     </div>
     <label>العنوان</label><input id="iAddr" aria-label="العنوان" value="${esc(SHOP.address||'')}">
+    <details class="pen" style="margin-top:.7rem"><summary class="tiny muted">إنجليزي (اختياري) — بيظهر للزائر اللي بيفتح المتجر بالإنجليزي</summary>
+      <label>اسم المحل</label><input id="iNameEn" dir="ltr" aria-label="اسم المحل بالإنجليزي" value="${esc(SHOP.name_en||'')}" placeholder="Happy Sweets">
+      <label>وصف قصير</label><input id="iTagEn" dir="ltr" aria-label="وصف قصير بالإنجليزي" value="${esc(SHOP.tagline_en||'')}" placeholder="Fresh cakes every day">
+      <div class="opt-row">
+        <div><label>العنوان</label><input id="iAddrEn" dir="ltr" aria-label="العنوان بالإنجليزي" value="${esc(SHOP.address_en||'')}" placeholder="Mohandessin, Giza"></div>
+        <div><label>المواعيد</label><input id="iHoursEn" dir="ltr" aria-label="المواعيد بالإنجليزي" value="${esc(SHOP.hours_en||'')}" placeholder="9 AM - 12 AM"></div>
+      </div>
+    </details>
   </div>
   <div class="sect"><h2>لينك الموقع</h2>
     <label style="margin-top:0">اسم المحل في اللينك</label>
@@ -1359,7 +1367,7 @@ function paintInfo(){
   el.querySelector('#saveInfo').onclick=async()=>{
     const ph=arDigits(el.querySelector('#iPhone').value).replace(/\D/g,'');
     if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
-    const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,
+    const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),hours_en:el.querySelector('#iHoursEn').value.trim(),
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim(),
