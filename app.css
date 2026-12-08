@@ -767,3 +767,5 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .lang-b{border:1px solid var(--line,#e5e0d8);background:#fff;color:inherit;font:inherit;font-size:.78rem;line-height:1;padding:.4rem .55rem;border-radius:.6rem;cursor:pointer}
 .lang-b.on{background:var(--primary,#8a4b2a);border-color:var(--primary,#8a4b2a);color:#fff}
 [dir="ltr"] .langbar{justify-content:flex-start}
+/* في الصفحة الإنجليزية، نص صاحب المحل العربي يتقرا RTL جواه لكن يقف على أول السطر زي باقي الصفحة */
+[dir="ltr"] [dir="auto"]{text-align:left}
