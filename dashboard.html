@@ -526,6 +526,13 @@ function paintProducts(){
             ${isSlot()?`<label class="pf"><span>المدة</span><input class="pdur" type="text" inputmode="decimal" min="5" step="5" value="${arN(Number(p.dur_min)||30)}" placeholder="٣٠"></label>`:`<label class="pf"><span>الترتيب</span><input class="ps" type="text" inputmode="decimal" value="${arN(i)}" placeholder="١"></label>`}
           </div>
           <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="مثال: حار وبدون سكر"></label>
+          <details class="pen"><summary class="tiny muted">إنجليزي (اختياري) — بيظهر للزائر اللي بيفتح المتجر بالإنجليزي</summary>
+            <div class="two">
+              <label class="pf"><span>الاسم</span><input class="pne" dir="ltr" value="${esc(p.name_en||'')}" placeholder="Iced Latte"></label>
+              <label class="pf"><span>القسم</span><input class="pce" dir="ltr" value="${esc(p.category_en||'')}" placeholder="Drinks"></label>
+            </div>
+            <label class="pf"><span>الوصف</span><input class="pde" dir="ltr" value="${esc(p.descr_en||'')}" placeholder="Cold milk, double shot"></label>
+          </details>
           <label class="pf"><span>الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
           ${(!isSlot()&&!isRental())?`<div class="pvars">
             <div class="pv-h"><span class="tiny muted">خيارات (اختياري) — لو ضفتهم، العميل يختار واحد والسعر بيجي من الخيار</span><button class="btn btn-ghost btn-sm" type="button" data-vadd="${i}">＋ خيار</button></div>
@@ -550,7 +557,7 @@ function paintProducts(){
     list.querySelectorAll('.pn').forEach(f=>f.oninput=()=>{ f.classList.remove('bad'); const w=f.closest('.pf'); const e=w&&w.querySelector('.pf-err'); if(e) e.remove(); });
   };
   rows();
-  el.querySelector('#addProd').onclick=()=>{ readProds(); PRODUCTS.push({name:'منتج جديد',price:0,category:'',image:'',descr:'',active:true}); rows();
+  el.querySelector('#addProd').onclick=()=>{ readProds(); PRODUCTS.push({name:'منتج جديد',price:0,category:'',image:'',descr:'',name_en:'',descr_en:'',category_en:'',active:true}); rows();
     /* the new row lands at the bottom of a long list: bring it into view and put the cursor in the name */
     const last=list.querySelector('.prod-row:last-child');
     if(last){ last.scrollIntoView({block:'center'}); const nm=last.querySelector('.pn'); if(nm){ nm.focus(); nm.select&&nm.select(); } }
@@ -562,6 +569,8 @@ function paintProducts(){
       p.category=r.querySelector('.pc').value; p.sort=numOf(r.querySelector('.ps').value)||i;
       const du=r.querySelector('.pdur'); if(du) p.dur_min=Math.max(5,numOf(du.value)||30);
       p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
+      const ne=r.querySelector('.pne'), ce=r.querySelector('.pce'), de=r.querySelector('.pde');
+      if(ne) p.name_en=ne.value.trim(); if(ce) p.category_en=ce.value.trim(); if(de) p.descr_en=de.value.trim();
       const so=r.querySelector('.psold'); if(so) p.sold_out=so.checked;
       const pv=[...r.querySelectorAll('.pv-r')].map(x=>({name:(x.querySelector('.pvn').value||'').trim(),price:numOf(x.querySelector('.pvp').value)||0})).filter(v=>v.name);
       if(pv.length) p.variants=pv; else delete p.variants;
@@ -572,7 +581,7 @@ function paintProducts(){
     if(markNameless(list)){ toast('فيه منتج من غير اسم — اكتب اسمه الأول'); return false; }
     if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...'; }
     try{
-      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.length)?p.variants:null}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.length)?p.variants:null}));
       await SB.saveShop(SLUG,{},payload);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
       return true;
@@ -881,6 +890,8 @@ function paintUnits(){
       p.name=r.querySelector('.pn').value; p.price=numOf(r.querySelector('.pp').value)||0;
       p.category=r.querySelector('.pc').value; p.min_days=Math.max(1,numOf(r.querySelector('.pm').value)||1);
       p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
+      const ne=r.querySelector('.pne'), ce=r.querySelector('.pce'), de=r.querySelector('.pde');
+      if(ne) p.name_en=ne.value.trim(); if(ce) p.category_en=ce.value.trim(); if(de) p.descr_en=de.value.trim();
     });
   }
   el.querySelector('#saveProds').onclick=async()=>{
@@ -1128,6 +1139,12 @@ function paintInfo(){
   el.innerHTML = `<div class="sect"><h2>بيانات المحل</h2>
     <label>اسم المحل</label><input id="iName" aria-label="اسم المحل" value="${esc(SHOP.name||'')}">
     <label>وصف قصير</label><input id="iTag" aria-label="وصف قصير" value="${esc(SHOP.tagline||'')}" placeholder="مثال: قهوة مختصة وأكل طازة">
+    <label>لغة المتجر الافتراضية</label>
+    <div id="iLangSeg" style="display:flex;gap:.4rem;margin:.2rem 0 .45rem">
+      <button type="button" class="btn ${(SHOP.lang||'ar')==='ar'?'btn-primary':'btn-ghost'} btn-sm" data-lang="ar">عربي</button>
+      <button type="button" class="btn ${(SHOP.lang||'ar')==='en'?'btn-primary':'btn-ghost'} btn-sm" data-lang="en">إنجليزي</button>
+    </div>
+    <p class="tiny muted" style="margin:0 0 .8rem">لغة صفحة المحل لما الزائر يفتحها أول مرة. الزائر يقدر يغيّرها من صفحة المحل واختياره بيفضل على جهازه.</p>
     <div class="opt-row">
       <div><label>الموبايل</label><input id="iPhone" aria-label="الموبايل" value="${esc(shopPhone())}" placeholder="01xxxxxxxxx" inputmode="tel"></div>
       <div><label>واتساب</label><input id="iWa" aria-label="واتساب" value="${esc(SHOP.whatsapp||'')}" placeholder="201xxxxxxxxx" inputmode="tel"></div>
@@ -1334,10 +1351,15 @@ function paintInfo(){
     try{ const r=await SB.codSet(SLUG,v); if(r&&r.ok){ SHOP.cod_fee=Number(r.cod_fee)||0; cfIn.value=SHOP.cod_fee?String(SHOP.cod_fee):''; toast(SHOP.cod_fee?'الدفع عند الاستلام هيبقى عليه '+money(SHOP.cod_fee,SHOP.currency)+' زيادة':'اتشالت زيادة الدفع عند الاستلام'); } else toast('مش عارفين نحفظ'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   };
+  let pickLang = (SHOP.lang==='en')?'en':'ar';
+  el.querySelectorAll('#iLangSeg [data-lang]').forEach(b=>b.onclick=()=>{
+    pickLang=b.dataset.lang;
+    el.querySelectorAll('#iLangSeg [data-lang]').forEach(x=>{ const on=x.dataset.lang===pickLang; x.classList.toggle('btn-primary',on); x.classList.toggle('btn-ghost',!on); });
+  });
   el.querySelector('#saveInfo').onclick=async()=>{
     const ph=arDigits(el.querySelector('#iPhone').value).replace(/\D/g,'');
     if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
-    const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),
+    const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim(),
