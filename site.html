@@ -415,7 +415,7 @@ function paintList(){
   const g=document.getElementById('list');
   let list = curCat==='الكل'?products.slice():products.filter(p=>p.category===curCat);
   const t=arNorm(q);
-  if(t) list=list.filter(p=>arNorm([p.name,p.descr,p.category].join(' ')).includes(t));
+  if(t) list=list.filter(p=>arNorm([pname(p),pdescr(p),catLabel(p.category),p.name,p.descr,p.category].join(' ')).includes(t));
   if(sortBy!=='def') list.sort((a,b)=>sortBy==='asc'?a.price-b.price:b.price-a.price);
   if(!list.length){ g.innerHTML=`<div class="empty">${t?'مفيش نتيجة للبحث ده':'مفيش منتجات هنا لسه'}</div>`; return; }
   const mag=document.body.getAttribute('data-layout')==='magazine';
