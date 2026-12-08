@@ -478,6 +478,11 @@ body:not(.has-bar) .wafab{bottom:16px}
 .bk-day b { font-size:1rem; }
 .bk-day:hover { border-color:var(--p); }
 .bk-day.on { background:var(--p); border-color:var(--p); color:var(--on-p); }
+.bk-day.off { opacity:.42; cursor:not-allowed; border-style:dashed; }
+.bk-day.off b { font-size:.66rem; letter-spacing:0; }
+.bk-day.off:hover { border-color:var(--border); }
+.chip-cd { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:999px; padding:.42rem .7rem; font:inherit; font-size:.82rem; cursor:pointer; }
+.chip-cd.on { background:var(--p); border-color:var(--p); color:var(--on-p); }
 .bk-day.on span { color:var(--on-p); opacity:.8; }
 .bk-staff { display:flex; gap:.4rem; flex-wrap:wrap; }
 .bk-chip { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:99px; padding:.4rem .85rem; font:inherit; font-size:.82rem; cursor:pointer; transition:border-color .15s, background .15s; }
