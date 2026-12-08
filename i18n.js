@@ -90,7 +90,7 @@
       'checkout.confirm': 'Confirm order', 'cod.extra': 'Cash on delivery fee',
       'ship.left': 'Only', 'ship.free': 'away from free delivery', 'ship.done': 'Free delivery ✓',
       'contact': 'Contact us', 'builtWith': 'Made with',
-      'book': 'Book now', 'addShort': 'Add', 'cart.clear': 'Empty', 'cart.clearCart': 'Empty cart', 'cart.clearBook': 'Empty booking', 'sheet.services': 'Services',
+      'book': 'Book now', 'addShort': 'Add', 'cart.clear': 'Empty', 'cart.clearCart': 'Clear cart', 'cart.clearBook': 'Empty booking', 'sheet.services': 'Services',
       'form.required': 'Fields marked * are required.', 'form.mode': 'Delivery method', 'form.pay': 'Payment method',
       'form.area': 'Area', 'form.addrPh': 'Street, building number, floor, and a nearby landmark',
       'form.useLoc': 'Use my current location', 'form.locNote': 'We will write the nearest address to your location; you can edit it before confirming.',
