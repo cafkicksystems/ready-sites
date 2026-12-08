@@ -4,8 +4,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=83">
-<script src="/app.js?v=68"></script>
-<script src="/i18n.js?v=15"></script>
+<script src="/app.js?v=71"></script>
+<script src="/i18n.js?v=16"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -88,6 +88,8 @@ const unitWordN = (n)=> { n=Number(n)||0; const w=TPL().unitWord||'ليلة';
   if(n>=3&&n<=10) return n+' '+F[2];
   return n+' '+F[3]; };
 const isSlotBook = ()=> isBook() && !isRental();
+/* the shop says whether people can sit in it; the server checks the same flag before it stores a dine-in order */
+const dineIn = ()=> !!(shop && shop.dine_in);
 let bset=null, bbusy=[], bSvcIds=[], bDate='', bTime='', bStaff='', bStep='pick', bLast=null;
 const I = {
   cart:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>',
@@ -134,9 +136,9 @@ const areas=()=> (Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).fil
 const areaFee=()=>{ const a=areas().find(x=>x.name===cust.area); return a?Math.max(0,Number(a.fee)||0):null; };
 const freeOver=()=> (isBook()||isRental()) ? 0 : Math.max(0,Number(shop.free_ship_over)||0);
 const shipBase=()=> Math.max(0,total()-disc());
-const shipLeft=()=>{ const fo=freeOver(); return (fo>0 && mode!=='pickup') ? Math.max(0,fo-shipBase()) : 0; };
+const shipLeft=()=>{ const fo=freeOver(); return (fo>0 && mode==='delivery') ? Math.max(0,fo-shipBase()) : 0; };
 const shopFee=()=>{
-  if(isBook()||isRental()||mode==='pickup') return 0;
+  if(isBook()||isRental()||mode!=='delivery') return 0;
   /* the same rule the server applies: delivery is free once the discounted subtotal reaches the threshold */
   const fo=freeOver(); if(fo>0 && shipBase()>=fo) return 0;
   const f=areaFee();
@@ -146,7 +148,7 @@ const shopFee=()=>{
 };
 /* the shop's cash-on-delivery surcharge: only delivery orders paid on delivery carry it */
 const codFeeRaw=()=> Math.max(0,Number(shop.cod_fee)||0);
-const codFee=()=> (isBook()||isRental()||mode==='pickup'||payM!=='cod') ? 0 : codFeeRaw();
+const codFee=()=> (isBook()||isRental()||mode!=='delivery'||payM!=='cod') ? 0 : codFeeRaw();
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 const gal=()=>(Array.isArray(shop.gallery)?shop.gallery:[]).filter(u=>typeof u==='string' && /^https?:\/\//i.test(u));
 const SOCIAL=[['facebook','فيسبوك'],['instagram','إنستجرام'],['tiktok','تيك توك'],['x','إكس'],['youtube','يوتيوب']];
@@ -762,7 +764,7 @@ function renderSheet(){
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>${bk?tx('done.booked'):tx('done.placed')}</h2>
       <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${tx('cart.total')}: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
-      ${lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${lastOrder.pickup?tx('done.pickup'):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:''}
+      ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${lastOrder.pickup?tx('done.pickup'):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
       ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">${tx('discount')}${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
@@ -784,6 +786,7 @@ function renderSheet(){
       <div class="seg" role="group" aria-labelledby="modeLbl">
         <button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">${tx('checkout.delivery')}</button>
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">${tx('checkout.pickup')}</button>
+        ${dineIn()?`<button type="button" class="seg-b${mode==='dinein'?' on':''}" data-mode="dinein" aria-pressed="${mode==='dinein'}">${tx('checkout.dinein')}</button>`:''}
       </div>
       ${(codFeeRaw()>0&&mode!=='pickup')?`<label id="payLbl">${tx('form.pay')}</label>
       <div class="seg" role="group" aria-labelledby="payLbl">
@@ -791,7 +794,7 @@ function renderSheet(){
         <button type="button" class="seg-b${payM!=='cod'?' on':''}" data-pay="transfer" aria-pressed="${payM!=='cod'}">${tx('pay.transfer')}</button>
       </div>
       <p class="tiny muted" style="margin:.3rem 0 0">${tx('pay.codNote')}</p>`:''}
-      <div id="addrBox"${mode==='pickup'?' style="display:none"':''}>
+      <div id="addrBox"${mode!=='delivery'?' style="display:none"':''}>
         ${(!bk&&areas().length)?`<label for="fArea">${tx('form.area')} <span class="req" aria-hidden="true">*</span></label>
         <select id="fArea" aria-label="${tx('form.area')}">${areas().map(a=>`<option value="${esc(a.name)}" ${cust.area===a.name?'selected':''}>${esc(a.name)} — ${money(Number(a.fee)||0,shop.currency)}</option>`).join('')}</select>`:''}
         <label for="fAddr">${tx('shop.address')} <span class="req" aria-hidden="true">*</span></label>
@@ -799,11 +802,16 @@ function renderSheet(){
         <div class="addr-tools"><button type="button" class="btn btn-ghost btn-sm" id="locBtn">${I.pin.replace('<svg','<svg class="ic"')} ${tx('form.useLoc')}</button></div>
         <p class="tiny muted" style="margin:.35rem 0 0">${tx('form.locNote')}</p>
       </div>
-      <div id="pickBox"${mode==='delivery'?' style="display:none"':''}>
+      <div id="tableBox"${mode==='dinein'?'':' style="display:none"'}>
+        <label for="fTable">${tx('svc.table')} <span class="req" aria-hidden="true">*</span></label>
+        <input id="fTable" aria-label="${tx('svc.table')}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="" value="${esc(cust.table||'')}">
+        <p class="tiny muted" style="margin:.35rem 0 0">${tx('dinein.hint')}</p>
+      </div>
+      <div id="pickBox"${mode==='pickup'?'':' style="display:none"'}>
         <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?tx('pickup.fromShop')+esc(saddr()):tx('pickup.note')}</p>
       </div>
 `}
-      ${(!bk&&slots().length)?`<label for="fWhen">${mode==='pickup'?tx('when.pickup'):tx('when.delivery')}</label>
+      ${(!bk&&slots().length)?`<label for="fWhen">${mode!=='delivery'?tx('when.pickup'):tx('when.delivery')}</label>
       <select id="fWhen" aria-label="${tx('when.aria')}">
         <option value="">${tx('when.asap')}</option>
         ${slots().map(s2=>`<option value="${esc(s2.v)}" ${cust.when===s2.v?'selected':''}>${esc(s2.l)}</option>`).join('')}
@@ -927,6 +935,7 @@ async function submitRental(){
 function readForm(){
   const g=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():'';};
   cust.name=g('fName'); cust.phone=arDigits(g('fPhone')).replace(/\s+/g,''); cust.addr=g('fAddr'); cust.notes=g('fNotes');
+  cust.table=(document.getElementById('fTable')?(document.getElementById('fTable').value||''):'').replace(/\D/g,'').slice(0,3);
   const ar=document.getElementById('fArea'); if(ar) cust.area=ar.value;
   const wh=document.getElementById('fWhen'); if(wh) cust.when=wh.value;
 }
@@ -958,7 +967,8 @@ function useLocation(){
 function msgHead(bk,code){ return (bk?tx('msg.booking'):tx('msg.order')).replace('{code}',code||'').replace('{shop}',shop.name); }
 function orderMsg(o,bk){
   const l=[msgHead(bk,o.code)];
-  if(o.pickup) l.push(tx('msg.pickup'));
+  if(o.mode==='dinein') l.push(tx('done.dinein')+(o.table?' · '+tx('svc.table')+' '+o.table:''));
+  else if(o.pickup) l.push(tx('msg.pickup'));
   else if(o.addr) l.push(tx('msg.addr').replace('{x}',o.addr));
   if(o.total!=null) l.push(tx('msg.total').replace('{x}',money(o.total,shop.currency)));
   return l.join('\n');
@@ -969,9 +979,13 @@ async function submitOrder(){
   const bk=isBook();
   if(!cust.name){ toast(tx('err.name')); return; }
   if(!/^[0-9+\-\s]{7,}$/.test(cust.phone)){ toast(tx('err.phone')); return; }
-  let addr='';
+  let addr='', table='';
   if(!bk){
-    if(mode==='pickup'){ addr='استلام من الفرع'; }
+    if(mode==='dinein'){
+      table=(cust.table||'').replace(/\D/g,'');
+      if(!table){ toast(tx('err.table')); const f=document.getElementById('fTable'); if(f) f.focus(); return; }
+    }
+    else if(mode==='pickup'){ addr='استلام من الفرع'; }
     else{
       if(!validAddr(cust.addr)){ toast('اكتب العنوان بالتفصيل: الشارع ورقم العمارة'); const f=document.getElementById('fAddr'); if(f) f.focus(); return; }
       addr=cust.addr;
@@ -982,18 +996,21 @@ async function submitOrder(){
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
   try{
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
-    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:(bk?'cash':(mode==='pickup'?'cash':payM))});
+    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:(bk?'cash':(mode!=='delivery'?'cash':payM)),mode:(bk?null:mode),table:table});
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='when_early'){ toast('الوقت ده قريب أوي — أقرب ميعاد بعد '+(r.prep||30)+' دقيقة'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='when_far'){ toast('اختار وقت أقرب من أسبوع'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='coupon'){ cp=null; toast(tx('err.coupon')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='coupon_min'){ cp=null; toast('كود الخصم للطلبات من '+money(r.min,shop.currency)+' وأكتر'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='address'){ toast('اكتب العنوان بالتفصيل: الشارع ورقم العمارة'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='mode'){ toast('الطريقة دي مش متاحة في المحل ده — جرّب التوصيل أو الاستلام'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='closed'){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='sold_out'){ toast('خلص: '+((r.names||[]).join('، ')||'حاجة في السلة')+' — شيلهم من السلة وجرب تاني'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); refreshShop(); return; }
     if(r&&r.error==='min'){ toast('الحد الأدنى للطلب '+money(r.min,shop.currency)+' — ناقصك '+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',addr:addr,pickup:(!bk&&mode==='pickup'),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
+    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
     cart={}; saveCart(); step='done'; renderSheet();
   }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); }
 }

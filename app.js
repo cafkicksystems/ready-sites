@@ -210,7 +210,7 @@
     },
     /* the browser sends only product ids and quantities; the server prices the order */
     createOrder(slug, o) {
-      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null, p_pay_method: o.pay_method || 'cash' });
+      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null, p_pay_method: o.pay_method || 'cash', p_mode: o.mode || null, p_table: o.table || null });
     },
     /* discount codes: the browser only sends the code, the server prices the discount */
     couponCheck(slug, code, sub) { return this.rpc('coupon_check', { p_slug: slug, p_code: code, p_sub: sub }); },
@@ -218,6 +218,7 @@
     couponSave(slug, c) { return this.rpc('coupon_save', { p_slug: slug, p: c }, true); },
     couponDelete(slug, id) { return this.rpc('coupon_delete', { p_slug: slug, p_id: id }, true); },
     /* reviews: the customer rates a delivered order, the owner decides what is published */
+    dineInSet(slug, on) { return this.rpc('shop_dine_in_set', { p_slug: slug, p_on: !!on }, true); },
     reviewCreate(slug, r) { return this.rpc('review_create', { p_slug: slug, p_code: r.code, p_phone: r.phone, p_rating: r.rating, p_text: r.text || '', p_name: r.name || '' }); },
     reviewList(slug) { return this.rpc('review_list', { p_slug: slug }, true); },
     reviewSet(slug, id, approved) { return this.rpc('review_set', { p_slug: slug, p_id: id, p_approved: !!approved }, true); },
