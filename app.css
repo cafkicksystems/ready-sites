@@ -25,6 +25,11 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;padding:.7re
 input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
 label{font-size:.82rem;color:var(--muted);display:block;margin:.6rem 0 .25rem}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1rem}
+/* a page with no shop behind it: no cart bar, no drawer, no skeleton */
+body[data-dead] .sheet,body[data-dead] .sheet-bg,body[data-dead] .cartbar,body[data-dead] .skel,body[data-dead] .fab{display:none!important}
+.center.dead{padding:3rem 1.2rem;text-align:center}
+.center.dead h2{font-size:var(--fs-xl);margin-bottom:.5rem}
+.center.dead .btn{margin-top:1rem}
 .muted{color:var(--muted)}
 .tiny{font-size:.78rem}
 h1,h2,h3{margin:0 0 .4rem;line-height:var(--lh-tight);letter-spacing:-.01em}
