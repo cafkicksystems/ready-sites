@@ -66,6 +66,11 @@
       'when.pickup': 'وقت الاستلام', 'when.delivery': 'وقت التوصيل', 'when.aria': 'وقت الطلب', 'when.asap': 'في أقرب وقت',
       'coupon.ph': 'كود الخصم', 'coupon.applied': 'الكود اشتغل: خصم {x}',
       'coupon.min': 'الكود ده للطلبات من {x} وأكتر', 'coupon.bad': 'الكود مش صح أو مش ساري', 'coupon.applyBtn': 'تطبيق',
+            'rt.cartFirst': 'اختار التواريخ والوحدة الأول', 'rt.dur': 'المدة', 'rt.changeDates': 'تغيير التواريخ',
+      'rt.errBooked': 'التواريخ دي اتحجزت، اختار تواريخ تانية', 'rt.errMin': 'أقل مدة {n} {u}', 'rt.errPast': 'التاريخ فات، اختار تاريخ جديد',
+      'geo.unsupported': 'المتصفح مش بيدعم تحديد الموقع، اكتب العنوان', 'geo.locating': 'بنجيب موقعك...',
+      'geo.filled': 'اتكتب العنوان من موقعك، عدّله لو محتاج',
+      'geo.denied': 'لازم تسمح للمتصفح بالوصول لموقعك، أو اكتب العنوان', 'geo.failed': 'مش عارفين نجيب موقعك، اكتب العنوان',
       'form.name': 'الاسم', 'form.phone': 'الموبايل', 'form.notes': 'ملاحظات (اختياري)'
     },
     en: {
@@ -131,6 +136,11 @@
       'when.pickup': 'Pickup time', 'when.delivery': 'Delivery time', 'when.aria': 'Order time', 'when.asap': 'As soon as possible',
       'coupon.ph': 'Discount code', 'coupon.applied': 'Code applied: {x} off',
       'coupon.min': 'That code needs an order of {x} or more', 'coupon.bad': 'That code is wrong or expired', 'coupon.applyBtn': 'Apply',
+            'rt.cartFirst': 'Pick the unit and the dates first', 'rt.dur': 'Duration', 'rt.changeDates': 'Change dates',
+      'rt.errBooked': 'Those dates were just booked, pick others', 'rt.errMin': 'Minimum stay {n} {u}', 'rt.errPast': 'That date has passed, pick a new one',
+      'geo.unsupported': "This browser can't share your location, type the address", 'geo.locating': 'Getting your location...',
+      'geo.filled': 'Address filled from your location, edit it if needed',
+      'geo.denied': 'Allow location access in your browser, or type the address', 'geo.failed': "We couldn't get your location, type the address",
       'form.name': 'Name', 'form.phone': 'Mobile', 'form.notes': 'Notes (optional)'
     }
   };
