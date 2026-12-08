@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=47">
+<link rel="stylesheet" href="/app.css?v=48">
 <script src="/app.js?v=44"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -704,7 +704,7 @@ function renderSheet(){
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
   sheetBody.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setQty(b.dataset.m,(cart[b.dataset.m]||0)-1));
   const f=shopFee(), mo=minOrder(), short=Math.max(0,mo-total());
-  sheetFoot.innerHTML = `<div class="sub-r"><span>عدد ${bk?'الخدمات':'القطع'}</span><span>${count().toLocaleString('ar-EG')} ${bk?(count()===1?'خدمة':'خدمات'):(count()===1?'قطعة':'قطع')}</span></div>
+  sheetFoot.innerHTML = `<div class="sub-r"><span>عدد ${bk?'الخدمات':'القطع'}</span><span>${count().toLocaleString('ar-EG')} ${bk?(count()===1?'خدمة':'خدمات'):(count()===1?'قطعة':(count()===2?'قطعتين':'قطع'))}</span></div>
     ${f>0?`<div class="sub-r"><span>التوصيل</span><span>${money(f,shop.currency)}</span></div>`:''}
     ${disc()>0?`<div class="sub-r" style="color:#1a7f5a"><span>خصم (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
     <div class="total"><span>الإجمالي</span><span>${money(grandD(),shop.currency)}</span></div>
