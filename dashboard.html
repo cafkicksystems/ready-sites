@@ -104,6 +104,17 @@ const isRental = () => tplOf().rental===true;
 const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
 const isSlot = () => isBookTpl() && !isRental();
 const unitWord = () => tplOf().unitWord||'ليلة';
+/* العربي مابيقولش «3 يوم»: واحدة، مثنى، جمع ٣-١٠، ومفرد من ١١ — بأرقام عربية زي باقي الداشبورد */
+const unitWordN = (n) => { n=Number(n)||0; const w=tplOf().unitWord||'ليلة';
+  const F={'ليلة':['ليلة واحدة','ليلتان','ليالٍ','ليلة'],'يوم':['يوم واحد','يومان','أيام','يوم'],
+           'ساعة':['ساعة واحدة','ساعتان','ساعات','ساعة'],'أسبوع':['أسبوع واحد','أسبوعان','أسابيع','أسبوع'],
+           'شهر':['شهر واحد','شهران','أشهر','شهر']}[w];
+  const num=(x)=>Number(x).toLocaleString('ar-EG');
+  if(!F) return num(n)+' '+w;
+  if(n===1) return F[0];
+  if(n===2) return F[1];
+  if(n>=3&&n<=10) return num(n)+' '+F[2];
+  return num(n)+' '+F[3]; };
 
 /* the session expired while the owner was working: ask for the password again
    without touching what they typed, then let them press save once more */
@@ -798,7 +809,7 @@ function paintBookings(){
       <div class="top"><span class="who">${esc(b.customer||'محجوز لصاحب المحل')}</span>
         <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'محجوز'}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}${esc(when)}</span></div>
-      <div class="items">${esc(unitName(b.product_id))}<br>📅 ${fmtDay(b.d_from)} ← ${fmtDay(b.d_to)} · ${Number(b.nights).toLocaleString('ar-EG')} ${esc(unitWord())}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="items">${esc(unitName(b.product_id))}<br>📅 ${fmtDay(b.d_from)} ← ${fmtDay(b.d_to)} · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">
         ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>`:''}
         ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}

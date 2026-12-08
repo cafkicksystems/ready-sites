@@ -765,7 +765,7 @@ function renderSheet(){
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
       ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">${tx('discount')}${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
-      <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${Number(lastOrder.nights).toLocaleString('ar-EG-u-nu-latn')} ${esc(unitWord())}</p>`:''}</div>`;
+      <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const wa = waNum();
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
       ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+lastOrder.from+' '+tx('msg.to')+' '+lastOrder.to):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
@@ -884,7 +884,7 @@ function renderRentalCart(){
     <div class="rt-sum">
       <div><span>${tx('rt.from')}</span><b>${fmtDay(rFrom)}</b></div>
       <div><span>${tx('rt.to')}</span><b>${fmtDay(rTo)}</b></div>
-      <div><span>${tx('rt.dur')}</span><b>${Number(st.nights||0).toLocaleString('ar-EG-u-nu-latn')} ${esc(unitWordN(Number(st.nights||0)))}</b></div>
+      <div><span>${tx('rt.dur')}</span><b>${esc(unitWordN(Number(st.nights||0)))}</b></div>
     </div>
     ${st.ok?'':`<p class="tiny" style="color:#b91c1c;margin-top:.6rem">${esc(st.label)}</p>`}`;
   sheetFoot.innerHTML = `<div class="total"><span>${tx('cart.total')}</span><span>${money(st.total||0,shop.currency)}</span></div>
@@ -913,7 +913,7 @@ async function submitRental(){
       const err=(r&&r.error)||'';
       await refreshBusy();
       if(err==='booked'){ toast(tx('rt.errBooked')); step='cart'; renderSheet(); paintList(); }
-      else if(err==='min_days'){ toast(tx('rt.errMin').replace('{n}',String(r.min_days)).replace('{u}',unitWord())); }
+      else if(err==='min_days'){ toast(tx('rt.errMin').replace('{n}',String(r.min_days)).replace('{u}',unitWordN(Number(r.min_days)||1))); }
       else if(err==='past'){ toast(tx('rt.errPast')); }
       else { toast(tx('bk.errGen')); }
       btn.disabled=false; btn.textContent=tx('checkout.confirmBook'); return;
