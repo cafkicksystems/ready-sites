@@ -219,9 +219,8 @@ function paint(){
   /* منيو بس: الأصناف وأسعارها، ومفيش سلة ولا أزرار كمية */
   if(shop&&shop.menu_only){
     document.body.classList.add('menu-mode');
-    const mb=document.getElementById('menubar');
-    if(mb){ const n=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
-      if(n){ mb.hidden=false; } }
+    const n=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
+    const mb=document.getElementById('menubar'); if(mb&&n) mb.hidden=false;
     const sv=document.getElementById('svc'); if(sv) sv.hidden=!n;
     paintSvc();
   }
