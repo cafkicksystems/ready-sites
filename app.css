@@ -402,6 +402,13 @@ body.has-bar .grid,body.has-bar #list .grid{padding-bottom:9.5rem !important}
 .wafab.fab-guard{opacity:.32;pointer-events:none}
 body:has(#cartbar.on) .wafab{bottom:84px;z-index:38}
 body.menu-mode .wafab{display:none !important}
+/* منيو بس: تيك أواي ولا قاعد في المحل */
+.svc{display:none;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.1rem 0 .2rem}
+body.menu-mode .svc{display:flex}
+.svc-l{font-size:.8rem;color:var(--muted);margin-inline-end:.15rem}
+.svc-b{font:inherit;font-size:.84rem;font-weight:700;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);cursor:pointer;transition:.15s}
+.svc-b.on{background:var(--p);color:var(--on-p,#fff);border-color:var(--p)}
 /* product modal */
 .pm-bg{position:fixed;inset:0;background:rgba(6,10,15,.55);opacity:0;pointer-events:none;transition:.25s;z-index:70;backdrop-filter:blur(3px)}
 .pm-bg.on{opacity:1;pointer-events:auto}
