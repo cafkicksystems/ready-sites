@@ -362,8 +362,9 @@ body[data-layout="list"] .p-card .tag{display:none}
   display:flex;align-items:center;gap:.7rem;padding:0 1rem;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.28);transform:translateY(130%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:560px;margin-inline:auto}
 .cartbar.on{transform:none}
 /* وضع المنيو: زرار السلة بيختفي وزرار واتساب بيقف مكانه */
+.menubar{display:none !important}
 body.menu-mode #cartbar{display:none}
-body.menu-mode .menubar{display:flex;background:#22c55e}
+body.menu-mode .menubar{display:flex !important;background:#22c55e}
 .menu-card .nm{display:block}
 .cartbar .cb-n{background:rgba(255,255,255,.22);border-radius:10px;min-width:30px;height:30px;display:grid;place-items:center;font-size:.85rem}
 .cartbar .cb-t{margin-inline-start:auto}
