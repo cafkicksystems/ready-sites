@@ -64,6 +64,11 @@
 let SLUG = qs('site'); const KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='', PAY={}, PAYQ=[];
+/* the products payload for shop_save: saving the shop's own data must not disturb the list,
+   and shop_save refuses a non-array, so send the products exactly as they are loaded */
+function prodsPayload(){
+  return (Array.isArray(PRODUCTS)?PRODUCTS:[]).map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:(p.sort!=null?p.sort:i),active:p.active!==false,durMin:Math.max(5,Number(p.dur_min)||30),minDays:Math.max(1,Number(p.min_days)||1),name_en:p.name_en||'',descr_en:p.descr_en||'',category_en:p.category_en||'',soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.length)?p.variants:null}));
+}
 const main=document.getElementById('main');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
 let _imgPick=null;
@@ -1390,7 +1395,7 @@ function paintInfo(){
         name:(r.querySelector('.an').value||'').trim(),
         fee:Math.max(0,numOf(r.querySelector('.af').value)||0)})).filter(a=>a.name)};
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
-    try{ await SB.saveShop(SLUG,patch,{}); Object.assign(SHOP,patch);
+    try{ await SB.saveShop(SLUG,patch,prodsPayload()); Object.assign(SHOP,patch);
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات'); paintChecklist();
