@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=48">
+<link rel="stylesheet" href="/app.css?v=49">
 <script src="/app.js?v=44"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -634,15 +634,16 @@ function renderSheet(){
     sheetBody.innerHTML = `<div class="sect" style="margin:0">
       <label for="fName">الاسم</label><input id="fName" aria-label="الاسم" placeholder="" value="${esc(cust.name)}">
       <label for="fPhone">الموبايل</label><input id="fPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
+      <p class="tiny muted" style="margin:.2rem 0 0">الحقول اللي عليها <b class="req">*</b> مطلوبة.</p>
       ${bk?'':`<label id="modeLbl">طريقة الاستلام</label>
       <div class="seg" role="group" aria-labelledby="modeLbl">
         <button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">توصيل للعنوان</button>
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">استلام من المحل</button>
       </div>
       <div id="addrBox"${mode==='pickup'?' style="display:none"':''}>
-        ${(!bk&&areas().length)?`<label for="fArea">المنطقة <span class="req">مطلوب</span></label>
+        ${(!bk&&areas().length)?`<label for="fArea">المنطقة <span class="req" aria-hidden="true">*</span></label>
         <select id="fArea" aria-label="المنطقة">${areas().map(a=>`<option value="${esc(a.name)}" ${cust.area===a.name?'selected':''}>${esc(a.name)} — ${money(Number(a.fee)||0,shop.currency)}</option>`).join('')}</select>`:''}
-        <label for="fAddr">العنوان <span class="req">مطلوب</span></label>
+        <label for="fAddr">العنوان <span class="req" aria-hidden="true">*</span></label>
         <textarea id="fAddr" aria-label="العنوان" aria-required="true" rows="2" placeholder="الشارع، رقم العمارة، الدور، وأقرب علامة">${esc(cust.addr)}</textarea>
         <div class="addr-tools"><button type="button" class="btn btn-ghost btn-sm" id="locBtn">${I.pin.replace('<svg','<svg class="ic"')} استخدم موقعي الحالي</button></div>
         <p class="tiny muted" style="margin:.35rem 0 0">لو استخدمت موقعك هنكتب أقرب عنوان ليه، وتقدر تعدّله قبل التأكيد.</p>
