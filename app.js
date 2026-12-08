@@ -155,6 +155,40 @@
     claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },
     /* deleting a shop needs its exact name typed, and only the owner can do it */
     deleteShop(slug, name) { return this.rpc('shop_delete', { p_slug: slug, p_confirm: name }, true); },
+    /* حذف المحل لازم ياخد ملفاته معاه. سياسات الـ bucket بتسمح لصاحب المحل وحده
+       بالحذف، والصلاحية دي بتختفي بمجرد ما صف المحل يتمسح - فالصور والإيصالات
+       بتتمسح الأول، والمحل ما يتمسحش غير لما نتأكد إن الـ bucket فضي. */
+    async deleteShopFiles(slug) {
+      const tok = await AUTH.token(); if (!tok) throw new Error('login');
+      const hdr = { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+      const list = async (bucket, prefix) => {
+        const res = await fetch(URL_ + '/storage/v1/object/list/' + bucket, {
+          method: 'POST', headers: hdr, body: JSON.stringify({ prefix: prefix, limit: 1000 })
+        });
+        if (!res.ok) throw new Error('list ' + res.status);
+        const rows = await res.json();
+        return (rows || []).filter(o => o && o.id && o.name).map(o => prefix.replace(/\/$/, '') + '/' + o.name);
+      };
+      const remove = async (bucket, paths) => {
+        if (!paths.length) return;
+        const res = await fetch(URL_ + '/storage/v1/object/' + bucket, {
+          method: 'DELETE', headers: hdr, body: JSON.stringify({ prefixes: paths })
+        });
+        if (!res.ok) throw new Error('delete ' + res.status);
+      };
+      const files = await this.rpc('shop_files', { p_slug: slug }, true);
+      const codes = ((files && files.codes) || []).map(c => String(c).toUpperCase());
+      const imgs = await list('shop-images', slug + '/');
+      const recs = [];
+      for (const c of codes) recs.push(...(await list('receipts', c + '/')));
+      await remove('shop-images', imgs);
+      await remove('receipts', recs);
+      /* قراءة تانية: أي ملف فضل يعني نقف ونسب المحل زي ما هو */
+      let left = (await list('shop-images', slug + '/')).length;
+      for (const c of codes) left += (await list('receipts', c + '/')).length;
+      if (left > 0) { const e = new Error('files_left'); e.left = left; throw e; }
+      return { ok: true, images: imgs.length, receipts: recs.length };
+    },
     /* the browser sends only product ids and quantities; the server prices the order */
     createOrder(slug, o) {
       return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null, p_pay_method: o.pay_method || 'cash' });
