@@ -26,7 +26,8 @@ const PH=()=>{try{return window.viIcon?window.viIcon((shop&&shop.template)||'_',
 const SVC_KEY='rs_svc_'+slug;
 let svcMode=(()=>{try{return localStorage.getItem(SVC_KEY)==='in'?'in':'take'}catch(_){return 'take'}})();
 let tableNo='';
-function svcText(){return svcMode==='in'?('قاعد في المحل'+(tableNo?' · ترابيزة '+tableNo:'')):'تيك أواي'}
+function tnDigits(){return (window.arDigits?arDigits(tableNo):tableNo).replace(/\D/g,'').slice(0,3)}
+function svcText(){const t=tnDigits();return svcMode==='in'?('قاعد في المحل'+(t?' · ترابيزة '+t:'')):'تيك أواي'}
 function paintSvc(){
   const box=document.getElementById('svc'); if(!box) return;
   box.querySelectorAll('[data-svc]').forEach(b=>b.classList.toggle('on',b.dataset.svc===svcMode));
@@ -279,7 +280,7 @@ function paint(){
     const mb=document.getElementById('menubar'); if(mb&&n) mb.hidden=false;
     const sv=document.getElementById('svc'); if(sv) sv.hidden=!n;
     const tn=document.getElementById('tn');
-    if(tn){ tn.value=tableNo; tn.oninput=()=>{ const v=(window.arDigits?arDigits(tn.value):tn.value).replace(/\D/g,'').slice(0,3); if(tn.value!==v) tn.value=v; tableNo=v; paintSvc(); }; }
+    if(tn){ tn.value=tableNo; tn.oninput=()=>{ tableNo=tn.value; paintSvc(); }; }
     paintSvc();
   }
   paintChips(); paintList(); paintCount(); bindDates();
