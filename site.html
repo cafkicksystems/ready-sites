@@ -861,8 +861,8 @@ function renderRentalCart(){
   sheetBody.innerHTML = `<div class="ci">${p.image?`<img src="${esc(p.image)}" alt="" data-ph="${esc(TPL().emoji||'🛍️')}" onerror="var s=document.createElement('span');s.className='ci-ph';s.setAttribute('aria-hidden','true');s.textContent=this.dataset.ph||'🛍️';this.replaceWith(s)">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
     <div><div class="nm">${esc(p.name)}</div><div class="tiny muted">${money(p.price,shop.currency)} / ${esc(unitWord())}</div></div></div>
     <div class="rt-sum">
-      <div><span>الاستلام</span><b>${fmtDay(rFrom)}</b></div>
-      <div><span>التسليم</span><b>${fmtDay(rTo)}</b></div>
+      <div><span>${tx('rt.from')}</span><b>${fmtDay(rFrom)}</b></div>
+      <div><span>${tx('rt.to')}</span><b>${fmtDay(rTo)}</b></div>
       <div><span>المدة</span><b>${Number(st.nights||0).toLocaleString('ar-EG-u-nu-latn')} ${esc(unitWord())}</b></div>
     </div>
     ${st.ok?'':`<p class="tiny" style="color:#b91c1c;margin-top:.6rem">${esc(st.label)}</p>`}`;
