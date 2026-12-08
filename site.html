@@ -32,6 +32,11 @@ const CURTXT=c=>(window.RS_LANG&&RS_LANG()==='en')?'EGP':(c||'ج.م');
 /* bilingual fallback: English value when present and page is in English, else the Arabic original */
 const pname=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.name_en)?p.name_en:((p&&p.name)||'');
 const pdescr=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.descr_en)?p.descr_en:((p&&p.descr)||'');
+/* shop-level English: same rule as products - English when present and the page is English */
+const sname=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.name_en)?shop.name_en:((shop&&shop.name)||'');
+const stag=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.tagline_en)?shop.tagline_en:((shop&&shop.tagline)||'');
+const saddr=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.address_en)?shop.address_en:((shop&&shop.address)||'');
+const shours=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.hours_en)?shop.hours_en:((shop&&shop.hours)||'');
 const catLabel=c=>{if(!(window.RS_LANG&&RS_LANG()==='en'))return c;const f=(typeof products!=='undefined'&&products?products:[]).find(x=>x.category===c&&x.category_en);return f?f.category_en:c;};
 
 window.money=function(n,cur){return (Number(n)||0).toLocaleString(SHOP_LOC)+' '+CURTXT(cur);};
@@ -209,8 +214,8 @@ async function boot(){
     }
     let th=shop.theme||{};
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th; }catch(e){} }
-    applyTheme(th); document.title=shop.name;
-    if(shop.tagline){ const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', shop.name+' — '+shop.tagline); }
+    applyTheme(th); document.title=sname();
+    if(shop.tagline){ const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', sname()+' — '+stag()); }
     const deepP=(location.pathname.match(/\/s\/[^/]+\/p\/([^/?#]+)/)||[])[1] || (window.__RS_P?String(window.__RS_P):'');
     if(shop.handle && window.top===window && !deepP){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
@@ -254,33 +259,33 @@ function paint(){
   if(shop&&shop.menu_only){
     document.body.classList.add('menu-mode');
   }
-  const initial = (shop.name||'م').trim().charAt(0);
+  const initial = (sname()||'م').trim().charAt(0);
   const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
   const mapUrl = shop.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
   const rvwAvg=(Math.round((Number(shop.review_avg)||0)*10)/10).toLocaleString('ar-EG-u-nu-latn',{minimumFractionDigits:1,maximumFractionDigits:1});
   const rvwCnt=(Number(shop.review_count)||0).toLocaleString('ar-EG-u-nu-latn');
   const info = [
-    hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(hrsTxt))}</span></div></div>`:'',
+    hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(shours()))}</span></div></div>`:'',
     phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>اتصل بنا</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
-    shop.address?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(shop.address)}</span></div></a>`:''
+    shop.address?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(saddr())}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
   ${shop.demo?`<div class="demo-bar"><b>${tx('demo.b')}</b> · ${tx('demo.t')}</div>`:''}
   ${shop.closed?`<div class="closed-bar"><b>المحل مقفول مؤقتًا</b> — مش بناخد طلبات دلوقتي${hasHours?' · بنفتح '+esc(arNum(hrsTxt)):''}</div>`:''}
   <header class="topbar"><div class="wrap"><div class="in">
     <div class="logo">${esc(initial)}</div>
-    <div class="brand"><span dir="auto">${esc(shop.name)}</span><small dir="auto">${esc(shop.tagline||'')}</small></div>
+    <div class="brand"><span dir="auto">${esc(sname())}</span><small dir="auto">${esc(stag())}</small></div>
     <div class="spacer"></div>
     ${waNum()?`<a class="cart-top wa-top" id="waTop" href="https://wa.me/${waNum()}" target="_blank" rel="noopener" aria-label="اطلب على واتساب">${I.wa}</a>`:''}
     <button class="cart-top" id="cartBtn" aria-label="السلة">${I.cart}<span id="cartTxt"></span></button>
   </div></div></header>
-  <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(shop.name)}">`:''}
-    <div class="txt"><h1 dir="auto">${esc(shop.name)}</h1><p dir="auto">${esc(shop.tagline||'')}</p>
+  <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(sname())}">`:''}
+    <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
       <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?'شوف الوحدات':(isBook()?'شوف الخدمات':`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} اتصل</a>`:''}</div>
     </div></div></section>
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
-    ${gal().length?`<section class="gal"><h2>صور المحل</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(shop.name)}" loading="lazy"></a>`).join('')}</div></section>`:''}
+    ${gal().length?`<section class="gal"><h2>صور المحل</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
     <div class="tools" id="menu">
       <label class="search">${I.search}<input id="q" type="search" aria-label="بحث" placeholder="${isBook()?'دور على خدمة':`${tx('shop.search')}`}" value="${esc(q)}"></label>
       <select class="sort" id="sort" aria-label="ترتيب">
@@ -295,14 +300,14 @@ function paint(){
       <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b>${esc(r.name||'عميل')}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p>${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
   </main>
   <footer class="foot"><div class="wrap"><div class="fcols">
-    <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(shop.name)}</b><div class="tiny">${esc(shop.tagline||'')}</div></div></div></div>
+    <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(shop.tagline||'')}</div></div></div></div>
     <div><h3>${tx('contact')}</h3>
       ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(phOk(shop.phone))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>واتساب</span></a>`:''}
-      ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(shop.address)}</span></a>`:''}
+      ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(saddr())}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
-    ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(hrsTxt))}</span></div></div>`:''}
-  </div><p class="tiny copy">© ${esc(shop.name)} · ${tx('builtWith')} ready-sites</p></div></footer>
+    ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(shours()))}</span></div></div>`:''}
+  </div><p class="tiny copy">© ${esc(sname())} · ${tx('builtWith')} ready-sites</p></div></footer>
   ${waNum()?`<a class="wafab" target="_blank" rel="noopener" aria-label="واتساب" href="https://wa.me/${waNum()}">${I.wa}</a>`:''}`;
   document.getElementById('cartBtn').onclick = ()=>{ if(shop.closed){ toast(tx('err.closed')); return; } openSheet(); };
   const qi=document.getElementById('q'); qi.oninput=()=>{q=qi.value;paintList();};
@@ -468,7 +473,7 @@ function openProduct(id){
   /* the product has its own address now: a shared link lands on this product */
   if(window.top===window && shop.handle){
     try{ history.replaceState(null,'',productPath(p.id)); }catch(e){}
-    document.title=(p.name||'')+' — '+(shop.name||'');
+    document.title=(p.name||'')+' — '+(sname()||'');
     setMeta((p.name||'')+(p.descr?' — '+p.descr:'')+(p.price!=null?' · '+money(p.price,shop.currency):''));
   }
 }
@@ -476,8 +481,8 @@ function closePm(){
   pm.classList.remove('on'); pmBg.classList.remove('on');
   if(window.top===window && shop.handle){
     try{ history.replaceState(null,'','/s/'+shop.handle); }catch(e){}
-    document.title=shop.name||document.title;
-    if(shop.tagline) setMeta(shop.name+' — '+shop.tagline);
+    document.title=sname()||document.title;
+    if(shop.tagline) setMeta(sname()+' — '+stag());
   }
 }
 pmBg.onclick=closePm;
@@ -768,7 +773,7 @@ function renderSheet(){
         <p class="tiny muted" style="margin:.35rem 0 0">${tx('form.locNote')}</p>
       </div>
       <div id="pickBox"${mode==='delivery'?' style="display:none"':''}>
-        <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?'الاستلام من المحل: '+esc(shop.address):'هنكلمك لتأكيد الاستلام من المحل.'}</p>
+        <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?'الاستلام من المحل: '+esc(saddr()):'هنكلمك لتأكيد الاستلام من المحل.'}</p>
       </div>
 `}
       ${(!bk&&slots().length)?`<label for="fWhen">وقت ${mode==='pickup'?'الاستلام':'التوصيل'}</label>
