@@ -278,6 +278,8 @@ function paint(){
     const n=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
     const mb=document.getElementById('menubar'); if(mb&&n) mb.hidden=false;
     const sv=document.getElementById('svc'); if(sv) sv.hidden=!n;
+    const tn=document.getElementById('tn');
+    if(tn){ tn.value=tableNo; tn.oninput=()=>{ const v=(window.arDigits?arDigits(tn.value):tn.value).replace(/\D/g,'').slice(0,3); if(tn.value!==v) tn.value=v; tableNo=v; paintSvc(); }; }
     paintSvc();
   }
   paintChips(); paintList(); paintCount(); bindDates();
