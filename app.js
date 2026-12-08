@@ -130,8 +130,12 @@
     leadCreate(p) { return this.rpc('lead_create', { p: p }); },
     async uploadImage(file, slug) {
       if (!file || !/^image\//.test(file.type || '')) { const e = new Error('type'); e.code = 'type'; throw e; }
-      if (file.size > 6 * 1024 * 1024) { const e = new Error('size'); e.code = 'size'; throw e; }
+      /* phone photos are often 4-10 MB; the browser shrinks them before upload, so only
+         refuse something absurd. The real limit is checked after shrinking, below. */
+      if (file.size > 60 * 1024 * 1024) { const e = new Error('huge'); e.code = 'huge'; throw e; }
       const blob = await shrinkImage(file);
+      if (!/^image\/(jpeg|png)$/.test(blob.type || '')) { const e = new Error('type'); e.code = 'type'; throw e; }
+      if (blob.size > 4 * 1024 * 1024) { const e = new Error('size'); e.code = 'size'; throw e; }
       const tok = await AUTH.token();
       if (!tok) { const e = new Error('login'); e.status = 401; throw e; }
       const ext = blob.type === 'image/png' ? 'png' : 'jpg';
