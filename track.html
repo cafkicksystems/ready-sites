@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<script src="/app.js?v=38"></script>
+<script src="/app.js?v=39"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -135,6 +135,7 @@ button{font:inherit;cursor:pointer}
 
   /* ---- a booking, not an order ---- */
   const BKST={new:['جديد','new'],confirmed:['مؤكد','ready'],cancelled:['ملغي','cancelled'],blocked:['محجوز','preparing']};
+  const arNum=s=>String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
   function bkDay(d){
     try{ return new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
   }
@@ -152,7 +153,7 @@ button{font:inherit;cursor:pointer}
     $('changed').classList.add('t-hide');
     $('cancelNote').classList.toggle('t-hide', b.status!=='cancelled');
     const svc=(b.items&&b.items.length? b.items.map(i=>i.name).join(' + ') : (b.service_name||''));
-    const when=bkDay(b.date)+' · '+String(b.time||'')+(b.dur_min?' · '+Number(b.dur_min).toLocaleString('ar-EG')+' دقيقة':'');
+    const when=bkDay(b.date)+' · '+arNum(b.time||'')+(b.dur_min?' · '+Number(b.dur_min).toLocaleString('ar-EG')+' دقيقة':'');
     $('items').innerHTML =
       `<div class="t-row"><span>الخدمة</span><span>${esc(svc)}</span></div>`
       + `<div class="t-row"><span>الميعاد</span><span>${esc(when)}</span></div>`
