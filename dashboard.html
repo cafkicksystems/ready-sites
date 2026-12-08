@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=57">
-<script src="app.js?v=52"></script>
+<link rel="stylesheet" href="app.css?v=58">
+<script src="app.js?v=53"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -1113,8 +1113,9 @@ function paintInfo(){
       <div><label for="iIg">إنستجرام</label><input id="iIg" dir="ltr" placeholder="https://instagram.com/..." aria-label="إنستجرام" value="${esc((SHOP.social||{}).instagram||'')}"></div>
       <div><label for="iTk">تيك توك</label><input id="iTk" dir="ltr" placeholder="https://tiktok.com/@..." aria-label="تيك توك" value="${esc((SHOP.social||{}).tiktok||'')}"></div>
     </div>
-    <label>مناطق التوصيل <span class="tiny muted">(كل سطر: المنطقة | الرسوم — لو كتبت مناطق، الرسوم بتتحدد بالمنطقة)</span></label>
-    <textarea id="iAreas" rows="3" aria-label="مناطق التوصيل" placeholder="المعادي | 15&#10;الدقي | 20">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).map(a=>a.name+' | '+(Number(a.fee)||0)).join('\n')}</textarea>
+    <label>مناطق التوصيل <span class="tiny muted">(كل منطقة ورسومها — لو ضفت مناطق، الرسوم بتتحدد بالمنطقة اللي العميل يختارها)</span></label>
+    <div id="areasBox" class="area-rows">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).filter(a=>a&&a.name).map(a=>`<div class="area-row"><input class="an" aria-label="المنطقة" placeholder="المنطقة" value="${esc(a.name)}"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل" placeholder="الرسوم" value="${Number(a.fee)||0}"><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button></div>`).join('')}</div>
+    <button type="button" class="btn btn-ghost btn-sm" id="areaAdd" style="margin-top:.45rem">+ أضف منطقة</button>
     <div style="display:none">
     </div>
     <label>العنوان</label><input id="iAddr" aria-label="العنوان" value="${esc(SHOP.address||'')}">
@@ -1248,6 +1249,17 @@ function paintInfo(){
     cpAdd.disabled=false; cpAdd.textContent='أضف الكوبون';
   };
   paintCoupons();
+  const areasBox=el.querySelector('#areasBox'), areaAdd=el.querySelector('#areaAdd');
+  if(areaAdd) areaAdd.onclick=()=>{
+    const d=document.createElement('div'); d.className='area-row';
+    d.innerHTML='<input class="an" aria-label="المنطقة" placeholder="المنطقة"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل" placeholder="الرسوم" value="0"><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button>';
+    areasBox.appendChild(d);
+    const i=d.querySelector('.an'); if(i) i.focus();
+  };
+  if(areasBox) areasBox.addEventListener('click',e=>{
+    const x=e.target.closest('.area-x'); if(!x) return;
+    const row=x.closest('.area-row'); if(row) row.remove();
+  });
   const payBtn=el.querySelector('#paySave');
   if(payBtn) payBtn.onclick=async()=>{
     const methods=Array.from(el.querySelectorAll('#payMethods input:checked')).map(x=>x.value);
@@ -1280,10 +1292,9 @@ function paintInfo(){
       gallery:galInit().slice(0,12),
       delivery_fee:Math.max(0,numOf(el.querySelector('#iFee').value)||0),
       min_order:Math.max(0,numOf(el.querySelector('#iMin').value)||0),
-      delivery_areas:(el.querySelector('#iAreas').value||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
-        const parts=l.split('|'); const name=(parts[0]||'').trim(); const fee=Math.max(0,Number((parts[1]||'0').replace(/[^0-9.]/g,''))||0);
-        return name?{name:name,fee:fee}:null;
-      }).filter(Boolean)};
+      delivery_areas:Array.from(el.querySelectorAll('#areasBox .area-row')).map(r=>({
+        name:(r.querySelector('.an').value||'').trim(),
+        fee:Math.max(0,numOf(r.querySelector('.af').value)||0)})).filter(a=>a.name)};
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{ await SB.saveShop(SLUG,patch,{}); Object.assign(SHOP,patch);
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
