@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=60">
-<script src="app.js?v=59"></script>
+<script src="app.js?v=60"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -80,8 +80,14 @@ function pickImageFor(btn){
         const pi=r.querySelector('.pi'); if(pi) pi.value=url;
         const im=r.querySelector('img'); if(im){ im.src=url; im.style.opacity=1; }
         if(msg) msg.textContent='اترفعت ✓'; toast('اترفعت الصورة — احفظ التعديلات');
-      }catch(e){ console.error(e); if(msg) msg.textContent='';
-        toast(e&&e.code==='size'?'الصورة كبيرة — أقصى ٦ ميجا':((e&&e.status===400)?'الصورة مش مدعومة — جرّب JPG':'مش عارفين نرفع الصورة')); }
+      }catch(e){ console.error(e);
+        const why=(e&&e.code==='huge')?'الصورة كبيرة أوي — جرّب صورة تانية'
+          :(e&&e.code==='size')?'الصورة لسه كبيرة بعد الضغط — جرّب صورة تانية'
+          :(e&&(e.code==='type'||e.status===400))?'الصيغة دي مش مدعومة — جرّب JPG'
+          :'مش عارفين نرفع الصورة — جرّب تاني';
+        /* keep the reason in the row: a 2-second toast disappears while the owner is still looking at the photo */
+        if(msg) msg.textContent=why;
+        toast(why); }
       if(b) b.disabled=false;
     };
   }
@@ -521,7 +527,11 @@ function paintProducts(){
     list.querySelectorAll('.pn').forEach(f=>f.oninput=()=>{ f.classList.remove('bad'); const w=f.closest('.pf'); const e=w&&w.querySelector('.pf-err'); if(e) e.remove(); });
   };
   rows();
-  el.querySelector('#addProd').onclick=()=>{ readProds(); PRODUCTS.push({name:'منتج جديد',price:0,category:'',image:'',descr:'',active:true}); rows(); };
+  el.querySelector('#addProd').onclick=()=>{ readProds(); PRODUCTS.push({name:'منتج جديد',price:0,category:'',image:'',descr:'',active:true}); rows();
+    /* the new row lands at the bottom of a long list: bring it into view and put the cursor in the name */
+    const last=list.querySelector('.prod-row:last-child');
+    if(last){ last.scrollIntoView({block:'center'}); const nm=last.querySelector('.pn'); if(nm){ nm.focus(); nm.select&&nm.select(); } }
+  };
   function readProds(){
     list.querySelectorAll('.prod-row').forEach(r=>{
       const i=+r.dataset.i, p=PRODUCTS[i]; if(!p) return;
@@ -838,7 +848,10 @@ function paintUnits(){
     list.querySelectorAll('.pn').forEach(f=>f.oninput=()=>{ f.classList.remove('bad'); const w=f.closest('.pf'); const e=w&&w.querySelector('.pf-err'); if(e) e.remove(); });
   };
   rows();
-  el.querySelector('#addProd').onclick=()=>{ readUnits(); PRODUCTS.push({name:'وحدة جديدة',price:0,category:'',image:'',descr:'',min_days:1,active:true}); rows(); };
+  el.querySelector('#addProd').onclick=()=>{ readUnits(); PRODUCTS.push({name:'وحدة جديدة',price:0,category:'',image:'',descr:'',min_days:1,active:true}); rows();
+    const last=list.querySelector('.prod-row:last-child');
+    if(last){ last.scrollIntoView({block:'center'}); const nm=last.querySelector('.pn'); if(nm){ nm.focus(); nm.select&&nm.select(); } }
+  };
   function readUnits(){
     list.querySelectorAll('.prod-row').forEach(r=>{
       const i=+r.dataset.i, p=PRODUCTS[i]; if(!p) return;
