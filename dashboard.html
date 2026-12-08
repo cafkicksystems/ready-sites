@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=61">
-<script src="app.js?v=63"></script>
+<script src="app.js?v=64"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -340,6 +340,20 @@ function paintStats(){
 }
 const OCHIP={new:'جديد',confirmed:'مؤكد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'};
 const ONEXT={new:['preparing','ابدأ التحضير'],preparing:['ready','جاهز'],ready:['done','تم التسليم']};
+/* the message the owner sends with one tap: it says where the order stands, in the shop's own words */
+const arD=s=>String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function waStatus(o){
+  const who=String(o.customer||'').trim().split(' ')[0];
+  const nm=SHOP.name||'المحل', code=arD(o.code||'');
+  const hi=who?('أهلاً '+who+'، '):'';
+  switch(o.status||'new'){
+    case 'preparing': return hi+'طلبك #'+code+' من '+nm+' بيتحضّر دلوقتي، وهنبلغك أول ما يبقى جاهز.';
+    case 'ready': return hi+'طلبك #'+code+' جاهز عند '+nm+' ✅';
+    case 'done': return hi+'طلبك #'+code+' اتسلّم. شكراً إنك طلبت من '+nm+'.';
+    case 'cancelled': return hi+'طلبك #'+code+' من '+nm+' اتلغى. لو ده مش متوقع كلمنا.';
+    default: return hi+'وصلنا طلبك #'+code+' من '+nm+'، وهنبدأ نحضّره حالاً.';
+  }
+}
 let OFILTER='all';
 function paintOrders(){
   if(isRental()) return paintBookings();
@@ -379,7 +393,7 @@ function paintOrders(){
         ${o.pay_method?`<div class="pay-line"><span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(o.pay_method)}</span>${(o.proof_path||o.has_proof)?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}${o.pay_state!=='confirmed'?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:''}${o.pay_state!=='rejected'?`<button class="btn btn-ghost btn-sm" data-pay="0" data-id="${o.id}">ارفض</button>`:''}</div>`:''}
         <div class="acts">
           <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
-          ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
+          ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(waStatus(o))}">واتساب</a>`:''}
           ${nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:''}
           ${stt(o)==='cancelled'?`<button class="btn btn-ghost btn-sm" data-nx="${o.id}" data-to="new">رجّعه جديد</button>`:`<button class="btn btn-ghost btn-sm" data-cx="${o.id}">إلغاء</button>`}
           <button class="btn btn-ghost btn-sm" data-print="${o.id}">🖨 اطبع</button>
@@ -394,7 +408,7 @@ function paintOrders(){
     const next=b.dataset.to || (ONEXT[stt(o)]||[])[0];
     if(!next) return;
     b.disabled=true;
-    try{ await SB.setStatus(SLUG,o.id,next); o.status=next; paintOrders(); paintStats(); toast('اتحدث'); }
+    try{ await SB.setStatus(SLUG,o.id,next); o.status=next; paintOrders(); paintStats(); toast('اتحدث — زرار واتساب بقى فيه رسالة الحالة'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); b.disabled=false; }
   });
   el.querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{
