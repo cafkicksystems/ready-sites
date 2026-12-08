@@ -251,6 +251,13 @@ body[data-card="overlay"] .p-card .pr{color:#fff}
 body[data-layout="list"][data-card="overlay"] .p-card{display:flex}
 body[data-layout="list"][data-card="overlay"] .p-card .body{position:static;background:none;color:inherit}
 body[data-layout="list"][data-card="overlay"] .p-card .pr{color:var(--p)}
+/* السعر: الرقم هو الأوضح في السطر، وج.م ماسكة فيه */
+.p-card .row{margin-top:.55rem;gap:.55rem}
+.p-card .body{padding:.65rem .8rem .8rem}
+.p-card .pr{align-items:baseline;gap:.16rem;padding-inline-end:.1rem;flex-wrap:nowrap}
+.p-card .pr .num{font-size:1.36rem;font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--p)}
+.p-card .pr .cur{font-size:.7rem;font-weight:700;line-height:1;color:var(--p);opacity:.7;transform:translateY(-.12em)}
+.p-card .pr b{font-size:inherit}
 body[data-layout="list"][data-card="overlay"] .p-card .ds{color:var(--muted)}
 body[data-layout="magazine"] .grid .p-card:first-child .body{flex:0 0 auto}
 body[data-layout="magazine"] .grid .p-card:first-child .ph img{position:absolute;inset:0}
@@ -437,9 +444,10 @@ body.menu-mode .tools{padding:.25rem 0 .1rem}
 .pm .pm-b{padding:1.2rem;display:flex;flex-direction:column;gap:.5rem}
 .pm h2{font-size:1.4rem;margin:.2rem 0 0}
 .pm p{margin:0;color:var(--muted);line-height:1.7;font-size:.92rem}
-.pm .pm-price{margin:.4rem 0}
-.pm .pm-price b{font-size:1.9rem}
-.pm .pm-price small{font-size:.85rem}
+.pm .pm-price{margin:.6rem 0 .25rem;display:inline-flex;align-items:baseline;gap:.2rem;padding-inline-end:.15rem}
+.pm .pm-price .num{font-size:2.15rem;font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--p)}
+.pm .pm-price .cur{font-size:.92rem;font-weight:700;line-height:1;color:var(--p);opacity:.7;transform:translateY(-.14em)}
+.pm .pm-price b{font-size:inherit}
 .pm .pm-act{display:flex;gap:.6rem;margin-top:auto;padding-top:.6rem}
 .pm .stp{width:128px;flex:0 0 auto;height:48px}
 .pm .add{height:48px;flex:1;font-size:.95rem}
