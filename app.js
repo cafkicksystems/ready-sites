@@ -414,7 +414,7 @@
     return A(m) + ' دقيقة';
   };
   window.money = function (n, cur) { return (Number(n) || 0).toLocaleString('ar-EG') + ' ' + (cur || 'ج.م'); };
-  window.moneyHtml = function (n, cur) { return '<b>' + (Number(n) || 0).toLocaleString('ar-EG') + '</b><small>' + (cur || 'ج.م') + '</small>'; };
+  window.moneyHtml = function (n, cur) { return '<b class="num">' + (Number(n) || 0).toLocaleString('ar-EG') + '</b><small class="cur">' + (cur || 'ج.م') + '</small>'; };
   /* Arabic-Indic and Persian digits arrive from Arabic keyboards; convert them before validating or sending */
   window.arDigits = function (v) {
     return String(v == null ? '' : v)
