@@ -295,7 +295,14 @@ body[data-hero="split"] .hero .acts .btn-w{background:var(--surface);border-colo
 .p-card .ph img{transition:transform .5s,opacity .4s}
 .p-card:hover .ph img{transform:scale(1.05)}
 .p-card .ph.noimg{display:grid;place-items:center}
-.p-card .ph.noimg::after{content:attr(data-e);font-size:2.4rem}
+.p-card .ph.noimg::after{content:none}
+.p-card .ph .ph-ic{display:none;color:var(--muted);opacity:.5}
+.p-card .ph .ph-ic svg{width:42px;height:42px}
+.p-card .ph.noimg .ph-ic{display:grid;place-items:center}
+.pm-img .ph-ic{display:none;color:var(--muted);opacity:.5}
+.pm-img .ph-ic svg{width:72px;height:72px}
+.pm-img.noimg .ph-ic{display:grid;place-items:center;height:100%}
+.ci-ph svg{width:22px;height:22px}
 .p-card .tag{position:absolute;top:.5rem;inset-inline-start:.5rem;z-index:2;background:color-mix(in srgb,var(--bg) 86%,transparent);color:var(--text);
   backdrop-filter:blur(6px);font-size:.66rem;font-weight:800;padding:.18rem .55rem;border-radius:999px;border:1px solid var(--border)}
 body[data-tag="0"] .p-card .tag{display:none}
