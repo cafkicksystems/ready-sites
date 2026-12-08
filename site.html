@@ -213,17 +213,18 @@ function paint(){
       if(n){ mb.href='https://wa.me/'+n+'?text='+encodeURIComponent('عايز أطلب من '+(shop.name||'المحل')); mb.hidden=false; } }
   }
   const initial = (shop.name||'م').trim().charAt(0);
+  const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
   const mapUrl = shop.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
   const rvwAvg=(Math.round((Number(shop.review_avg)||0)*10)/10).toLocaleString('ar-EG',{minimumFractionDigits:1,maximumFractionDigits:1});
   const rvwCnt=(Number(shop.review_count)||0).toLocaleString('ar-EG');
   const info = [
-    shop.hours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>مواعيد العمل</small><span class="v">${esc(arNum(shop.hours))}</span></div></div>`:'',
+    hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>مواعيد العمل</small><span class="v">${esc(arNum(hrsTxt))}</span></div></div>`:'',
     phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>اتصل بنا</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
     shop.address?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>العنوان</small><span class="v">${esc(shop.address)}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
   ${shop.demo?`<div class="demo-bar"><b>نموذج تجريبي</b> · ده محل للعرض، الطلبات هنا للتجربة ومش بتوصل لحد</div>`:''}
-  ${shop.closed?`<div class="closed-bar"><b>المحل مقفول مؤقتًا</b> — مش بناخد طلبات دلوقتي${shop.hours?' · بنفتح '+esc(arNum(shop.hours)):''}</div>`:''}
+  ${shop.closed?`<div class="closed-bar"><b>المحل مقفول مؤقتًا</b> — مش بناخد طلبات دلوقتي${hasHours?' · بنفتح '+esc(arNum(hrsTxt)):''}</div>`:''}
   <header class="topbar"><div class="wrap"><div class="in">
     <div class="logo">${esc(initial)}</div>
     <div class="brand">${esc(shop.name)}<small>${esc(shop.tagline||'')}</small></div>
@@ -255,7 +256,7 @@ function paint(){
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>واتساب</span></a>`:''}
       ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(shop.address)}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
-    <div><h3>مواعيد العمل</h3>${shop.hours?`<div class="fl">${I.clock}<span>${esc(arNum(shop.hours))}</span></div>`:'<div class="tiny">—</div>'}</div>
+    ${hasHours?`<div><h3>مواعيد العمل</h3><div class="fl">${I.clock}<span>${esc(arNum(hrsTxt))}</span></div></div>`:''}
   </div><p class="tiny copy">© ${esc(shop.name)} · اتعمل بـ ready-sites</p></div></footer>
   ${waNum()?`<a class="wafab" target="_blank" rel="noopener" aria-label="واتساب" href="https://wa.me/${waNum()}">${I.wa}</a>`:''}`;
   document.getElementById('cartBtn').onclick = ()=>{ if(shop.closed){ toast('المحل مقفول مؤقتًا — جرب تاني بعدين'); return; } openSheet(); };
