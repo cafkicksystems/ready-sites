@@ -416,6 +416,12 @@ body.has-bar .grid,body.has-bar #list .grid{padding-bottom:9.5rem !important}
 body.has-bar .wafab{bottom:17px;inset-inline-start:auto;inset-inline-end:16px;width:44px;height:44px;z-index:41}
 body.has-bar .wafab svg{width:23px;height:23px}
 body.has-bar .cartbar{padding-inline-end:74px}
+/* الزرار العائم بيظهر بس وهو جوه الشريط؛ وفوق المحتوى فيه أيقونة واتساب في الهيدر الثابت */
+body:not(.has-bar) .wafab{display:none}
+body.has-bar .wa-top{display:none}
+body.menu-mode .wa-top{display:none}
+.wa-top{background:#22c55e;color:#fff;border-color:transparent;padding:0 .8rem}
+.wa-top svg{width:20px;height:20px}
 body.menu-mode .wafab{display:none !important}
 /* منيو بس: تيك أواي ولا قاعد في المحل */
 .svc{display:none;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.1rem 0 .2rem}
