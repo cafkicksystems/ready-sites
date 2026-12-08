@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=68"></script>
+<script src="/app.js?v=70"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -115,6 +115,7 @@ button{font:inherit;cursor:pointer}
   const STEPS=[['new','تم استلام الطلب','وصلنا طلبك'],['preparing','بيتجهز','المحل شغال عليه'],['ready','جاهز','مستني الاستلام أو المندوب'],['done','تم التسليم','بالهنا والشفا']];
   const say=(t,cls)=>{ const m=$('msg'); m.textContent=t||''; m.className='t-msg '+(cls||''); };
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
+  const SHOP=qs('s');   /* the shop the customer came from: the lookup is counted and matched against it */
 
   function fmt(ts){ try{ return new Date(ts).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
 
@@ -241,7 +242,7 @@ button{font:inherit;cursor:pointer}
       if(!confirm('تلغي الحجز ده؟')) return;
       cb.disabled=true; cb.textContent='بنلغي...';
       try{
-        const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '');
+        const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '', SHOP||(b.shop&&b.shop.slug));
         if(r && r.ok){ b.status='cancelled'; b.cancellable=false; paintBooking(b); }
         else { cb.disabled=false; cb.textContent='إلغاء الحجز'; alert(r&&r.error==='past'?'الميعاد فات، كلم المحل.':'مش عارفين نلغي دلوقتي — كلم المحل.'); }
       }catch(e){ cb.disabled=false; cb.textContent='إلغاء الحجز'; alert('مش عارفين نلغي دلوقتي — كلم المحل.'); }
@@ -315,8 +316,9 @@ button{font:inherit;cursor:pointer}
       const r=await SB.trackOrder(code, phone);
       if(r && r.code){ say(''); CUR=r; paint(r); showReview(r); startPoll(code, phone); }
       else {
-        const bk=await SB.bookingTrack(code, phone);
+        const bk=await SB.bookingTrack(code, phone, SHOP);
         if(bk && bk.code){ say(''); paintBooking(bk); }
+        else if(bk && bk.error==='busy') say('محاولات كتير على المحل ده في وقت قصير — استنى شوية وجرب تاني.','bad');
         else say('مفيش طلب أو حجز بالرقم ده. اتأكد من الرقم والأربعة أرقام وجرب تاني.','bad');
       }
     }catch(e){ console.error(e); say('مش عارفين نجيب الطلب دلوقتي — جرب تاني','bad'); }
