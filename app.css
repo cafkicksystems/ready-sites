@@ -396,7 +396,7 @@ body.has-bar .foot{padding-bottom:5.5rem}
 .ci-ph{width:62px;height:62px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:1.35rem;flex:0 0 auto}
 .ci .ln{font-weight:800;font-size:.9rem;color:var(--p)}
 .sheet .sub-r{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:.35rem}
-.sheet .cart-top{display:flex;justify-content:flex-start;padding:.1rem 0 .2rem}
+.sheet .cart-top{display:flex;justify-content:flex-start;padding:.1rem 0 .2rem;background:none;border:0;border-radius:0;height:auto;box-shadow:none}
 .sheet .cart-clear{font-size:.78rem;color:var(--muted);background:none;border:0;font:inherit;font-size:.78rem;padding:.3rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .bk-change{background:none;border:0;font:inherit;font-size:.82rem;font-weight:700;color:var(--p);cursor:pointer;padding:.35rem 0;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
 .linkback{display:block;width:100%;text-align:center;margin-top:.55rem;font-size:.85rem;font-weight:700;color:var(--muted);padding:.35rem;background:none}
