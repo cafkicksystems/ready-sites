@@ -430,6 +430,12 @@ body.menu-mode .svc{display:flex}
 .svc-b{font:inherit;font-size:.84rem;font-weight:700;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--border);
   background:var(--surface);color:var(--muted);cursor:pointer;transition:.15s}
 .svc-b.on{background:var(--p);color:var(--on-p,#fff);border-color:var(--p)}
+.svc .tn{display:none;align-items:center;gap:.4rem;flex:1 1 100%;margin:.15rem 0 0}
+.svc .tn:not([hidden]){display:flex}
+.svc .tn span{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.svc .tn input{font:inherit;font-size:.86rem;font-weight:700;width:86px;padding:.35rem .55rem;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:center}
+.svc .tn input:focus{outline:2px solid color-mix(in srgb,var(--p) 40%,transparent);outline-offset:1px}
 /* منيو بس: البنود تبان من غير تمرير */
 body.menu-mode .hero .media{height:110px}
 body.menu-mode .hero .txt{padding:.5rem .9rem .55rem}
