@@ -4,7 +4,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=60">
-<script src="/app.js?v=62"></script>
+<script src="/app.js?v=63"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -746,7 +746,7 @@ function renderSheet(){
   }
   const clrRow = `<div class="cart-top"><button type="button" class="cart-clear" id="clrTop">تفريغ ${bk?'الحجز':'السلة'}</button></div>`;
   sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
-    ${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.opacity=.15">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
+    ${p.image?`<img src="${esc(p.image)}" alt="" data-ph="${esc(TPL().emoji||'🛍️')}" onerror="var s=document.createElement('span');s.className='ci-ph';s.setAttribute('aria-hidden','true');s.textContent=this.dataset.ph||'🛍️';this.replaceWith(s)">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
     <div><div class="nm">${esc(arNum(p.name))}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div>${q>1?`<div class="tiny muted">سعر القطعة ${money(l.price,shop.currency)} × ${q.toLocaleString('ar-EG')}</div><div class="ln"><small>الإجمالي</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
     <div class="qty stp"><button data-m="${esc(k)}" aria-label="نقص">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="زود">+</button></div>
   </div>`}).join('');
@@ -771,7 +771,7 @@ function renderRentalCart(){
   const p=byId(Object.keys(cart)[0]);
   if(!p || !rFrom || !rTo){ sheetBody.innerHTML=`<div class="empty">اختار التواريخ والوحدة الأول</div>`; sheetFoot.innerHTML=''; return; }
   const st=unitState(p);
-  sheetBody.innerHTML = `<div class="ci">${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.opacity=.15">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
+  sheetBody.innerHTML = `<div class="ci">${p.image?`<img src="${esc(p.image)}" alt="" data-ph="${esc(TPL().emoji||'🛍️')}" onerror="var s=document.createElement('span');s.className='ci-ph';s.setAttribute('aria-hidden','true');s.textContent=this.dataset.ph||'🛍️';this.replaceWith(s)">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
     <div><div class="nm">${esc(p.name)}</div><div class="tiny muted">${money(p.price,shop.currency)} / ${esc(unitWord())}</div></div></div>
     <div class="rt-sum">
       <div><span>الاستلام</span><b>${fmtDay(rFrom)}</b></div>
