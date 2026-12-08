@@ -63,6 +63,32 @@ function head(data, handle, origin) {
   if (s.address) ld.address = { '@type': 'PostalAddress', streetAddress: String(s.address), addressCountry: 'EG' };
   if (s.hours) ld.openingHours = String(s.hours);
   if (s.currency) ld.currenciesAccepted = String(s.currency);
+  /* the products themselves, as an ItemList of offers: the shop page is the only URL a
+     product has today, so this is what tells a crawler what is for sale and at what price */
+  const live = (products || []).filter(p => p && p.name && !p.sold_out && Number(p.price) >= 0);
+  const cur = String(s.currency || 'ج.م');
+  const list = live.length ? {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'منتجات ' + name,
+    numberOfItems: live.length,
+    itemListElement: live.slice(0, 60).map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: Object.assign({
+        '@type': 'Product',
+        name: String(p.name),
+        url: url,
+        offers: {
+          '@type': 'Offer',
+          price: String(Number(p.price)),
+          priceCurrency: cur,
+          availability: 'https://schema.org/InStock',
+          url: url
+        }
+      }, (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? { image: p.image } : {})
+    }))
+  } : null;
   return [
     '<title>' + esc(title) + '</title>',
     s.claimed ? '' : '<meta name="robots" content="noindex,follow">',
@@ -81,7 +107,8 @@ function head(data, handle, origin) {
     '<meta name="twitter:image" content="' + esc(img) + '">',
     '<meta name="theme-color" content="' + esc(color) + '">',
     '<link rel="icon" href="' + esc(fav) + '">',
-    '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>'
+    '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>',
+    list ? '<script type="application/ld+json">' + JSON.stringify(list).replace(/</g, '\\u003c') + '</script>' : ''
   ].filter(Boolean).join('\n');
 }
 
