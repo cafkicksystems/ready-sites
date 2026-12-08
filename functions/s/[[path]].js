@@ -1,6 +1,9 @@
-/* /s/<handle> — the public shop page. Serves site.html with a real per-shop head
-   (title, description, canonical, OG/Twitter, favicon, LocalBusiness schema) so
-   crawlers and link previews see the shop, not a generic shell. */
+/* /s/<handle> and /s/<handle>/p/<id> — the public shop page and one product inside it.
+   Both serve site.html with a real head of their own (title, description, canonical,
+   OG/Twitter, favicon, LocalBusiness / Product schema) so crawlers and link previews
+   see the shop or the product, not a generic shell. One catch-all route owns both
+   paths because Cloudflare Pages builds its router from the file path, and two dynamic
+   segments in a row do not reach a nested file here. */
 const SB_URL = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
 const SB_KEY = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 
@@ -112,22 +115,85 @@ function head(data, handle, origin) {
   ].filter(Boolean).join('\n');
 }
 
+function productHead(data, handle, pid, origin) {
+  const s = data.shop;
+  const p = (data.products || []).find(x => x && String(x.id) === pid);
+  if (!p) return null;
+  const cur = String(s.currency || 'ج.م');
+  const shopUrl = origin + '/s/' + handle;
+  const url = shopUrl + '/p/' + encodeURIComponent(pid);
+  const price = Number(p.price) || 0;
+  const kind = (KIND[s.template] || ['متجر', 'Store'])[0];
+  const name = String(p.name || 'منتج');
+  const desc = (String(p.descr || '').trim() || (name + ' من ' + (s.name || '') + ' — ' + kind)) + ' — ' +
+    price.toLocaleString('ar-EG') + ' ' + cur + (s.address ? ' — ' + s.address : '');
+  const title = name + ' — ' + (s.name || '') + ' | ' + price.toLocaleString('ar-EG') + ' ' + cur;
+  const img = (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image
+    : (imageOf(s, data.products) || origin + '/og-default.png');
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Product',
+    name: name, description: desc, image: [img], url: url,
+    brand: { '@type': 'Brand', name: String(s.name || '') },
+    offers: {
+      '@type': 'Offer', price: String(price), priceCurrency: cur,
+      availability: p.sold_out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      url: url, seller: { '@type': 'Organization', name: String(s.name || '') }
+    }
+  };
+  return [
+    '<title>' + esc(title) + '</title>',
+    s.claimed ? '' : '<meta name="robots" content="noindex,follow">',
+    '<meta name="description" content="' + esc(desc) + '">',
+    '<link rel="canonical" href="' + esc(url) + '">',
+    '<meta property="og:type" content="product">',
+    '<meta property="og:site_name" content="ريدِي سايتس">',
+    '<meta property="og:title" content="' + esc(title) + '">',
+    '<meta property="og:description" content="' + esc(desc) + '">',
+    '<meta property="og:url" content="' + esc(url) + '">',
+    '<meta property="og:image" content="' + esc(img) + '">',
+    '<meta property="og:locale" content="ar_EG">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:title" content="' + esc(title) + '">',
+    '<meta name="twitter:description" content="' + esc(desc) + '">',
+    '<meta name="twitter:image" content="' + esc(img) + '">',
+    '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>'
+  ].filter(Boolean).join('\n');
+}
+
+const NF = {
+  shop: '<title>الصفحة مش موجودة | ريدِي سايتس</title>\n<meta name="robots" content="noindex">\n<meta name="description" content="اللينك ده مش موجود. اختار نشاطك واعمل موقعك من ريدِي سايتس.">',
+  product: '<title>المنتج مش موجود | ريدِي سايتس</title>\n<meta name="robots" content="noindex">\n<meta name="description" content="المنتج ده مش موجود. شوف باقي منتجات المحل.">'
+};
+
 export async function onRequestGet(ctx) {
   const { params, request, env } = ctx;
-  const handle = String((params && params.handle) || '').toLowerCase();
   const origin = new URL(request.url).origin;
-  const data = /^[a-z0-9-]{1,40}$/.test(handle) ? await shopData(handle) : null;
+  const seg = String((params && params.path) || '').split('/').filter(Boolean);
+  const handle = String(seg[0] || '').toLowerCase();
+  const isProduct = seg.length === 3 && seg[1].toLowerCase() === 'p';
+  const badTail = seg.length > 1 && !isProduct;
+  const pid = isProduct ? String(seg[2]) : '';
+  const data = (!badTail && /^[a-z0-9-]{1,40}$/.test(handle)) ? await shopData(handle) : null;
   const asset = await env.ASSETS.fetch(new URL('/site.html', request.url));
   let html = await asset.text();
-  const injected = data ? head(data, handle, origin)
-    : '<title>الصفحة مش موجودة | ريدِي سايتس</title>\n<meta name="robots" content="noindex">\n<meta name="description" content="اللينك ده مش موجود. اختار نشاطك واعمل موقعك من ريدِي سايتس.">';
+
+  let injected, status;
+  if (!data) { injected = NF.shop; status = 404; }
+  else if (isProduct) {
+    injected = productHead(data, handle, pid, origin);
+    status = injected ? 200 : 404;
+    if (!injected) injected = NF.product;
+    else html = html.replace('</body>', '<script>window.__RS_P=' + JSON.stringify(pid) + ';</script></body>');
+  } else { injected = head(data, handle, origin); status = 200; }
+
   html = html.replace('<title>متجر</title>', injected);
+  const claimed = !!(data && data.shop && data.shop.claimed);
   return new Response(html, {
-    status: data ? 200 : 404,
+    status: status,
     headers: Object.assign({
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'public, max-age=0, s-maxage=300',
-      'x-robots-tag': data && data.shop.claimed ? 'all' : 'noindex'
+      'x-robots-tag': (status === 200 && claimed) ? 'all' : 'noindex'
     }, SEC)
   });
 }
