@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=81">
+<link rel="stylesheet" href="/app.css?v=82">
 <script src="/app.js?v=67"></script>
 <script src="/i18n.js?v=13"></script>
 </head>
@@ -362,7 +362,7 @@ function rtCard(p){
   const st=unitState(p), e=TPL().emoji||'🏠';
   const btn = st.ok
     ? `<button class="add" data-add="${esc(p.id)}">${tx('rt.book')}</button>`
-    : `<button class="add off" disabled>${st.cls==='no'?tx('rt.booked'):tx('rt.unavail')}</button>`;
+    : `<button class="add off" disabled>${st.cls==='no'?tx('rt.booked'):st.cls==='min'?esc(st.label):tx('rt.unavail')}</button>`;
   return `<article class="p-card${st.ok?'':' rt-off'}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}<span class="rt-badge ${st.cls}">${esc(st.label)}</span></div>
@@ -522,7 +522,7 @@ function renderPmRental(p,e){
       <p class="tiny muted">${tx('rt.min')} ${min} ${esc(unitWordN(min))}</p>
       <div class="rt-state ${st.cls}">${esc(st.label)}</div>
       ${taken?`<div class="rt-taken"><b>${tx('rt.bookedNear')}</b><ul>${taken}</ul></div>`:''}
-      <div class="pm-act"><button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?tx('rt.book')+' '+fmtDay(rFrom)+' - '+fmtDay(rTo):tx('rt.pickAvail')}</button></div></div>`;
+      <div class="pm-act"><button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?tx('rt.book')+' '+fmtDay(rFrom)+' - '+fmtDay(rTo):st.cls==='min'?esc(st.label):tx('rt.pickAvail')}</button></div></div>`;
   document.getElementById('pmX').onclick=closePm;
   const b=document.getElementById('pmAdd'); if(b) b.onclick=()=>{ closePm(); add(p.id); };
 }

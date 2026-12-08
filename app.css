@@ -341,6 +341,12 @@ body[data-desc="0"] .p-card .ds{display:none}
 .p-card .pr{min-width:0;flex:1 1 auto}
 .p-card .add{flex:0 0 auto;padding:.35rem .6rem;font-size:.78rem;gap:.25rem;max-width:62%}
 .p-card .add.off{border-color:var(--border);color:var(--muted)}
+/* a blocked rental unit can carry a long label ("Minimum 2 nights"). Give the
+   button its own line there so it never sits on top of the price: the badge and
+   the button then say the same thing, and nothing overlaps at 390px. */
+.p-card.rt-off .row{flex-wrap:wrap;row-gap:.45rem}
+.p-card.rt-off .pr{flex:1 1 100%}
+.p-card.rt-off .add{flex:1 1 100%;max-width:100%;white-space:normal;text-align:center;justify-content:center;line-height:1.25;height:auto;padding:.4rem .7rem}
 .pr small{font-size:.68rem;font-weight:700;color:var(--muted)}
 .p-card .pr{color:var(--p)}
 body[data-price="pill"] .pr{align-self:flex-start;background:color-mix(in srgb,var(--p) 12%,transparent);padding:.22rem .7rem;border-radius:999px;color:var(--p)}
