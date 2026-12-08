@@ -755,8 +755,8 @@ function renderSheet(){
   }
   if(step==='form'){
     sheetBody.innerHTML = `<div class="sect" style="margin:0">
-      <label for="fName">${tx('form.name')}</label><input id="fName" aria-label="${tx('form.name')}" placeholder="" value="${esc(cust.name)}">
-      <label for="fPhone">${tx('form.phone')}</label><input id="fPhone" aria-label="${tx('form.phone')}" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
+      <label for="fName">${tx('form.name')} <span class="req" aria-hidden="true">*</span></label><input id="fName" aria-label="${tx('form.name')}" placeholder="" value="${esc(cust.name)}">
+      <label for="fPhone">${tx('form.phone')} <span class="req" aria-hidden="true">*</span></label><input id="fPhone" aria-label="${tx('form.phone')}" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
       <p class="tiny muted" style="margin:.2rem 0 0">${tx('form.required')}</p>
       ${bk?'':`<label id="modeLbl">${tx('form.mode')}</label>
       <div class="seg" role="group" aria-labelledby="modeLbl">
