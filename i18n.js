@@ -58,6 +58,14 @@
       'msg.booking': 'حجز رقم {code} من {shop}', 'msg.order': 'طلب رقم {code} من {shop}',
       'msg.pickup': 'الاستلام من المحل', 'msg.addr': 'العنوان: {x}', 'msg.total': 'الإجمالي: {x}',
       'msg.from': 'من', 'msg.to': 'إلى',
+            'cart.emptyOrder': 'السلة فاضية', 'cart.emptyBook': 'لسه مفيش حاجة في الحجز', 'cart.pickMenu': 'اختار من القائمة',
+      'cart.unitPrice': 'سعر القطعة', 'cart.lineTotal': 'الإجمالي', 'cart.delivery': 'التوصيل',
+      'cart.minOrder': 'الحد الأدنى للطلب {a} — ناقصك {b}',
+      'qty.minus': 'نقص', 'qty.plus': 'زود',
+      'pickup.fromShop': 'الاستلام من المحل: ', 'pickup.note': 'هنكلمك لتأكيد الاستلام من المحل.',
+      'when.pickup': 'وقت الاستلام', 'when.delivery': 'وقت التوصيل', 'when.aria': 'وقت الطلب', 'when.asap': 'في أقرب وقت',
+      'coupon.ph': 'كود الخصم', 'coupon.applied': 'الكود اشتغل: خصم {x}',
+      'coupon.min': 'الكود ده للطلبات من {x} وأكتر', 'coupon.bad': 'الكود مش صح أو مش ساري', 'coupon.applyBtn': 'تطبيق',
       'form.name': 'الاسم', 'form.phone': 'الموبايل', 'form.notes': 'ملاحظات (اختياري)'
     },
     en: {
@@ -115,6 +123,14 @@
       'msg.booking': 'Booking {code} from {shop}', 'msg.order': 'Order {code} from {shop}',
       'msg.pickup': 'Pickup from the shop', 'msg.addr': 'Address: {x}', 'msg.total': 'Total: {x}',
       'msg.from': 'from', 'msg.to': 'to',
+            'cart.emptyOrder': 'Your cart is empty', 'cart.emptyBook': 'Nothing in the booking yet', 'cart.pickMenu': 'Pick from the menu',
+      'cart.unitPrice': 'Unit price', 'cart.lineTotal': 'Total', 'cart.delivery': 'Delivery',
+      'cart.minOrder': 'Minimum order {a} - {b} to go',
+      'qty.minus': 'Decrease quantity', 'qty.plus': 'Increase quantity',
+      'pickup.fromShop': 'Pick up from the shop: ', 'pickup.note': "We'll call you to confirm pickup from the shop.",
+      'when.pickup': 'Pickup time', 'when.delivery': 'Delivery time', 'when.aria': 'Order time', 'when.asap': 'As soon as possible',
+      'coupon.ph': 'Discount code', 'coupon.applied': 'Code applied: {x} off',
+      'coupon.min': 'That code needs an order of {x} or more', 'coupon.bad': 'That code is wrong or expired', 'coupon.applyBtn': 'Apply',
       'form.name': 'Name', 'form.phone': 'Mobile', 'form.notes': 'Notes (optional)'
     }
   };
