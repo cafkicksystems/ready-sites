@@ -676,6 +676,12 @@ function renderSheet(){
         <button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">توصيل للعنوان</button>
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">استلام من المحل</button>
       </div>
+      ${(codFeeRaw()>0&&mode!=='pickup')?`<label id="payLbl">طريقة الدفع</label>
+      <div class="seg" role="group" aria-labelledby="payLbl">
+        <button type="button" class="seg-b${payM==='cod'?' on':''}" data-pay="cod" aria-pressed="${payM==='cod'}">عند الاستلام + ${money(codFeeRaw(),shop.currency)}</button>
+        <button type="button" class="seg-b${payM!=='cod'?' on':''}" data-pay="transfer" aria-pressed="${payM!=='cod'}">تحويل أو محفظة</button>
+      </div>
+      <p class="tiny muted" style="margin:.3rem 0 0">الزيادة دي بتتحسب على الدفع عند الاستلام بس.</p>`:''}
       <div id="addrBox"${mode==='pickup'?' style="display:none"':''}>
         ${(!bk&&areas().length)?`<label for="fArea">المنطقة <span class="req" aria-hidden="true">*</span></label>
         <select id="fArea" aria-label="المنطقة">${areas().map(a=>`<option value="${esc(a.name)}" ${cust.area===a.name?'selected':''}>${esc(a.name)} — ${money(Number(a.fee)||0,shop.currency)}</option>`).join('')}</select>`:''}
@@ -687,12 +693,7 @@ function renderSheet(){
       <div id="pickBox"${mode==='delivery'?' style="display:none"':''}>
         <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?'الاستلام من المحل: '+esc(shop.address):'هنكلمك لتأكيد الاستلام من المحل.'}</p>
       </div>
-      ${(codFeeRaw()>0&&mode!=='pickup')?`<label id="payLbl">طريقة الدفع</label>
-      <div class="seg" role="group" aria-labelledby="payLbl">
-        <button type="button" class="seg-b${payM==='cod'?' on':''}" data-pay="cod" aria-pressed="${payM==='cod'}">عند الاستلام + ${money(codFeeRaw(),shop.currency)}</button>
-        <button type="button" class="seg-b${payM!=='cod'?' on':''}" data-pay="transfer" aria-pressed="${payM!=='cod'}">تحويل أو محفظة</button>
-      </div>
-      <p class="tiny muted" style="margin:.3rem 0 0">الزيادة دي بتتحسب على الدفع عند الاستلام بس.</p>`:''}`}
+`}
       ${(!bk&&slots().length)?`<label for="fWhen">وقت ${mode==='pickup'?'الاستلام':'التوصيل'}</label>
       <select id="fWhen" aria-label="وقت الطلب">
         <option value="">في أقرب وقت</option>
