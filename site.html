@@ -4,7 +4,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=43">
-<script src="/app.js?v=42"></script>
+<script src="/app.js?v=43"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -150,9 +150,11 @@ async function boot(){
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th; }catch(e){} }
     applyTheme(th); document.title=shop.name;
     if(shop.tagline){ const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', shop.name+' — '+shop.tagline); }
-    if(shop.handle && window.top===window){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
+    const deepP=(location.pathname.match(/\/s\/[^/]+\/p\/([^/?#]+)/)||[])[1] || (window.__RS_P?String(window.__RS_P):'');
+    if(shop.handle && window.top===window && !deepP){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
     loadCart(); paint(); pruneCart();
+    if(deepP){ try{ openProduct(decodeURIComponent(deepP)); }catch(e){} }
   }catch(e){ console.error(e); fail('مشكلة في الاتصال بالسيرفر'); }
 }
 /* no shop means no shop: drop the cart chrome so a stale link never shows a floating
@@ -257,7 +259,7 @@ function rtCard(p){
   return `<article class="p-card${st.ok?'':' rt-off'}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}<span class="rt-badge ${st.cls}">${esc(st.label)}</span></div>
-    <div class="body"><div class="nm" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds">${esc(p.descr||'')}</div>
+    <div class="body"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(p.name)}</a><div class="ds">${esc(p.descr||'')}</div>
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}<em class="rt-per">/ ${esc(unitWord())}</em></span>${btn}</div></div>
   </article>`;
 }
@@ -290,7 +292,7 @@ function cardHtml(p){
   return `<article class="p-card${sold?' sold':''}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(p.category)}</span>`:''}${sold?`<span class="sold-b">خلص</span>`:''}${n&&!sold?`<span class="inc">${n}×</span>`:''}</div>
-    <div class="body"><div class="nm" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds">${esc(p.descr||'')}</div>
+    <div class="body"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(p.name)}</a><div class="ds">${esc(p.descr||'')}</div>
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${act}</div></div>
   </article>`;
 }
@@ -344,13 +346,30 @@ cartbar.onclick=()=>openSheet();
 function setQty(id,q){ cp=null; if(q<=0) delete cart[id]; else cart[id]=q; saveCart(); paintCount(); paintList(); renderSheet(); }
 
 /* product modal */
+function productPath(id){ return '/s/'+(shop.handle||slug)+'/p/'+encodeURIComponent(id); }
+function setMeta(desc){
+  const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content',desc||'');
+}
 function openProduct(id){
   const p=byId(id); if(!p) return;
   if(isSlotBook()){ openBooking(id); return; }
   pmId=id; pmQty=1; pmVar=''; renderPm();
   pm.classList.add('on'); pmBg.classList.add('on');
+  /* the product has its own address now: a shared link lands on this product */
+  if(window.top===window && shop.handle){
+    try{ history.replaceState(null,'',productPath(p.id)); }catch(e){}
+    document.title=(p.name||'')+' — '+(shop.name||'');
+    setMeta((p.name||'')+(p.descr?' — '+p.descr:'')+(p.price!=null?' · '+money(p.price,shop.currency):''));
+  }
 }
-function closePm(){ pm.classList.remove('on'); pmBg.classList.remove('on'); }
+function closePm(){
+  pm.classList.remove('on'); pmBg.classList.remove('on');
+  if(window.top===window && shop.handle){
+    try{ history.replaceState(null,'','/s/'+shop.handle); }catch(e){}
+    document.title=shop.name||document.title;
+    if(shop.tagline) setMeta(shop.name+' — '+shop.tagline);
+  }
+}
 pmBg.onclick=closePm;
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePm(); closeSheet(); } });
 function renderPm(){
