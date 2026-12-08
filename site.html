@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=70">
+<link rel="stylesheet" href="/app.css?v=71">
 <script src="/app.js?v=67"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -23,6 +23,16 @@
 let slug = qs('site') || slugFromPath();
 const TPL = ()=>((window.TEMPLATES||{})[shop&&shop.template])||{};
 const PH=()=>{try{return window.viIcon?window.viIcon((shop&&shop.template)||'_','ph-ic'):''}catch(_){return ''}};
+const SVC_KEY='rs_svc_'+slug;
+let svcMode=(()=>{try{return localStorage.getItem(SVC_KEY)==='in'?'in':'take'}catch(_){return 'take'}})();
+function svcText(){return svcMode==='in'?'قاعد في المحل':'تيك أواي'}
+function paintSvc(){
+  const box=document.getElementById('svc'); if(!box) return;
+  box.querySelectorAll('[data-svc]').forEach(b=>b.classList.toggle('on',b.dataset.svc===svcMode));
+  const mb=document.getElementById('menubar');
+  const n=String((shop&&(shop.whatsapp||shop.phone))||'').replace(/\D/g,'');
+  if(mb&&n) mb.href='https://wa.me/'+n+'?text='+encodeURIComponent('عايز أطلب من '+((shop&&shop.name)||'المحل')+' — '+svcText());
+}
 const needAddr = ()=> TPL().needAddr===true;
 const isBook = ()=> /^احجز/.test(TPL().cta||'');
 const isRental = ()=> TPL().rental===true;
@@ -211,7 +221,9 @@ function paint(){
     document.body.classList.add('menu-mode');
     const mb=document.getElementById('menubar');
     if(mb){ const n=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
-      if(n){ mb.href='https://wa.me/'+n+'?text='+encodeURIComponent('عايز أطلب من '+(shop.name||'المحل')); mb.hidden=false; } }
+      if(n){ mb.hidden=false; } }
+    const sv=document.getElementById('svc'); if(sv) sv.hidden=!n;
+    paintSvc();
   }
   const initial = (shop.name||'م').trim().charAt(0);
   const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
@@ -245,6 +257,7 @@ function paint(){
         <option value="def">الترتيب</option><option value="asc">الأقل سعر</option><option value="desc">الأعلى سعر</option></select>
     </div>
     ${isRental()?dateBarHtml():''}
+    <div class="svc" id="svc" hidden><span class="svc-l">هتطلب إزاي؟</span><button type="button" class="svc-b" data-svc="take">تيك أواي</button><button type="button" class="svc-b" data-svc="in">في المحل</button></div>
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
     ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>تقييمات العملاء</h2><span class="rvw-avg" title="متوسط التقييم من ٥"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="rtl">${rvwCnt} تقييم</bdi></span></div>
@@ -366,6 +379,8 @@ function paintList(){
   } else g.innerHTML = `<div class="grid" style="padding-top:1rem">${list.map(cardHtml).join('')}</div>`;
 }
 document.addEventListener('click',e=>{
+  const sb=e.target.closest('[data-svc]');
+  if(sb){ svcMode=sb.dataset.svc==='in'?'in':'take'; try{localStorage.setItem(SVC_KEY,svcMode)}catch(_){} paintSvc(); return; }
   const t=e.target.closest('[data-add],[data-inc],[data-dec],[data-open]'); if(!t||t.closest('#pm')) return;
   if(t.dataset.add){ add(t.dataset.add); }
   else if(t.dataset.inc){ add(t.dataset.inc,true); }
