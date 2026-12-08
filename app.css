@@ -258,6 +258,11 @@ body[data-layout="list"][data-card="overlay"] .p-card .pr{color:var(--p)}
 .p-card .pr .num{font-size:1.36rem;font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--p)}
 .p-card .pr .cur{font-size:.7rem;font-weight:700;line-height:1;color:var(--p);opacity:.7;transform:translateY(-.12em)}
 .p-card .pr b{font-size:inherit}
+.p-card .top{display:flex;align-items:baseline;gap:.5rem;justify-content:space-between}
+.p-card .top .nm{flex:1 1 auto;min-width:0;margin:0}
+.p-card .top .pr{flex:0 0 auto;padding-inline-end:0}
+.p-card .act-row{margin-top:.5rem;gap:0}
+.p-card .act-row .add{width:100%;justify-content:center;max-width:none}
 body[data-layout="list"][data-card="overlay"] .p-card .ds{color:var(--muted)}
 body[data-layout="magazine"] .grid .p-card:first-child .body{flex:0 0 auto}
 body[data-layout="magazine"] .grid .p-card:first-child .ph img{position:absolute;inset:0}
@@ -407,7 +412,10 @@ body.has-bar .grid,body.has-bar #list .grid{padding-bottom:9.5rem !important}
 .wafab:hover{transform:scale(1.07)}
 /* لو الزرار العايم فوق زرار أو لينك تاني: بيخف ومبياخدش الضغط، عشان مايسرقش ضغطة على «أضف للسلة» */
 .wafab.fab-guard{opacity:.32;pointer-events:none}
-body:has(#cartbar.on) .wafab{bottom:84px;z-index:38}
+/* الزرار العائم يقف جوه شريط السلة، مش فوق الكروت */
+body.has-bar .wafab{bottom:17px;inset-inline-start:auto;inset-inline-end:16px;width:44px;height:44px;z-index:41}
+body.has-bar .wafab svg{width:23px;height:23px}
+body.has-bar .cartbar{padding-inline-end:74px}
 body.menu-mode .wafab{display:none !important}
 /* منيو بس: تيك أواي ولا قاعد في المحل */
 .svc{display:none;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.1rem 0 .2rem}
