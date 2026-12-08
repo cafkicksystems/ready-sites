@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://ready-sites.pages.dev/">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=39">
+<link rel="stylesheet" href="app.css?v=40">
 <script src="app.js?v=41"></script>
 <script src="qr.js?v=1"></script>
 <style>
@@ -26,17 +26,18 @@ body{background:#fff}
 @media(min-width:860px){.hero2 .cols{grid-template-columns:1.05fr .95fr}.hero2{padding:4rem 0 3.4rem}}
 .hero2 .tag{display:inline-flex;gap:.4rem;align-items:center;background:#eaf4f1;color:var(--p);font-weight:800;font-size:.8rem;padding:.35rem .8rem;border-radius:99px;margin-bottom:.9rem}
 .hero2 h1{font-size:clamp(2rem,7vw,3.4rem);font-weight:900;line-height:1.15;margin-bottom:.8rem}
-.hero2 p.lead{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 0 1.3rem}
+.hero2 p.lead{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 0 1.3rem;text-align:right;text-wrap:pretty}
 .hero2 .cta{display:flex;gap:.6rem;flex-wrap:wrap}
 .btn-lg{padding:.9rem 1.5rem;font-size:1rem}
 .hero2 .btn-primary{background:linear-gradient(135deg,var(--p),#2f9c8a);box-shadow:0 10px 28px rgba(31,111,92,.35)}
 .stats{display:flex;gap:1.6rem;margin-top:1.6rem;flex-wrap:wrap}
 .stats div{font-size:.8rem;color:var(--muted)}
 .stats b{display:block;font-size:1.5rem;font-weight:900;color:var(--text)}
-.stack{position:relative;height:330px;max-width:420px;margin:0 auto;width:100%}
+.stack{position:relative;height:auto;max-width:420px;margin:0 auto;width:100%}
 .stack .c{position:absolute;width:62%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px rgba(15,23,42,.22);border:4px solid #fff;background:#e5e7eb}
 .stack .c img{width:100%;height:100%;object-fit:cover}
 .stack .c span{position:absolute;inset:auto 0 0 0;padding:1.6rem .7rem .6rem;color:#fff;font-weight:800;font-size:.85rem;background:linear-gradient(to top,rgba(0,0,0,.75),transparent)}
+.stack .c.single{position:relative;inset:auto;width:100%;max-width:340px;margin:0 auto;aspect-ratio:4/5;transform:none;border-radius:26px}
 .stack .c1{inset-inline-start:0;top:26px;transform:rotate(-6deg)}
 .stack .c2{inset-inline-end:0;top:0;transform:rotate(5deg);z-index:2}
 .stack .c3{inset-inline-start:19%;top:70px;z-index:3;transform:rotate(-1deg)}
@@ -66,7 +67,7 @@ body{background:#fff}
 .tpl:hover .im img{transform:scale(1.06)}
 .tpl .kind{position:absolute;top:8px;inset-inline-start:8px;background:rgba(15,23,42,.72);color:#fff;font-size:.7rem;padding:.15rem .55rem;border-radius:99px;font-weight:700}
 .tpl .tx{padding:.7rem .8rem}
-.tpl b{font-size:.95rem}
+.tpl b{font-size:.95rem;font-weight:800}
 .tpl span.s{display:block;font-size:.76rem;color:var(--muted)}
 .looks2{display:grid;gap:.8rem;grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.looks2{grid-template-columns:repeat(4,1fr)}}
@@ -74,26 +75,29 @@ body{background:#fff}
 .lk:hover{transform:translateY(-2px)}
 .lk.on{border-color:var(--p);box-shadow:0 0 0 4px rgba(31,111,92,.14)}
 .num{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:.7em;vertical-align:middle;margin-inline-start:.4em}
-.lk b{display:block;font-size:.88rem;margin-top:.4rem}
+.lk b{display:block;font-size:.8rem;font-weight:600;color:var(--text);margin-top:.45rem}
+.lk .sw{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:.3rem}
+.lk .sw i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(15,23,42,.14)}
+.lk .sw em{font-style:normal;font-size:.62rem;color:var(--muted);margin-inline-start:.2rem}
 .lk small{display:block;color:var(--muted);font-size:.72rem;min-height:2em}
 /* mini storefront preview */
 .mini{border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);border:1px solid var(--border);font-family:var(--font);pointer-events:none;text-align:right}
 .mini .mb{display:flex;align-items:center;gap:4px;padding:5px 6px;font-size:8px;font-weight:800;background:var(--bg);border-bottom:1px solid var(--border)}
 .mini .mb i{width:10px;height:10px;border-radius:3px;background:var(--p)}
-.mini .mh{height:62px;position:relative;background:var(--p);color:#fff;display:flex;align-items:flex-end;padding:5px 6px;font-size:9px;font-weight:800;overflow:hidden}
+.mini .mh{height:86px;position:relative;background:var(--p);color:#fff;display:flex;align-items:flex-end;padding:5px 6px;font-size:9px;font-weight:800;overflow:hidden}
 .mini .mh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mini .mh::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),transparent)}
-.mini .mh span{position:relative;z-index:2}
+.mini .mh span{position:relative;z-index:2;font-size:11px;line-height:1.2}
 .mini[data-hero=solid] .mh{background:var(--p);height:38px}.mini[data-hero=solid] .mh img,.mini[data-hero=solid] .mh::after{display:none}
 .mini[data-hero=gradient] .mh{background:linear-gradient(135deg,var(--p),#2f9c8a);height:44px}.mini[data-hero=gradient] .mh img,.mini[data-hero=gradient] .mh::after{display:none}
 .mini[data-hero=split] .mh{background:var(--surface);color:var(--text);height:62px;padding:0}
 .mini[data-hero=split] .mh img{position:static;width:50%;height:100%}.mini[data-hero=split] .mh::after{display:none}
 .mini[data-hero=split] .mh span{padding:6px;align-self:center}
-.mini .mg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:5px}
-.mini .mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative;font-size:7.5px;font-weight:700}
+.mini .mg{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:6px}
+.mini .mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative;font-size:9px;font-weight:700}
 .mini .mc .mi{aspect-ratio:1/1;background:var(--border)}.mini .mc img{width:100%;height:100%;object-fit:cover;display:block}
 .mini .mc .mt{padding:3px 4px;display:flex;justify-content:space-between;gap:2px}
-.mini .mc .mt em{font-style:normal;color:var(--p)}
+.mini .mc .mt em{font-style:normal;color:var(--p);font-weight:800}
 .mini[data-card=flat] .mc{background:transparent;border:0;border-radius:0}
 .mini[data-card=flat] .mc .mi{border-radius:var(--radius);overflow:hidden}
 .mini[data-card=overlay] .mc .mi{aspect-ratio:4/5}
@@ -126,7 +130,7 @@ body{background:#fff}
     <span class="tag">متجر جاهز في دقيقة</span>
     <h1>موقع لمشروعك<br><span class="grad">بشكل يخليه يتباع</span></h1>
     <p class="lead">اختار نشاطك واختار التصميم اللي يعجبك من أكتر من شكل، واكتب اسم المحل. هتطلعلك صفحة متجر بصور وسلة وطلبات، وداشبورد خاص بيك تستقبل منه الأوردرات.</p>
-    <div class="cta"><a class="btn btn-primary btn-lg" href="#build">ابدأ اعمل موقعك</a><a class="btn btn-ghost btn-lg" href="#how">شوف إزاي</a></div>
+    <div class="cta"><a class="btn btn-primary btn-lg" href="#build">ابدأ اعمل موقعك</a><a class="btn btn-ghost btn-lg" href="#how">إزاي بيشتغل</a></div>
     <div class="stats"><div><b id="nT">١٤</b>مجال جاهز</div><div><b id="nL">٨</b>تصميم لكل مجال</div><div><b>صفر</b>برمجة أو استضافة</div></div>
   </div>
   <div class="stack" id="stack"></div>
@@ -197,7 +201,9 @@ const isStore = t => t.cta !== 'احجز موعد' && /^اطلب/.test(t.cta || 
 
 function renderStack(){
   const ks = ['clothes','cafe','flowers'];
-  document.getElementById('stack').innerHTML = ks.map((k,i)=>{ const t=TEMPLATES[k]; return `<div class="c c${i+1}"><img src="${small(t.hero).replace('w=260&h=260','w=480&h=640')}" alt=""><span>${esc(t.label)}</span></div>`; }).join('');
+  /* one image, one headline, one button: the tilted collage clipped its own label at the fold */
+  const t=TEMPLATES['cafe'];
+  document.getElementById('stack').innerHTML = `<div class="c c1 single"><img src="${t.hero.replace(/w=\d+&h=\d+/,'w=680&h=850')}" alt=""><span>${esc(t.label)}</span></div>`;
   document.getElementById('nT').textContent = Object.keys(TEMPLATES).length.toLocaleString('ar-EG');
   document.getElementById('nL').textContent = Object.keys(PRESETS).length.toLocaleString('ar-EG');
 }
@@ -219,17 +225,17 @@ function mini(presetId){
   const p = PRESETS[presetId], t = TEMPLATES[chosenTpl];
   const prim = (presetId===t.preset && t.accent) ? t.accent : p.primary;
   const st = `--p:${prim};--bg:${p.bg};--surface:${p.surface};--text:${p.text};--border:${p.dark?'rgba(255,255,255,.12)':'rgba(15,23,42,.1)'};--radius:${Math.max(0,Math.round(p.radius/3))}px;--font:${p.font==='system'?'system-ui':p.font==='tajawal'?'Tajawal':'Cairo'},sans-serif`;
-  const n = p.layout==='list'?3:4;
-  const cards = t.products.slice(0,n).map(x=>`<div class="mc"><div class="mi"><img src="${small(x.image)}" alt=""></div><div class="mt"><span>${esc(x.name)}</span><em>${x.price}</em></div></div>`).join('');
+  const ar = v => String(v==null?'':v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const cards = t.products.slice(0,2).map(x=>`<div class="mc"><div class="mi"><img src="${small(x.image)}" alt=""></div><div class="mt"><span>${esc(x.name)}</span><em>${ar(x.price)}</em></div></div>`).join('');
   return `<div class="mini" data-hero="${p.hero}" data-card="${p.card}" data-layout="${p.layout}" style="${st}">
-    <div class="mb"><i></i>${esc(t.defaults.name)}</div>
+    <div class="mb">${esc(t.defaults.name)}</div>
     <div class="mh"><img src="${small(t.hero).replace('w=260&h=260','w=420&h=240')}" alt=""><span>${esc(t.defaults.name)}</span></div>
     <div class="mg">${cards}</div></div>`;
 }
 function renderLooks(){
   looksEl.innerHTML = Object.keys(PRESETS).map(k=>{
     const p = PRESETS[k];
-    return `<button class="lk ${k===chosenPreset?'on':''}" data-k="${k}">${mini(k)}<b>${p.name}</b><small>${esc(p.desc||'')}</small></button>`;
+    return `<button class="lk ${k===chosenPreset?'on':''}" data-k="${k}">${mini(k)}<b>${p.name}</b><span class="sw" aria-label="ألوان التصميم"><i style="background:${p.primary}"></i><i style="background:${p.surface}"></i><i style="background:${p.bg}"></i><em>ألوان التصميم</em></span><small>${esc(p.desc||'')}</small></button>`;
   }).join('');
   looksEl.querySelectorAll('.lk').forEach(b=>b.onclick=()=>{ chosenPreset=b.dataset.k; renderLooks(); });
 }
