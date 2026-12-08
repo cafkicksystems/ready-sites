@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=41">
+<link rel="stylesheet" href="/app.css?v=42">
 <script src="/app.js?v=41"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -475,7 +475,7 @@ function renderBookSheet(){
   if(bStep==='form'){
     sheetBody.innerHTML = `${bkSummary(s)}
       <div class="sect" style="margin:.8rem 0 0">
-        <label for="bName">الاسم</label><input id="bName" aria-label="الاسم" placeholder="اسمك" value="${esc(cust.name)}">
+        <label for="bName">الاسم</label><input id="bName" aria-label="الاسم" placeholder="" value="${esc(cust.name)}">
         <label for="bPhone">الموبايل</label><input id="bPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
         <label for="bNotes">ملاحظات (اختياري)</label><textarea id="bNotes" aria-label="ملاحظات" rows="2" placeholder="أي حاجة تحب تقولها للمحل">${esc(cust.notes)}</textarea>
       </div>`;
@@ -579,7 +579,7 @@ function renderSheet(){
   }
   if(step==='form'){
     sheetBody.innerHTML = `<div class="sect" style="margin:0">
-      <label for="fName">الاسم</label><input id="fName" aria-label="الاسم" placeholder="اسمك" value="${esc(cust.name)}">
+      <label for="fName">الاسم</label><input id="fName" aria-label="الاسم" placeholder="" value="${esc(cust.name)}">
       <label for="fPhone">الموبايل</label><input id="fPhone" aria-label="الموبايل" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
       ${bk?'':`<label id="modeLbl">طريقة الاستلام</label>
       <div class="seg" role="group" aria-labelledby="modeLbl">
@@ -613,7 +613,7 @@ function renderSheet(){
     sheetFoot.innerHTML = `${(!bk&&disc()>0)?`<div class="sub-r" style="color:#1a7f5a"><span>خصم (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
       <div class="total"><span>الإجمالي</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grandD(),shop.currency)}</span></div>
       <button class="btn btn-primary btn-block" id="send">${bk?'تأكيد الحجز':'تأكيد الطلب'}</button>
-      <button class="btn btn-ghost btn-block" id="back" style="margin-top:.45rem">رجوع</button>`;
+      <button type="button" class="linkback" id="back">رجوع</button>`;
     const arSel=document.getElementById('fArea');
     if(arSel && !cust.area){ cust.area=arSel.value; }
     if(arSel) arSel.onchange=()=>{ readForm(); renderSheet(); };
