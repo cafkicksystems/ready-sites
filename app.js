@@ -149,7 +149,7 @@
     deleteShop(slug, name) { return this.rpc('shop_delete', { p_slug: slug, p_confirm: name }, true); },
     /* the browser sends only product ids and quantities; the server prices the order */
     createOrder(slug, o) {
-      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null });
+      return this.rpc('order_create', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null, p_pay_method: o.pay_method || 'cash' });
     },
     /* discount codes: the browser only sends the code, the server prices the discount */
     couponCheck(slug, code, sub) { return this.rpc('coupon_check', { p_slug: slug, p_code: code, p_sub: sub }); },
