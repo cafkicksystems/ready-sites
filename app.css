@@ -96,7 +96,7 @@ body[data-hero="split"] .hero .meta span{background:color-mix(in srgb,var(--p) 1
 .chips{display:flex;gap:.45rem;overflow-x:auto;padding:.9rem 0 .4rem;scrollbar-width:none;padding-inline-end:54px;scroll-padding-inline-end:54px}
 .chips::-webkit-scrollbar{display:none}
 /* تدرّج خفيف على الحافة اللي فيها باقي أقسام — بيتحدد بالجافاسكريبت حسب اتجاه الزحلقة */
-.chips.more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent)}
+.chips.more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 44px),rgba(0,0,0,.35) calc(100% - 14px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 44px),rgba(0,0,0,.35) calc(100% - 14px),transparent)}
 .chips.more-start{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 46px),transparent)}
 .chips.more-end.more-start{-webkit-mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
 .chip{padding:.45rem .85rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);
@@ -283,7 +283,7 @@ body[data-hero="split"] .hero .acts .btn-w{background:var(--surface);border-colo
 .sort{width:auto;flex:0 0 auto;border-radius:999px;background:var(--surface);padding-inline:.9rem;font-size:.85rem;font-weight:700}
 .catbar{position:sticky;top:59px;z-index:25;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);
   margin:0 -1rem;padding:0 1rem;border-bottom:1px solid transparent}
-.catbar .chips{padding:.7rem 0 .6rem}
+.catbar .chips{padding:.7rem 0 .6rem;padding-inline-end:56px;scroll-padding-inline-end:56px}
 .chip{padding:.5rem 1rem;min-height:40px;display:inline-flex;align-items:center}
 .sec-h{display:flex;align-items:baseline;gap:.6rem;margin:1.2rem 0 .1rem}
 .sec-h h2{margin:0;font-size:1.25rem}
