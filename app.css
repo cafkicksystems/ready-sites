@@ -367,6 +367,21 @@ body.menu-mode #cartbar{display:none}
 body.menu-mode .menubar{display:flex !important;background:#22c55e;transform:none}
 body.menu-mode #cartBtn{display:none}
 .menu-card .nm{display:block}
+/* منيو بس: قايمة مضغوطة تتنقر بسرعة، مش كروت كبيرة */
+body.menu-mode .grid{display:block !important;grid-template-columns:none !important;gap:0 !important;padding-top:.2rem}
+body.menu-mode .p-card.menu-card{display:block;background:none;border:0;border-bottom:1px solid var(--border);
+  border-radius:0;box-shadow:none;padding:.62rem .15rem;overflow:visible}
+body.menu-mode .p-card.menu-card:last-child{border-bottom:0}
+body.menu-mode .p-card.menu-card:hover{transform:none;box-shadow:none}
+body.menu-mode .menu-card .ph{display:none}
+body.menu-mode .menu-card .body{padding:0;display:flex;flex-direction:row;align-items:baseline;gap:.45rem;flex:1}
+body.menu-mode .menu-card .nm{display:block;font-size:.95rem;font-weight:700;line-height:1.6;flex:0 0 auto;max-width:60%}
+body.menu-mode .menu-card .ds{display:block;-webkit-line-clamp:unset;font-size:.76rem;line-height:1.6;color:var(--muted);
+  min-height:0;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.menu-mode .menu-card .row{display:inline-flex;margin:0;flex:0 0 auto;gap:.35rem;align-items:baseline}
+body.menu-mode .menu-card .pr{flex:0 0 auto;font-size:.92rem;white-space:nowrap;color:var(--p)}
+body.menu-mode .menu-card .pr b{font-size:.98rem}
+body.menu-mode .menu-card.sold .nm{opacity:.6}
 .cartbar .cb-n{background:rgba(255,255,255,.22);border-radius:10px;min-width:30px;height:30px;display:grid;place-items:center;font-size:.85rem}
 .cartbar .cb-t{margin-inline-start:auto}
 body.has-bar .foot{padding-bottom:5.5rem}
@@ -376,6 +391,7 @@ body.has-bar .foot{padding-bottom:5.5rem}
 .wafab:hover{transform:scale(1.07)}
 /* لو الزرار العايم فوق زرار أو لينك تاني: بيخف ومبياخدش الضغط، عشان مايسرقش ضغطة على «أضف للسلة» */
 .wafab.fab-guard{opacity:.32;pointer-events:none}
+body:has(#cartbar.on) .wafab{bottom:84px;z-index:38}
 /* product modal */
 .pm-bg{position:fixed;inset:0;background:rgba(6,10,15,.55);opacity:0;pointer-events:none;transition:.25s;z-index:70;backdrop-filter:blur(3px)}
 .pm-bg.on{opacity:1;pointer-events:auto}
