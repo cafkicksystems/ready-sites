@@ -1,10 +1,10 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>متابعة الطلب — ريدِي سايتس</title>
+<title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=1">
-<script src="/app.js?v=37"></script>
+<script src="/app.js?v=38"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -69,9 +69,9 @@ button{font:inherit;cursor:pointer}
 <div class="t-wrap">
   <div class="t-card" id="ask">
     <div class="t-brand"><i></i> ريدِي سايتس</div>
-    <h1>متابعة الطلب</h1>
-    <p class="t-sub">اكتب رقم الطلب اللي خدته وانت بتطلب، وآخر ٤ أرقام من موبايلك، وشوف طلبك وصل لفين.</p>
-    <label for="c">رقم الطلب</label>
+    <h1>متابعة الطلب أو الحجز</h1>
+    <p class="t-sub">اكتب رقم الطلب أو الحجز اللي خدته، وآخر ٤ أرقام من موبايلك، وشوف وصل لفين.</p>
+    <label for="c">رقم الطلب أو الحجز</label>
     <input id="c" class="t-code-in" inputmode="text" autocomplete="off" maxlength="10" placeholder="ABC123">
     <label for="ph" style="margin-top:.7rem">آخر ٤ أرقام من الموبايل</label>
     <input id="ph" class="t-phone-in" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1234">
@@ -130,6 +130,53 @@ button{font:inherit;cursor:pointer}
     $('acts').innerHTML = (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن طلب رقم '+o.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`:'')
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
+  }
+
+
+  /* ---- a booking, not an order ---- */
+  const BKST={new:['جديد','new'],confirmed:['مؤكد','ready'],cancelled:['ملغي','cancelled'],blocked:['محجوز','preparing']};
+  function bkDay(d){
+    try{ return new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
+  }
+  function paintBooking(b){
+    $('ask').classList.add('t-hide');
+    $('res').classList.remove('t-hide');
+    const s=b.shop||{};
+    document.title='حجز '+b.code+' — '+(s.name||'ريدِي سايتس');
+    $('shopName').textContent=(s.name||'')+(s.handle?' · '+s.handle:'');
+    $('code').textContent=b.code;
+    const pill=$('pill'), map=BKST[b.status]||[b.status,'new'];
+    pill.textContent=map[0]; pill.className='t-pill '+map[1];
+    if($('liveNote')) $('liveNote').classList.add('t-hide');
+    const steps=$('steps'); if(steps) steps.innerHTML='';
+    $('changed').classList.add('t-hide');
+    $('cancelNote').classList.toggle('t-hide', b.status!=='cancelled');
+    const svc=(b.items&&b.items.length? b.items.map(i=>i.name).join(' + ') : (b.service_name||''));
+    const when=bkDay(b.date)+' · '+String(b.time||'')+(b.dur_min?' · '+Number(b.dur_min).toLocaleString('ar-EG')+' دقيقة':'');
+    $('items').innerHTML =
+      `<div class="t-row"><span>الخدمة</span><span>${esc(svc)}</span></div>`
+      + `<div class="t-row"><span>الميعاد</span><span>${esc(when)}</span></div>`
+      + (b.staff_name?`<div class="t-row"><span>مع</span><span>${esc(b.staff_name)}</span></div>`:'')
+      + (b.notes?`<div class="t-row" style="color:#66756e"><span>ملاحظات</span><span>${esc(b.notes)}</span></div>`:'')
+      + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(b.total,s.currency))}</span></div>`;
+    const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
+    const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
+    const tel=realNum(s.phone);
+    $('acts').innerHTML =
+      (b.cancellable?`<button class="t-btn" id="bkCancel" style="color:#991b1b;border-color:#fecaca;background:#fff5f5">إلغاء الحجز</button>`:'')
+      + (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن حجز رقم '+b.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`:'')
+      + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
+      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
+    const cb=$('bkCancel');
+    if(cb) cb.onclick=async()=>{
+      if(!confirm('تلغي الحجز ده؟')) return;
+      cb.disabled=true; cb.textContent='بنلغي...';
+      try{
+        const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '');
+        if(r && r.ok){ b.status='cancelled'; b.cancellable=false; paintBooking(b); }
+        else { cb.disabled=false; cb.textContent='إلغاء الحجز'; alert(r&&r.error==='past'?'الميعاد فات، كلم المحل.':'مش عارفين نلغي دلوقتي — كلم المحل.'); }
+      }catch(e){ cb.disabled=false; cb.textContent='إلغاء الحجز'; alert('مش عارفين نلغي دلوقتي — كلم المحل.'); }
+    };
   }
 
   let CUR=null, STAR=0;
@@ -197,8 +244,12 @@ button{font:inherit;cursor:pointer}
     const b=$('go'); b.disabled=true; const t=b.textContent; b.textContent='بندور...';
     try{
       const r=await SB.trackOrder(code, phone);
-      if(!r || !r.code){ say('مفيش طلب بالرقم ده. اتأكد من رقم الطلب والأرقام الأربعة وجرب تاني.','bad'); }
-      else { say(''); CUR=r; paint(r); showReview(r); startPoll(code, phone); }
+      if(r && r.code){ say(''); CUR=r; paint(r); showReview(r); startPoll(code, phone); }
+      else {
+        const bk=await SB.bookingTrack(code, phone);
+        if(bk && bk.code){ say(''); paintBooking(bk); }
+        else say('مفيش طلب أو حجز بالرقم ده. اتأكد من الرقم والأربعة أرقام وجرب تاني.','bad');
+      }
     }catch(e){ console.error(e); say('مش عارفين نجيب الطلب دلوقتي — جرب تاني','bad'); }
     b.disabled=false; b.textContent=t;
   }
