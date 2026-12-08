@@ -373,10 +373,11 @@ function waStatus(o){
   }
 }
 let OFILTER='all';
+const arNum=s=>String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* where the order is going, read from the stored mode - the old literal address is only a fallback for older orders */
 function orderWhere(o){
   const t=(o.table_no||'').trim();
-  if(o.svc_mode==='dinein') return `<div class="o-addr">🍽 في المحل${t?' · ترابيزة '+esc(t):''}</div>`;
+  if(o.svc_mode==='dinein') return `<div class="o-addr">🍽 في المحل${t?' · ترابيزة '+esc(arNum(t)):''}</div>`;
   if(o.svc_mode==='pickup' || o.address==='استلام من الفرع') return `<div class="o-addr">🛍 استلام من المحل</div>`;
   if(!o.address) return '';
   const map=/^https?:\/\//i.test(o.address)?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">افتح الخريطة</a>';
@@ -1528,7 +1529,7 @@ function ticketHtml(o){
     <div style="display:flex;justify-content:space-between;font-size:.82rem"><span>طلب #${esc(o.code)}</span><span>${esc(when)}</span></div>
     <div style="font-size:.82rem;margin-top:4px">${esc(o.customer||'عميل')} · <span dir="ltr">${esc(o.phone||'')}</span></div>
     ${(()=>{const t=String(o.table_no||'').trim();
-      if(o.svc_mode==='dinein') return `<div style="font-size:.95rem;font-weight:800;margin-top:3px">في المحل${t?' · ترابيزة '+esc(t):''}</div>`;
+      if(o.svc_mode==='dinein') return `<div style="font-size:.95rem;font-weight:800;margin-top:3px">في المحل${t?' · ترابيزة '+esc(arNum(t)):''}</div>`;
       if(o.svc_mode==='pickup'||o.address==='استلام من الفرع') return '<div style="font-size:.9rem;font-weight:700;margin-top:3px">استلام من المحل</div>';
       return o.address?`<div style="font-size:.78rem;margin-top:2px">${esc(o.address)}</div>`:'';})()}
     ${o.when_text?`<div style="font-size:.85rem;font-weight:700;margin-top:4px">⏰ ${esc(o.when_text)}</div>`:''}
