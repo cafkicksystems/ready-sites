@@ -4,7 +4,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=59">
-<script src="/app.js?v=54"></script>
+<script src="/app.js?v=55"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -320,7 +320,7 @@ function cardHtml(p){
   const n=qtyOf(p.id), e=TPL().emoji||'🛍️', sold=!!p.sold_out, hv=varsOf(p).length>0;
   const act = sold? `<span class="sold-pill">خلص دلوقتي</span>`
     : hv? `<button class="add" data-open="${esc(p.id)}" aria-label="اختار ${esc(p.name)}">${I.cart} ${n?n+' · ':''}اختار</button>`
-    : n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقص">−</button><span>${n}</span><button data-inc="${esc(p.id)}" aria-label="زود">+</button></div>`
+    : n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقص">−</button><span>${arNum(n)}</span><button data-inc="${esc(p.id)}" aria-label="زود">+</button></div>`
     : `<button class="add" data-add="${esc(p.id)}" aria-label="${isBook()?'احجز':'أضف للسلة'}">${isBook()?'احجز':I.cart+' أضف'}</button>`;
   return `<article class="p-card${sold?' sold':''}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
@@ -416,7 +416,7 @@ function renderPm(){
       <h2>${esc(arNum(p.name))}</h2>${p.descr?`<p>${esc(arNum(p.descr))}</p>`:''}
       ${hv?`<div class="vrs" role="group" aria-label="اختار الخيار">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(v.name)}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
-      <div class="pm-act"><div class="stp"><button id="pmM" aria-label="نقص">−</button><span>${pmQty}</span><button id="pmP" aria-label="زود">+</button></div>
+      <div class="pm-act"><div class="stp"><button id="pmM" aria-label="نقص">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="زود">+</button></div>
         ${p.sold_out?`<button class="add" disabled>خلص دلوقتي</button>`:`<button class="add" id="pmAdd">${isBook()?'احجز':'أضف للسلة'} · ${(unit*pmQty).toLocaleString('ar-EG')} ${esc(cur()||'ج.م')}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
@@ -736,7 +736,7 @@ function renderSheet(){
   sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
     ${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.opacity=.15">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
     <div><div class="nm">${esc(arNum(p.name))}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div>${q>1?`<div class="tiny muted">سعر القطعة ${money(l.price,shop.currency)} × ${q.toLocaleString('ar-EG')}</div><div class="ln"><small>الإجمالي</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
-    <div class="qty"><button data-m="${esc(k)}" aria-label="نقص">−</button><span>${q}</span><button data-p="${esc(k)}" aria-label="زود">+</button></div>
+    <div class="qty"><button data-m="${esc(k)}" aria-label="نقص">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="زود">+</button></div>
   </div>`}).join('');
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
   sheetBody.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setQty(b.dataset.m,(cart[b.dataset.m]||0)-1));
