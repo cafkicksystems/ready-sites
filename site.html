@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=49">
+<link rel="stylesheet" href="/app.css?v=50">
 <script src="/app.js?v=44"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -119,6 +119,10 @@ const cur=()=>shop&&shop.currency;
 /* رقم المحل: القيمة الافتراضية في القوالب (01000000000) مش رقم حقيقي، فمش بنعرضه ولا بنتصل بيه */
 const phOk=v=>{const x=String(v||'').replace(/\D/g,''); return (x && !/0{6,}$/.test(x))?String(v):'';};
 
+/* a slow phone on a bad network must never leave the shop page as an empty shell:
+   every shop fetch gives up after a few seconds and hands over to a real state */
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+let productsFailed=false;
 async function refreshShop(){
   try{
     const d = await SB.getShop(slug);
@@ -127,10 +131,13 @@ async function refreshShop(){
 }
 
 async function boot(){
+  let d;
+  try{ d = await withTimeout(SB.getShop(slug), 12000); }
+  catch(e){ console.error(e); return netFail(); }
   try{
-    const d = await SB.getShop(slug);
     if(!d || !d.shop){ return fail('الموقع مش موجود'); }
     shop=d.shop; products=d.products||[];
+    productsFailed = (d.products===undefined || d.products===null);
     /* a shop that never set a real number must not publish the placeholder as its phone */
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     if(shop){ if(!realNum(shop.phone)) shop.phone=''; if(!realNum(shop.whatsapp)) shop.whatsapp=''; }
@@ -154,8 +161,29 @@ async function boot(){
     if(shop.handle && window.top===window && !deepP){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
     loadCart(); paint(); pruneCart();
+    if(productsFailed && !isRental() && !isSlotBook()) productsNotice();
     if(deepP){ try{ openProduct(decodeURIComponent(deepP)); }catch(e){} }
-  }catch(e){ console.error(e); fail('مشكلة في الاتصال بالسيرفر'); }
+  }catch(e){ console.error(e); netFail(); }
+}
+/* the shop loaded but its product list did not: say so instead of an empty grid */
+function productsNotice(){
+  const g=document.getElementById('list'); if(!g) return;
+  g.innerHTML = `<div class="empty">مش قادرين نجيب منتجات المحل دلوقتي<br><button type="button" class="btn btn-ghost btn-sm" id="gridRetry" style="margin-top:.7rem">جرّب تاني</button></div>`;
+  const gb=document.getElementById('gridRetry');
+  if(gb) gb.onclick=()=>{ gb.disabled=true; gb.textContent='بنحاول...';
+    refreshShop().then(()=>{ if(products&&products.length) paintList(); else productsNotice(); })
+      .catch(()=>{ gb.disabled=false; gb.textContent='جرّب تاني'; }); };
+}
+/* the shop exists but the page could not get it: say that, and give a way back in */
+function netFail(){
+  document.body.setAttribute('data-dead','1');
+  document.title='مش قادرين نفتح المحل';
+  const nr=document.querySelector('meta[name="robots"]'); if(nr) nr.setAttribute('content','noindex');
+  app.innerHTML = `<div class="center dead"><div><h2>مش قادرين نفتح المحل دلوقتي</h2>`+
+    `<p class="muted">النت فصل أو السيرفر اتأخر. المحل موجود، جرّب تاني.</p>`+
+    `<button class="btn btn-primary" id="netRetry">جرّب تاني</button>`+
+    `<p style="margin-top:.8rem"><a class="linkback" href="/">رجوع للرئيسية</a></p></div></div>`;
+  const b=document.getElementById('netRetry'); if(b) b.onclick=()=>{ b.disabled=true; b.textContent='بنحاول...'; location.reload(); };
 }
 /* no shop means no shop: drop the cart chrome so a stale link never shows a floating
    "طلبك" drawer over an empty page */
