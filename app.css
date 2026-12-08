@@ -666,3 +666,10 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .rcv-box.zoom{max-width:calc(100vw - 1rem)}
 .rcv-box.zoom .rcv-body{max-height:calc(92vh - 112px)}
 .rcv-box.zoom img{max-width:none;max-height:none;width:auto;height:auto}
+
+/* free-delivery progress in the cart: the customer sees how far he is from free shipping */
+.ship-bar{margin:.45rem 0 .2rem}
+.ship-txt{font-size:.8rem;font-weight:800;color:#0f766e;margin-bottom:.25rem}
+.ship-tr{height:7px;border-radius:99px;background:#e7ece9;overflow:hidden}
+.ship-tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2bb673);transition:width .25s ease}
+.ship-bar.done .ship-txt{color:#116b3d}

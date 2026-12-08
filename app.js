@@ -103,6 +103,7 @@
     shopPay(slug) { return this.rpc('shop_pay', { p_slug: slug }); },
     orderPayProof(code, phone, path, method) { return this.rpc('order_pay_proof', { p_code: code, p_phone: phone, p_path: path, p_method: method || '' }); },
     payVerify(slug, id, ok, reason) { return this.rpc('order_pay_verify', { p_slug: slug, p_id: id, p_ok: !!ok, p_reason: reason || '' }, true); },
+    shipSet(slug, freeOver) { return this.rpc('shop_ship_set', { p_slug: slug, p_free_over: Number(freeOver) || 0 }, true); },
     paySet(slug, methods, handle, note) { return this.rpc('shop_pay_set', { p_slug: slug, p_methods: methods || [], p_handle: handle || '', p_note: note || '' }, true); },
     payQueue(slug) { return this.rpc('shop_pay_queue', { p_slug: slug }, true); },
     /* a receipt is other people's payment data: it goes into a private bucket under the
