@@ -364,7 +364,8 @@ body[data-layout="list"] .p-card .tag{display:none}
 /* وضع المنيو: زرار السلة بيختفي وزرار واتساب بيقف مكانه */
 .menubar{display:none !important}
 body.menu-mode #cartbar{display:none}
-body.menu-mode .menubar{display:flex !important;background:#22c55e}
+body.menu-mode .menubar{display:flex !important;background:#22c55e;transform:none}
+body.menu-mode #cartBtn{display:none}
 .menu-card .nm{display:block}
 .cartbar .cb-n{background:rgba(255,255,255,.22);border-radius:10px;min-width:30px;height:30px;display:grid;place-items:center;font-size:.85rem}
 .cartbar .cb-t{margin-inline-start:auto}
