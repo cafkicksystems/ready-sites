@@ -634,6 +634,7 @@ body:not(.has-bar) .wafab{bottom:16px}
 /* danger zone */
 .btn-danger{background:#dc2626;color:#fff;border:0}
 .btn-danger:disabled{opacity:.45}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none;filter:saturate(.7)}
 .sect.danger{border-color:rgba(220,38,38,.28);background:#fff8f8}
 .sect.danger h2{color:#991b1b}
 
