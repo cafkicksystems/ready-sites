@@ -41,9 +41,10 @@ const catLabel=c=>{if(!(window.RS_LANG&&RS_LANG()==='en'))return c;const f=(type
 
 window.money=function(n,cur){return (Number(n)||0).toLocaleString(SHOP_LOC)+' '+CURTXT(cur);};
 window.moneyHtml=function(n,cur){return '<b class="num">'+((Number(n)||0).toLocaleString(SHOP_LOC))+'</b><small class="cur">'+CURTXT(cur)+'</small>'};
-window.fmtTime=function(hm){const n=t2m(hm);const d=new Date(2026,0,1,Math.floor(n/60),n%60);return d.toLocaleTimeString(SHOP_LOC,{hour:'numeric',minute:'2-digit',hour12:true});};
+window.fmtTime=function(hm){const n=t2m(hm);const d=new Date(2026,0,1,Math.floor(n/60),n%60);const en=(window.RS_LANG&&RS_LANG()==='en');return d.toLocaleTimeString(en?'en-US':SHOP_LOC,{hour:'numeric',minute:'2-digit',hour12:true});};
 window.fmtDay=function(iso){if(!iso)return '';const en=(window.RS_LANG&&RS_LANG()==='en');return new Date(String(iso)+'T00:00:00').toLocaleDateString(en?'en-GB':SHOP_LOC,{day:'numeric',month:'long'});};
 window.durLabel=function(min){min=Math.max(5,Number(min)||30);const h=Math.floor(min/60),m=min%60,A=n=>n.toLocaleString(SHOP_LOC);
+ if(window.RS_LANG&&RS_LANG()==='en'){ if(h&&m)return h+' h '+m+' min'; if(h)return h===1?'1 hour':h+' hours'; return m+' min'; }
  if(h&&m)return A(h)+' ساعة و'+A(m)+' دقيقة'; if(h)return h===1?'ساعة':A(h)+' ساعات'; return A(m)+' دقيقة';};
 const PH=()=>{try{return window.viIcon?window.viIcon((shop&&shop.template)||'_','ph-ic'):''}catch(_){return ''}};
 const SVC_KEY='rs_svc_'+slug;
