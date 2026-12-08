@@ -59,7 +59,7 @@ function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
 function setLang(l){ if(!window.RS_setLang) return; const was=RS_LANG(); RS_setLang(l);
   try{localStorage.setItem('rs_lang_'+((shop&&shop.slug)||slug),l);}catch(e){}
   markLang();
-  try{ if(shop){ document.title=sname(); const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', sname()+' — '+stag()); } }catch(e){}
+  try{ if(shop){ document.title=sname(); setMeta(sname()+' — '+stag()); } }catch(e){}
   if(was!==l){ paint(); paintChips(); if(sheet&&sheet.classList.contains('on')) renderSheet(); } }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b)return;e.preventDefault();setLang(b.dataset.lang);});
 function paintSvc(){
@@ -217,7 +217,7 @@ async function boot(){
     let th=shop.theme||{};
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th; }catch(e){} }
     applyTheme(th); document.title=sname();
-    if(shop.tagline){ const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', sname()+' — '+stag()); }
+    if(shop.tagline){ setMeta(sname()+' — '+stag()); }
     const deepP=(location.pathname.match(/\/s\/[^/]+\/p\/([^/?#]+)/)||[])[1] || (window.__RS_P?String(window.__RS_P):'');
     if(shop.handle && window.top===window && !deepP){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
@@ -465,7 +465,9 @@ function setQty(id,q){ cp=null; if(q<=0) delete cart[id]; else cart[id]=q; saveC
 /* product modal */
 function productPath(id){ return '/s/'+(shop.handle||slug)+'/p/'+encodeURIComponent(id); }
 function setMeta(desc){
-  const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content',desc||'');
+  let md=document.querySelector('meta[name="description"]');
+  if(!md){ md=document.createElement('meta'); md.setAttribute('name','description'); document.head.appendChild(md); }
+  md.setAttribute('content',desc||'');
 }
 function openProduct(id){
   const p=byId(id); if(!p) return;
