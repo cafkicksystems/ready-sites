@@ -58,7 +58,9 @@ function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
   document.querySelectorAll('.lang-b').forEach(b=>{const on=b.dataset.lang===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
 function setLang(l){ if(!window.RS_setLang) return; const was=RS_LANG(); RS_setLang(l);
   try{localStorage.setItem('rs_lang_'+((shop&&shop.slug)||slug),l);}catch(e){}
-  markLang(); if(was!==l){ paint(); paintChips(); if(sheet&&sheet.classList.contains('on')) renderSheet(); } }
+  markLang();
+  try{ if(shop){ document.title=sname(); const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content', sname()+' — '+stag()); } }catch(e){}
+  if(was!==l){ paint(); paintChips(); if(sheet&&sheet.classList.contains('on')) renderSheet(); } }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b)return;e.preventDefault();setLang(b.dataset.lang);});
 function paintSvc(){
   const box=document.getElementById('svc'); if(!box) return;
