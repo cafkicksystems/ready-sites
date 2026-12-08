@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=57"></script>
+<script src="/app.js?v=58"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -189,7 +189,7 @@ button{font:inherit;cursor:pointer}
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.address==='استلام من الفرع';
-    $('items').innerHTML = (o.address?`<div class="t-row" style="color:#66756e"><span>${pickup?'الاستلام':'التوصيل على'}</span><span>${esc(pickup?'من المحل':o.address)}</span></div>`:'') + items + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
+    $('items').innerHTML = (o.address?`<div class="t-row" style="color:#66756e"><span>${pickup?'الاستلام':'التوصيل على'}</span><span>${esc(pickup?'من المحل':o.address)}</span></div>`:'') + items + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>زيادة الدفع عند الاستلام</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
     /* a placeholder number (01000000000) is not the shop's phone, so don't offer it */
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
