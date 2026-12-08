@@ -38,7 +38,7 @@
       'shop.search': 'Search products', 'shop.searchSvc': 'Search services',
       'shop.sort': 'Sort', 'shop.sortLow': 'Lowest price', 'shop.sortHigh': 'Highest price',
       'shop.hours': 'Opening hours', 'shop.address': 'Address', 'cat.all': 'All',
-      'demo.b': 'Demo shop', 'demo.t': 'A sample store · orders here are for testing and reach no one',
+      'demo.b': 'Demo shop', 'demo.t': 'A sample store, orders here are for testing and reach no one',
       'svc.q': 'How are you ordering?', 'svc.take': 'Takeaway', 'svc.in': 'Dine in', 'svc.table': 'Table number',
       'cart.view': 'View cart', 'cart.book': 'View booking', 'cart.empty': 'Empty cart',
       'cart.items': 'Items', 'cart.total': 'Total', 'cart.send': 'Place order',
