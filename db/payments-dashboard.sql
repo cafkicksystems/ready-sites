@@ -5,13 +5,13 @@ returns jsonb language plpgsql security definer set search_path to 'public' as $
 declare s shops%rowtype;
 begin
   select * into s from shops where slug = p_slug;
-  if s.id is null then return jsonb_build_object('ok',false,'error','not_found'); end if;
+  if s.slug is null then return jsonb_build_object('ok',false,'error','not_found'); end if;
   if s.owner_user is distinct from auth.uid() then return jsonb_build_object('ok',false,'error','auth'); end if;
   update shops set pay = jsonb_build_object(
       'methods', coalesce(to_jsonb(p_methods), '[]'::jsonb),
       'handle',  coalesce(btrim(p_handle), ''),
       'note',    coalesce(btrim(p_note), '')
-    ) where id = s.id;
+    ) where slug = s.slug;
   return jsonb_build_object('ok', true);
 end $function$;
 grant execute on function public.shop_pay_set(text,text[],text,text) to authenticated;
@@ -21,7 +21,7 @@ returns jsonb language plpgsql security definer set search_path to 'public' as $
 declare s shops%rowtype; out jsonb;
 begin
   select * into s from shops where slug = p_slug;
-  if s.id is null then return '[]'::jsonb; end if;
+  if s.slug is null then return '[]'::jsonb; end if;
   if s.owner_user is distinct from auth.uid() then return '[]'::jsonb; end if;
   select coalesce(jsonb_agg(jsonb_build_object('id',o.id,'code',o.code,'total',o.total,'customer',o.customer,
       'created_at',o.created_at,'pay_state',o.pay_state,'pay_method',o.pay_method,
