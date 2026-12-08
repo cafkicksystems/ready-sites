@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=49"></script>
+<script src="/app.js?v=50"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -143,6 +143,7 @@ button{font:inherit;cursor:pointer}
     const canUpload = st==='' || st==='rejected';
     box.innerHTML = `<h3>الدفع</h3>
       <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
+      ${(st==='rejected'&&o.pay_note)?`<p class="t-pay-note" style="color:#a12222;font-weight:700">سبب الرفض: ${esc(o.pay_note)}</p>`:''}
       ${set.handle?`<p class="t-pay-line">حوّل <b>${esc(money(o.total, s.currency))}</b> على <b dir="ltr">${esc(set.handle)}</b></p>`:''}
       ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
       ${canUpload?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
