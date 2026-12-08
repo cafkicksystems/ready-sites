@@ -867,6 +867,13 @@ function paintUnits(){
             <label class="pf"><span>أقل مدة</span><input class="pm" type="text" inputmode="decimal" min="1" value="${Math.max(1,Number(p.min_days)||1)}" placeholder="1"></label>
           </div>
           <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="مثال: دور تالت، فيها بلكونة"></label>
+          <details class="pen"><summary class="tiny muted">إنجليزي (اختياري) — بيظهر للزائر اللي بيفتح المتجر بالإنجليزي</summary>
+            <div class="two">
+              <label class="pf"><span>الاسم</span><input class="pne" dir="ltr" value="${esc(p.name_en||'')}" placeholder="Two-bedroom flat"></label>
+              <label class="pf"><span>القسم</span><input class="pce" dir="ltr" value="${esc(p.category_en||'')}" placeholder="Flats"></label>
+            </div>
+            <label class="pf"><span>الوصف</span><input class="pde" dir="ltr" value="${esc(p.descr_en||'')}" placeholder="Third floor, balcony"></label>
+          </details>
           <label class="pf"><span>الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
           <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem">
             <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">${viIcon('camera')} صورة من الموبايل</button>
@@ -899,7 +906,7 @@ function paintUnits(){
     if(markNameless(list)){ toast('فيه وحدة من غير اسم — اكتب اسمها الأول'); return; }
     const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
       await SB.saveShop(SLUG,{},payload);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
