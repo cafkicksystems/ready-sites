@@ -2,12 +2,21 @@
   --p:#1f6f5c; --bg:#fff; --surface:#f3f6f6; --text:#0f172a; --muted:#5b6770;
   --radius:18px; --border:rgba(15,23,42,.09); --shadow:0 10px 30px rgba(15,23,42,.08);
   --font:'Cairo',Tahoma,system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* Type scale — one family (Cairo). Three weights are used on purpose:
+     400 body and labels, 700 buttons and emphasis, 800 headings and totals.
+     Arabic body text needs looser leading than Latin: --lh-body 1.7, headings 1.25. */
+  --fs-xs:.78rem; --fs-sm:.86rem; --fs-base:1rem; --fs-md:1.15rem;
+  --fs-lg:1.35rem; --fs-xl:1.7rem; --fs-2xl:clamp(1.5rem,4vw,2.2rem);
+  --lh-body:1.7; --lh-tight:1.25;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
+  --space-6:24px; --space-8:32px; --space-10:40px;
 }
-[data-font="tajawal"]{--font:'Tajawal','Cairo',Tahoma,system-ui,sans-serif}
+/* one family now: a theme saved with the old "tajawal" choice renders in Cairo instead */
+[data-font="tajawal"]{--font:'Cairo',Tahoma,system-ui,sans-serif}
 [data-font="system"]{--font:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.55}
+body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:var(--lh-body)}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
@@ -18,7 +27,7 @@ label{font-size:.82rem;color:var(--muted);display:block;margin:.6rem 0 .25rem}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1rem}
 .muted{color:var(--muted)}
 .tiny{font-size:.78rem}
-h1,h2,h3{margin:0 0 .4rem;line-height:1.25;letter-spacing:-.01em}
+h1,h2,h3{margin:0 0 .4rem;line-height:var(--lh-tight);letter-spacing:-.01em}
 h1{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800}
 h2{font-size:1.2rem;font-weight:800}
 h3{font-size:1rem;font-weight:700}
@@ -145,7 +154,10 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.8rem}
 .stat b .cur{font-size:.5em;font-weight:800;color:var(--muted);margin-inline-start:.2rem;vertical-align:.15em}
-.cur{font-size:.72em;font-weight:800;color:var(--muted);margin-inline-start:.15rem}
+.cur{font-size:.72em;font-weight:800;color:var(--muted);margin-inline-start:.15rem;unicode-bidi:isolate}
+/* numbers a person reads: isolated so a price and its currency can never swap sides */
+.num{unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .stat b{display:block;font-size:1.4rem;line-height:1.1}
 .stat span{font-size:.76rem;color:var(--muted)}
 .tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.2rem 0 .8rem;scrollbar-width:none}
