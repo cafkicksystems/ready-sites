@@ -409,6 +409,16 @@ body.menu-mode .svc{display:flex}
 .svc-b{font:inherit;font-size:.84rem;font-weight:700;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--border);
   background:var(--surface);color:var(--muted);cursor:pointer;transition:.15s}
 .svc-b.on{background:var(--p);color:var(--on-p,#fff);border-color:var(--p)}
+/* منيو بس: البنود تبان من غير تمرير */
+body.menu-mode .hero .media{height:110px}
+body.menu-mode .hero .txt{padding:.5rem .9rem .55rem}
+body.menu-mode .hero .txt h1{font-size:1.1rem}
+body.menu-mode .hero .txt p{display:none}
+body.menu-mode .hero .acts{display:none}
+body.menu-mode .info{padding:.15rem 0}
+body.menu-mode .info a{display:none}
+body.menu-mode .tools .sort{display:none}
+body.menu-mode .tools{padding:.25rem 0 .1rem}
 /* product modal */
 .pm-bg{position:fixed;inset:0;background:rgba(6,10,15,.55);opacity:0;pointer-events:none;transition:.25s;z-index:70;backdrop-filter:blur(3px)}
 .pm-bg.on{opacity:1;pointer-events:auto}
