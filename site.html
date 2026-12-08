@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=44">
+<link rel="stylesheet" href="/app.css?v=45">
 <script src="/app.js?v=43"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -410,15 +410,22 @@ function renderPmRental(p,e){
 /* ---------- booking verticals: pick a day, a time and a person ---------- */
 function bkSettings(){
   const d=(window.BOOK_DEFAULTS||{})[shop.template]||{};
-  const s=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[]},d,bset||{});
+  const s=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[],closed_days:[],breaks:[]},d,bset||{});
   s.staff=Array.isArray(s.staff)?s.staff:[];
+  s.closed_days=Array.isArray(s.closed_days)?s.closed_days:[];
+  s.breaks=Array.isArray(s.breaks)?s.breaks:[];
   return s;
 }
 function nowMin(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
+function bkHm(x){ const m=/^(\d{1,2}):(\d{2})/.exec(String(x||'')); return m?(+m[1])*60+(+m[2]):-1; }
+function bkClosedDay(iso,s){ const wd=new Date(iso+'T00:00:00').getDay(); return (s.closed_days||[]).some(d=>Number(d)===wd); }
+function bkBreakHit(start,dur,s){ return (s.breaks||[]).some(b=>{ const f=bkHm(b&&b.from), e=bkHm(b&&b.to); return f>=0&&e>f&&start<e&&start+dur>f; }); }
+function bkNextOpen(from,s){ for(let i=0;i<30;i++){ const iso=addDays(from,i); if(!bkClosedDay(iso,s)) return iso; } return from; }
 function bkOverlap(b,start,dur){ const bs=t2m(b.t), bd=Number(b.m)||30; return bs < start+dur && bs+bd > start; }
 function bkDayBookings(){ return bbusy.filter(b=>String(b.d)===String(bDate)); }
 function bkSlotFree(start,dur,s){
   const day=bkDayBookings();
+  if(bkClosedDay(bDate,s) || bkBreakHit(start,dur,s)) return false;
   if(bDate===todayISO() && start < nowMin()+5) return false;
   const hit=day.filter(b=>bkOverlap(b,start,dur));
   if(s.staff.length){
@@ -456,6 +463,7 @@ function openBooking(id){
   }
   bSvcIds=[id]; bStep='pick'; bTime=''; bStaff='';
   if(!bDate || bDate<todayISO()) bDate=todayISO();
+  bDate=bkNextOpen(bDate,bkSettings());
   sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false');
   renderBookSheet();
 }
@@ -522,7 +530,9 @@ function renderBookSheet(){
       const dt=new Date(d+'T00:00:00');
       const wd=dt.toLocaleDateString('ar-EG',{weekday:'short'});
       const dn=dt.getDate().toLocaleString('ar-EG');
-      return `<button type="button" class="bk-day${d===bDate?' on':''}" data-d="${d}"><span>${esc(wd)}</span><b>${esc(dn)}</b></button>`;
+      const cl=bkClosedDay(d,s);
+      return `<button type="button" class="bk-day${cl?' off':''}${d===bDate?' on':''}" data-d="${d}"${cl?' disabled':''}>`+
+        `<span>${esc(wd)}</span><b>${cl?'مقفول':esc(dn)}</b></button>`;
     }).join('')}</div></div>
     ${s.staff.length?`<div class="bk-sec"><label>الموظف</label><div class="bk-staff">
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">أي حد متاح</button>
@@ -559,6 +569,7 @@ async function submitBooking(){
       if(err==='full'){ toast('الميعاد ده اتحجز، اختار ميعاد تاني'); bStep='pick'; bTime=''; await bkRefresh(); renderBookSheet(); }
       else if(err==='busy'){ toast('محاولات كتير، استنى شوية وجرب تاني'); }
       else if(err==='past'){ toast('الميعاد فات، اختار ميعاد جديد'); bStep='pick'; renderBookSheet(); }
+      else if(err==='closed'){ toast('المحل مقفول في الميعاد ده، اختار يوم أو وقت تاني'); bStep='pick'; renderBookSheet(); }
       else if(err==='hours'||err==='slot'){ toast('الميعاد مش متاح، اختار تاني'); bStep='pick'; renderBookSheet(); }
       else { toast('مش عارفين نحجز، جرب تاني'); }
       btn.disabled=false; btn.textContent='تأكيد الحجز'; return;
