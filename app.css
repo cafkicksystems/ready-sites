@@ -93,10 +93,10 @@ body[data-hero="split"] .hero .txt h1{color:var(--text);text-shadow:none}
 body[data-hero="split"] .hero .meta span{background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p);border-color:transparent}
 
 /* ---------- chips + grid ---------- */
-.chips{display:flex;gap:.45rem;overflow-x:auto;padding:.9rem 0 .4rem;scrollbar-width:none}
+.chips{display:flex;gap:.45rem;overflow-x:auto;padding:.9rem 0 .4rem;scrollbar-width:none;padding-inline-end:54px;scroll-padding-inline-end:54px}
 .chips::-webkit-scrollbar{display:none}
 /* تدرّج خفيف على الحافة اللي فيها باقي أقسام — بيتحدد بالجافاسكريبت حسب اتجاه الزحلقة */
-.chips.more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 46px),transparent)}
+.chips.more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent)}
 .chips.more-start{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 46px),transparent)}
 .chips.more-end.more-start{-webkit-mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
 .chip{padding:.45rem .85rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);
@@ -395,7 +395,9 @@ body.has-bar .foot{padding-bottom:5.5rem}
 .ci-ph{width:62px;height:62px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:1.35rem;flex:0 0 auto}
 .ci .ln{font-weight:800;font-size:.9rem;color:var(--p)}
 .sheet .sub-r{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:.35rem}
-.sheet .clear{font-size:.78rem;color:var(--muted);text-decoration:underline;margin-top:.6rem;display:block;text-align:center;width:100%}
+.sheet .cart-top{display:flex;justify-content:flex-start;padding:.1rem 0 .2rem}
+.sheet .cart-clear{font-size:.78rem;color:var(--muted);background:none;border:0;font:inherit;font-size:.78rem;padding:.3rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.bk-change{background:none;border:0;font:inherit;font-size:.82rem;font-weight:700;color:var(--p);cursor:pointer;padding:.35rem 0;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
 .linkback{display:block;width:100%;text-align:center;margin-top:.55rem;font-size:.85rem;font-weight:700;color:var(--muted);padding:.35rem;background:none}
 .linkback:hover{color:var(--text)}
 /* footer */
