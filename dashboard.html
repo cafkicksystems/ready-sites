@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=83">
-<script src="app.js?v=69"></script>
+<script src="app.js?v=71"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -373,6 +373,15 @@ function waStatus(o){
   }
 }
 let OFILTER='all';
+/* where the order is going, read from the stored mode - the old literal address is only a fallback for older orders */
+function orderWhere(o){
+  const t=(o.table_no||'').trim();
+  if(o.svc_mode==='dinein') return `<div class="o-addr">🍽 في المحل${t?' · ترابيزة '+esc(t):''}</div>`;
+  if(o.svc_mode==='pickup' || o.address==='استلام من الفرع') return `<div class="o-addr">🛍 استلام من المحل</div>`;
+  if(!o.address) return '';
+  const map=/^https?:\/\//i.test(o.address)?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">افتح الخريطة</a>';
+  return `<div class="o-addr">📍 ${esc(o.address)}${map}</div>`;
+}
 function paintOrders(){
   if(isRental()) return paintBookings();
   if(isSlot()) return paintSlotBookings();
@@ -407,7 +416,7 @@ function paintOrders(){
           <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
-        <div class="items">${items}${o.address?'<div class="o-addr">📍 '+esc(o.address)+(/^https?:\/\//i.test(o.address)||o.address==='استلام من الفرع'?'':' <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address)+'">افتح الخريطة</a>')+'</div>':''}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
+        <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
         ${o.pay_method?`<div class="pay-line"><span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(o.pay_method)}</span>${(o.proof_path||o.has_proof)?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}${o.pay_state!=='confirmed'?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:''}${o.pay_state!=='rejected'?`<button class="btn btn-ghost btn-sm" data-pay="0" data-id="${o.id}">ارفض</button>`:''}</div>`:''}
         <div class="acts">
           <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>
@@ -1204,6 +1213,7 @@ function paintInfo(){
       <div><label>الحد الأدنى للطلب</label><input id="iMin" type="text" inputmode="decimal" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${Number(SHOP.min_order)||0}"></div>
     <div style="margin-top:.7rem">
       <label class="sold-tog" style="display:inline-flex"><input type="checkbox" id="iMenu" ${SHOP.menu_only?'checked':''}> <span>منيو بس من غير سلة</span></label>
+      <label class="sold-tog" style="display:inline-flex;margin-inline-start:.6rem"><input type="checkbox" id="iDineIn" ${SHOP.dine_in?'checked':''}> <span>الناس تقعد في المحل</span></label>
       <p class="tiny muted" style="margin:.35rem 0 0">لو شغال، صفحة المحل بتعرض الأصناف وأسعارها من غير أزرار كمية، والعميل بيطلب على واتساب. المحلات الجديدة من قوالب الكافيه والمخبز بتبدأ شغالة.</p>
     </div>
     </div>
@@ -1406,6 +1416,14 @@ function paintInfo(){
       else { mnIn.checked=!on; toast('مش عارفين نحفظ'); }
     }catch(e){ console.error(e); mnIn.checked=!on; toast('مش عارفين نحفظ'); }
   };
+  const diIn=el.querySelector('#iDineIn');
+  if(diIn) diIn.onchange=async()=>{
+    const on=!!diIn.checked;
+    try{ const r=await SB.dineInSet(SLUG,on);
+      if(r&&r.ok){ SHOP.dine_in=!!r.dine_in; toast(on?'العميل يقدر يختار «في المحل» ويكتب رقم الترابيزة':'اتشال خيار القعدة في المحل'); }
+      else { diIn.checked=!on; toast('مش عارفين نحفظ'); }
+    }catch(e){ console.error(e); diIn.checked=!on; toast('مش عارفين نحفظ'); }
+  };
   const cfIn=el.querySelector('#iCodFee');
   if(cfIn) cfIn.onchange=async()=>{
     const v=Math.max(0,numOf(cfIn.value)||0);
@@ -1509,7 +1527,10 @@ function ticketHtml(o){
     <div style="border-top:1px dashed #000;margin:8px 0"></div>
     <div style="display:flex;justify-content:space-between;font-size:.82rem"><span>طلب #${esc(o.code)}</span><span>${esc(when)}</span></div>
     <div style="font-size:.82rem;margin-top:4px">${esc(o.customer||'عميل')} · <span dir="ltr">${esc(o.phone||'')}</span></div>
-    ${o.address?`<div style="font-size:.78rem;margin-top:2px">${esc(o.address)}</div>`:''}
+    ${(()=>{const t=String(o.table_no||'').trim();
+      if(o.svc_mode==='dinein') return `<div style="font-size:.95rem;font-weight:800;margin-top:3px">في المحل${t?' · ترابيزة '+esc(t):''}</div>`;
+      if(o.svc_mode==='pickup'||o.address==='استلام من الفرع') return '<div style="font-size:.9rem;font-weight:700;margin-top:3px">استلام من المحل</div>';
+      return o.address?`<div style="font-size:.78rem;margin-top:2px">${esc(o.address)}</div>`:'';})()}
     ${o.when_text?`<div style="font-size:.85rem;font-weight:700;margin-top:4px">⏰ ${esc(o.when_text)}</div>`:''}
     <div style="border-top:1px dashed #000;margin:8px 0"></div>
     <table style="width:100%;font-size:.82rem;border-collapse:collapse"><thead><tr><th style="text-align:right">الصنف</th><th>عدد</th><th style="text-align:left">السعر</th></tr></thead><tbody>${rows}</tbody></table>
