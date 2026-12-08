@@ -33,6 +33,7 @@ const CURTXT=c=>(window.RS_LANG&&RS_LANG()==='en')?'EGP':(c||'ج.م');
 const pname=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.name_en)?p.name_en:((p&&p.name)||'');
 const pdescr=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.descr_en)?p.descr_en:((p&&p.descr)||'');
 /* shop-level English: same rule as products - English when present and the page is English */
+const staffName=st=>((window.RS_LANG&&RS_LANG()==='en')&&st&&st.name_en)?st.name_en:((st&&st.name)||'');
 const sname=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.name_en)?shop.name_en:((shop&&shop.name)||'');
 const stag=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.tagline_en)?shop.tagline_en:((shop&&shop.tagline)||'');
 const saddr=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.address_en)?shop.address_en:((shop&&shop.address)||'');
@@ -618,7 +619,7 @@ function openBooking(id){
 }
 function bkSummary(s){
   const T=bkTotals();
-  const who = bStaff? ((s.staff.find(x=>String(x.id)===String(bStaff))||{}).name||'') : (s.staff.length?tx('bk.anyStaff'):'');
+  const who = bStaff? staffName(s.staff.find(x=>String(x.id)===String(bStaff))||{}) : (s.staff.length?tx('bk.anyStaff'):'');
   const names = bkSel().map(x=>x.name).join(' + ');
   return `<div class="bk-sum">
     <div><span>${tx('bk.sumSvc')}</span><b>${esc(names)}</b></div>
@@ -638,7 +639,7 @@ function renderBookSheet(){
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>${tx('bk.doneH')}</h2>
       <p class="muted tiny">${tx('bk.code')}</p><div class="code">${esc(o.code||'')}</div>
       <p class="tiny" style="margin-top:.5rem">${(o.items&&o.items.length?o.items.map(i=>esc(nm(i))).join(' + '):esc(o.service||''))}</p>
-      <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(fmtTime(o.time||''))}${o.staff_name?' · '+esc(o.staff_name):''}</p>
+      <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(fmtTime(o.time||''))}${o.staff_name?' · '+esc(staffName(((bset&&bset.staff)||[]).find(x=>x.name===o.staff_name)||{name:o.staff_name})):''}</p>
       <p class="tiny">${tx('cart.total')}: <b>${money(o.total,shop.currency)}</b></p>
       <p class="tiny muted" style="margin-top:.6rem">${tx('bk.callBefore')} ${esc(o.phone||'')} ${tx('bk.callAfter')}</p></div>`;
     const wa=waNum();
@@ -691,7 +692,7 @@ function renderBookSheet(){
     }).join('')}</div></div>
     ${s.staff.length?`<div class="bk-sec"><label>${tx('bk.staff')}</label><div class="bk-staff">
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">${tx('bk.anyStaff')}</button>
-      ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(st.name)}</button>`).join('')}
+      ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(staffName(st))}</button>`).join('')}
     </div></div>`:''}
     <div class="bk-sec"><label>${tx('bk.slot')}</label>${!dur?`<div class="empty tiny">${tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(fmtTime(x.hm))}</button>`).join('')}</div>`
       :`<div class="empty tiny">${tx('bk.noSlots')}</div>`)}</div>`;
