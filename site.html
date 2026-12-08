@@ -219,10 +219,6 @@ function paint(){
   /* منيو بس: الأصناف وأسعارها، ومفيش سلة ولا أزرار كمية */
   if(shop&&shop.menu_only){
     document.body.classList.add('menu-mode');
-    const n=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
-    const mb=document.getElementById('menubar'); if(mb&&n) mb.hidden=false;
-    const sv=document.getElementById('svc'); if(sv) sv.hidden=!n;
-    paintSvc();
   }
   const initial = (shop.name||'م').trim().charAt(0);
   const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
@@ -275,6 +271,12 @@ function paint(){
   document.getElementById('cartBtn').onclick = ()=>{ if(shop.closed){ toast('المحل مقفول مؤقتًا — جرب تاني بعدين'); return; } openSheet(); };
   const qi=document.getElementById('q'); qi.oninput=()=>{q=qi.value;paintList();};
   const so=document.getElementById('sort'); so.value=sortBy; so.onchange=()=>{sortBy=so.value;paintList();};
+  if(shop&&shop.menu_only){
+    const n=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
+    const mb=document.getElementById('menubar'); if(mb&&n) mb.hidden=false;
+    const sv=document.getElementById('svc'); if(sv) sv.hidden=!n;
+    paintSvc();
+  }
   paintChips(); paintList(); paintCount(); bindDates();
 }
 function rtHint(){
