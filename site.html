@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=78">
 <script src="/app.js?v=67"></script>
-<script src="/i18n.js?v=4"></script>
+<script src="/i18n.js?v=6"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -42,7 +42,7 @@ const catLabel=c=>{if(!(window.RS_LANG&&RS_LANG()==='en'))return c;const f=(type
 window.money=function(n,cur){return (Number(n)||0).toLocaleString(SHOP_LOC)+' '+CURTXT(cur);};
 window.moneyHtml=function(n,cur){return '<b class="num">'+((Number(n)||0).toLocaleString(SHOP_LOC))+'</b><small class="cur">'+CURTXT(cur)+'</small>'};
 window.fmtTime=function(hm){const n=t2m(hm);const d=new Date(2026,0,1,Math.floor(n/60),n%60);return d.toLocaleTimeString(SHOP_LOC,{hour:'numeric',minute:'2-digit',hour12:true});};
-window.fmtDay=function(iso){if(!iso)return '';return new Date(String(iso)+'T00:00:00').toLocaleDateString(SHOP_LOC,{day:'numeric',month:'long'});};
+window.fmtDay=function(iso){if(!iso)return '';const en=(window.RS_LANG&&RS_LANG()==='en');return new Date(String(iso)+'T00:00:00').toLocaleDateString(en?'en-GB':SHOP_LOC,{day:'numeric',month:'long'});};
 window.durLabel=function(min){min=Math.max(5,Number(min)||30);const h=Math.floor(min/60),m=min%60,A=n=>n.toLocaleString(SHOP_LOC);
  if(h&&m)return A(h)+' ساعة و'+A(m)+' دقيقة'; if(h)return h===1?'ساعة':A(h)+' ساعات'; return A(m)+' دقيقة';};
 const PH=()=>{try{return window.viIcon?window.viIcon((shop&&shop.template)||'_','ph-ic'):''}catch(_){return ''}};
@@ -51,7 +51,7 @@ let svcMode=(()=>{try{return localStorage.getItem(SVC_KEY)==='in'?'in':'take'}ca
 let tableNo='';
 function tnDigits(){return (window.arDigits?arDigits(tableNo):tableNo).replace(/\D/g,'').slice(0,3)}
 function svcText(){const t=tnDigits();return svcMode==='in'?('قاعد في المحل'+(t?' · ترابيزة '+t:'')):'تيك أواي'}
-function canEn(){ return !isBook() && !isRental(); }
+function canEn(){ return isRental() || !isBook(); }
 function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
   const show=canEn(); document.querySelectorAll('.langbar,.langseg').forEach(e=>{e.style.display=show?'':'none';});
   if(!show && l==='en'){ RS_setLang('ar'); return; }
@@ -73,7 +73,8 @@ function paintSvc(){
 const needAddr = ()=> TPL().needAddr===true;
 const isBook = ()=> /^احجز/.test(TPL().cta||'');
 const isRental = ()=> TPL().rental===true;
-const unitWord = ()=> TPL().unitWord||'ليلة';
+const unitWord = ()=> { const w=TPL().unitWord||'ليلة'; if(!(window.RS_LANG&&RS_LANG()==='en')) return w; const m={'ليلة':'night','يوم':'day','ساعة':'hour','أسبوع':'week','شهر':'month'}; return m[w]||w; };
+const unitWordN = (n)=> { const w=unitWord(); if(!(window.RS_LANG&&RS_LANG()==='en')) return w; return Number(n)===1?w:w+'s'; };
 const isSlotBook = ()=> isBook() && !isRental();
 let bset=null, bbusy=[], bSvcIds=[], bDate='', bTime='', bStaff='', bStep='pick', bLast=null;
 const I = {
@@ -283,13 +284,13 @@ function paint(){
   </div></div></header>
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(sname())}">`:''}
     <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
-      <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?'شوف الوحدات':(isBook()?'شوف الخدمات':`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} اتصل</a>`:''}</div>
+      <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} اتصل</a>`:''}</div>
     </div></div></section>
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
     ${gal().length?`<section class="gal"><h2>صور المحل</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
     <div class="tools" id="menu">
-      <label class="search">${I.search}<input id="q" type="search" aria-label="بحث" placeholder="${isBook()?'دور على خدمة':`${tx('shop.search')}`}" value="${esc(q)}"></label>
+      <label class="search">${I.search}<input id="q" type="search" aria-label="بحث" placeholder="${isRental()?tx('shop.searchUnits'):(isBook()?tx('shop.searchSvc'):`${tx('shop.search')}`)}" value="${esc(q)}"></label>
       <select class="sort" id="sort" aria-label="ترتيب">
         <option value="def">${tx('shop.sort')}</option><option value="asc">${tx('shop.sortLow')}</option><option value="desc">${tx('shop.sortHigh')}</option></select>
     </div>
@@ -325,15 +326,15 @@ function paint(){
   paintChips(); paintList(); paintCount(); bindDates();
 }
 function rtHint(){
-  if(!rFrom||!rTo) return 'اختار تاريخ الاستلام والتسليم عشان تشوف المتاح';
+  if(!rFrom||!rTo) return tx('rt.pickDates');
   const n=daysBetween(rFrom,rTo);
-  if(n<=0) return 'تاريخ التسليم لازم يكون بعد الاستلام';
-  return n.toLocaleString('ar-EG-u-nu-latn')+' '+unitWord()+' · '+fmtDay(rFrom)+' ← '+fmtDay(rTo);
+  if(n<=0) return tx('rt.badRange');
+  return n+' '+unitWordN(n)+' · '+fmtDay(rFrom)+((window.RS_LANG&&RS_LANG()==='en')?' → ':' ← ')+fmtDay(rTo);
 }
 function dateBarHtml(){
   return `<div class="rt-bar">
-    <div class="rt-f"><label for="dFrom">الاستلام</label><input type="date" id="dFrom" value="${esc(rFrom)}" min="${todayISO()}"></div>
-    <div class="rt-f"><label for="dTo">التسليم</label><input type="date" id="dTo" value="${esc(rTo)}" min="${todayISO()}"></div>
+    <div class="rt-f"><label for="dFrom">${tx('rt.from')}</label><input type="date" id="dFrom" value="${esc(rFrom)}" min="${todayISO()}"></div>
+    <div class="rt-f"><label for="dTo">${tx('rt.to')}</label><input type="date" id="dTo" value="${esc(rTo)}" min="${todayISO()}"></div>
     <div class="rt-hint" id="rtHint">${esc(rtHint())}</div>
   </div>`;
 }
@@ -349,18 +350,18 @@ function unitBusy(p){ return busy.filter(b=>String(b.u)===String(p.id)); }
 function unitState(p){
   const min=Math.max(1, Number(p.min_days)||1);
   const n=(rFrom&&rTo)?daysBetween(rFrom,rTo):0;
-  if(!rFrom||!rTo) return {ok:false, cls:'none', label:'اختار التواريخ', nights:0};
-  if(n<=0) return {ok:false, cls:'none', label:'تاريخ غلط', nights:0};
-  if(n<min) return {ok:false, cls:'min', label:'أقل مدة '+min+' '+unitWord(), nights:n};
+  if(!rFrom||!rTo) return {ok:false, cls:'none', label:tx('rt.pick'), nights:0};
+  if(n<=0) return {ok:false, cls:'none', label:tx('rt.badDate'), nights:0};
+  if(n<min) return {ok:false, cls:'min', label:tx('rt.min')+' '+min+' '+unitWordN(min), nights:n};
   const hit=unitBusy(p).find(b=>rangeHit(rFrom,rTo,b.a,b.b));
-  if(hit) return {ok:false, cls:'no', label:'محجوز '+fmtDay(hit.a)+' - '+fmtDay(hit.b), nights:n};
-  return {ok:true, cls:'yes', label:'متاح', nights:n, total:n*Number(p.price||0)};
+  if(hit) return {ok:false, cls:'no', label:tx('rt.bookedOn')+' '+fmtDay(hit.a)+' - '+fmtDay(hit.b), nights:n};
+  return {ok:true, cls:'yes', label:tx('rt.avail'), nights:n, total:n*Number(p.price||0)};
 }
 function rtCard(p){
   const st=unitState(p), e=TPL().emoji||'🏠';
   const btn = st.ok
-    ? `<button class="add" data-add="${esc(p.id)}">احجز</button>`
-    : `<button class="add off" disabled>${st.cls==='no'?'محجوز':'مش متاح'}</button>`;
+    ? `<button class="add" data-add="${esc(p.id)}">${tx('rt.book')}</button>`
+    : `<button class="add off" disabled>${st.cls==='no'?tx('rt.booked'):tx('rt.unavail')}</button>`;
   return `<article class="p-card${st.ok?'':' rt-off'}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}<span class="rt-badge ${st.cls}">${esc(st.label)}</span></div>
@@ -517,10 +518,10 @@ function renderPmRental(p,e){
     <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(catLabel(p.category))}</span>`:''}
       <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
       <div class="pr pm-price">${moneyHtml(p.price,cur())}<em class="rt-per">/ ${esc(unitWord())}</em></div>
-      <p class="tiny muted">أقل مدة ${min.toLocaleString('ar-EG-u-nu-latn')} ${esc(unitWord())}</p>
+      <p class="tiny muted">${tx('rt.min')} ${min} ${esc(unitWordN(min))}</p>
       <div class="rt-state ${st.cls}">${esc(st.label)}</div>
-      ${taken?`<div class="rt-taken"><b>محجوز قريب:</b><ul>${taken}</ul></div>`:''}
-      <div class="pm-act"><button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?'احجز '+fmtDay(rFrom)+' - '+fmtDay(rTo):'اختار تواريخ متاحة'}</button></div></div>`;
+      ${taken?`<div class="rt-taken"><b>${tx('rt.bookedNear')}</b><ul>${taken}</ul></div>`:''}
+      <div class="pm-act"><button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?tx('rt.book')+' '+fmtDay(rFrom)+' - '+fmtDay(rTo):tx('rt.pickAvail')}</button></div></div>`;
   document.getElementById('pmX').onclick=closePm;
   const b=document.getElementById('pmAdd'); if(b) b.onclick=()=>{ closePm(); add(p.id); };
 }
