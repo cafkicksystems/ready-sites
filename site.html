@@ -195,16 +195,19 @@ function hoursRange(txt){
   if(/24\s*ساعة|٢٤\s*ساعة/.test(s)) return {o:0,c:1440};
   const m=s.match(/(\d{1,2})(?::(\d{2}))?\s*([صم]|am|pm)?\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*([صم]|am|pm)?/i);
   if(!m) return null;
-  const to24=(h,min,mer)=>{
+  /* 12 ملتبس في الكتابة المصرية: فيه اللي بيكتب «12 م» يعني نص الليل وفيه اللي بيتبع القاعدة.
+     فبنستخدم القاعدة في ميعاد الفتح بس (12 ص = 00:00 و12 م = 12:00)،
+     وميعاد قفل بالساعة 12 بنعتبره غير مقروء: منقصّش الطلبات على تخمين. */
+  const to24=(h,min,mer,isClose)=>{
     h=Number(h); min=Number(min||0);
     if(h>23||min>59) return null;
     const p=String(mer||'').toLowerCase();
     if(!p) return h*60+min;
-    if(p==='م'||p==='pm'){ if(h===12) return 1440; return (h%12+12)*60+min; }
-    if(p==='ص'||p==='am'){ if(h===12) return 12*60+min; return (h%12)*60+min; }
-    return null;
+    const pm=(p==='م'||p==='pm');
+    if(h===12) return isClose?null:(pm?12*60:0);
+    return (pm?(h%12+12):(h%12))*60+min;
   };
-  const o=to24(m[1],m[2],m[3]), c=to24(m[4],m[5],m[6]);
+  const o=to24(m[1],m[2],m[3],false), c=to24(m[4],m[5],m[6],true);
   if(o===null||c===null||o===c) return null;
   return {o:o,c:c};
 }

@@ -26,6 +26,12 @@ The owner's real strings never match that pattern: `8 ص - 1 ص` has no colons, 
 5. Onboarding: `hours` counts as ready when either the typed string is no longer the template default, or `hours_struct` has at least one open day.
 6. Cross-midnight: `c <= o` means the range runs into the next day. Closing time is never derived by parsing the owner's text.
 
+## Note for the dashboard editor (queued)
+
+Under the two hours inputs, print a plain hint in the owner's words: «لو المحل بيقفل بعد نص الليل اكتبها «12 ص»، ولو شغال 24 ساعة اكتب «24 ساعة»». The 12 case is genuinely ambiguous in Egyptian usage (12 ص midnight by convention, but many owners write 12 م meaning midnight), so the storefront treats a closing time of exactly 12 as unreadable and simply does not cut ordering off before the end of the day. The hint exists so the ambiguous case stops being typed at all.
+
+Open-position rule in `site.html` `hoursRange()`: an opening time of exactly 12 follows the convention (12 ص = 00:00, 12 م = 12:00); a closing time of exactly 12 takes the no-cutoff path.
+
 ## Order of work
 
 1. Migration (additive column only), then read it back.
