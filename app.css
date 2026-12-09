@@ -406,25 +406,6 @@ body.menu-mode .menu-card .ds{display:block;-webkit-line-clamp:unset;font-size:.
 body.menu-mode .menu-card .row{display:inline-flex;margin:0;flex:0 0 auto;gap:.35rem;align-items:baseline}
 body.menu-mode .menu-card .pr{flex:0 0 auto;font-size:.92rem;white-space:nowrap;color:var(--p)}
 body.menu-mode .menu-card .pr b{font-size:.98rem}
-/* منيو يتقري ويتطلب: نفس شكل صف المنيو، ومساحة الطلب على اليمين */
-body.menu-list .grid{display:block !important;grid-template-columns:none !important;gap:0 !important;padding-top:.2rem}
-body.menu-list .p-card.menu-card.food{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem;
-  background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:.62rem .15rem;margin:0}
-body.menu-list .p-card.menu-card.food:last-child{border-bottom:0}
-body.menu-list .p-card.menu-card.food:hover{transform:none;box-shadow:none}
-body.menu-list .menu-card.food .body{padding:0;min-width:0;cursor:pointer}
-body.menu-list .menu-card.food .top{display:flex;align-items:baseline;gap:.5rem;justify-content:space-between}
-body.menu-list .menu-card.food .nm{font-size:.95rem;font-weight:700;line-height:1.55;min-width:0}
-body.menu-list .menu-card.food .ds{display:block;font-size:.76rem;line-height:1.55;color:var(--muted);margin-top:.1rem}
-body.menu-list .menu-card.food .pr{flex:0 0 auto;font-size:.9rem;white-space:nowrap;color:var(--p)}
-body.menu-list .menu-card.food .pr b{font-size:.98rem}
-body.menu-list .menu-card.food.sold .nm{opacity:.6}
-body.menu-list .menu-card.food .fadd{display:flex;align-items:center;justify-content:flex-end}
-body.menu-list .menu-card.food .add.sm{display:inline-flex;align-items:center;gap:.28rem;padding:.34rem .55rem;font-size:.78rem;border-radius:9px;white-space:nowrap}
-body.menu-list .menu-card.food .add.sm svg{width:14px;height:14px}
-body.menu-list .menu-card.food .stp.sm{gap:.15rem}
-body.menu-list .menu-card.food .stp.sm button{padding:.3rem .5rem;font-size:.9rem}
-@media (max-width:400px){ body.menu-list .menu-card.food .add.sm .sm-t{display:none} }
 body.menu-mode .menu-card.sold .nm{opacity:.6}
 .cartbar .cb-n{background:rgba(255,255,255,.22);border-radius:10px;min-width:30px;height:30px;display:grid;place-items:center;font-size:.85rem}
 .cartbar .cb-t{margin-inline-start:auto}
