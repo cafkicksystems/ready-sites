@@ -347,7 +347,7 @@ function setupSteps(){
     {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim())&&!addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', tab:'info'},
     {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim())&&!hoursIsTpl, t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', tab:'info'},
     {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
-    {k:'photo', ok:hasPhoto, t:heroIsTpl?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'}
+    {k:'photo', ok:hasPhoto, t:(heroIsTpl&&!hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'}
   ];
 }
 function paintChecklist(){
