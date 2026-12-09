@@ -19,7 +19,7 @@
 <div class="pm" id="pm" role="dialog" aria-modal="true"></div>
 <button class="cartbar" id="cartbar" aria-label=""></button>
 <a class="cartbar menubar" id="menubar" hidden>اطلب على واتساب</a>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let slug = qs('site') || slugFromPath();
 const TPL = ()=>((window.TEMPLATES||{})[shop&&shop.template])||{};
@@ -145,10 +145,14 @@ window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
 
+let toastT=0;
 function toast(m){const t=document.getElementById('toast');
   const host=(typeof sheet!=='undefined'&&sheet&&sheet.classList.contains('on'))?sheet:document.body;
   if(t.parentNode!==host) host.appendChild(t);
-  t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+  t.textContent=m;t.classList.add('on');
+  /* النص بيتمسح مع الاختفاء: عقدة شفافة بنص قديم بتفضل تتقري على قارئ الشاشة */
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},2400);}
 function cartKey(){return 'rs_cart_'+slug;}
 function loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey())||'{}');cart=c&&typeof c==='object'?c:{}}catch(e){cart={}}}
 function saveCart(){try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}

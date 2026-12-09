@@ -65,7 +65,7 @@
 <main class="wrap" id="main">
   <div class="center"><div><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--p);width:26px;height:26px"></span><p class="muted">بنجهز الداشبورد...</p></div></div>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let SLUG = qs('site'); const KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
@@ -76,7 +76,10 @@ function prodsPayload(){
   return (Array.isArray(PRODUCTS)?PRODUCTS:[]).map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:(p.sort!=null?p.sort:i),active:p.active!==false,durMin:Math.max(5,Number(p.dur_min)||30),minDays:Math.max(1,Number(p.min_days)||1),name_en:p.name_en||'',descr_en:p.descr_en||'',category_en:p.category_en||'',soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.length)?p.variants:null}));
 }
 const main=document.getElementById('main');
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+let toastT=0;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},2400);}
 /* الحفظ بيرفض أي حقل مش معروف في البيانات، فالمالك بيشوف جملة بسيطة فيها اسم الحقل.
    النص الخام من السيرفر بيروح للكونسول بس، مش للشاشة: فيه أسماء داخلية مش ليها. */
 function saveFailMsg(e){

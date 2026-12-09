@@ -193,7 +193,7 @@ body{background:#fff}
   <span><a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a> · <a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="https://wa.me/201501015999" target="_blank" rel="noopener">واتساب 0150 101 5999</a> · الصور من Pexels (مجانية الاستخدام)</span>
 </div></div></footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let chosenTpl = 'barber', chosenPreset = 'modern';
 const tplsEl = document.getElementById('tpls'), looksEl = document.getElementById('looks'), out = document.getElementById('out');
@@ -248,7 +248,10 @@ function themeFor(presetId){
   return {preset:presetId, primary:prim, bg:p.bg, surface:p.surface, text:p.text, muted:p.muted,
           radius:p.radius, hero:p.hero, font:p.font, layout:p.layout, card:p.card, dark:p.dark, ratio:p.ratio, price:p.price, btn:p.btn};
 }
-function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2600); }
+let toastT=0;
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},2600); }
 
 document.getElementById('create').onclick = async function(){
   const btn = this;

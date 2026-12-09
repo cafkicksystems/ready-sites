@@ -137,14 +137,17 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
   <div id="out"></div>
   <footer>ريدِي سايتس · <a href="/">الرئيسية</a></footer>
 </main>
-<div class="s-toast" id="toast"></div>
+<div class="s-toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const TPL=window.TEMPLATES||{}, PR=window.PRESETS||{};
   let tpl=Object.keys(TPL)[0]||'barber', look=((TPL[tpl]||{}).preset)||'modern', pay='', cfg=null;
-  function toast(m){const t=$('toast');t.textContent=m;t.classList.add('s-on');setTimeout(()=>t.classList.remove('s-on'),2600);}
+  let toastT=0;
+  function toast(m){const t=$('toast');t.textContent=m;t.classList.add('s-on');
+    clearTimeout(toastT);
+    toastT=setTimeout(()=>{t.classList.remove('s-on');t.textContent='';},2600);}
   function step(n){
     document.querySelectorAll('#steps span').forEach(s=>{
       const k=+s.dataset.s; s.classList.toggle('s-on',k===n); s.classList.toggle('s-done',k<n);
