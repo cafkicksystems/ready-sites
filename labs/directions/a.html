@@ -61,8 +61,8 @@ a{color:inherit;text-decoration:none}
 </style></head><body>
 <header class="mast"><div class="wrap mast-in">
 <div><div class="n">كافيه الركن</div><div class="t">قهوة مختصة وأكل طازة</div></div>
-<div class="meta mono">8 ص - 1 ص</div>
-<div class="meta mono ma">شارع 9، المعادي</div>
+<div class="meta mono"><span class="own" data-t="8 ص - 1 ص">8 ص - 1 ص</span></div>
+<div class="meta mono ma"><span class="own" data-t="شارع 9، المعادي">شارع 9، المعادي</span></div>
 </div></header>
 <figure class="strip" style="margin:0"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt="صورة من كافيه الركن"><figcaption class="wrap mono">صورة من المحل · كافيه الركن</figcaption></figure>
 <main class="wrap grid"><section class="ledger">
@@ -77,13 +77,15 @@ a{color:inherit;text-decoration:none}
 <div class="cat"><span class="eyebrow">ساندوتشات</span><span class="mono muted" style="font-size:11px">2</span></div>
 <a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/10681098/pexels-photo-10681098.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">ساندوتش جبنة</span><br><span class="ds">توست محمص</span></span><span class="pr mono num" data-v="70">70</span><span class="cur">ج.م</span></a>
 <a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/27373214/pexels-photo-27373214.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">برجر لحم</span><br><span class="ds">مع بطاطس</span></span><span class="pr mono num" data-v="120">120</span><span class="cur">ج.م</span></a>
-</section><aside class="rail"><h2>اطلب من غير ما تستنى</h2><a class="btn" href="#">اطلب على واتساب</a><ul class="meta-list"><li><span>مواعيد العمل</span><span class="mono">8 ص - 1 ص</span></li><li><span>العنوان</span><span>شارع 9، المعادي</span></li><li><span>الاستلام</span><span>تيك أواي · في المحل</span></li><li><span>وقت التحضير</span><span class="mono">~<span class="num" data-v="30">30</span> دقيقة</span></li></ul><p class="note">الأسعار بالجنيه المصري. الأصناف المتاحة بتتحدّث من لوحة المحل.</p></aside></main>
+</section><aside class="rail"><h2>اطلب من غير ما تستنى</h2><a class="btn" href="#">اطلب على واتساب</a><ul class="meta-list"><li><span>مواعيد العمل</span><span class="mono"><span class="own" data-t="8 ص - 1 ص">8 ص - 1 ص</span></span></li><li><span>العنوان</span><span><span class="own" data-t="شارع 9، المعادي">شارع 9، المعادي</span></span></li><li><span>الاستلام</span><span>تيك أواي · في المحل</span></li><li><span>وقت التحضير</span><span class="mono">~<span class="num" data-v="30">30</span> دقيقة</span></li></ul><p class="note">الأسعار بالجنيه المصري. الأصناف المتاحة بتتحدّث من لوحة المحل.</p></aside></main>
 <div class="numswitch"><span class="lbl">الأرقام</span><a href="?num=arabic" data-setnum="arabic">١٢٣</a><a href="?num=western" data-setnum="western">123</a></div>
 <script>
 (function(){var q=new URLSearchParams(location.search).get('num')||'arabic';
 var AR='٠١٢٣٤٥٦٧٨٩';
 function fmt(v){ if(q!=='arabic') return v; return String(v).replace(/[0-9]/g,function(d){return AR[+d];}); }
+function sub(t){ if(q!=='arabic') return t; return String(t).replace(/[0-9]/g,function(d){return AR[+d];}); }
 function apply(){document.querySelectorAll('.num').forEach(function(e){e.textContent=fmt(e.getAttribute('data-v'));});
+document.querySelectorAll('.own').forEach(function(e){e.textContent=sub(e.getAttribute('data-t'));});
 document.querySelectorAll('[data-setnum]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-setnum')===q);});}
 apply();
 document.querySelectorAll('[data-setnum]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();q=this.getAttribute('data-setnum');history.replaceState(null,'','?num='+q);apply();});});

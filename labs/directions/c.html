@@ -57,7 +57,7 @@ a{color:inherit;text-decoration:none}
 
 </style></head><body>
 <div class="split"><aside class="side"><div class="n">كافيه الركن</div><div class="t">قهوة مختصة وأكل طازة</div><div class="ph"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt="صورة من كافيه الركن"></div>
-<dl><dt>مواعيد العمل</dt><dd class="mono">8 ص - 1 ص</dd><dt>العنوان</dt><dd>شارع 9، المعادي</dd><dt>الاستلام</dt><dd>تيك أواي · في المحل</dd><dt>وقت التحضير</dt><dd class="mono">~<span class="num" data-v="30">30</span> دقيقة</dd></dl><a class="btn" href="#">اطلب على واتساب</a><div class="langs mono">AR / EN</div></aside><main class="rows">
+<dl><dt>مواعيد العمل</dt><dd class="mono"><span class="own" data-t="8 ص - 1 ص">8 ص - 1 ص</span></dd><dt>العنوان</dt><dd><span class="own" data-t="شارع 9، المعادي">شارع 9، المعادي</span></dd><dt>الاستلام</dt><dd>تيك أواي · في المحل</dd><dt>وقت التحضير</dt><dd class="mono">~<span class="num" data-v="30">30</span> دقيقة</dd></dl><a class="btn" href="#">اطلب على واتساب</a><div class="langs mono">AR / EN</div></aside><main class="rows">
 <div class="cat"><span class="eyebrow">مشروبات · 4</span></div>
 <a class="row" href="#"><span class="im"><img src="https://images.pexels.com/photos/39152139/pexels-photo-39152139.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="ln"><span class="nm">قهوة تركي</span><span class="lead"></span></span><div class="ds">على الرمل</div></span><span class="pr mono num" data-v="40">40 <span class="muted" style="font-size:10px">ج.م</span></span></a>
 <a class="row" href="#"><span class="im"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="ln"><span class="nm">كابتشينو</span><span class="lead"></span></span><div class="ds">حجم كبير</div></span><span class="pr mono num" data-v="65">65 <span class="muted" style="font-size:10px">ج.م</span></span></a>
@@ -75,7 +75,9 @@ a{color:inherit;text-decoration:none}
 (function(){var q=new URLSearchParams(location.search).get('num')||'arabic';
 var AR='٠١٢٣٤٥٦٧٨٩';
 function fmt(v){ if(q!=='arabic') return v; return String(v).replace(/[0-9]/g,function(d){return AR[+d];}); }
+function sub(t){ if(q!=='arabic') return t; return String(t).replace(/[0-9]/g,function(d){return AR[+d];}); }
 function apply(){document.querySelectorAll('.num').forEach(function(e){e.textContent=fmt(e.getAttribute('data-v'));});
+document.querySelectorAll('.own').forEach(function(e){e.textContent=sub(e.getAttribute('data-t'));});
 document.querySelectorAll('[data-setnum]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-setnum')===q);});}
 apply();
 document.querySelectorAll('[data-setnum]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();q=this.getAttribute('data-setnum');history.replaceState(null,'','?num='+q);apply();});});
