@@ -986,3 +986,9 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
 .success.compact p{margin-top:.2rem}
 .rcv-sum{color:#0f172a}
 .rcv-sum b{color:#0f172a}
+
+/* a transfer confirmation is a payment card, not a celebration: no big tick, tighter block,
+   and a taller sheet so the card clears the footer on a 390 screen */
+.success.compact{padding:.6rem .6rem 0}
+.success.compact .ok{display:none}
+.sheet.tall:has(.success.compact){max-height:94vh;min-height:auto}
