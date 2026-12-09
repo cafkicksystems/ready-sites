@@ -359,7 +359,7 @@ function setupSteps(){
     {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
     {k:'photo', ok:hasPhoto, t:(heroIsTpl&&!hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'},
     /* أصناف النوع القديم: البانر بيشرح، والبند ده بيمنع إن "محلك جاهز للعملاء ✓" يبان فوق حاجة لسه محتاجة تشطيب */
-    ...((SHOP&&SHOP.samples_from_template)?[{k:'samples', ok:false, t:'أصناف النوع القديم اتشالت', tab:'products'}]:[])
+    ...(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم اتشالت', tab:'products'}]:[])
   ];
 }
 function paintChecklist(){
@@ -601,9 +601,10 @@ function markNameless(list){
 }
 /* أصناف النوع القديم: بند ثابت على تاب المنتجات/الخدمات لحد ما تتغيّر أو تتمسح.
    العلامة من القاعدة (shops.samples_from_template)، فبيفضل ظاهر بعد أي تحميل ومش بس على كارت التحويل */
+const samplesLeft = () => !!(SHOP && SHOP.samples_from_template) && Array.isArray(PRODUCTS) && PRODUCTS.some(p=>p&&p.fromTemplate);
 const samplesBanner = () => {
   const from = SHOP && SHOP.samples_from_template;
-  if(!from) return '';
+  if(!from || !samplesLeft()) return '';
   const t = (window.TEMPLATES||{})[from];
   const nm = (t && t.label) ? t.label : from;
   return `<div class="sect" id="samplesBanner" style="border-color:#e7c27d;background:#fff9ec">
@@ -733,7 +734,7 @@ function paintProducts(){
         return false;
       }
       needOk(await SB.saveShop(SLUG,{},payload),'products');
-      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
+      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); refreshSamplesBanner(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
       return true;
     }catch(e){ toast(saveFailMsg(e)); return false; }
     finally{ if(btn){ btn.disabled=false; btn.textContent='حفظ المنتجات'; } }
