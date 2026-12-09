@@ -3,8 +3,8 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=97">
-<script src="/app.js?v=86"></script>
+<link rel="stylesheet" href="/app.css?v=98">
+<script src="/app.js?v=87"></script>
 <script src="/i18n.js?v=24"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -127,6 +127,8 @@ const I = {
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.3 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5zM12 20.2a9.1 9.1 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3a9.2 9.2 0 1 1 7.4 4zm5-6.8c-.3-.1-1.6-.8-1.9-.9s-.5-.1-.6.1-.7.9-.9 1.1-.3.2-.6.1a7.5 7.5 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.5a.5.5 0 0 0 0-.5l-.9-2c-.2-.5-.5-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.900 11.900 0 0 0 4.600 4.100c1.700.7 2.300.8 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3z"/></svg>'
 };
 let shop=null, products=[], cart={}, curCat='الكل', step='cart', lastOrder=null, q='', sortBy='def', pmId=null, pmQty=1, pmVar='';
+/* تعليمات الدفع اللي صاحب المحل كتبها (رقم المحفظة/إنستاباي والملاحظة) — بتيجي مع shop_public */
+let payCfg={methods:[],handle:'',note:''};
 let busy=[], rFrom='', rTo='';
 let mode='delivery', payM='cod', cust={name:'',phone:'',addr:'',notes:'',coupon:''};
 let cp=null; /* the coupon the customer applied */
@@ -180,6 +182,73 @@ const shopFee=()=>{
 /* the shop's cash-on-delivery surcharge: only delivery orders paid on delivery carry it */
 const codFeeRaw=()=> Math.max(0,Number(shop.cod_fee)||0);
 const codFee=()=> (isBook()||isRental()||mode!=='delivery'||payM!=='cod') ? 0 : codFeeRaw();
+/* طرق الدفع: 'cod' عند الاستلام و 'transfer' تحويل/محفظة. الرقم بيتقري من إعدادات المحل،
+   ولو مفيش طرق متظبطة يبقى الكاش بس زي الأول */
+const payHandle=()=> String((payCfg&&payCfg.handle)||'').trim();
+const payList=()=>{ const out=new Set();
+  const m=(payCfg&&Array.isArray(payCfg.methods))?payCfg.methods:[];
+  m.forEach(k=>{ const x=String(k||'').toLowerCase();
+    if(x==='cod'||x==='cash'||x==='delivery') out.add('cod');
+    else if(x) out.add('transfer'); });
+  if(codFeeRaw()>0) out.add('cod');
+  return out; };
+function payFormHtml(bk){
+  if(bk||isRental()||mode==='dinein') return '';
+  const s=payList(); if(!s.size) return '';
+  const canT=s.has('transfer'), canC=s.has('cod');
+  if(payM==='transfer'&&!canT) payM='cod';
+  if(payM!=='transfer'&&!canC) payM='transfer';
+  const btn=(k,lbl)=>`<button type="button" class="seg-b${(payM===k)?' on':''}" data-pay="${k}" aria-pressed="${payM===k}">${lbl}</button>`;
+  const opts=[];
+  if(canC) opts.push(btn('cod', tx('pay.cod')+(codFeeRaw()>0?' '+money(codFeeRaw(),shop.currency):'')));
+  if(canT) opts.push(btn('transfer', tx('pay.transfer')));
+  const note = (payM==='cod'&&codFeeRaw()>0) ? tx('pay.codNote')
+    : ((payM!=='cod'&&payHandle()) ? tx('pay.to').replace('{h}',payHandle()) : '');
+  return `<label id="payLbl">${tx('form.pay')}</label>
+    <div class="seg${opts.length>1?'':' one'}" role="group" aria-labelledby="payLbl">${opts.join('')}</div>
+    ${note?`<p class="tiny muted" style="margin:.3rem 0 0">${esc(note)}</p>`:''}`;
+}
+function payDoneHtml(){
+  const h=payHandle(), amt=(lastOrder&&lastOrder.total!=null)?money(lastOrder.total,shop.currency):'';
+  return `<div class="paycard">
+    <div class="paycard-h">${tx('pay.wait')}</div>
+    ${h?`<div class="paycard-r"><span class="tiny muted">${tx('pay.send')}</span><b class="paycard-num">${esc(h)}</b><button type="button" class="btn btn-ghost btn-sm" id="copyH">${tx('pay.copy')}</button></div>`:''}
+    ${amt?`<div class="paycard-r"><span class="tiny muted">${tx('pay.amount')}</span><b>${amt}</b></div>`:''}
+    <p class="tiny muted" style="margin:.4rem 0 .1rem">${tx('pay.how')}</p>
+    <label class="btn btn-primary btn-block" for="proofFile" id="proofLbl">${tx('pay.upload')}</label>
+    <input id="proofFile" type="file" accept="image/*" capture="environment" hidden>
+    <p class="tiny" id="proofState" aria-live="polite"></p></div>`;
+}
+async function shrinkReceipt(file){
+  const bmp=await createImageBitmap(file);
+  const max=1400, k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const w=Math.max(1,Math.round(bmp.width*k)), h=Math.max(1,Math.round(bmp.height*k));
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  c.getContext('2d').drawImage(bmp,0,0,w,h);
+  return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',0.85));
+}
+async function uploadProof(file){
+  const st=document.getElementById('proofState'), lbl=document.getElementById('proofLbl');
+  if(!file) return;
+  if(!/^image\//.test(file.type||'')){ toast(tx('pay.badType')); return; }
+  if(st){ st.style.color=''; st.textContent=tx('pay.uploading'); }
+  if(lbl){ lbl.setAttribute('aria-disabled','true'); }
+  try{
+    const blob=await shrinkReceipt(file);
+    if(!blob) throw new Error('shrink');
+    const f=new File([blob],'receipt.jpg',{type:'image/jpeg'});
+    const path=await SB.uploadReceipt(lastOrder.code,f);
+    const r=await SB.orderPayProof(lastOrder.code,lastOrder.phone,path,'transfer');
+    if(!r||r.ok!==true) throw new Error('proof '+(r&&r.error||''));
+    lastOrder.payState='awaiting';
+    if(st){ st.style.color='#1a7f5a'; st.textContent=tx('pay.uploadedWait'); }
+    if(lbl){ lbl.textContent=tx('pay.uploaded'); lbl.classList.remove('btn-primary'); lbl.classList.add('btn-ghost'); }
+  }catch(e){
+    console.error(e);
+    if(st){ st.style.color='#b91c1c'; st.textContent=tx('pay.uploadFail'); }
+    if(lbl){ lbl.removeAttribute('aria-disabled'); }
+  }
+}
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 const gal=()=>(Array.isArray(shop.gallery)?shop.gallery:[]).filter(u=>typeof u==='string' && /^https?:\/\//i.test(u));
 const SOCIAL=['facebook','instagram','tiktok','x','youtube'];
@@ -272,6 +341,7 @@ async function boot(){
   try{
     if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
     shop=d.shop; products=d.products||[];
+    payCfg=(shop.pay&&typeof shop.pay==='object')?shop.pay:{methods:[],handle:'',note:''};
     /* اختيار الأرقام بيتقرا من المحل قبل أي رسم، والإنجليزي بيتحول لاتيني في الهوك نفسه */
     window.RS_NUM_STYLE = (shop.num_style==='arabic') ? 'arabic' : 'western';
     /* لغة الزائر محفوظة على الجهاز، ولو مفيش يبقى لغة المحل */
@@ -292,7 +362,7 @@ async function boot(){
     }
     if(isSlotBook()){
       const r=await SB.bookingPublic(slug);
-      if(r){ if(r.shop) shop=Object.assign({},shop,r.shop); if(r.services) products=r.services; bset=r.settings||{}; bbusy=r.busy||[]; }
+      if(r){ if(r.shop){ shop=Object.assign({},shop,r.shop); payCfg=(shop.pay&&typeof shop.pay==='object')?shop.pay:payCfg; } if(r.services) products=r.services; bset=r.settings||{}; bbusy=r.busy||[]; }
     }
     let th=shop.theme||{};
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th;
@@ -896,6 +966,7 @@ function renderSheet(){
       <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${tx('cart.total')}: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
       ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${lastOrder.pickup?tx('done.pickup'):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
+      ${(lastOrder.pay==='transfer')?payDoneHtml():''}
       ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">${tx('discount')}${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
@@ -905,6 +976,10 @@ function renderSheet(){
       ${(!bk&&!lastOrder.from&&lastOrder.code)?`<a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(lastOrder.code)}&phone=${encodeURIComponent(lastOrder.phone||'')}&s=${encodeURIComponent(shop.slug)}">${tx('done.track')} ↗</a>`:''}
       <button class="btn btn-ghost btn-block" id="doneBtn">${tx('done.ok')}</button></div>`;
     document.getElementById('doneBtn').onclick=()=>{closeSheet();paintList();};
+    const pf=document.getElementById('proofFile'); if(pf) pf.onchange=()=>uploadProof(pf.files&&pf.files[0]);
+    const ch=document.getElementById('copyH'); if(ch) ch.onclick=()=>{ const v=payHandle();
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v); }catch(e){}
+      ch.textContent=tx('pay.copied'); };
     return;
   }
   if(step==='form'){
@@ -918,12 +993,7 @@ function renderSheet(){
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">${tx('checkout.pickup')}</button>
         ${dineIn()?`<button type="button" class="seg-b${mode==='dinein'?' on':''}" data-mode="dinein" aria-pressed="${mode==='dinein'}">${tx('checkout.dinein')}</button>`:''}
       </div>
-      ${(codFeeRaw()>0&&mode!=='pickup')?`<label id="payLbl">${tx('form.pay')}</label>
-      <div class="seg" role="group" aria-labelledby="payLbl">
-        <button type="button" class="seg-b${payM==='cod'?' on':''}" data-pay="cod" aria-pressed="${payM==='cod'}">${tx('pay.cod')} ${money(codFeeRaw(),shop.currency)}</button>
-        <button type="button" class="seg-b${payM!=='cod'?' on':''}" data-pay="transfer" aria-pressed="${payM!=='cod'}">${tx('pay.transfer')}</button>
-      </div>
-      <p class="tiny muted" style="margin:.3rem 0 0">${tx('pay.codNote')}</p>`:''}
+      ${payFormHtml(bk)}
       <div id="addrBox"${mode!=='delivery'?' style="display:none"':''}>
         ${(!bk&&areas().length)?`<label for="fArea">${tx('form.area')} <span class="req" aria-hidden="true">*</span></label>
         <select id="fArea" aria-label="${tx('form.area')}">${areas().map(a=>`<option value="${esc(a.name)}" ${cust.area===a.name?'selected':''}>${esc(a.name)} — ${money(Number(a.fee)||0,shop.currency)}</option>`).join('')}</select>`:''}
@@ -1133,7 +1203,9 @@ async function submitOrder(){
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('sending');
   try{
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
-    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:(bk?'cash':(mode!=='delivery'?'cash':payM)),mode:(bk?null:mode),table:table});
+    /* الطريقة اللي بتتبعت للسيرفر: كاش أو تحويل، ومش بنبعت تحويل لمحل مفيهوش رقم متظبط */
+    const paySend = bk ? 'cash' : (mode==='dinein' ? 'cash' : ((payM==='transfer'&&payList().has('transfer')) ? 'transfer' : 'cod'));
+    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:paySend,mode:(bk?null:mode),table:table});
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
@@ -1149,7 +1221,7 @@ async function submitOrder(){
     if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
+    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
     cart={}; saveCart(); step='done'; renderSheet();
   }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); }
 }
