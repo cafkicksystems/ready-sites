@@ -1008,8 +1008,6 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
 
 /* الشكل (ج): قايمة الأصناف بتتقفل على عرض مقروء وبتتوسّط على الشاشات الكبيرة */
 @media (min-width:900px){
-  body[data-structure="c"] .grid,
-  body[data-structure="c"] .sec-h,
-  body[data-structure="c"] .catbar,
-  body[data-structure="c"] .info{max-width:790px;margin-left:auto;margin-right:auto}
+  /* كل عمود الشكل (ج) بيتقفل على عرض مقروء ويتوسّط، عشان البحث والأقسام والقايمة على خط واحد */
+  body[data-structure="c"] main{max-width:790px;margin-left:auto;margin-right:auto}
 }
