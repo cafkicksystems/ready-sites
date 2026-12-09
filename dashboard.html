@@ -72,6 +72,7 @@ history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent
 /* مفتاح Web Push العام — النص ده مش سر، والنص الخاص بيه في متغير بيئة على الاستضافة */
 const VAPID_PUBLIC='BE8Ocwlb862hECXE2udkkWEv4UJeLMYQMtiCZvda5GWqccQtwjitOjHrZ7Clt36XOfx3GG_hNVcqJ-UjvYZS8Aw';
 function urlB64(v){ const s=String(v).replace(/-/g,'+').replace(/_/g,'/'); const bin=atob(s+'='.repeat((4-s.length%4)%4)); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+let PUSH_OK=false;
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='', PAY={}, PAYQ=[];
 /* the products payload for shop_save: saving the shop's own data must not disturb the list,
    and shop_save refuses a non-array, so send the products exactly as they are loaded */
@@ -292,7 +293,24 @@ function startPolling(){
     else { _pollTimer=setInterval(pollNew, 30000); pollNew(); }
   });
   const bell=document.getElementById('bellBtn');
+  /* التنبيه على الموبايل محتاج إرسال من السيرفر. لو مش متظبط، الزرار بيقولها صريحة
+     بدل ما يوعد بحاجة مش هتوصله. */
+  if(bell) bell.classList.add('bell-off');
+  if(bell) bell.setAttribute('title','التنبيهات على الموبايل لسه مش مفعّلة على السيرفر');
+  (async()=>{
+    try{
+      const r=await fetch('/api/push-notify',{headers:{'Accept':'application/json'}});
+      const j=await r.json();
+      PUSH_OK=!!(j&&j.configured);
+    }catch(e){ PUSH_OK=false; }
+    if(bell){
+      bell.classList.toggle('bell-off', !PUSH_OK);
+      bell.setAttribute('aria-label', PUSH_OK?'تنبيهات الطلبات':'تنبيهات الطلبات — مش مفعّلة على السيرفر');
+      bell.setAttribute('title', PUSH_OK?'تنبيهات الطلبات':'التنبيهات على الموبايل لسه مش مفعّلة على السيرفر');
+    }
+  })();
   if(bell) bell.onclick=async()=>{
+    if(!PUSH_OK) return toast('التنبيهات على الموبايل لسه مش مفعّلة على السيرفر — دلوقتي بتوصلك شارة في اسم التاب وانت فاتح الداشبورد');
     if(!('Notification' in window)) return toast('المتصفح ده مش بيدعم تنبيهات');
     const p=await Notification.requestPermission();
     if(p!=='granted') return toast('المتصفح رفض التنبيهات — هتلاقي شارة في اسم التاب');

@@ -992,3 +992,12 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
 .success.compact{padding:.6rem .6rem 0}
 .success.compact .ok{display:none}
 .sheet.tall:has(.success.compact){max-height:94vh;min-height:auto}
+
+/* سؤال قبل الطلب على واتساب المحل */
+.ask-wa{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.5rem;padding:.55rem .8rem;border-radius:12px;
+  border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:700;font-size:.9rem}
+.ask-wa svg{width:18px;height:18px}
+/* زرار التنبيهات بيبان مقفول وهو مش مفعّل على السيرفر */
+#bellBtn.bell-off{opacity:.55}
+#bellBtn.bell-off::after{content:'';position:absolute;inset-inline-end:.35rem;top:.35rem;width:6px;height:6px;border-radius:50%;background:#b91c1c}
+#bellBtn{position:relative}

@@ -64,6 +64,10 @@ export async function encryptPayload(text, p256dhB64, authB64) {
   return cat(salt, rs, new Uint8Array([asPublic.length]), asPublic, ct);
 }
 
+export async function onRequestGet({ env }) {
+  return json({ configured: !!(env && env.VAPID_JWK) });
+}
+
 export async function onRequestPost({ request, env }) {
   const jwkRaw = env && env.VAPID_JWK;
   if (!jwkRaw) return json({ ok: false, error: 'push_not_configured' }, 501);

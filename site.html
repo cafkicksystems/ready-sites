@@ -3,8 +3,8 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=106">
-<script src="/app.js?v=88"></script>
+<link rel="stylesheet" href="/app.css?v=107">
+<script src="/app.js?v=89"></script>
 <script src="/i18n.js?v=24"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -704,6 +704,18 @@ function closePm(){
 }
 pmBg.onclick=closePm;
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePm(); closeSheet(); } });
+/* سؤال قبل الطلب: بيفتح واتساب المحل ومكتوب فيه اسم الصنف، عشان صاحب المحل يعرف بيسأل عن إيه */
+function askText(p){ return tx('ask.text').replace('{p}',pname(p)).replace('{s}',sname()||shop.name); }
+function askHtml(p){
+  const w=waNum(); if(!w) return '';
+  return `<a class="ask-wa" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(askText(p))}">${I.wa}<span>${tx('ask.product')}</span></a>`;
+}
+function setFabAsk(p){
+  const f=document.querySelector('.wafab'); if(!f) return;
+  const w=waNum(); if(!w) return;
+  f.dataset.base=f.dataset.base||f.getAttribute('href');
+  f.setAttribute('href','https://wa.me/'+w+'?text='+encodeURIComponent(p?askText(p):tx('wa.name')));
+}
 function renderPm(){
   const p=byId(pmId); if(!p) return; const e=TPL().emoji||'🛍️';
   if(isRental()) return renderPmRental(p,e);
@@ -719,7 +731,9 @@ function renderPm(){
       ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>{const out=!!v.sold;return `<button type="button" class="vr${String(v.name)===pmVar&&!out?' on':''}${out?' out':''}" data-vr="${esc(v.name)}"${out?' disabled aria-disabled="true"':''}><span>${esc(vname(v))}</span><b>${moneyHtml(v.price,cur())}</b>${out?`<em class="vr-out">${tx('sold')}</em>`:''}</button>`;}).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
-        ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}</div></div>`;
+        ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}</div>
+      ${askHtml(p)}</div>`;
+  setFabAsk(p);
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
   document.getElementById('pmP').onclick=()=>{ pmQty++; renderPm(); };
