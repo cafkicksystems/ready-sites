@@ -1138,7 +1138,7 @@ function paintReports(){
         const wa=(c.phone||'').replace(/\D/g,'');
         const when=c.last?dmy(c.last):'';
         return `<div class="cust">
-          <div class="cust-n"><b>${esc(c.name)}</b><small>${esc(c.phone||'')}</small></div>
+          <div class="cust-n"><b>${esc(c.name)}</b><small><bdi dir="ltr">${esc(c.phone||'')}</bdi></small></div>
           <div class="cust-v"><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b><small>طلب</small></div>
           <div class="cust-v"><b>${money(c.total,SHOP.currency)}</b><small><bdi dir="ltr">${esc(when)}</bdi></small></div>
           <div class="cust-a">${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">📞</a><a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}</div>
