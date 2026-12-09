@@ -342,8 +342,8 @@ function setupSteps(){
   return [
     {k:'name', ok:!!(SHOP&&SHOP.name)&&SHOP.name!==def.name, t:'اسم المحل', tab:'info'},
     {k:'phone', ok:realPhone.length>=8&&realPhone!=='01000000000', t:'رقم موبايل حقيقي', tab:'info'},
-    {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim())&&!addrIsTpl, t:addrIsTpl?'العنوان بتاعك (اللي على الموقع عنوان القالب)':'العنوان', tab:'info'},
-    {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim())&&!hoursIsTpl, t:hoursIsTpl?'مواعيدك (اللي على الموقع مواعيد القالب)':'مواعيد العمل', tab:'info'},
+    {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim())&&!addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', tab:'info'},
+    {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim())&&!hoursIsTpl, t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', tab:'info'},
     {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
     {k:'photo', ok:hasPhoto, t:'صورة واحدة على الأقل', tab:'products'}
   ];
