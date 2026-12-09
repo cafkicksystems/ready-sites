@@ -52,18 +52,34 @@ a{color:inherit;text-decoration:none}
  .foot div{border-left:0;border-bottom:1px solid var(--line);padding:11px 18px}
 }
 
+.numswitch{position:fixed;bottom:14px;left:14px;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);padding:7px 10px;font-size:11px;color:var(--ink2);z-index:9}
+.numswitch a{text-decoration:none;color:var(--ink2);border-bottom:1px solid transparent;padding-bottom:1px}
+.numswitch a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.numswitch .lbl{font-size:10px}
+
 </style></head><body>
-<header class="bar"><div class="in"><span class="n">كافيه الركن</span><span class="r"><span class="meta mono">08:00 — 01:00 · شارع 9، المعادي</span><a class="btn btn-sm" href="#">اطلب على واتساب</a></span></div></header>
+<header class="bar"><div class="in"><span class="n">كافيه الركن</span><span class="r"><span class="meta mono">8 ص - 1 ص · شارع 9، المعادي</span><a class="btn btn-sm" href="#">اطلب على واتساب</a></span></div></header>
 <figure class="hero" style="margin:0"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt="صورة من كافيه الركن"></figure>
-<div class="head"><div><h1>كافيه الركن</h1><p>قهوة مختصة وأكل طازة · تيك أواي أو في المحل</p></div><p class="c mono">8 أصناف · 3 أقسام</p></div>
+<div class="head"><div><h1>كافيه الركن</h1><p>قهوة مختصة وأكل طازة · تيك أواي أو في المحل</p></div><p class="c mono"><span class="num" data-v="8">8</span> أصناف · <span class="num" data-v="3">3</span> أقسام</p></div>
 <section class="sheet">
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/39152139/pexels-photo-39152139.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">قهوة تركي</span><br><span class="ds">على الرمل</span></span><span class="pr mono">40 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">كابتشينو</span><br><span class="ds">حجم كبير</span></span><span class="pr mono">65 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/12975714/pexels-photo-12975714.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">إسبريسو دبل</span><br><span class="ds">شوت مزدوج</span></span><span class="pr mono">50 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/8679355/pexels-photo-8679355.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">عصير برتقال</span><br><span class="ds">طازة 100%</span></span><span class="pr mono">45 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/30853716/pexels-photo-30853716.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">كرواسون</span><br><span class="ds">بالزبدة</span></span><span class="pr mono">35 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/8813992/pexels-photo-8813992.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">تشيز كيك</span><br><span class="ds">قطعة</span></span><span class="pr mono">60 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/10681098/pexels-photo-10681098.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">ساندوتش جبنة</span><br><span class="ds">توست محمص</span></span><span class="pr mono">70 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/27373214/pexels-photo-27373214.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">برجر لحم</span><br><span class="ds">مع بطاطس</span></span><span class="pr mono">120 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
-</section><footer class="foot"><div><b>مواعيد العمل</b><span class="mono">08:00 — 01:00</span></div><div><b>العنوان</b>شارع 9، المعادي</div><div><b>وقت التحضير</b><span class="mono">~30 دقيقة</span></div></footer>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/39152139/pexels-photo-39152139.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">قهوة تركي</span><br><span class="ds">على الرمل</span></span><span class="pr mono num" data-v="40">40 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">كابتشينو</span><br><span class="ds">حجم كبير</span></span><span class="pr mono num" data-v="65">65 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/12975714/pexels-photo-12975714.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">إسبريسو دبل</span><br><span class="ds">شوت مزدوج</span></span><span class="pr mono num" data-v="50">50 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/8679355/pexels-photo-8679355.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">عصير برتقال</span><br><span class="ds">طازة 100%</span></span><span class="pr mono num" data-v="45">45 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/30853716/pexels-photo-30853716.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">كرواسون</span><br><span class="ds">بالزبدة</span></span><span class="pr mono num" data-v="35">35 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/8813992/pexels-photo-8813992.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">تشيز كيك</span><br><span class="ds">قطعة</span></span><span class="pr mono num" data-v="60">60 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/10681098/pexels-photo-10681098.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">ساندوتش جبنة</span><br><span class="ds">توست محمص</span></span><span class="pr mono num" data-v="70">70 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+<a class="tile" href="#"><span class="im"><img src="https://images.pexels.com/photos/27373214/pexels-photo-27373214.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span class="cap"><span><span class="nm">برجر لحم</span><br><span class="ds">مع بطاطس</span></span><span class="pr mono num" data-v="120">120 <span class="muted" style="font-size:10px">ج.م</span></span></span></a>
+</section><footer class="foot"><div><b>مواعيد العمل</b><span class="mono">8 ص - 1 ص</span></div><div><b>العنوان</b>شارع 9، المعادي</div><div><b>وقت التحضير</b><span class="mono">~<span class="num" data-v="30">30</span> دقيقة</span></div></footer>
+<div class="numswitch"><span class="lbl">الأرقام</span><a href="?num=arabic" data-setnum="arabic">١٢٣</a><a href="?num=western" data-setnum="western">123</a></div>
+<script>
+(function(){var q=new URLSearchParams(location.search).get('num')||'arabic';
+var AR='٠١٢٣٤٥٦٧٨٩';
+function fmt(v){ if(q!=='arabic') return v; return String(v).replace(/[0-9]/g,function(d){return AR[+d];}); }
+function apply(){document.querySelectorAll('.num').forEach(function(e){e.textContent=fmt(e.getAttribute('data-v'));});
+document.querySelectorAll('[data-setnum]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-setnum')===q);});}
+apply();
+document.querySelectorAll('[data-setnum]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();q=this.getAttribute('data-setnum');history.replaceState(null,'','?num='+q);apply();});});
+})();
+</script>
 </body></html>
