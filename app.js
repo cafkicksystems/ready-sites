@@ -364,10 +364,10 @@
     classic: { name: 'كلاسيك', desc: 'هادي ومرتب بدون حواف', primary: '#8a4b2a', bg: '#fbf6ef', surface: '#ffffff', text: '#2b2118', muted: '#7a6a58', radius: 8, hero: 'solid', font: 'tajawal', layout: 'grid', card: 'flat', dark: false },
     night: { name: 'ليلي', desc: 'خلفية غامقة والاسم فوق الصورة', primary: '#d4af37', bg: '#0f1115', surface: '#191d25', text: '#f4f4f5', muted: '#a1a1aa', radius: 14, hero: 'image', font: 'cairo', layout: 'grid', card: 'overlay', dark: true },
     fresh: { name: 'فاتح', desc: 'ألوان منعشة وصورة بجانب النص', primary: '#0e9488', bg: '#f2fdfb', surface: '#ffffff', text: '#0f2b2a', muted: '#4d6b69', radius: 24, hero: 'split', font: 'tajawal', layout: 'grid', card: 'soft', dark: false },
-    bold: { name: 'جرافيك', desc: 'قائمة طولية وألوان جريئة', primary: '#e11d48', bg: '#ffffff', surface: '#fff5f6', text: '#1f0a0f', muted: '#6b4a52', radius: 6, hero: 'gradient', font: 'cairo', layout: 'list', card: 'soft', dark: false },
+    bold: { name: 'جريء', desc: 'قائمة طولية وألوان جريئة', primary: '#e11d48', bg: '#ffffff', surface: '#fff5f6', text: '#1f0a0f', muted: '#6b4a52', radius: 6, hero: 'gradient', font: 'cairo', layout: 'list', card: 'soft', dark: false },
     warm: { name: 'مجلة', desc: 'منتج مميز كبير وباقي الشبكة', primary: '#c2410c', bg: '#fff8f1', surface: '#ffffff', text: '#26140b', muted: '#7c5a45', radius: 16, hero: 'image', font: 'tajawal', layout: 'magazine', card: 'soft', dark: false },
-    minimal: { name: 'ميني مال', desc: 'أبيض وأسود، صور بس', primary: '#111827', bg: '#ffffff', surface: '#f5f5f5', text: '#111827', muted: '#6b7280', radius: 0, hero: 'solid', font: 'system', layout: 'grid', card: 'flat', dark: false },
-    ocean: { name: 'أوشن', desc: 'تدرج أزرق وكروت بالصور', primary: '#2563eb', bg: '#f5f9ff', surface: '#ffffff', text: '#0b1b3a', muted: '#52607a', radius: 20, hero: 'gradient', font: 'cairo', layout: 'grid', card: 'overlay', dark: false }
+    minimal: { name: 'بسيط', desc: 'أبيض وأسود، صور بس', primary: '#111827', bg: '#ffffff', surface: '#f5f5f5', text: '#111827', muted: '#6b7280', radius: 0, hero: 'solid', font: 'system', layout: 'grid', card: 'flat', dark: false },
+    ocean: { name: 'أزرق', desc: 'تدرج أزرق وكروت بالصور', primary: '#2563eb', bg: '#f5f9ff', surface: '#ffffff', text: '#0b1b3a', muted: '#52607a', radius: 20, hero: 'gradient', font: 'cairo', layout: 'grid', card: 'overlay', dark: false }
   };
   /* extra look options: image ratio, price style, button shape */
   const EXTRA = {

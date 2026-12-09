@@ -127,8 +127,8 @@ footer a{color:var(--ink-2)}
 <main class="wrap">
 
   <section class="hero">
-    <h1>موقع لمحلك، جاهز بلينك وداشبورد</h1>
-    <p class="lede">اختار نشاطك، شوف شكل الموقع، وكلمني على واتساب.</p>
+    <h1>موقع محلك جاهز، ومعاه داشبورد</h1>
+    <p class="lede">اختار نشاطك، شوف شكله، وكلمني على واتساب.</p>
     <div class="cta">
       <a class="btn btn-p" href="#flow" id="startBtn">ابدأ</a>
       <a class="btn btn-g" href="https://ready-sites.pages.dev/s/hlwyat-alsaada" target="_blank" rel="noopener">شوف متجر شغال</a>
@@ -152,6 +152,10 @@ footer a{color:var(--ink-2)}
         <div class="phone"><div class="scr"><img src="/img/shop-barber.webp" width="390" height="788" alt="صالون حلاقة" loading="lazy" decoding="async"></div></div>
         <b>صالون</b><span>حجز مواعيد</span>
       </div>
+      <div class="item">
+        <div class="phone"><div class="scr"><img src="/img/shop-cafe.webp" width="390" height="788" alt="كافيه" loading="lazy" decoding="async"></div></div>
+        <b>كافيه</b><span>منيو وطلب</span>
+      </div>
     </div>
     <p class="note">تقدر تفتح واحد منهم وتلف فيه: <a href="https://ready-sites.pages.dev/s/bwtyk-lmsa" target="_blank" rel="noopener">بوتيك ملابس ↗</a></p>
   </section>
@@ -161,7 +165,7 @@ footer a{color:var(--ink-2)}
     <ol class="steps3">
       <li><span class="n">١</span><span><b>تعمل حساب</b> <span class="t">بإيميل وباسورد، وده اللي هتدخل بيه على الداشبورد بعد كده.</span></span></li>
       <li><span class="n">٢</span><span><b>تختار نشاطك وشكل الموقع</b> <span class="t">اللون والخط وشكل الأرقام، وتشوف المعاينة قبل أي حاجة.</span></span></li>
-      <li><span class="n">٣</span><span><b>تبعتلي على واتساب</b> <span class="t">الاختيارات بتوصل معاك في الرسالة، وأنا أبني المتجر وأبعتلك اللينك.</span></span></li>
+      <li><span class="n">٣</span><span><b>تبعت الاختيارات على واتساب</b> <span class="t">وأنا أبني المتجر وأبعتلك اللينك والداشبورد.</span></span></li>
     </ol>
   </section>
 
@@ -197,7 +201,7 @@ footer a{color:var(--ink-2)}
   function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');t.textContent=''},2800); }
   function bar(){
     var names=['حسابك','نشاطك','الشكل','المعاينة','واتساب'];
-    $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">'+arNum(k)+' '+esc(n)+'</span>'; }).join('');
+    $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">''+k+' '+esc(n)+'</span>'; }).join('');
   }
   function go(n){ step=n; paint(); var f=$('flow'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'}); }
 
@@ -236,7 +240,7 @@ footer a{color:var(--ink-2)}
     var keys=Object.keys(TPL);
     $('step').innerHTML='<div class="card"><h2>نشاطك إيه؟</h2><p class="hint">كل نشاط له بنود جاهزة بأسماء وأسعار حقيقية تقدر تعدلها بعد كده.</p>'
       +'<div class="grid2">'+keys.map(function(k){ var t=TPL[k], n=(t.products||[]).length;
-        return '<button class="pick '+(k===S.tpl?'on':'')+'" data-k="'+esc(k)+'"><b>'+esc(t.label||k)+'</b><small>'+arNum(n)+' '+(t.rental?'وحدة':'بند')+' جاهز</small></button>'; }).join('')+'</div></div>';
+        return '<button class="pick '+(k===S.tpl?'on':'')+'" data-k="'+esc(k)+'"><b>'+esc(t.label||k)+'</b><small>'+n+' '+(t.rental?'وحدة':'بند')+' جاهز</small></button>'; }).join('')+'</div></div>';
     $('step').querySelectorAll('.pick').forEach(function(b){ b.onclick=function(){
       var k=b.dataset.k; S.tpl=k; if(!S.preset) S.preset=(TPL[k]||{}).preset||'modern';
       if(!S.name) S.name=((TPL[k]||{}).defaults||{}).name||'';
@@ -277,7 +281,7 @@ footer a{color:var(--ink-2)}
   }
   function paintPreview(){
     $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
-      +'<p class="hint">دي معاينة بشكل المتجر ببنود '+esc(tplNow().label||'النشاط')+' نفسها. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
+      +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وببنود '+esc(tplNow().label||'النشاط')+' اللي جوه. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
       +'<div class="phone" style="max-width:260px"><div class="scr" style="aspect-ratio:390/620;overflow-y:auto">'+previewHtml()+'</div></div>'
       +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(((tplNow().defaults||{}).name)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
       +'<button class="btn btn-p go" id="next4">كمّل على واتساب</button></div>';
