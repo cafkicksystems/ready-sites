@@ -153,7 +153,7 @@ footer a{color:var(--ink-2)}
 
   <section class="sec">
     <h2>شكل المتجر من جوه الموبايل</h2>
-    <p class="sub">صور حقيقية من متاجر عملناها. دي نماذج تجريبية، مش عملاء.</p>
+    <p class="sub">صور حقيقية لمتاجر شغالة على المنصة، دي نماذج تجريبية مش عملاء.</p>
     <div class="samples">
       <div class="item">
         <div class="phone"><div class="scr"><img src="/img/shop-clothes.webp" width="390" height="788" alt="متجر ملابس" loading="lazy" decoding="async"></div></div>
@@ -296,7 +296,7 @@ footer a{color:var(--ink-2)}
   }
   function paintPreview(){
     $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
-      +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وببنود '+esc(tplNow().label||'النشاط')+' اللي جوه. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
+      +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف من «'+esc(tplNow().label||'نشاطك')+'». المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
       +'<div class="phone" style="max-width:260px"><div class="scr" style="aspect-ratio:390/620;overflow-y:auto">'+previewHtml()+'</div></div>'
       +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(((tplNow().defaults||{}).name)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
       +'<button class="btn btn-p go" id="next4">كمّل على واتساب</button></div>';
