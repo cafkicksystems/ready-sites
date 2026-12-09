@@ -25,6 +25,48 @@ const SEC = {
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/* /s/<handle>/feed.xml — the shop's products as an RSS 2.0 product feed with the Google
+   namespace, so an owner can hand the URL to a catalogue. Public data only: what the shop
+   page already shows. Sold-out items are left out, and a menu-only shop's items are listed
+   as products to read, with no cart or ordering claim. */
+function feedXml(data, handle, origin) {
+  const s = (data && data.shop) || {};
+  const en = String(s.lang || 'ar').toLowerCase() === 'en';
+  const shopName = (en && s.name_en) ? s.name_en : (s.name || '');
+  const tagline = (en && s.tagline_en) ? s.tagline_en : (s.tagline || '');
+  const cur = String(s.currency || 'EGP');
+  const money = n => (Number(n) || 0).toFixed(2) + ' ' + cur;
+  const base = origin + '/s/' + encodeURIComponent(handle);
+  const items = ((data && data.products) || [])
+    .filter(p => p && p.name && !p.sold_out && p.active !== false)
+    .map(p => {
+      const nm = (en && p.name_en) ? p.name_en : p.name;
+      const ds = (en && p.descr_en) ? p.descr_en : (p.descr || '');
+      const cat = (en && p.category_en) ? p.category_en : (p.category || '');
+      const link = base + '/p/' + encodeURIComponent(String(p.id));
+      const img = (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image : '';
+      return '    <item>\n' +
+        '      <g:id>' + esc(String(p.id)) + '</g:id>\n' +
+        '      <title>' + esc(nm) + '</title>\n' +
+        (ds ? '      <description>' + esc(ds) + '</description>\n' : '') +
+        '      <link>' + esc(link) + '</link>\n' +
+        (img ? '      <g:image_link>' + esc(img) + '</g:image_link>\n' : '') +
+        '      <g:price>' + esc(money(p.price)) + '</g:price>\n' +
+        '      <g:availability>in_stock</g:availability>\n' +
+        '      <g:condition>new</g:condition>\n' +
+        (cat ? '      <g:product_type>' + esc(cat) + '</g:product_type>\n' : '') +
+        '    </item>';
+    }).join('\n');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n  <channel>\n' +
+    '    <title>' + esc(shopName) + '</title>\n' +
+    '    <link>' + esc(base) + '</link>\n' +
+    '    <description>' + esc(tagline || shopName) + '</description>\n' +
+    '    <language>' + (en ? 'en' : 'ar') + '</language>\n' +
+    (items ? items + '\n' : '') +
+    '  </channel>\n</rss>\n';
+}
+
 async function shopData(handle) {
   try {
     const r = await fetch(SB_URL + '/rest/v1/rpc/shop_public', {
@@ -108,6 +150,7 @@ function head(data, handle, origin) {
     '<meta name="twitter:title" content="' + esc(title) + '">',
     '<meta name="twitter:description" content="' + esc(desc) + '">',
     '<meta name="twitter:image" content="' + esc(img) + '">',
+    '<link rel="alternate" type="application/rss+xml" title="' + esc(title) + ' feed" href="' + esc(url) + '/feed.xml">',
     '<meta name="theme-color" content="' + esc(color) + '">',
     '<link rel="icon" href="' + esc(fav) + '">',
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>',
@@ -172,9 +215,21 @@ export async function onRequestGet(ctx) {
   const seg = (Array.isArray(raw) ? raw : String(raw || '').split('/')).map(String).filter(Boolean);
   const handle = String(seg[0] || '').toLowerCase();
   const isProduct = seg.length === 3 && seg[1].toLowerCase() === 'p';
-  const badTail = seg.length > 1 && !isProduct;
+  const isFeed = seg.length === 2 && seg[1].toLowerCase() === 'feed.xml';
+  const badTail = seg.length > 1 && !isProduct && !isFeed;
   const pid = isProduct ? String(seg[2]) : '';
   const data = (!badTail && /^[a-z0-9-]{1,40}$/.test(handle)) ? await shopData(handle) : null;
+  if (isFeed) {
+    if (!data || !data.shop) return new Response('Not found', { status: 404, headers: Object.assign({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=60' }, SEC) });
+    return new Response(feedXml(data, handle, origin), {
+      status: 200,
+      headers: Object.assign({
+        'content-type': 'application/xml; charset=utf-8',
+        'cache-control': 'public, max-age=0, s-maxage=900',
+        'x-robots-tag': 'noindex'
+      }, SEC)
+    });
+  }
   const asset = await env.ASSETS.fetch(new URL('/site.html', request.url));
   let html = await asset.text();
 
