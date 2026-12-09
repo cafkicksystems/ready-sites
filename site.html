@@ -67,7 +67,7 @@ function prepMin(){ return Math.max(5,Math.min(240,Number(shop&&shop.prep_minute
 function svcText(){const t=tnDigits();return svcMode==='in'?(tx('menu.dine')+(t?' · '+tx('menu.table')+' '+t:'')):tx('menu.take')}
 function menuMsg(){
   const n=String((shop&&(shop.whatsapp||shop.phone))||'').replace(/\D/g,'').replace(/^0/,'20');
-  const body=tx('menu.ask')+' '+((shop&&shop.name)||'')+' — '+svcText()+' · '+tx('menu.prepIn')+' '+prepMin()+' '+tx('menu.mins');
+  const body=tx('menu.ask')+' '+((shop&&shop.name)||'')+' — '+svcText()+' · '+tx('menu.prepIn')+' '+arNum(prepMin())+' '+tx('menu.mins');
   return 'https://wa.me/'+n+'?text='+encodeURIComponent(body);
 }
 function canEn(){ return true; }
@@ -230,7 +230,7 @@ function slots(){
   let step=30;
   while(Math.floor(mins/step)+1>20) step+=30;  /* keep the whole day selectable instead of hiding the evening */
   for(let t=new Date(t0); t<=end; t=new Date(t.getTime()+step*60000)){
-    out.push({v:t.toISOString(), l:h12p(t.getHours(),t.getMinutes(),(window.RS_LANG&&RS_LANG()==='en'))});
+    out.push({v:t.toISOString(), l:arNum(h12p(t.getHours(),t.getMinutes(),(window.RS_LANG&&RS_LANG()==='en')))});
   }
   return out;
 }
@@ -724,7 +724,7 @@ function bkSummary(s){
   const names = bkSel().map(x=>x.name).join(' + ');
   return `<div class="bk-sum">
     <div><span>${tx('bk.sumSvc')}</span><b>${esc(names)}</b></div>
-    <div><span>${tx('bk.sumSlot')}</span><b>${bTime?esc(fmtTime(bTime))+' · '+esc(fmtDay(bDate)):tx('bk.sumPickSlot')}</b></div>
+    <div><span>${tx('bk.sumSlot')}</span><b>${bTime?esc(arNum(fmtTime(bTime)))+' · '+esc(fmtDay(bDate)):tx('bk.sumPickSlot')}</b></div>
     ${who?`<div><span>${tx('bk.staff')}</span><b>${esc(who)}</b></div>`:''}
     <div><span>${tx('bk.sumDur')}</span><b>${esc(durLabel(T.dur))}</b></div>
   </div>`;
@@ -741,12 +741,12 @@ function renderBookSheet(){
     sheetBody.innerHTML = `<div class="success"><div class="ok">✓</div><h2>${tx('bk.doneH')}</h2>
       <p class="muted tiny">${tx('bk.code')}</p><div class="code">${esc(o.code||'')}</div>
       <p class="tiny" style="margin-top:.5rem">${(o.items&&o.items.length?o.items.map(i=>esc(nm(i))).join(' + '):esc(o.service||''))}</p>
-      <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(fmtTime(o.time||''))}${o.staff_name?' · '+esc(staffName(((bset&&bset.staff)||[]).find(x=>x.name===o.staff_name)||{name:o.staff_name})):''}</p>
+      <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(arNum(fmtTime(o.time||'')))}${o.staff_name?' · '+esc(staffName(((bset&&bset.staff)||[]).find(x=>x.name===o.staff_name)||{name:o.staff_name})):''}</p>
       <p class="tiny">${tx('cart.total')}: <b>${money(o.total,shop.currency)}</b></p>
       <p class="tiny muted" style="margin-top:.6rem">${tx('bk.callBefore')} ${esc(o.phone||'')} ${tx('bk.callAfter')}</p></div>`;
     const wa=waNum();
     const list = (o.items&&o.items.length? o.items.map(i=>nm(i)).join(' + ') : (o.service||''));
-    const msg = tx('bk.waMsg').replace('{code}',o.code||'').replace('{shop}',shop.name)+'\n'+list+'\n'+fmtDay(o.date||'')+' '+tx('bk.waAt')+' '+fmtTime(o.time||'');
+    const msg = tx('bk.waMsg').replace('{code}',o.code||'').replace('{shop}',shop.name)+'\n'+list+'\n'+fmtDay(o.date||'')+' '+tx('bk.waAt')+' '+arNum(fmtTime(o.time||''));
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
       ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${tx('bk.wa')}</a>`:''}
       <a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(o.code||'')}&phone=${encodeURIComponent(String(o.phone||'').replace(/\D/g,''))}&s=${encodeURIComponent(shop.slug)}">${tx('done.track')} ↗</a>
@@ -797,7 +797,7 @@ function renderBookSheet(){
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">${tx('bk.anyStaff')}</button>
       ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(staffName(st))}</button>`).join('')}
     </div></div>`:''}
-    <div class="bk-sec"><label>${tx('bk.slot')}</label>${!dur?`<div class="empty tiny">${tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(fmtTime(x.hm))}</button>`).join('')}</div>`
+    <div class="bk-sec"><label>${tx('bk.slot')}</label>${!dur?`<div class="empty tiny">${tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
       :`<div class="empty tiny">${tx('bk.noSlots')}</div>`)}</div>`;
   sheetFoot.innerHTML = `<div class="bk-foot"><div><small>${tx('cart.total')}</small><b>${money(T.price,shop.currency)}</b></div>
     <button class="btn btn-primary" id="bkNext" ${(bTime&&dur)?'':'disabled'}>${bTime?tx('bk.next'):tx('bk.pickSlotBtn')}</button></div>`;
@@ -1115,7 +1115,7 @@ async function submitOrder(){
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
     const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:(bk?'cash':(mode!=='delivery'?'cash':payM)),mode:(bk?null:mode),table:table});
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='when_early'){ toast(tx('when.early')+(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='coupon'){ cp=null; toast(tx('err.coupon')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='coupon_min'){ cp=null; toast(tx('coupon.min')+money(r.min,shop.currency)+tx('coupon.minUp')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
