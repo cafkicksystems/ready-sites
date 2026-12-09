@@ -1,0 +1,279 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطوة الشكل · نموذج</title>
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css?v=2">
+<style>
+:root{--paper:#faf8f4;--ink:#14140f;--ink2:#5f6158;--line:#e3e1d8;--acc:#1a6b56;--f:'Cairo'}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.55}
+img{display:block;max-width:100%}
+h1,h2,h3{margin:0;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.top{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+.top h1{font-size:1.3rem;letter-spacing:-.01em}
+.top p{margin:6px 0 0;color:var(--ink2);font-size:.86rem;max-width:62ch}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px}
+.grp+.grp{margin-top:16px}
+.grp h3{font-size:.76rem;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.structs{display:grid;gap:8px}
+.st{border:1px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;cursor:pointer;text-align:right;font:inherit;color:inherit}
+.st.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.st .cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 11px}
+.st .cap b{font-size:.82rem}
+.st .cap small{font-size:.7rem;color:var(--ink2);display:block;font-weight:400}
+.st .k{font-size:.68rem;color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+.thumb{height:118px;overflow:hidden;border-bottom:1px solid var(--line);background:#f3f1ea;position:relative}
+.thumb .tin{width:390px;transform:scale(.30);transform-origin:top right;position:absolute;top:0;right:0;pointer-events:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font:inherit;font-size:.76rem;cursor:pointer;color:inherit}
+.sw.on{border-color:var(--ink)}
+.sw i{width:14px;height:14px;border-radius:99px;display:block;flex:0 0 auto}
+.fw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fw button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;cursor:pointer;font-size:1.02rem;color:inherit}
+.fw button small{display:block;font-size:.62rem;color:var(--ink2);font-weight:400;margin-top:2px}
+.fw button.on{border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;font:inherit;font-size:.8rem;padding:8px 0;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:#fff}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+.phone{width:390px;max-width:100%;height:740px;border:1px solid #d9d6cc;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(20,20,15,.08)}
+.scr{width:100%;height:100%;overflow-y:auto;overflow-x:hidden}
+.phone-lbl{font-size:.72rem;color:var(--ink2);display:flex;gap:10px;align-items:center}
+.phone-lbl b{font-weight:700;color:var(--ink)}
+.note{font-size:.76rem;color:var(--ink2);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+/* ---------- الشكل (أ): صفوف الدفتر ---------- */
+.A{background:var(--s-bg);color:var(--s-ink);font-family:var(--s-f)}
+.A .mast{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline;padding:14px 16px;border-bottom:1px solid var(--s-line)}
+.A .mast .n{font-size:16px;font-weight:700}
+.A .mast .t{font-size:11.5px;color:var(--s-ink2);margin-top:2px}
+.A .mast .mt{font-size:11px;color:var(--s-ink2);text-align:left;line-height:1.7}
+.A .strip img{width:100%;height:180px;object-fit:cover}
+.A .strip.noimg{height:96px;background:var(--s-line)}
+.A .led{padding:6px 16px 22px}
+.A .cat{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--s-ink);padding:16px 0 6px}
+.A .cat span{font-size:11.5px;color:var(--s-ink2)}
+.A .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--s-line)}
+.A .row .th{width:44px;height:44px;overflow:hidden;background:var(--s-line);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--s-ink2)}
+.A .row .th img{width:44px;height:44px;object-fit:cover}
+.A .row .nm{font-size:13.5px;font-weight:600;display:block}
+.A .row .ds{font-size:11px;color:var(--s-ink2)}
+.A .row .pr{font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.A .row .pr small{font-size:10px;color:var(--s-ink2)}
+.A .rail{border-top:1px solid var(--s-ink);padding:14px 16px 26px}
+.A .rail h2{font-size:12px;font-weight:700;margin-bottom:10px}
+.A .cta{display:block;background:var(--s-acc);color:#fff;text-align:center;font-weight:700;font-size:13px;padding:11px;border-radius:0}
+.A .ml{list-style:none;margin:14px 0 0;padding:0}
+.A .ml li{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:8px 0;border-top:1px solid var(--s-line)}
+.A .ml li span:first-child{color:var(--s-ink2)}
+.A .ml .v{font-variant-numeric:tabular-nums}
+/* ---------- الشكل (ب): شبكة صور ---------- */
+.B{background:var(--s-bg);color:var(--s-ink);font-family:var(--s-f)}
+.B .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--s-line)}
+.B .bar .n{font-size:14.5px;font-weight:700}
+.B .bar .go{background:var(--s-acc);color:#fff;font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:0;white-space:nowrap}
+.B .hero img{width:100%;height:190px;object-fit:cover}
+.B .hero.noimg{height:96px;background:var(--s-line)}
+.B .head{padding:14px 14px 6px}
+.B .head h1{font-size:17px;letter-spacing:-.01em}
+.B .head p{margin:4px 0 0;font-size:11.5px;color:var(--s-ink2)}
+.B .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--s-line);border-top:1px solid var(--s-line);margin-top:12px}
+.B .tile{background:var(--s-bg);display:block;text-decoration:none;color:inherit}
+.B .tile .im{display:block;aspect-ratio:1;background:var(--s-line);overflow:hidden;position:relative}
+.B .tile .im img{width:100%;height:100%;object-fit:cover}
+.B .tile .im .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--s-ink2);opacity:.55}
+.B .tile .cap{display:block;padding:8px 9px 11px}
+.B .tile .nm{font-size:12.5px;font-weight:600;display:block}
+.B .tile .ds{font-size:10.5px;color:var(--s-ink2)}
+.B .tile .pr{font-size:12px;font-variant-numeric:tabular-nums;margin-top:3px;display:block}
+.B .tile .pr small{font-size:9.5px;color:var(--s-ink2)}
+.B .foot{display:grid;gap:10px;padding:14px;border-top:1px solid var(--s-ink);margin-top:2px}
+.B .foot div{display:flex;justify-content:space-between;gap:10px;font-size:11.5px}
+.B .foot b{font-weight:700}
+.B .foot .v{font-variant-numeric:tabular-nums;color:var(--s-ink2)}
+/* ---------- الشكل (ج): عمود بيانات ثابت ---------- */
+.C{background:var(--s-bg);color:var(--s-ink);font-family:var(--s-f)}
+.C .side{padding:16px 16px 18px;border-bottom:1px solid var(--s-ink)}
+.C .side .n{font-size:16px;font-weight:700}
+.C .side .t{font-size:11.5px;color:var(--s-ink2);margin-top:2px}
+.C .side .ph{margin:12px 0;height:120px;overflow:hidden;background:var(--s-line)}
+.C .side .ph img{width:100%;height:120px;object-fit:cover}
+.C .side dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 14px;font-size:11.5px}
+.C .side dt{color:var(--s-ink2)}
+.C .side dd{margin:0;font-variant-numeric:tabular-nums}
+.C .cta{display:block;background:var(--s-acc);color:#fff;text-align:center;font-weight:700;font-size:13px;padding:11px}
+.C .rows{padding:4px 16px 30px}
+.C .cat{padding:14px 0 6px;border-bottom:1px solid var(--s-ink);font-size:11.5px;color:var(--s-ink2)}
+.C .row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--s-line)}
+.C .row .im{width:38px;height:38px;background:var(--s-line);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--s-ink2)}
+.C .row .im img{width:38px;height:38px;object-fit:cover}
+.C .row .nm{font-size:13px;font-weight:600}
+.C .row .ds{font-size:10.5px;color:var(--s-ink2)}
+.C .row .pr{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.C .row .pr small{font-size:9.5px;color:var(--s-ink2)}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <h1>خطوة الشكل: العميل هو اللي يختار</h1>
+    <p>تلاتة أشكال، واللون والخط وشكل الأرقام جوّه الشكل اللي تختاره. اللي بتشوفه هنا هو اللي هيتنقل لخطوة الشكل في /start بعد ما تشوفه.</p>
+  </div>
+  <div class="layout">
+    <div class="panel">
+      <div class="grp"><h3>الشكل</h3><div class="structs" id="structs"></div></div>
+      <div class="grp"><h3>اللون</h3><div class="row2" id="pals"></div></div>
+      <div class="grp"><h3>الخط</h3><div class="fw" id="fonts"></div></div>
+      <div class="grp"><h3>الأرقام</h3><div class="seg" id="nums"></div></div>
+      <div class="grp"><h3>النشاط اللي بيتعرض</h3><div class="seg" id="niches"></div></div>
+      <p class="note">الأشكال التلاتة واحدة في كل نشاط: اللي بيتغيّر هو المحتوى، مش الهيكل.</p>
+    </div>
+    <div class="stage">
+      <div class="phone-lbl"><b id="lbl-struct">—</b><span id="lbl-rest">—</span></div>
+      <div class="phone"><div class="scr" id="scr"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+var AR='٠١٢٣٤٥٦٧٨٩';
+var S={s:'a',pal:'green',font:'Cairo',num:'arabic',niche:'cafe'};
+
+var PAL={
+  green:{n:'أخضر هادي',bg:'#faf8f4',ink:'#14140f',ink2:'#5f6158',line:'#e3e1d8',acc:'#1a6b56',dot:'#1a6b56'},
+  clay:{n:'ترابي',bg:'#fbf6ee',ink:'#1d1712',ink2:'#6b5b4a',line:'#e8ddcc',acc:'#9a4b2f',dot:'#9a4b2f'},
+  ink:{n:'حبر',bg:'#15171b',ink:'#f4f2ec',ink2:'#a3a49f',line:'#2c3138',acc:'#7fb2a0',dot:'#7fb2a0'},
+  sand:{n:'رملي',bg:'#f8f4ea',ink:'#24211c',ink2:'#6d6455',line:'#e2d8c6',acc:'#8a6a2f',dot:'#8a6a2f'}
+};
+var FONTS=[{k:'Cairo',n:'كايرو'},{k:'Tajawal',n:'تجوال'},{k:'Almarai',n:'المراعي'}];
+var STRUCTS=[
+  {k:'a',n:'صفوف الدفتر',d:'قائمة بأسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق',tag:'مناسب لمحل قائمته طويلة'},
+  {k:'b',n:'شبكة صور',d:'كل صنف في مربع بصورة كبيرة، زي معرض',tag:'مناسب لمحل صوره هي المبيعات'},
+  {k:'c',n:'عمود بيانات',d:'المواعيد والعنوان والرقم في عمود ثابت، والأصناف صفوف جنبه',tag:'مناسب لمحل العميل محتاج يوصل له'}
+];
+
+var SHOP={
+  cafe:{name:'كافيه الركن',tag:'قهوة مختصة وأكل طازة',hours:'8 ص - 1 ص',addr:'شارع 9، المعادي',prep:'30',
+    pickup:'تيك أواي · في المحل',
+    hero:'https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop',
+    cta:'اطلب على واتساب',
+    cats:[{n:'مشروبات',items:[
+      {n:'قهوة تركي',d:'على الرمل',p:'40',img:'https://images.pexels.com/photos/39152139/pexels-photo-39152139.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'},
+      {n:'كابتشينو',d:'حجم كبير',p:'65',img:'https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'},
+      {n:'إسبريسو دبل',d:'شوت مزدوج',p:'50',img:'https://images.pexels.com/photos/12975714/pexels-photo-12975714.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'},
+      {n:'عصير برتقال',d:'طازة 100%',p:'45',img:'https://images.pexels.com/photos/8679355/pexels-photo-8679355.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'}]},
+      {n:'حلويات',items:[
+      {n:'كرواسون',d:'بالزبدة',p:'35',img:'https://images.pexels.com/photos/30853716/pexels-photo-30853716.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'},
+      {n:'تشيز كيك',d:'قطعة',p:'60',img:'https://images.pexels.com/photos/8813992/pexels-photo-8813992.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'}]}]},
+  barber:{name:'صالون الأناقة',tag:'حلاقة رجالي · قص وتشطيب',hours:'11 ص - 11 م',addr:'٧ شارع الجمهورية، وسط البلد',prep:'45',
+    pickup:'حجز مسبق · بدون انتظار',hero:'',cta:'احجز على واتساب',
+    cats:[{n:'قص وتشطيب',items:[
+      {n:'قص شعر',d:'استشارة + قص + تشطيب',p:'125'},
+      {n:'حلاقة ذقن',d:'موس + فوطة سخنة',p:'90'},
+      {n:'قص وذقن',d:'الاتنين مع بعض',p:'195'},
+      {n:'صبغة شعر',d:'لون كامل',p:'250'}]},
+      {n:'عناية',items:[
+      {n:'تنضيف بشرة',d:'تنضيف عميق',p:'200'},
+      {n:'باقة العريس',d:'قص + ذقن + بشرة',p:'3500'}]}]}
+};
+
+function ar(v){ var t=String(v); return S.num==='arabic'?t.replace(/[0-9]/g,function(d){return AR[+d]}):t; }
+function css(){ var p=PAL[S.pal]; return '--s-bg:'+p.bg+';--s-ink:'+p.ink+';--s-ink2:'+p.ink2+';--s-line:'+p.line+';--s-acc:'+p.acc+';--s-f:\''+S.font+'\',system-ui,sans-serif'; }
+function money(p){ return '<span class="pr">'+ar(p)+' <small>ج.م</small></span>'; }
+function thumbImg(it){ return it.img? '<img src="'+it.img+'" alt="" loading="lazy">' : '<span>'+ (it.n||'').slice(0,1) +'</span>'; }
+function count(s){ return s.cats.reduce(function(a,c){return a+c.items.length},0); }
+
+function A(s){
+  var h='<div class="A" style="'+css()+'">';
+  h+='<div class="mast"><div><div class="n">'+s.name+'</div><div class="t">'+s.tag+'</div></div>'
+   + '<div class="mt"><span data-t="'+s.hours+'">'+s.hours+'</span><br><span data-t="'+s.addr+'">'+s.addr+'</span></div></div>';
+  h+= s.hero? '<figure class="strip" style="margin:0"><img src="'+s.hero+'" alt=""></figure>' : '<div class="strip noimg"></div>';
+  h+='<div class="led">';
+  s.cats.forEach(function(c){
+    h+='<div class="cat"><span data-t="'+c.n+'">'+c.n+'</span><span>'+ar(c.items.length)+'</span></div>';
+    c.items.forEach(function(it){
+      h+='<div class="row"><span class="th">'+thumbImg(it)+'</span><span><span class="nm" data-t="'+it.n+'">'+it.n+'</span><span class="ds" data-t="'+it.d+'">'+it.d+'</span></span>'+money(it.p)+'</div>';
+    });
+  });
+  h+='</div><div class="rail"><h2>'+s.cta+'</h2><a class="cta" href="#">'+s.cta+'</a><ul class="ml">'
+   + '<li><span>مواعيد العمل</span><span class="v" data-t="'+s.hours+'">'+s.hours+'</span></li>'
+   + '<li><span>العنوان</span><span class="v" data-t="'+s.addr+'">'+s.addr+'</span></li>'
+   + '<li><span>الاستلام</span><span class="v" data-t="'+s.pickup+'">'+s.pickup+'</span></li>'
+   + '<li><span>وقت التحضير</span><span class="v">~'+ar(s.prep)+' دقيقة</span></li></ul></div></div>';
+  return h;
+}
+function B(s){
+  var h='<div class="B" style="'+css()+'">';
+  h+='<div class="bar"><span class="n" data-t="'+s.name+'">'+s.name+'</span><span class="go">'+s.cta+'</span></div>';
+  h+= s.hero? '<figure class="hero" style="margin:0"><img src="'+s.hero+'" alt=""></figure>' : '<div class="hero noimg"></div>';
+  h+='<div class="head"><h1 data-t="'+s.name+'">'+s.name+'</h1><p><span data-t="'+s.tag+'">'+s.tag+'</span> · <span data-t="'+s.pickup+'">'+s.pickup+'</span></p></div>';
+  h+='<div class="grid">';
+  s.cats.forEach(function(c){ c.items.forEach(function(it){
+    h+='<a class="tile" href="#"><span class="im">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'<span class="ph">'+it.n.slice(0,1)+'</span>')+'</span>'
+     + '<span class="cap"><span class="nm" data-t="'+it.n+'">'+it.n+'</span><span class="ds" data-t="'+it.d+'">'+it.d+'</span>'+money(it.p)+'</span></a>';
+  });});
+  h+='</div><div class="foot">'
+   + '<div><b>مواعيد العمل</b><span class="v" data-t="'+s.hours+'">'+s.hours+'</span></div>'
+   + '<div><b>العنوان</b><span class="v" data-t="'+s.addr+'">'+s.addr+'</span></div>'
+   + '<div><b>وقت التحضير</b><span class="v">~'+ar(s.prep)+' دقيقة</span></div></div></div>';
+  return h;
+}
+function C(s){
+  var h='<div class="C" style="'+css()+'"><div class="side">';
+  h+='<div class="n" data-t="'+s.name+'">'+s.name+'</div><div class="t" data-t="'+s.tag+'">'+s.tag+'</div>';
+  if(s.hero) h+='<div class="ph"><img src="'+s.hero+'" alt=""></div>';
+  h+='<dl><dt>مواعيد العمل</dt><dd data-t="'+s.hours+'">'+s.hours+'</dd>'
+   + '<dt>العنوان</dt><dd data-t="'+s.addr+'">'+s.addr+'</dd>'
+   + '<dt>الاستلام</dt><dd data-t="'+s.pickup+'">'+s.pickup+'</dd>'
+   + '<dt>وقت التحضير</dt><dd>~'+ar(s.prep)+' دقيقة</dd></dl>'
+   + '<a class="cta" href="#">'+s.cta+'</a></div><div class="rows">';
+  s.cats.forEach(function(c){
+    h+='<div class="cat"><span data-t="'+c.n+'">'+c.n+'</span> · '+ar(c.items.length)+'</div>';
+    c.items.forEach(function(it){
+      h+='<div class="row"><span class="im">'+thumbImg(it)+'</span><span><span class="nm" data-t="'+it.n+'">'+it.n+'</span><span class="ds" data-t="'+it.d+'">'+it.d+'</span></span>'+money(it.p)+'</div>';
+    });
+  });
+  h+='</div></div>';
+  return h;
+}
+var R={a:A,b:B,c:C};
+function html(){ return R[S.s](SHOP[S.niche]); }
+
+function paintStructs(){
+  document.getElementById('structs').innerHTML=STRUCTS.map(function(x){
+    return '<button class="st '+(x.k===S.s?'on':'')+'" data-s="'+x.k+'"><span class="thumb"><span class="tin">'+R[x.k](SHOP[S.niche])+'</span></span>'
+      + '<span class="cap"><span><b>'+x.n+'</b><small>'+x.d+'</small></span><span class="k">'+x.tag.split(' ')[0]+'</span></span></button>';
+  }).join('');
+  document.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ S.s=b.dataset.s; render(); }; });
+}
+function paintPals(){
+  document.getElementById('pals').innerHTML=Object.keys(PAL).map(function(k){
+    return '<button class="sw '+(k===S.pal?'on':'')+'" data-p="'+k+'"><i style="background:'+PAL[k].dot+'"></i>'+PAL[k].n+'</button>';
+  }).join('');
+  document.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ S.pal=b.dataset.p; render(); }; });
+}
+function paintFonts(){
+  document.getElementById('fonts').innerHTML=FONTS.map(function(f){
+    return '<button data-f="'+f.k+'" class="'+(f.k===S.font?'on':'')+'" style="font-family:\''+f.k+'\',sans-serif">أ ب ت<small>'+f.n+'</small></button>';
+  }).join('');
+  document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ S.font=b.dataset.f; render(); }; });
+}
+function paintNums(){
+  document.getElementById('nums').innerHTML='<button data-n="arabic" class="'+(S.num==='arabic'?'on':'')+'">١٢٣</button><button data-n="western" class="'+(S.num==='western'?'on':'')+'">123</button>';
+  document.querySelectorAll('[data-n]').forEach(function(b){ b.onclick=function(){ S.num=b.dataset.n; render(); }; });
+}
+function paintNiches(){
+  document.getElementById('niches').innerHTML='<button data-k="cafe" class="'+(S.niche==='cafe'?'on':'')+'">كافيه</button><button data-k="barber" class="'+(S.niche==='barber'?'on':'')+'">حلاق</button>';
+  document.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){ S.niche=b.dataset.k; render(); }; });
+}
+function render(){
+  paintStructs(); paintPals(); paintFonts(); paintNums(); paintNiches();
+  var scr=document.getElementById('scr'); scr.innerHTML=html();
+  var st=STRUCTS.filter(function(x){return x.k===S.s})[0];
+  document.getElementById('lbl-struct').textContent='الشكل: '+st.n;
+  document.getElementById('lbl-rest').textContent=PAL[S.pal].n+' · '+S.font+' · '+(S.num==='arabic'?'أرقام عربية':'أرقام غربية')+' · '+(S.niche==='cafe'?'كافيه':'حلاق');
+}
+render();
+})();
+</script>
+</body></html>
