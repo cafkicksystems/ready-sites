@@ -11,11 +11,16 @@
 
 ## The defect this causes
 
-`site.html` `slots()` decides when online ordering stops by parsing `shops.hours`:
+`site.html` `slots()` decides when online ordering stops from the shop's hours. It reads `hours_struct` for today's row when the shop has one, and otherwise falls back to `hoursRange(shop.hours)`, which reads the typed string.
 
-    const m = (shop.hours||'').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+`hoursRange()` is not the old colon-only regex any more. It reads the forms owners actually type: `8 ص - 1 ص`, `2 م - 10 م`, `8:30 ص - 11:45 م`, `09:00 - 23:00`, and `24 ساعة`. So a cafe open until 1am does stop at 1am today, and a 24-hour shop does not stop at 11pm. The earlier version of this document said every shop fell back to 23:00; that was true of the older regex and is not true of the code now.
 
-The owner's real strings never match that pattern: `8 ص - 1 ص` has no colons, `24 ساعة` has no range, `2 م - 10 م` has no colons either. So `end` stays at 23:00 for every shop. A cafe open until 1am stops taking orders at 11pm, and a 24-hour pharmacy stops at 11pm too, with nothing on screen saying why. The same string is what the shop prints as its hours, so the page says one thing and the order sheet does another.
+What the string still cannot do:
+
+- One string covers the whole week, so a shop closed on Friday, or open shorter hours on Sunday, cannot say so.
+- A closing time of exactly 12 is deliberately unreadable (see the note below), so that shop gets no cutoff at all.
+- Any wording the parser does not recognise also gets no cutoff, silently. The shop keeps taking orders until end of day with nothing on screen saying why.
+- The same string is what the shop prints as its hours, so a wrong reading is a wrong reading of what the customer was told.
 
 ## Proposed shape (additive, no rewrite)
 
@@ -30,13 +35,31 @@ The owner's real strings never match that pattern: `8 ص - 1 ص` has no colons, 
 
 Under the two hours inputs, print a plain hint in the owner's words: «لو المحل بيقفل بعد نص الليل اكتبها «12 ص»، ولو شغال 24 ساعة اكتب «24 ساعة»». The 12 case is genuinely ambiguous in Egyptian usage (12 ص midnight by convention, but many owners write 12 م meaning midnight), so the storefront treats a closing time of exactly 12 as unreadable and simply does not cut ordering off before the end of the day. The hint exists so the ambiguous case stops being typed at all.
 
-Open-position rule in `site.html` `hoursRange()`: an opening time of exactly 12 follows the convention (12 ص = 00:00, 12 م = 12:00); a closing time of exactly 12 takes the no-cutoff path.
+Rule inside `site.html` `hoursRange()`, which applies only while a shop has no `hours_struct` row: an opening time of exactly 12 follows the convention (12 ص = 00:00, 12 م = 12:00); a closing time of exactly 12 makes the whole string unreadable, which takes the no-cutoff path rather than guessing.
+
+## Decision to make: the grid and the typed text disagree
+
+The editor built on 10 Dec keeps both: `shops.hours` is what the customer reads, `hours_struct` is what decides when ordering stops. A shop that types «8 ص - 5 م» and leaves the grid at 09:00-23:30 shows one thing and behaves another. The owner will read that as a bug, and he is right to.
+
+Two ways to close it. Recommendation: the second.
+
+**A. The grid writes the text.** Editing the grid regenerates `shops.hours` (and `hours_en`) as a display string, e.g. «9 ص - 11:30 م». One source, no drift, and the typed field becomes a read-only preview of the grid.
+- Cost to a shop with typed text: its own words are replaced the first time it touches the grid. Owners write things a grid cannot say back ("من ١٠ الصبح لحد ما نقفل", "في رمضان لحد 2"). Anything not representable is lost, or needs a free-text note field beside the grid.
+- Also costs: Arabic string generation has to be right in both languages, and every render path that prints `shops.hours` now depends on that generator.
+
+**B. The text goes away; the grid is the only place hours live.** `hours_struct` is the data, and the storefront renders the label from it.
+- Cost to a shop with typed text: same loss as A, but with no fallback wording to hide behind. Its typed string has to be converted once, and the conversion is a guess unless the owner confirms it.
+- Benefit: no second field to keep in sync, no parser to keep alive, and a per-day shape the storefront can print as a real week.
+
+**How I would land it, either way:** the grid is the source, and a shop that already has typed text gets a one-time, deliberate conversion. Open the editor, show the grid pre-filled from a best-effort parse of the text where the parse succeeds, leave it empty where it does not, and ask for a confirm before the first save writes over the typed string. Never convert silently, and never let a guess at «12 م» become a closing time without the owner seeing it.
+
+**Not decided here, and not built:** neither option is implemented. The editor as shipped keeps both fields, which is correct only until this is decided.
 
 ## Order of work
 
 1. Migration (additive column only), then read it back.
 2. `slots()` reads the structure, with the old path kept as fallback; test a 1am close and a 24-hour shop.
-3. Dashboard editor writes the structure.
+3. Dashboard editor writes the structure. (Done 10 Dec: seven per-day rows in بيانات المحل, `shop_save` accepts and stores `hours_struct`, proven by a save and a read-back.)
 4. Onboarding check updated.
 5. Only then consider an open/closed badge on the storefront, which needs the same data.
 
