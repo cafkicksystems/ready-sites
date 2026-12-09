@@ -359,7 +359,7 @@ function setupSteps(){
     {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
     {k:'photo', ok:hasPhoto, t:(heroIsTpl&&!hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'},
     /* أصناف النوع القديم: البانر بيشرح، والبند ده بيمنع إن "محلك جاهز للعملاء ✓" يبان فوق حاجة لسه محتاجة تشطيب */
-    ...(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم اتشالت', tab:'products'}]:[])
+    ...(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', tab:'products'}]:[])
   ];
 }
 function paintChecklist(){
