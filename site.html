@@ -192,6 +192,8 @@ function slots(){
 function byId(id){return products.find(x=>String(x.id)===String(id));}
 function varsOf(p){return (p&&Array.isArray(p.variants))?p.variants.filter(v=>v&&v.name):[];}
 function vKey(id,v){return v?String(id)+'|'+v:String(id);}
+/* اسم الخيار بلغة الصفحة: الخيار بقى له اسم إنجليزي اختياري زي المنتج */
+function vname(v){return ((window.RS_LANG&&RS_LANG()==='en')&&v&&v.name_en)?v.name_en:((v&&v.name)||'');}
 function parseKey(k){const s=String(k),i=s.indexOf('|');return i<0?{id:s,v:''}:{id:s.slice(0,i),v:s.slice(i+1)};}
 function lineOf(k){const q=parseKey(k),p=byId(q.id);if(!p)return null;const vv=q.v?(varsOf(p).find(x=>String(x.name)===q.v)||null):null;return {p,v:vv,vk:vv?String(vv.name):'',price:vv?Number(vv.price):Number(p.price),key:k};}
 function qtyOf(id){return Object.entries(cart).reduce((n,[k,q])=>n+(parseKey(k).id===String(id)?q:0),0);}
@@ -563,7 +565,7 @@ function renderPm(){
   pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}<button class="pm-x" id="pmX" aria-label="${tx('close.aria')}">✕</button></div>
     <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(catLabel(p.category))}</span>`:''}
       <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
-      ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(v.name)}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
+      ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(vname(v))}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
         ${p.sold_out?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${(unit*pmQty).toLocaleString('ar-EG-u-nu-latn')} ${esc(CURTXT(cur()))}</button>`}</div></div>`;
@@ -905,7 +907,7 @@ function renderSheet(){
   const clrRow = `<div class="cart-top"><button type="button" class="cart-clear" id="clrTop">${bk?tx('cart.clearBook'):tx('cart.clearCart')}</button></div>`;
   sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
     ${p.image?`<img src="${esc(p.image)}" alt="">`:`<span class="ci-ph" aria-hidden="true">${PH()}</span>`}
-    <div><div class="nm">${esc(arNum(pname(p)))}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div>${q>1?`<div class="tiny muted">${tx('cart.unitPrice')} ${money(l.price,shop.currency)} × ${q.toLocaleString('ar-EG-u-nu-latn')}</div><div class="ln"><small>${tx('cart.lineTotal')}</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
+    <div><div class="nm">${esc(arNum(pname(p)))}${l.vk?` <span class="vb">${esc(arNum(vname(l.v)))}</span>`:''}</div>${q>1?`<div class="tiny muted">${tx('cart.unitPrice')} ${money(l.price,shop.currency)} × ${q.toLocaleString('ar-EG-u-nu-latn')}</div><div class="ln"><small>${tx('cart.lineTotal')}</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
     <div class="qty stp"><button data-m="${esc(k)}" aria-label="${tx('qty.minus')}">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="${tx('qty.plus')}">+</button></div>
   </div>`}).join('');
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
