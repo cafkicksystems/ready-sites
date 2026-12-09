@@ -1273,6 +1273,11 @@ function paintInfo(){
     <p class="tiny muted" style="margin:.4rem 0 0">لما تقفله، الزوار يشوفوا إن المحل مقفول ومش يقدروا يبعتوا طلبات، وترجع تفتحه بزرار واحد.</p>
   </div>
   <div class="sect">
+    <h2>ترتيب أقسام المنيو</h2>
+    <p class="tiny muted">المتجر بيرسم أقسام المنيو بالترتيب اللي تحدده هنا. أي قسم مش في القائمة بيظهر بعدهم.</p>
+    <div id="menuOrderBox"></div>
+  </div>
+  <div class="sect">
     <h2>كوبونات الخصم</h2>
     <p class="tiny muted">العميل بيكتب الكود في السلة وياخد خصم. النسبة بتتحسب على قيمة الطلب من غير التوصيل.</p>
     <div id="cpList"><p class="tiny muted">بنحمّل الكوبونات...</p></div>
@@ -1437,6 +1442,7 @@ function paintInfo(){
     pickLang=b.dataset.lang;
     el.querySelectorAll('#iLangSeg [data-lang]').forEach(x=>{ const on=x.dataset.lang===pickLang; x.classList.toggle('btn-primary',on); x.classList.toggle('btn-ghost',!on); });
   });
+  paintMenuOrder(el);
   el.querySelector('#saveInfo').onclick=async()=>{
     const ph=arDigits(el.querySelector('#iPhone').value).replace(/\D/g,'');
     if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
@@ -1448,6 +1454,7 @@ function paintInfo(){
       prep_minutes:Math.min(240,Math.max(5,numOf(el.querySelector('#iPrep').value)||30)),
       social:{facebook:el.querySelector('#iFb').value.trim(),instagram:el.querySelector('#iIg').value.trim(),tiktok:el.querySelector('#iTk').value.trim()},
       gallery:galInit().slice(0,12),
+      menu_order:menuCatsAll(),
       delivery_fee:Math.max(0,numOf(el.querySelector('#iFee').value)||0),
       min_order:Math.max(0,numOf(el.querySelector('#iMin').value)||0),
       delivery_areas:Array.from(el.querySelectorAll('#areasBox .area-row')).map(r=>({
@@ -1464,6 +1471,31 @@ function paintInfo(){
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
+}
+/* ترتيب أقسام المنيو: أقسام المنتجات اللي عند المحل، بترتيب صاحب المحل الأول.
+   أي قسم مش في الترتيب المحفوظ بيظهر بعده، فاللي مش لامس حاجة بيشوف نفس الترتيب القديم. */
+function menuCatsAll(){
+  const seen=[];
+  (Array.isArray(PRODUCTS)?PRODUCTS:[]).forEach(p=>{ const c=String((p&&p.category)||'').trim(); if(c && seen.indexOf(c)<0) seen.push(c); });
+  const saved=(SHOP && Array.isArray(SHOP.menu_order)) ? SHOP.menu_order.filter(c=>seen.indexOf(c)>=0) : [];
+  return saved.concat(seen.filter(c=>saved.indexOf(c)<0));
+}
+function paintMenuOrder(root){
+  const box=root.querySelector('#menuOrderBox'); if(!box) return;
+  const cats=menuCatsAll();
+  if(!cats.length){ box.innerHTML='<p class="tiny muted">ضيف منتجات بأقسام الأول، وبعدها ترتب الأقسام من هنا.</p>'; return; }
+  box.innerHTML = cats.map((c,i)=>`<div style="display:flex;align-items:center;gap:.55rem;padding:.5rem 0;border-bottom:1px solid var(--border)">
+      <span class="tiny muted" style="width:1.2rem;text-align:center">${i+1}</span>
+      <span style="flex:1;font-weight:700">${esc(c)}</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-mo="up" data-c="${esc(c)}" ${i===0?'disabled':''} aria-label="ارفع ${esc(c)}">↑</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-mo="dn" data-c="${esc(c)}" ${i===cats.length-1?'disabled':''} aria-label="نزّل ${esc(c)}">↓</button>
+    </div>`).join('');
+  box.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c, cur=menuCatsAll(), i=cur.indexOf(c); if(i<0) return;
+    const j=(b.dataset.mo==='up')?i-1:i+1; if(j<0||j>=cur.length) return;
+    const nx=cur.slice(); nx.splice(i,1); nx.splice(j,0,c);
+    SHOP.menu_order=nx; paintMenuOrder(root);
+  });
 }
 var GAL = null;
 function galInit(){

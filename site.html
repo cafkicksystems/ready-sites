@@ -456,13 +456,26 @@ function paintList(){
   if(!list.length){ g.innerHTML=`<div class="empty">${t?tx('empty.search'):tx('empty.cat')}</div>`; return; }
   const mag=document.body.getAttribute('data-layout')==='magazine';
   const group = curCat==='الكل' && !t && sortBy==='def' && !mag;
-  const cats=[...new Set(list.map(p=>p.category||''))];
+  /* ترتيب الأقسام: ترتيب صاحب المحل من الداشبورد الأول، وأي قسم مش في القائمة
+     بيظهر بعده بترتيب المنتجات زي ما كان */
+  const ord=(shop&&Array.isArray(shop.menu_order))?shop.menu_order:[];
+  const cats=[...new Set(list.map(p=>p.category||''))].sort((a,b)=>{
+    const ia=ord.indexOf(a), ib=ord.indexOf(b);
+    if(ia<0&&ib<0) return 0;
+    if(ia<0) return 1;
+    if(ib<0) return -1;
+    return ia-ib;
+  });
   if(group && cats.length>1){
-    g.innerHTML = cats.map(c=>{ const items=list.filter(p=>(p.category||'')===c);
-      return `${c?`<div class="sec-h"><h2>${esc(catLabel(c))}</h2><span class="n"><bdi>${items.length.toLocaleString('ar-EG-u-nu-latn')}</bdi></span></div>`:''}<div class="grid">${items.map(cardHtml).join('')}</div>`; }).join('');
+    const navLbl=EN()?'Menu sections':'أقسام المنيو';
+    const nav=`<nav class="sec-nav" aria-label="${esc(navLbl)}">${cats.filter(Boolean).map((c,i)=>`<a href="#sec-${i}" data-sec="${i}">${esc(catLabel(c))}</a>`).join('')}</nav>`;
+    g.innerHTML = nav + cats.map((c,i)=>{ const items=list.filter(p=>(p.category||'')===c);
+      return `${c?`<div class="sec-h" id="sec-${i}"><h2>${esc(catLabel(c))}</h2><span class="n"><bdi>${items.length.toLocaleString('ar-EG-u-nu-latn')}</bdi></span></div>`:''}<div class="grid">${items.map(cardHtml).join('')}</div>`; }).join('');
   } else g.innerHTML = `<div class="grid" style="padding-top:1rem">${list.map(cardHtml).join('')}</div>`;
 }
 document.addEventListener('click',e=>{
+  const sl=e.target.closest('[data-sec]');
+  if(sl){ e.preventDefault(); const t=document.getElementById('sec-'+sl.dataset.sec); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); return; }
   const sb=e.target.closest('[data-svc]');
   if(sb){ svcMode=sb.dataset.svc==='in'?'in':'take'; try{localStorage.setItem(SVC_KEY,svcMode)}catch(_){} paintSvc(); return; }
   const t=e.target.closest('[data-add],[data-inc],[data-dec],[data-open]'); if(!t||t.closest('#pm')) return;
