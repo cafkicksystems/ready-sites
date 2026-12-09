@@ -256,7 +256,9 @@ footer a{color:var(--ink-2)}
         } else { await SB.auth.signIn(em,pw); }
         user=SB.auth.get();
         if(!user) throw new Error('auth');
-        S.email=em; go(2);
+        S.email=em;
+        var back=await restore();
+        go(back?3:2);
       }catch(e){
         console.error(e);
         toast(/already|exists|registered/i.test(e.message||'')?'الإيميل ده متسجل بباسورد تاني — ادخل بيه':'مش عارف أسجل دلوقتي، جرّب تاني');
@@ -393,6 +395,25 @@ footer a{color:var(--ink-2)}
     };
   }
 
+  /* ---------- الرجوع: الاختيارات المحفوظة على الحساب بتترجع زي ما هي ---------- */
+  async function restore(){
+    try{
+      if(!SB.leadGet) return false;
+      var r=await SB.leadGet();
+      if(!r||!r.ok||r.none) return false;
+      if(r.template&&TPL[r.template]) S.tpl=r.template;
+      if(r.preset&&PR[r.preset]) S.preset=r.preset;
+      if(r.font) S.font=r.font;
+      if(r.num_style) S.num=r.num_style;
+      if(r.structure) S.s=r.structure;
+      if(r.shop_name) S.name=r.shop_name;
+      if(r.owner_name) S.owner=r.owner_name;
+      if(r.phone) S.phone=r.phone;
+      if(r.email) S.email=r.email;
+      return !!S.tpl;
+    }catch(e){ console.warn('restore',e); return false; }
+  }
+
   /* ---------- الحفظ: آخر حالة بس، على الحساب ---------- */
   var saveT=0;
   function saveLead(){
@@ -402,7 +423,7 @@ footer a{color:var(--ink-2)}
       try{
         if(!SB.leadUpsert) return;
         await SB.leadUpsert({template:S.tpl||null,preset:S.preset||null,shop_name:S.name||'',owner_name:S.owner||'',
-          phone:S.phone||'',email:S.email||'',font:S.font||null,num_style:S.num||null,note:S.note||''});
+          phone:S.phone||'',email:S.email||'',font:S.font||null,num_style:S.num||null,structure:S.s||null,note:S.note||''});
       }catch(e){ console.warn('lead',e); }
     },400);
   }
@@ -418,6 +439,15 @@ footer a{color:var(--ink-2)}
 
   $('startBtn').onclick=function(e){ e.preventDefault(); go(1); };
   paint();
+  /* زائر راجع وعنده جلسة: نقرا اختياراته ونروح على خطوة الشكل */
+  (async function(){
+    try{
+      var sess=SB.auth&&SB.auth.get&&SB.auth.get();
+      if(!sess) return;
+      user=sess;
+      if(await restore()) go(3);
+    }catch(e){ console.warn('boot',e); }
+  })();
 })();
 </script>
 </body></html>

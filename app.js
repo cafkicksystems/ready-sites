@@ -160,6 +160,8 @@
     leadCreate(p) { return this.rpc('lead_create', { p: p }); },
     /* آخر حالة لاختيارات صاحب المحل على حسابه (صف واحد لكل مستخدم)، مش سجل بيطول */
     leadUpsert(p) { return this.rpc('lead_upsert', { p: p }, true); },
+    /* قراءة الاختيارات المحفوظة على الحساب — الصفحة بتحتاجها عشان ترجّع الزائر لاختياراته */
+    leadGet() { return this.rpc('lead_get', {}, true); },
     async uploadImage(file, slug) {
       if (!file || !/^image\//.test(file.type || '')) { const e = new Error('type'); e.code = 'type'; throw e; }
       /* phone photos are often 4-10 MB; the browser shrinks them before upload, so only
