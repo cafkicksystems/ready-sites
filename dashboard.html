@@ -1164,14 +1164,14 @@ function paintKind(box){
   const cur = (SHOP&&SHOP.template)||'';
   const curLabel = (T[cur]&&T[cur].label)||cur;
   /* بعد التغيير الناجح السطر لازم يقول النوع الجديد، مش اللي اتقرا وقت تحميل الصفحة */
-  let nowLabel = curLabel;
+  let nowTpl = cur;
   const num = x => Number(x||0).toLocaleString('ar-EG-u-nu-latn');
   const name = k => { const x=T[k]||{}; return (x.emoji?x.emoji+' ':'')+(x.label||k); };
   const others = Object.keys(T).filter(k=>k!==cur);
   let pending=null, refusal='', done='';
   const paint=()=>{
     box.innerHTML = `<h2>نوع النشاط</h2>
-      <p class="tiny muted">النوع هو اللي بيحدد الموقع بيبيع ولا بيحجز ولا بيأجّر. النوع الحالي: <b>${esc(nowLabel)}</b> — ${esc(KIND_SITE[tplKind(cur)]||'')}.</p>
+      <p class="tiny muted">النوع هو اللي بيحدد الموقع بيبيع ولا بيحجز ولا بيأجّر. النوع الحالي: <b>${esc(name(nowTpl))}</b> — ${esc(KIND_SITE[tplKind(nowTpl)]||'')}.</p>
       ${refusal?`<div class="kind-no"><div class="kind-t">مينفعش نغيّر النوع دلوقتي</div><div>${refusal}</div></div>`:''}
       ${done?`<div class="kind-no" style="background:#eefaf3;border-color:#a9dfc4"><div class="kind-t">اتغيّر النوع</div><div>${done}</div></div>`:''}
       ${pending?`<div class="kind-ask"><p>${pending.text}</p><div class="kind-btns"><button class="btn btn-primary btn-sm" id="kindGo">غيّر النوع</button><button class="btn btn-ghost btn-sm" id="kindNo">إلغاء</button></div></div>`:''}
@@ -1194,7 +1194,7 @@ function paintKind(box){
     pending=null;
     if(r&&r.ok){
       const n=Number(r.sample_products||0);
-      nowLabel = name(r.template);
+      nowTpl = r.template;
       done=`بقى «${esc(name(r.template))}» — ${esc(KIND_SITE[r.kind]||'')}. شكل الموقع وألوانه زي ما هما.`
         +(n?` أصناف النوع القديم (${num(n)}) لسه في تاب ${esc(tplTabWord(r.template))} زي ما هي — غيّرها أو امسحها من هناك.`:'')
         +(r.menu_cleared?' الموقع هيعرض صفحة حجز بدل المنيو، لأن «منيو بس» كان مفروض على المحل من نوعه القديم واتشال.':'')
