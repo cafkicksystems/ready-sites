@@ -123,7 +123,8 @@ button{font:inherit;cursor:pointer}
   const EN=()=>(window.RS_LANG?RS_LANG()==='en':false);
   const num=n=>Number(n||0).toLocaleString(EN()?"en-GB":"ar-EG");
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money=(n,c)=>num(n)+' '+(c||t('t.cur'));
+  /* لافتة العملة بلغة الصفحة: «ج.م» في العربي وEGP في الإنجليزي */
+  const money=(n,c)=>num(n)+' '+((EN()&&(!c||c==='ج.م'))?'EGP':(c||t('t.cur')));
   const STEPS=()=>[['new',t('t.st1'),t('t.st1s')],['preparing',t('t.st2'),t('t.st2s')],['ready',t('t.st3'),t('t.st3s')],['done',t('t.st4'),t('t.st4s')]];
   const say=(t,cls)=>{ const m=$('msg'); m.textContent=t||''; m.className='t-msg '+(cls||''); };
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
