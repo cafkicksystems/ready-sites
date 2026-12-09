@@ -121,7 +121,7 @@ button{font:inherit;cursor:pointer}
   const $=id=>document.getElementById(id);
   const t=k=>(window.RS_T?window.RS_T(k):k);
   const EN=()=>(window.RS_LANG?RS_LANG()==='en':false);
-  const num=n=>Number(n||0).toLocaleString(EN()?"en-GB":"ar-EG");
+  const num=n=>Number(n||0).toLocaleString(EN()?"en-GB":"ar-EG-u-nu-latn");
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   /* لافتة العملة بلغة الصفحة: «ج.م» في العربي وEGP في الإنجليزي */
   const money=(n,c)=>num(n)+' '+((EN()&&(!c||c==='ج.م'))?'EGP':(c||t('t.cur')));
@@ -130,7 +130,7 @@ button{font:inherit;cursor:pointer}
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
   const SHOP=qs('s');   /* the shop the customer came from: the lookup is counted and matched against it */
 
-  function fmt(ts){ try{ return new Date(ts).toLocaleString(EN()?'en-GB':'ar-EG',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
+  function fmt(ts){ try{ return new Date(ts).toLocaleString(EN()?'en-GB':'ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
 
   /* ---- الدفع بالتحويل: الحالة، وطرق الدفع من إعدادات المحل، ورفع صورة الإيصال ---- */
   const PAY_LBL=()=>({awaiting:t('t.payAwait'),confirmed:t('t.payOk'),rejected:t('t.payNo')});
@@ -221,7 +221,7 @@ button{font:inherit;cursor:pointer}
   const BKST=()=>({new:[t('t.bNew'),'new'],confirmed:[t('t.bConfirmed'),'ready'],cancelled:[t('t.bCancel'),'cancelled'],blocked:[t('t.bBlocked'),'preparing']});
   const arNum=s=>EN()?String(s==null?'':s):String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
   function bkDay(d){
-    try{ return new Date(d+'T00:00:00').toLocaleDateString(EN()?'en-GB':'ar-EG',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
+    try{ return new Date(d+'T00:00:00').toLocaleDateString(EN()?'en-GB':'ar-EG-u-nu-latn',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
   }
   function paintBooking(b){
     BKCUR=b;
