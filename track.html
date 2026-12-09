@@ -372,7 +372,7 @@ button{font:inherit;cursor:pointer}
 
   const c0=qs('code'), p0=qs('phone');
   if(c0){ $('c').value=c0.toUpperCase(); }
-  if(p0){ $('ph').value=p0.replace(/\D/g,'').slice(-4); }
+  if(p0){ $('ph').value=p0.replace(/\D/g,''); }
   if(c0 && p0){ look(); }
 })();
 </script>

@@ -699,7 +699,7 @@ function renderBookSheet(){
     const msg = tx('bk.waMsg').replace('{code}',o.code||'').replace('{shop}',shop.name)+'\n'+list+'\n'+fmtDay(o.date||'')+' '+tx('bk.waAt')+' '+fmtTime(o.time||'');
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
       ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${tx('bk.wa')}</a>`:''}
-      <a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(o.code||'')}&phone=${encodeURIComponent(String(o.phone||'').replace(/\D/g,'').slice(-4))}&s=${encodeURIComponent(shop.slug)}">${tx('done.track')} ↗</a>
+      <a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(o.code||'')}&phone=${encodeURIComponent(String(o.phone||'').replace(/\D/g,''))}&s=${encodeURIComponent(shop.slug)}">${tx('done.track')} ↗</a>
       <button class="btn btn-ghost btn-block" id="bkDone">${tx('done.ok')}</button></div>`;
     document.getElementById('bkDone').onclick=()=>{ closeSheet(); };
     return;
