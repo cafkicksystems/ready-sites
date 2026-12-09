@@ -904,3 +904,7 @@ body[data-structure="a"] .p-card .pr{font-size:.92rem}
 body[data-structure="c"] .p-card .pr{display:flex;align-items:baseline;gap:.15rem;overflow:visible}
 body[data-structure="c"] .p-card .pr .num{font-size:1rem}
 body[data-structure="a"] .p-card .pr .num{font-size:1.05rem}
+/* السعر بنمط tag: الرقم واللافتة كانوا بلون الخلفية نفسه فالسعر يبان فاضي — بقوا بلون النص على اللون */
+body[data-price="tag"] .p-card .pr .num,body[data-price="tag"] .p-card .pr .cur,
+body[data-price="tag"] .p-card .pr b,body[data-price="tag"] .p-card .pr small{color:var(--on-p,#fff)}
+body[data-structure] .p-card .pr{border-radius:0!important}
