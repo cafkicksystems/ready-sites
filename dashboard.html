@@ -335,11 +335,15 @@ function setupSteps(){
   const t=tplOf(), def=(t.defaults||{});
   const realPhone=(SHOP&&SHOP.phone||'').replace(/\D/g,'');
   const hasPhoto=!!(SHOP&&SHOP.hero)||PRODUCTS.some(p=>p&&p.image);
+  /* القالب بيحط عنوان ومواعيد تجربة؛ لو المالك سابهم زي ما هما يبقى المحل لسه مش جاهز */
+  const same=(a,b)=>String(a||'').trim()!==''&&String(a||'').trim()===String(b||'').trim();
+  const addrIsTpl=same(SHOP&&SHOP.address, def.address);
+  const hoursIsTpl=same(SHOP&&SHOP.hours, def.hours);
   return [
     {k:'name', ok:!!(SHOP&&SHOP.name)&&SHOP.name!==def.name, t:'اسم المحل', tab:'info'},
     {k:'phone', ok:realPhone.length>=8&&realPhone!=='01000000000', t:'رقم موبايل حقيقي', tab:'info'},
-    {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim()), t:'العنوان', tab:'info'},
-    {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim()), t:'مواعيد العمل', tab:'info'},
+    {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim())&&!addrIsTpl, t:addrIsTpl?'العنوان بتاعك (اللي على الموقع عنوان القالب)':'العنوان', tab:'info'},
+    {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim())&&!hoursIsTpl, t:hoursIsTpl?'مواعيدك (اللي على الموقع مواعيد القالب)':'مواعيد العمل', tab:'info'},
     {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
     {k:'photo', ok:hasPhoto, t:'صورة واحدة على الأقل', tab:'products'}
   ];
