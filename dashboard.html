@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=85">
-<script src="app.js?v=71"></script>
+<script src="app.js?v=72"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -113,7 +113,7 @@ const unitWordN = (n) => { n=Number(n)||0; const w=tplOf().unitWord||'ليلة';
   const F={'ليلة':['ليلة واحدة','ليلتان','ليالٍ','ليلة'],'يوم':['يوم واحد','يومان','أيام','يوم'],
            'ساعة':['ساعة واحدة','ساعتان','ساعات','ساعة'],'أسبوع':['أسبوع واحد','أسبوعان','أسابيع','أسبوع'],
            'شهر':['شهر واحد','شهران','أشهر','شهر']}[w];
-  const num=(x)=>Number(x).toLocaleString('ar-EG');
+  const num=(x)=>Number(x).toLocaleString('ar-EG-u-nu-latn');
   if(!F) return num(n)+' '+w;
   if(n===1) return F[0];
   if(n===2) return F[1];
@@ -308,7 +308,7 @@ function paintChecklist(){
   const box=document.getElementById('setup'); if(!box) return;
   const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
   box.innerHTML = `<div class="setup ${all?'done':''}">
-    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${done.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}</span></div>
+    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${done.toLocaleString('ar-EG-u-nu-latn')} من ${st.length.toLocaleString('ar-EG-u-nu-latn')}</span></div>
     ${all?'':'<div class="bar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'}
     <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc(x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">ظبطها ›</button>`}</li>`).join('')}</ul>
   </div>`;
@@ -325,7 +325,7 @@ function paintChecklist(){
   });
 }
 /* the currency in a stat card is a unit, not part of the number: keep it small and separate so "٠ ج.م" never reads like a decimal */
-function moneyStat(n,cur){ return (Number(n)||0).toLocaleString('ar-EG')+' <small class="cur">'+esc(cur||'ج.م')+'</small>'; }
+function moneyStat(n,cur){ return grp(n)+' <small class="cur">'+esc(curLabel(cur))+'</small>'; }
 function paintStats(){
   if(isSlot()){
     const today=todayISO();
@@ -334,8 +334,8 @@ function paintStats(){
     const todays=live.filter(b=>String(b.b_date)===today).length;
     const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
     document.getElementById('stats').innerHTML = `
-      <div class="stat"><b>${fresh.toLocaleString('ar-EG')}</b><span>مواعيد جديدة</span></div>
-      <div class="stat"><b>${todays.toLocaleString('ar-EG')}</b><span>مواعيد النهاردة</span></div>
+      <div class="stat"><b>${fresh.toLocaleString('ar-EG-u-nu-latn')}</b><span>مواعيد جديدة</span></div>
+      <div class="stat"><b>${todays.toLocaleString('ar-EG-u-nu-latn')}</b><span>مواعيد النهاردة</span></div>
       <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الخدمات</span></div>`;
     return;
   }
@@ -346,8 +346,8 @@ function paintStats(){
     const upcoming=live.filter(b=>b.d_to>=today).length;
     const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
     document.getElementById('stats').innerHTML = `
-      <div class="stat"><b>${fresh.toLocaleString('ar-EG')}</b><span>حجوزات جديدة</span></div>
-      <div class="stat"><b>${upcoming.toLocaleString('ar-EG')}</b><span>حجوزات جاية</span></div>
+      <div class="stat"><b>${fresh.toLocaleString('ar-EG-u-nu-latn')}</b><span>حجوزات جديدة</span></div>
+      <div class="stat"><b>${upcoming.toLocaleString('ar-EG-u-nu-latn')}</b><span>حجوزات جاية</span></div>
       <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الإيجار</span></div>`;
     return;
   }
@@ -355,12 +355,13 @@ function paintStats(){
   const fresh = ORDERS.filter(o=>o.status==='new'||o.status==='preparing').length;
   const sum = live.reduce((s,o)=>s+(Number(o.total)||0),0);
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><b>${fresh.toLocaleString('ar-EG')}</b><span>محتاجة شغل</span></div>
-    <div class="stat"><b>${live.length.toLocaleString('ar-EG')}</b><span>إجمالي الطلبات</span></div>
+    <div class="stat"><b>${fresh.toLocaleString('ar-EG-u-nu-latn')}</b><span>محتاجة شغل</span></div>
+    <div class="stat"><b>${live.length.toLocaleString('ar-EG-u-nu-latn')}</b><span>إجمالي الطلبات</span></div>
     <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي المبيعات</span></div>`;
 }
 /* anything the owner reads as a count or a price: Arabic-Indic digits. Identifiers, codes and phone numbers stay as typed. */
-const arN=v=>String(v==null?'':v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const arN=v=>String(v==null?'':v); /* الأرقام في الداشبورد لاتينية زي المتجر بالظبط */
+const WD_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const OCHIP={new:'جديد',confirmed:'مؤكد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'};
 const ONEXT={new:['preparing','ابدأ التحضير'],preparing:['ready','جاهز'],ready:['done','تم التسليم']};
 /* the message the owner sends with one tap: it says where the order stands, in the shop's own words */
@@ -409,17 +410,17 @@ function paintOrders(){
   const shown=ORDERS.filter(groups[OFILTER]||groups.all);
   const tabs=[['all','الكل'],['open','شغال عليها'],['done','خلصت']];
   el.innerHTML = `<div class="sect">
-    <div class="ordtabs">${tabs.map(t=>`<button class="ordtab${OFILTER===t[0]?' on':''}" data-f="${t[0]}">${t[1]} <b>${counts[t[0]].toLocaleString('ar-EG')}</b></button>`).join('')}</div>
+    <div class="ordtabs">${tabs.map(t=>`<button class="ordtab${OFILTER===t[0]?' on':''}" data-f="${t[0]}">${t[1]} <b>${counts[t[0]].toLocaleString('ar-EG-u-nu-latn')}</b></button>`).join('')}</div>
     ${shown.length?shown.map(o=>{
       const items=(o.items||[]).map(i=>`${esc(i.name)} × ${arN(i.qty)}`).join(' · ');
-      const when=new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+      const when=new Date(o.created_at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'});
       const wa=(o.phone||'').replace(/\D/g,'');
       const nx=ONEXT[stt(o)];
       return `<div class="ord">
         <div class="top"><span class="who">${esc(o.customer||'عميل')}</span>
           <span class="st ${esc(stt(o))}">${esc(OCHIP[stt(o)]||stt(o))}</span>
           <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
-        ${(()=>{const ST=o.status_times||{};const rows=['new','preparing','ready','done','cancelled'].map(k=>[k,ST[k]||(k==='new'?o.created_at:null)]).filter(r=>r[1]);return rows.length?`<div class="tiny muted" style="margin-top:.3rem;display:flex;gap:.6rem;flex-wrap:wrap">${rows.map(r=>`<span><b>${esc(OCHIP[r[0]]||r[0])}</b> ${new Date(r[1]).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>`).join('')}</div>`:'';})()}
+        ${(()=>{const ST=o.status_times||{};const rows=['new','preparing','ready','done','cancelled'].map(k=>[k,ST[k]||(k==='new'?o.created_at:null)]).filter(r=>r[1]);return rows.length?`<div class="tiny muted" style="margin-top:.3rem;display:flex;gap:.6rem;flex-wrap:wrap">${rows.map(r=>`<span><b>${esc(OCHIP[r[0]]||r[0])}</b> ${new Date(r[1]).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}</span>`).join('')}</div>`:'';})()}
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
@@ -567,11 +568,11 @@ function paintProducts(){
           ${missEn(p)?'<div class="tiny enbadge">من غير إنجليزي كامل</div>':''}
           <div class="two two-price">
             <label class="pf"><span>الاسم</span><input class="pn" value="${esc(p.name||'')}" placeholder="مثال: كابتشينو"></label>
-            <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${arN(Number(p.price)||0)}" placeholder="٠"></label>
+            <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${arN(Number(p.price)||0)}" placeholder="0"></label>
           </div>
           <div class="two">
             <label class="pf"><span>القسم</span><input class="pc" value="${esc(p.category||'')}" placeholder="مثال: مشروبات"></label>
-            ${isSlot()?`<label class="pf"><span>المدة</span><input class="pdur" type="text" inputmode="decimal" min="5" step="5" value="${arN(Number(p.dur_min)||30)}" placeholder="٣٠"></label>`:`<label class="pf"><span>الترتيب</span><input class="ps" type="text" inputmode="decimal" value="${arN(i)}" placeholder="١"></label>`}
+            ${isSlot()?`<label class="pf"><span>المدة</span><input class="pdur" type="text" inputmode="decimal" min="5" step="5" value="${arN(Number(p.dur_min)||30)}" placeholder="30"></label>`:`<label class="pf"><span>الترتيب</span><input class="ps" type="text" inputmode="decimal" value="${arN(i)}" placeholder="1"></label>`}
           </div>
           <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="مثال: حار وبدون سكر"></label>
           <details class="pen"><summary class="tiny muted">إنجليزي (اختياري) — بيظهر للزائر اللي بيفتح المتجر بالإنجليزي</summary>
@@ -682,7 +683,7 @@ function paintProducts(){
       }else{
         parts.push('<div class="tiny muted">مفيش صفوف نضيفة نضيفها.</div>');
       }
-      if(r.tooMany) parts.push(`<div class="tiny" style="color:#b4232a;margin-top:.3rem">أكتر من ${r.max.toLocaleString('ar-EG')} صنف — قسّمهم على دفعتين.</div>`);
+      if(r.tooMany) parts.push(`<div class="tiny" style="color:#b4232a;margin-top:.3rem">أكتر من ${r.max.toLocaleString('ar-EG-u-nu-latn')} صنف — قسّمهم على دفعتين.</div>`);
       if(r.errors.length) parts.push('<div class="tiny" style="color:#b4232a;margin-top:.35rem">'+r.errors.slice(0,5).map(e=>'سطر '+e.line+': '+esc(e.msg)).join('<br>')+(r.errors.length>5?'<br>…':'')+'</div>');
       if(r.rows.length) parts.push('<div style="margin-top:.5rem"><button class="btn btn-primary btn-sm" id="impAdd" type="button">أضف '+r.rows.length+' صنف</button></div>');
       out.innerHTML=parts.join('');
@@ -730,7 +731,7 @@ function paintSlotBookings(){
         <span class="who">${esc(b.customer||'عميل')}</span>
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
-      <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>esc(i.name)+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · '+esc(b.staff_name):''} · ${Number(b.dur_min||30).toLocaleString('ar-EG')} دقيقة${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>esc(i.name)+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · '+esc(b.staff_name):''} · ${Number(b.dur_min||30).toLocaleString('ar-EG-u-nu-latn')} دقيقة${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>`:''}${acts}
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
       ${RMOVE===b.id?`<div class="bk-move">
@@ -745,10 +746,10 @@ function paintSlotBookings(){
   el.innerHTML = `<div class="sect">
       <div class="bk-daynav">
         <button class="btn btn-ghost btn-sm" id="dPrev">‹</button>
-        <div class="bk-daylbl"><b>${esc(fmtDay(BDAY))}</b><small>${esc(new Date(BDAY+'T00:00:00').toLocaleDateString('ar-EG',{weekday:'long'}))}</small></div>
+        <div class="bk-daylbl"><b>${esc(fmtDay(BDAY))}</b><small>${esc(WD_AR[new Date(BDAY+'T00:00:00').getDay()])}</small></div>
         <button class="btn btn-ghost btn-sm" id="dNext">›</button>
         <button class="btn btn-ghost btn-sm" id="dToday">النهاردة</button>
-        <div class="spacer"></div><span class="tiny muted">${day.length.toLocaleString('ar-EG')} موعد</span>
+        <div class="spacer"></div><span class="tiny muted">${day.length.toLocaleString('ar-EG-u-nu-latn')} موعد</span>
       </div>
       <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
     </div>
@@ -849,7 +850,7 @@ function paintBookings(){
   const book=BOOKINGS.filter(b=>b.status!=='blocked');
   const row=b=>{
     const st=b.status;
-    const when=new Date(b.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+    const when=new Date(b.created_at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'});
     const wa=(b.phone||'').replace(/\D/g,'');
     const acts = st==='blocked'
       ? `<button class="btn btn-ghost btn-sm" data-unblock="${b.id}">فك الحجز</button>`
@@ -929,7 +930,7 @@ function paintUnits(){
         <div class="f">
           <div class="two two-price">
             <label class="pf"><span>الاسم</span><input class="pn" value="${esc(p.name||'')}" placeholder="مثال: شقة غرفتين"></label>
-            <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${arN(Number(p.price)||0)}" placeholder="٠"></label>
+            <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${arN(Number(p.price)||0)}" placeholder="0"></label>
           </div>
           <div class="two">
             <label class="pf"><span>القسم</span><input class="pc" value="${esc(p.category||'')}" placeholder="مثال: شقق"></label>
@@ -1020,7 +1021,7 @@ function downloadOrders(){
   a.download=(SLUG||'orders')+'-'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a); a.click();
   setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); },1500);
-  toast('اتنزّل ملف فيه '+r.count.toLocaleString('ar-EG')+' طلب');
+  toast('اتنزّل ملف فيه '+r.count.toLocaleString('ar-EG-u-nu-latn')+' طلب');
 }
 
 function paintReports(){
@@ -1054,24 +1055,24 @@ function paintReports(){
         <button class="btn btn-ghost btn-sm" id="csvOrders">نزّل الطلبات (CSV)</button>
       </div>
       <div class="stats rep-stats" style="margin:0 0 .8rem">
-        <div class="stat"><b>${live.length.toLocaleString('ar-EG')}</b><span>طلبات</span></div>
+        <div class="stat"><b>${live.length.toLocaleString('ar-EG-u-nu-latn')}</b><span>طلبات</span></div>
         <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>مبيعات</span></div>
         <div class="stat"><b>${moneyStat(avg,SHOP.currency)}</b><span>متوسط الطلب</span></div>
-        <div class="stat"><b>${repeat.toLocaleString('ar-EG')}</b><span>عملاء راجعين</span></div>
+        <div class="stat"><b>${repeat.toLocaleString('ar-EG-u-nu-latn')}</b><span>عملاء راجعين</span></div>
       </div>
       ${live.length?'':'<div class="empty tiny">مفيش طلبات في الفترة دي.</div>'}
     </div>
     <div class="sect"><h2>الأكثر مبيعًا</h2>
-      ${top.length?top.map(t=>`<div class="repbar"><div class="repbar-t"><span>${esc(t[0])}</span><b>${t[1].qty.toLocaleString('ar-EG')} · ${money(t[1].rev,SHOP.currency)}</b></div><div class="repbar-l"><i style="width:${Math.max(6,Math.round(t[1].rev/maxRev*100))}%"></i></div></div>`).join(''):'<div class="empty tiny">لسه مفيش مبيعات.</div>'}
+      ${top.length?top.map(t=>`<div class="repbar"><div class="repbar-t"><span>${esc(t[0])}</span><b>${t[1].qty.toLocaleString('ar-EG-u-nu-latn')} · ${money(t[1].rev,SHOP.currency)}</b></div><div class="repbar-l"><i style="width:${Math.max(6,Math.round(t[1].rev/maxRev*100))}%"></i></div></div>`).join(''):'<div class="empty tiny">لسه مفيش مبيعات.</div>'}
     </div>
-    <div class="sect"><h2>العملاء <span class="tiny muted">(${customers.length.toLocaleString('ar-EG')})</span></h2>
+    <div class="sect"><h2>العملاء <span class="tiny muted">(${customers.length.toLocaleString('ar-EG-u-nu-latn')})</span></h2>
       <p class="tiny muted">كل عميل بموبايله، وكام طلب، وبكام، وآخر طلب امتى.</p>
       ${customers.length?customers.map(c=>{
         const wa=(c.phone||'').replace(/\D/g,'');
-        const when=c.last?new Date(c.last).toLocaleDateString('ar-EG',{dateStyle:'short'}):'';
+        const when=c.last?new Date(c.last).toLocaleDateString('ar-EG-u-nu-latn',{dateStyle:'short'}):'';
         return `<div class="cust">
           <div class="cust-n"><b>${esc(c.name)}</b><small>${esc(c.phone||'')}</small></div>
-          <div class="cust-v"><b>${c.orders.toLocaleString('ar-EG')}</b><small>طلب</small></div>
+          <div class="cust-v"><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b><small>طلب</small></div>
           <div class="cust-v"><b>${money(c.total,SHOP.currency)}</b><small>${esc(when)}</small></div>
           <div class="cust-a">${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">📞</a><a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}</div>
         </div>`;
@@ -1543,7 +1544,7 @@ async function paintReviews(){
     if(!Array.isArray(list)){ box.innerHTML='<div class="sect"><h2>تقييمات العملاء</h2><p class="tiny muted">مقدرناش نجيب التقييمات دلوقتي.</p></div>'; return; }
     const avg=list.length? (list.reduce((s,r)=>s+(Number(r.rating)||0),0)/list.length) : 0;
     const pub=list.filter(r=>r.approved).length;
-    box.innerHTML=`<div class="sect"><h2>تقييمات العملاء <span class="tiny muted">${list.length?('<bdi>'+avg.toLocaleString('ar-EG',{minimumFractionDigits:1,maximumFractionDigits:1})+'</bdi> ★ · <bdi dir="rtl">'+list.length.toLocaleString('ar-EG')+' تقييم</bdi> · <bdi dir="rtl">'+pub.toLocaleString('ar-EG')+' منشور</bdi>'):''}</span></h2>
+    box.innerHTML=`<div class="sect"><h2>تقييمات العملاء <span class="tiny muted">${list.length?('<bdi>'+avg.toLocaleString('ar-EG-u-nu-latn',{minimumFractionDigits:1,maximumFractionDigits:1})+'</bdi> ★ · <bdi dir="rtl">'+list.length.toLocaleString('ar-EG-u-nu-latn')+' تقييم</bdi> · <bdi dir="rtl">'+pub.toLocaleString('ar-EG-u-nu-latn')+' منشور</bdi>'):''}</span></h2>
       <p class="tiny muted">التقييم بيوصل من العميل بعد ما يستلم. اللي تنشره بيظهر على صفحة المحل.</p>
       ${list.length?list.map(r=>`<div style="border:1px solid var(--border);border-radius:12px;padding:.55rem .7rem;margin:.4rem 0;${r.approved?'':'opacity:.65'}">
         <div style="display:flex;align-items:center;gap:.5rem"><b>${esc(r.name||'عميل')}</b><span style="color:#f5b301">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span>
@@ -1571,12 +1572,12 @@ async function paintReviews(){
 
 function ticketHtml(o){
   const cur=SHOP.currency||'ج.م';
-  const m=v=>(Number(v)||0).toLocaleString('ar-EG');
+  const m=v=>(Number(v)||0).toLocaleString('ar-EG-u-nu-latn');
   const head=[shopPhone(),String(SHOP.address||'')].filter(Boolean).map(esc).join(' · ');
   const its=(o.items||[]);
   const sub=its.reduce((s,i)=>s+Number(i.price||0)*Number(i.qty||0),0);
-  const rows=its.map(i=>`<tr><td style="text-align:right">${esc(i.name)}</td><td style="text-align:center">${(Number(i.qty)||0).toLocaleString('ar-EG')}</td><td style="text-align:left">${m(Number(i.price||0)*Number(i.qty||0))}</td></tr>`).join('');
-  const when=new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+  const rows=its.map(i=>`<tr><td style="text-align:right">${esc(i.name)}</td><td style="text-align:center">${(Number(i.qty)||0).toLocaleString('ar-EG-u-nu-latn')}</td><td style="text-align:left">${m(Number(i.price||0)*Number(i.qty||0))}</td></tr>`).join('');
+  const when=new Date(o.created_at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'});
   return `<div class="tk-bar"><button onclick="window.print()">اطبع</button><button onclick="document.body.classList.remove('tk')">إغلاق</button></div>
     <div style="text-align:center;font-weight:800;font-size:1.05rem">${esc(SHOP.name||'')}</div>
     ${head?`<div style="text-align:center;font-size:.78rem">${head}</div>`:''}
@@ -1613,7 +1614,7 @@ function printTicket(o){
 async function paintCoupons(){
   const box=document.getElementById('cpList'); if(!box) return;
   const cur=SHOP.currency||'ج.م';
-  const val=c=> c.kind==='percent' ? (Number(c.value)||0).toLocaleString('ar-EG')+'%' : (Number(c.value)||0).toLocaleString('ar-EG')+' '+cur;
+  const val=c=> c.kind==='percent' ? (Number(c.value)||0).toLocaleString('ar-EG-u-nu-latn')+'%' : (Number(c.value)||0).toLocaleString('ar-EG-u-nu-latn')+' '+cur;
   try{
     const list=await SB.coupons(SLUG);
     if(!Array.isArray(list)){ box.innerHTML='<p class="tiny muted">مقدرناش نجيب الكوبونات دلوقتي.</p>'; return; }
@@ -1621,7 +1622,7 @@ async function paintCoupons(){
     box.innerHTML=list.map(c=>`<div style="display:flex;align-items:center;gap:.45rem;border:1px solid var(--border);border-radius:12px;padding:.5rem .6rem;margin:.35rem 0;${c.active?'':'opacity:.55'}">
       <b dir="ltr" style="flex:1;font-size:.9rem">${esc(c.code)}</b>
       <span class="tiny">${val(c)}</span>
-      <span class="tiny muted">${(Number(c.used)||0).toLocaleString('ar-EG')}${c.max_uses?'/'+(Number(c.max_uses)||0).toLocaleString('ar-EG'):''}</span>
+      <span class="tiny muted">${(Number(c.used)||0).toLocaleString('ar-EG-u-nu-latn')}${c.max_uses?'/'+(Number(c.max_uses)||0).toLocaleString('ar-EG-u-nu-latn'):''}</span>
       <button class="btn btn-ghost btn-sm" data-toggle="${esc(c.id)}">${c.active?'إيقاف':'تشغيل'}</button>
       <button class="btn btn-ghost btn-sm" data-del="${esc(c.id)}">حذف</button></div>`).join('');
     box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{

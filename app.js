@@ -475,9 +475,11 @@
   window.daysBetween = function (a, b) {
     return Math.round((new Date(String(b) + 'T00:00:00') - new Date(String(a) + 'T00:00:00')) / 86400000);
   };
+  window.MO_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   window.fmtDay = function (iso) {
     if (!iso) return '';
-    return new Date(String(iso) + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    var d = new Date(String(iso) + 'T00:00:00');
+    return d.getDate() + ' ' + window.MO_AR[d.getMonth()];
   };
   /* ranges are [from, to): the last day is the hand-back day, so one booking can start when another ends */
   window.rangeHit = function (a1, a2, b1, b2) { return a1 < b2 && a2 > b1; };
@@ -492,16 +494,22 @@
   };
   window.t2m = function (hm) { const p = String(hm || '0:0').split(':'); return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0); };
   window.m2t = function (n) { n = Math.max(0, Math.round(n)); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
-  window.fmtTime = function (hm) { const n = t2m(hm); const d = new Date(2026, 0, 1, Math.floor(n / 60), n % 60); return d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true }); };
+  /* أرقام وحروف زمنية من عندنا بدل Intl: نفس المخرجات على كل متصفح، وداتا اللغة في المتصفح مش مضمونة */
+  var CUR_AR = { 'EGP': 'ج.م', 'SAR': 'ر.س', 'AED': 'د.إ', 'KWD': 'د.ك', 'QAR': 'ر.ق', 'JOD': 'د.أ', 'OMR': 'ر.ع', 'BHD': 'د.ب', 'USD': '$', 'EUR': '€', 'GBP': '£', 'ILS': '₪', 'TRY': '₺' };
+  window.curCode = function (c) { var v = String(c == null ? '' : c).trim(), up = v.toUpperCase(); if (/^[A-Z]{3}$/.test(up)) return up; for (var k in CUR_AR) { if (CUR_AR[k] === v) return k; } return 'EGP'; };
+  window.curLabel = function (c) { return CUR_AR[window.curCode(c)] || 'ج.م'; };
+  window.grp = function (n) { var p = String(Number(n) || 0).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p[1] ? '.' + p[1] : ''); };
+  window.h12 = function (h, m) { var ap = h < 12 ? 'ص' : 'م'; var hh = h % 12 || 12; return hh + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+  window.fmtTime = function (hm) { var n = t2m(hm); return window.h12(Math.floor(n / 60), n % 60); };
   window.durLabel = function (min) {
     min = Math.max(5, Number(min) || 30);
-    const h = Math.floor(min / 60), m = min % 60, A = n => n.toLocaleString('ar-EG');
+    const h = Math.floor(min / 60), m = min % 60, A = n => window.grp(n);
     if (h && m) return A(h) + ' ساعة و' + A(m) + ' دقيقة';
     if (h) return h === 1 ? 'ساعة' : A(h) + ' ساعات';
     return A(m) + ' دقيقة';
   };
-  window.money = function (n, cur) { return (Number(n) || 0).toLocaleString('ar-EG') + ' ' + (cur || 'ج.م'); };
-  window.moneyHtml = function (n, cur) { return '<b class="num">' + (Number(n) || 0).toLocaleString('ar-EG') + '</b><small class="cur">' + (cur || 'ج.م') + '</small>'; };
+  window.money = function (n, cur) { return window.grp(n) + ' ' + window.curLabel(cur); };
+  window.moneyHtml = function (n, cur) { return '<b class="num">' + window.grp(n) + '</b><small class="cur">' + window.curLabel(cur) + '</small>'; };
   /* Arabic-Indic and Persian digits arrive from Arabic keyboards; convert them before validating or sending */
   window.arDigits = function (v) {
     return String(v == null ? '' : v)
