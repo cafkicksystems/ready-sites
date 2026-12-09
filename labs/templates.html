@@ -245,6 +245,7 @@ function paintStructs(){
     return '<button class="st '+(x.k===S.s?'on':'')+'" data-s="'+x.k+'"><span class="thumb"><span class="tin">'+R[x.k](SHOP[S.niche])+'</span></span>'
       + '<span class="cap"><span><b>'+x.n+'</b><small>'+x.d+'</small></span><span class="k">'+x.tag+'</span></span></button>';
   }).join('');
+  document.getElementById('structs').querySelectorAll('[data-t]').forEach(function(e){ e.textContent=own(e.getAttribute('data-t')); });
   document.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ S.s=b.dataset.s; render(); }; });
 }
 function paintPals(){
