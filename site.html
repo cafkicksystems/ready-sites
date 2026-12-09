@@ -187,14 +187,41 @@ const social=()=>SOCIAL.filter(k=>{const v=(shop.social||{})[k]; return typeof v
 const grand=()=> total()+shopFee();
 const disc=()=> (cp&&cp.code)?Math.min(Number(cp.discount)||0,total()):0;
 const grandD=()=> Math.max(0,grand()+codFee()-disc());
+/* مواعيد المحل نص حر بيكتبه صاحب المحل، فبنقرا منه ميعاد القفل بس.
+   اللي بنفهمه: «8 ص - 1 ص» و«2 م - 10 م» و«8:30 ص - 11:45 م» و«09:00 - 23:00» و«24 ساعة».
+   اللي مش بنفهمه مبنخترعش له ميعاد قفل: الطلبات بتفضل مفتوحة لآخر اليوم بدل ما نقول للمحل بيقفل 11 بالغلط. */
+function hoursRange(txt){
+  const s=String(txt||'');
+  if(/24\s*ساعة|٢٤\s*ساعة/.test(s)) return {o:0,c:1440};
+  const m=s.match(/(\d{1,2})(?::(\d{2}))?\s*([صم]|am|pm)?\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*([صم]|am|pm)?/i);
+  if(!m) return null;
+  const to24=(h,min,mer)=>{
+    h=Number(h); min=Number(min||0);
+    if(h>23||min>59) return null;
+    const p=String(mer||'').toLowerCase();
+    if(!p) return h*60+min;
+    if(p==='م'||p==='pm'){ if(h===12) return 1440; return (h%12+12)*60+min; }
+    if(p==='ص'||p==='am'){ if(h===12) return 12*60+min; return (h%12)*60+min; }
+    return null;
+  };
+  const o=to24(m[1],m[2],m[3]), c=to24(m[4],m[5],m[6]);
+  if(o===null||c===null||o===c) return null;
+  return {o:o,c:c};
+}
 function slots(){
   if(!shop.schedule_on) return [];
   const prep=Number(shop.prep_minutes)||30;
   const out=[]; const now=new Date(); const t0=new Date(now.getTime()+prep*60000);
   t0.setMinutes(Math.ceil(t0.getMinutes()/15)*15, 0, 0);
-  let end=new Date(now); end.setHours(23,0,0,0);
-  const m=(shop.hours||'').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
-  if(m){ end=new Date(now); end.setHours(Number(m[3]), Number(m[4]), 0, 0); }
+  const r=hoursRange(shop.hours);
+  let end;
+  if(!r){ end=new Date(now); end.setHours(23,59,0,0); }
+  else {
+    end=new Date(now); end.setHours(0,0,0,0);
+    end=new Date(end.getTime()+r.c*60000);
+    if(r.c<=r.o) end=new Date(end.getTime()+86400000);
+    if(end<=t0) return [];
+  }
   if(end<=t0) return [];
   const mins=Math.floor((end-t0)/60000);
   let step=30;
