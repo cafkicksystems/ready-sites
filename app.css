@@ -306,12 +306,14 @@ body[data-hero="split"] .hero .acts .btn-w{background:var(--surface);border-colo
 .sec-h h2{margin:0;font-size:1.25rem}
 .sec-h .n{font-size:.78rem;color:var(--muted);font-weight:700}
 .sec-h::after{content:"";flex:1;height:1px;background:var(--border);align-self:center}
-.p-card .ph{cursor:pointer;overflow:hidden}
+.p-card .ph{cursor:pointer;overflow:hidden;position:relative}
 .p-card .ph img{transition:transform .5s,opacity .4s}
 .p-card:hover .ph img{transform:scale(1.05)}
-.p-card .ph.noimg{display:grid;place-items:center}
+.p-card .ph.noimg{display:grid;place-items:center;background:color-mix(in srgb,var(--p) 8%,var(--surface))}
 .p-card .ph.noimg::after{content:none}
-.p-card .ph .ph-ic{display:none;color:var(--muted);opacity:.5}
+/* صورة ناقصة لازم تبان مقصودة: إيموجي النوع كعلامة مائية خفيفة + أيقونة، مش مربع أبيض باين كأن الصورة باظت */
+.p-card .ph.noimg::before{content:attr(data-e);position:absolute;inset-block-start:.45rem;inset-inline-end:.55rem;font-size:1.5rem;opacity:.32;line-height:1}
+.p-card .ph .ph-ic{display:none;color:var(--muted);opacity:.38}
 .p-card .ph .ph-ic svg{width:42px;height:42px}
 .p-card .ph.noimg .ph-ic{display:grid;place-items:center}
 .pm-img .ph-ic{display:none;color:var(--muted);opacity:.5}
@@ -1014,3 +1016,6 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
   /* شريط البحث والترتيب بيمشي مع عرض العمود بدل ما يتزحلق لناحية */
   body[data-structure="c"] .tools{max-width:none}
 }
+
+/* الشكل (أ) صفوف أفقية: عمود واحد، وإلا العمود الضيق بيعصر الاسم والسعر على زرار الإضافة */
+body[data-structure="a"] .grid{grid-template-columns:1fr}
