@@ -128,7 +128,9 @@ button{font:inherit;cursor:pointer}
   const CURCODE=c=>{const v=String(c||'').trim();const up=v.toUpperCase();if(/^[A-Z]{3}$/.test(up))return up;const k=Object.keys(CUR_AR).find(k=>CUR_AR[k]===v);return k||'EGP';};
   const money=(n,c)=>num(n)+' '+(EN()?CURCODE(c):(CUR_AR[CURCODE(c)]||t('t.cur')));
   const STEPS=()=>[['new',t('t.st1'),t('t.st1s')],['preparing',t('t.st2'),t('t.st2s')],['ready',t('t.st3'),t('t.st3s')],['done',t('t.st4'),t('t.st4s')]];
-  const say=(t,cls)=>{ const m=$('msg'); m.textContent=t||''; m.className='t-msg '+(cls||''); };
+  /* الرسالة محفوظة بمفتاحها مش بنصّها: لو العميل غيّر اللغة والرسالة لسه ظاهرة، بتتكتب تاني بلغة الصفحة */
+  let MSG={k:'',cls:''};
+  const say=(k,cls)=>{ MSG={k:k||'',cls:cls||''}; const m=$('msg'); m.textContent=MSG.k?t(MSG.k):''; m.className='t-msg '+MSG.cls; };
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
   const SHOP=qs('s');   /* the shop the customer came from: the lookup is counted and matched against it */
 
@@ -335,8 +337,8 @@ button{font:inherit;cursor:pointer}
   async function look(){
     const code=arDigits(($('c').value||'').trim()).toUpperCase();
     const phone=arDigits($('ph').value||'').replace(/\D/g,'');
-    if(code.length<4){ say(t('t.needCode'),'bad'); return; }
-    if(phone.length<4){ say(t('t.needPhone'),'bad'); return; }
+    if(code.length<4){ say('t.needCode','bad'); return; }
+    if(phone.length<4){ say('t.needPhone','bad'); return; }
     const b=$('go'); b.disabled=true; const keep=b.textContent; b.textContent=t('t.searching');
     try{
       const r=await SB.trackOrder(code, phone);
@@ -344,10 +346,10 @@ button{font:inherit;cursor:pointer}
       else {
         const bk=await SB.bookingTrack(code, phone, SHOP);
         if(bk && bk.code){ say(''); paintBooking(bk); }
-        else if(bk && bk.error==='busy') say(t('t.busy'),'bad');
-        else say(t('t.notFound'),'bad');
+        else if(bk && bk.error==='busy') say('t.busy','bad');
+        else say('t.notFound','bad');
       }
-    }catch(e){ console.error(e); say(t('t.lookupFail'),'bad'); }
+    }catch(e){ console.error(e); say('t.lookupFail','bad'); }
     b.disabled=false; b.textContent=keep;
   }
   $('go').onclick=look;
@@ -362,6 +364,8 @@ button{font:inherit;cursor:pointer}
     document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
     document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
     paintStatic(); markLang();
+    if(MSG.k) say(MSG.k,MSG.cls);
+    if($('go') && $('go').disabled) $('go').textContent=t('t.searching');
     document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
     if(CUR){ paint(CUR); showReview(CUR); }
     if(BKCUR){ paintBooking(BKCUR); }
