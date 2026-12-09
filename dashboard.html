@@ -90,6 +90,14 @@ function saveFailMsg(e){
 /* صور المنتجات اللي اتشالت: تتمسح قبل الحفظ، لأن بعد الحفظ مفيش حاجة بتشاور عليها.
    على المستوى الأعلى عن قصد: تبويب المنتجات وبيانات المحل الاتنين بيستخدموها،
    ولما كانت جوه تبويب المنتجات، حفظ بيانات المحل كان بيرمي ReferenceError قبل ما يوصل للسيرفر. */
+/* النداءات اللي بترجع boolean أو {ok:...}: لو رجع false يبقى الحفظ اترفض (غالبًا لأن الجلسة مش صاحب
+   المحل) والسيرفر مش بيقول ليه. بنرمي هنا عشان الشاشة تقول فشل، بدل ما تقول «اتحفظ» على حاجة مش اتحفظت */
+function needOk(v, what){
+  if(v===true || (v && v.ok===true)) return v;
+  const e=new Error('write rejected: '+(what||'save'));
+  e.status=409;
+  throw e;
+}
 async function pruneProds(payload){
   const cur=await SB.admin(SLUG);
   const keepIds=new Set(payload.map(x=>String(x.id)).filter(Boolean));
@@ -469,13 +477,13 @@ function paintOrders(){
     const next=b.dataset.to || (ONEXT[stt(o)]||[])[0];
     if(!next) return;
     b.disabled=true;
-    try{ await SB.setStatus(SLUG,o.id,next); o.status=next; paintOrders(); paintStats(); toast('اتحدث — زرار واتساب بقى فيه رسالة الحالة'); }
+    try{ needOk(await SB.setStatus(SLUG,o.id,next),'order status'); o.status=next; paintOrders(); paintStats(); toast('اتحدث — زرار واتساب بقى فيه رسالة الحالة'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); b.disabled=false; }
   });
   el.querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{
     const o=ORDERS.find(x=>String(x.id)===b.dataset.cx); if(!o) return;
     if(!confirm('تلغي الطلب؟ العميل هيلاقيه ملغي في صفحة المتابعة.')) return;
-    try{ await SB.setStatus(SLUG,o.id,'cancelled'); o.status='cancelled'; paintOrders(); paintStats(); toast('اتلغى'); }
+    try{ needOk(await SB.setStatus(SLUG,o.id,'cancelled'),'order status'); o.status='cancelled'; paintOrders(); paintStats(); toast('اتلغى'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{
@@ -483,7 +491,7 @@ function paintOrders(){
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm('تحذف الطلب؟')) return;
-    try{ await SB.delOrder(SLUG,b.dataset.del); ORDERS=ORDERS.filter(x=>String(x.id)!==b.dataset.del); paintOrders(); paintStats(); toast('اتحذف'); }
+    try{ needOk(await SB.delOrder(SLUG,b.dataset.del),'order delete'); ORDERS=ORDERS.filter(x=>String(x.id)!==b.dataset.del); paintOrders(); paintStats(); toast('اتحذف'); }
     catch(e){ console.error(e); toast('مش عارفين نحذف'); }
   });
   el.querySelectorAll('[data-pay]').forEach(b=>b.onclick=async()=>{
@@ -667,7 +675,7 @@ function paintProducts(){
         toast('مش عارفين نمسح صور المنتجات اللي اتشالت — المنتجات زي ما هي، جرّب تاني');
         return false;
       }
-      await SB.saveShop(SLUG,{},payload);
+      needOk(await SB.saveShop(SLUG,{},payload),'products');
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
       return true;
     }catch(e){ toast(saveFailMsg(e)); return false; }
@@ -801,12 +809,12 @@ function paintSlotBookings(){
   el.querySelector('#dToday').onclick=()=>setDay(todayISO());
   el.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
     const id=+b.dataset.id, st=b.dataset.st;
-    try{ await SB.bookingStatus(SLUG,id,st); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=st; paintSlotBookings(); paintStats(); toast('اتحدث'); }
+    try{ needOk(await SB.bookingStatus(SLUG,id,st),'booking status'); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=st; paintSlotBookings(); paintStats(); toast('اتحدث'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm('تحذف الموعد؟')) return;
-    try{ await SB.bookingDelete(SLUG,+b.dataset.del); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintSlotBookings(); paintStats(); toast('اتحذف'); }
+    try{ needOk(await SB.bookingDelete(SLUG,+b.dataset.del),'booking delete'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintSlotBookings(); paintStats(); toast('اتحذف'); }
     catch(e){ toast('مش عارفين نحذف'); }
   });
   el.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{ RMOVE=+b.dataset.move; paintSlotBookings(); });
@@ -906,16 +914,16 @@ function paintBookings(){
     </div>`;
   el.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
     const id=+b.dataset.id, next=b.dataset.st;
-    try{ await SB.rentalStatus(SLUG,id,next); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=next; paintBookings(); paintStats(); toast('اتحدث'); }
+    try{ needOk(await SB.rentalStatus(SLUG,id,next),'rental status'); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=next; paintBookings(); paintStats(); toast('اتحدث'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm('تحذف الحجز؟ التواريخ هترجع متاحة.')) return;
-    try{ await SB.rentalDelete(SLUG,+b.dataset.del); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintBookings(); paintStats(); toast('اتحذف'); }
+    try{ needOk(await SB.rentalDelete(SLUG,+b.dataset.del),'rental delete'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintBookings(); paintStats(); toast('اتحذف'); }
     catch(e){ console.error(e); toast('مش عارفين نحذف'); }
   });
   el.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=async()=>{
-    try{ await SB.rentalUnblock(SLUG,+b.dataset.unblock); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.unblock); paintBookings(); toast('اتفك'); }
+    try{ needOk(await SB.rentalUnblock(SLUG,+b.dataset.unblock),'rental unblock'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.unblock); paintBookings(); toast('اتفك'); }
     catch(e){ console.error(e); toast('مش عارفين نفك'); }
   });
   const go=el.querySelector('#blkGo');
@@ -996,7 +1004,7 @@ function paintUnits(){
       const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
       try{ await pruneProds(payload); }
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
-      await SB.saveShop(SLUG,{},payload);
+      needOk(await SB.saveShop(SLUG,{},payload),'units');
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
       rows(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
@@ -1192,7 +1200,7 @@ function paintDesign(){
     const hero=$('heroUrl').value.trim();
     const btn=$('saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      await SB.saveShop(SLUG,{theme:theme,hero:hero},{});
+      needOk(await SB.saveShop(SLUG,{theme:theme,hero:hero},{}),'design');
       SHOP.theme=theme; SHOP.hero=hero; applyTheme(theme);
       document.body.setAttribute('data-layout',theme.layout);
       toast('اتحفظ التصميم'); paintChecklist();
@@ -1507,7 +1515,7 @@ function paintInfo(){
     const pl=prodsPayload();
     try{ await pruneProds(pl); }
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
-    try{ await SB.saveShop(SLUG,patch,pl); Object.assign(SHOP,patch);
+    try{ needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); Object.assign(SHOP,patch);
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات'); paintChecklist();
