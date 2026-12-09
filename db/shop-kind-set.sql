@@ -25,7 +25,7 @@ language plpgsql security definer set search_path to 'public' as $$
 declare
   s shops;
   v_tpl text := nullif(trim(coalesce(p_template,'')), '');
-  v_sam int; v_own int; v_ord int; v_bk int; v_rn int;
+  v_sam int; v_own int; v_ord int; v_bk int; v_rn int; v_menu_cleared boolean := false;
 begin
   if auth.uid() is null then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
   select * into s from shops where slug = p_slug and owner_user = auth.uid();
@@ -53,9 +53,19 @@ begin
       'from_template', s.template, 'from_kind', s.kind);
   end if;
 
-  update shops set template = v_tpl, updated_at = now() where slug = p_slug;
+  /* cafe and bakery get menu_only = true from a trigger at creation, and nothing in the dashboard
+     could turn it off, so it was never the owner's choice. A kind that cannot take orders at all
+     must not inherit it: without this the switch shows in the dashboard and the storefront keeps
+     rendering the old menu layout. Only this one flag, only when the new kind is booking or rental;
+     an order-kind to order-kind switch leaves it alone because there the owner may have chosen it. */
+  v_menu_cleared := public.shop_kind(v_tpl) <> 'order' and coalesce(s.menu_only, false);
+  update shops set template = v_tpl,
+                    menu_only = case when public.shop_kind(v_tpl) = 'order' then menu_only else false end,
+                    updated_at = now()
+   where slug = p_slug;
   select * into s from shops where slug = p_slug;
-  return jsonb_build_object('ok', true, 'template', s.template, 'kind', s.kind, 'sample_products', v_sam);
+  return jsonb_build_object('ok', true, 'template', s.template, 'kind', s.kind, 'sample_products', v_sam,
+                            'menu_cleared', v_menu_cleared);
 end $$;
 
 revoke execute on function public.shop_kind_set(text, text) from public, anon;

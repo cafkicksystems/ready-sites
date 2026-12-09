@@ -1172,8 +1172,8 @@ function paintKind(box){
   const paint=()=>{
     box.innerHTML = `<h2>نوع النشاط</h2>
       <p class="tiny muted">النوع هو اللي بيحدد الموقع بيبيع ولا بيحجز ولا بيأجّر. النوع الحالي: <b>${esc(nowLabel)}</b> — ${esc(KIND_SITE[tplKind(cur)]||'')}.</p>
-      ${refusal?`<div class="kind-no"><b>مينفعش نغيّر النوع دلوقتي</b><span>${refusal}</span></div>`:''}
-      ${done?`<div class="kind-no" style="background:#eefaf3;border-color:#a9dfc4"><b>اتغيّر النوع</b><span>${done}</span></div>`:''}
+      ${refusal?`<div class="kind-no"><div class="kind-t">مينفعش نغيّر النوع دلوقتي</div><div>${refusal}</div></div>`:''}
+      ${done?`<div class="kind-no" style="background:#eefaf3;border-color:#a9dfc4"><div class="kind-t">اتغيّر النوع</div><div>${done}</div></div>`:''}
       ${pending?`<div class="kind-ask"><p>${pending.text}</p><div class="kind-btns"><button class="btn btn-primary btn-sm" id="kindGo">غيّر النوع</button><button class="btn btn-ghost btn-sm" id="kindNo">إلغاء</button></div></div>`:''}
       ${done?'':`<div class="looks" id="kindList">${others.map(k=>`<button class="look" data-k="${esc(k)}"><b>${esc(name(k))}</b><span class="tiny muted" style="display:block">${esc(KIND_SITE[tplKind(k)]||'')}</span></button>`).join('')}</div>`}`;
     const list=box.querySelector('#kindList'); if(list) list.onclick=ev=>{ const b=ev.target.closest('.look'); if(!b) return; ask(b.dataset.k); };
@@ -1197,6 +1197,7 @@ function paintKind(box){
       nowLabel = name(r.template);
       done=`بقى «${esc(name(r.template))}» — ${esc(KIND_SITE[r.kind]||'')}. شكل الموقع وألوانه زي ما هما.`
         +(n?` أصناف النوع القديم (${num(n)}) لسه في تاب ${esc(tplTabWord(r.template))} زي ما هي — غيّرها أو امسحها من هناك.`:'')
+        +(r.menu_cleared?' الموقع هيعرض صفحة حجز بدل المنيو، لأن «منيو بس» كان مفروض على المحل من نوعه القديم واتشال.':'')
         +`<div class="kind-btns" style="margin-top:.5rem"><button class="btn btn-primary btn-sm" id="kindReload">حدّث اللوحة</button></div>`;
       paint(); return;
     }
