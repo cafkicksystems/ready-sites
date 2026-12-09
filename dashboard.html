@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=88">
+<link rel="stylesheet" href="app.css?v=101">
 <script src="app.js?v=84"></script>
 <script src="qr.js?v=1"></script>
 <style>
@@ -409,6 +409,8 @@ function paintStats(){
 const arN=v=>String(v==null?'':v); /* الأرقام في الداشبورد لاتينية زي المتجر بالظبط */
 const WD_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const OCHIP={new:'جديد',confirmed:'مؤكد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'};
+/* طرق الدفع بتتخزن بقيم إنجليزي، والمحل لازم يقراها عربي */
+const PAYNAME={transfer:'تحويل / محفظة',cod:'كاش عند الاستلام',cash:'كاش'};
 const ONEXT={new:['preparing','ابدأ التحضير'],preparing:['ready','جاهز'],ready:['done','تم التسليم']};
 /* the message the owner sends with one tap: it says where the order stands, in the shop's own words */
 function waStatus(o){
@@ -468,6 +470,8 @@ function paintOrders(){
       const when=dmyTime(o.created_at);
       const wa=(o.phone||'').replace(/\D/g,'');
       const nx=ONEXT[stt(o)];
+      const payAwait=!!o.pay_method && (o.pay_state||'awaiting')==='awaiting';
+      const hasProof=!!(o.proof_path||o.has_proof);
       return `<div class="ord">
         <div class="top"><span class="who"><bdi dir="auto">${esc(o.customer||'عميل')}</bdi></span>
           <span class="st ${esc(stt(o))}">${esc(OCHIP[stt(o)]||stt(o))}</span>
@@ -476,21 +480,28 @@ function paintOrders(){
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 <bdi dir="auto">'+esc(o.notes)+'</bdi></div>':''}</div>
-        ${o.pay_method?`<div class="pay-line"><span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(o.pay_method)}</span>${(o.proof_path||o.has_proof)?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}${o.pay_state!=='confirmed'?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:''}${o.pay_state!=='rejected'?`<button class="btn btn-ghost btn-sm" data-pay="0" data-id="${o.id}">ارفض</button>`:''}</div>`:''}
+        ${o.pay_method?`<div class="pay-line"><span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span><div class="spacer"></div><b class="pay-total">${moneyStat(o.total,SHOP.currency)}</b></div>`:''}
         <div class="acts">
-          <a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">📞 <bdi dir="ltr">${esc(o.phone)}</bdi></a>
-          ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(waStatus(o))}">واتساب</a>`:''}
-          ${nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:''}
-          ${stt(o)==='cancelled'?`<button class="btn btn-ghost btn-sm" data-nx="${o.id}" data-to="new">رجّعه جديد</button>`:`<button class="btn btn-ghost btn-sm" data-cx="${o.id}">إلغاء</button>`}
-          <button class="btn btn-ghost btn-sm" data-print="${o.id}">🖨 اطبع</button>
-          <button class="btn btn-ghost btn-sm" data-del="${o.id}">حذف</button>
-          <div class="spacer"></div><b>${moneyStat(o.total,SHOP.currency)}</b>
+          ${payAwait?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:(nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:'')}
+          ${(o.pay_method&&hasProof)?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}
+          <details class="more"><summary class="btn btn-ghost btn-sm" aria-label="أوامر تانية" title="أوامر تانية">⋯</summary>
+            <div class="more-list">
+              ${payAwait?`<button type="button" data-pay="0" data-id="${o.id}">ارفض الإيصال</button>`:''}
+              ${(nx&&payAwait)?`<button type="button" data-nx="${o.id}">${nx[1]}</button>`:''}
+              ${wa?`<a target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(waStatus(o))}">واتساب</a>`:''}
+              <a href="tel:${esc(o.phone)}">اتصل <bdi dir="ltr">${esc(o.phone)}</bdi></a>
+              ${stt(o)==='cancelled'?`<button type="button" data-nx="${o.id}" data-to="new">رجّعه جديد</button>`:`<button type="button" data-cx="${o.id}">إلغاء الطلب</button>`}
+              <button type="button" data-print="${o.id}">اطبع الفاتورة</button>
+              <button type="button" data-del="${o.id}">حذف</button>
+            </div></details>
+          <div class="spacer"></div>${o.pay_method?'':`<b>${moneyStat(o.total,SHOP.currency)}</b>`}
         </div></div>`;
     }).join(''):`<div class="empty tiny">مفيش طلبات في القسم ده.</div>`}
   </div>`;
   if (!BLOCKEDQ) { BLOCKEDQ = 1; SB.blockedCount(SLUG).then(n => { if (0 < n) { BLOCKEDN = n; paintOrders(); } }).catch(() => {}); }
   if (0 < BLOCKEDN) { const w = document.createElement('div'); w.className = 'tiny'; w.style.cssText = 'margin:.4rem 0 .6rem;padding:.5rem .7rem;border-radius:10px;background:#fff7ed;color:#9a3412;font-weight:700'; w.textContent = '⚠️ ' + BLOCKEDN + ' محاولة طلب اتقفلت في آخر ٢٤ ساعة (حماية من التكرار) — العميل شاف رسالة بتقوله يعمل إيه.'; el.prepend(w); }
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ OFILTER=b.dataset.f; paintOrders(); });
+  el.querySelectorAll('.more-list button, .more-list a').forEach(b=>b.addEventListener('click',()=>{ const d=b.closest('details'); if(d) d.open=false; }));
   el.querySelectorAll('[data-nx]').forEach(b=>b.onclick=async()=>{
     const o=ORDERS.find(x=>String(x.id)===b.dataset.nx); if(!o) return;
     const next=b.dataset.to || (ONEXT[stt(o)]||[])[0];
@@ -563,6 +574,8 @@ function showReceipt(blob,o){
   d.className='rcv';
   d.innerHTML=`<div class="rcv-box" role="dialog" aria-label="إيصال الطلب ${esc(o.code||'')}">
     <div class="rcv-top"><b>إيصال #${esc(o.code||'')}</b><div class="spacer"></div><button class="btn btn-ghost btn-sm" id="rcvX">إغلاق</button></div>
+    <div class="rcv-sum"><span>إجمالي الطلب</span><b>${moneyStat(o.total,SHOP.currency)}</b></div>
+    <p class="tiny muted rcv-hint">قارن المبلغ المكتوب في الإيصال بالإجمالي ده قبل ما تأكد الدفع — لو مش مطابق، ارفضه واكتب السبب.</p>
     <div class="rcv-body"><img src="${u}" alt="إيصال الدفع"></div>
     <div class="rcv-top" style="border-top:1px solid var(--border);border-bottom:0"><button class="btn btn-ghost btn-sm" id="rcvZ">تكبير الصورة</button><span class="tiny muted">صورة من الموبايل بتطلع صغيرة — كبّرها عشان تقراها</span></div>
   </div>`;

@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=100">
+<link rel="stylesheet" href="/app.css?v=102">
 <script src="/app.js?v=87"></script>
 <script src="/i18n.js?v=24"></script>
 </head>
@@ -978,12 +978,14 @@ function renderSheet(){
       <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const wa = waNum();
     const payWait = lastOrder.pay==='transfer';
+    const trackHref = (!bk&&!lastOrder.from&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.slug)) : '';
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${payWait?`<label class="btn btn-primary btn-block" for="proofFile" id="proofLbl">${tx('pay.upload')}</label>`:''}
-      ${(wa&&!payWait)?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+lastOrder.from+' '+tx('msg.to')+' '+lastOrder.to):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
-      ${(wa&&payWait)?`<a class="btn btn-ghost btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
-      ${(!bk&&!lastOrder.from&&lastOrder.code)?`<a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(lastOrder.code)}&phone=${encodeURIComponent(lastOrder.phone||'')}&s=${encodeURIComponent(shop.slug)}">${tx('done.track')} ↗</a>`:''}
-      <button class="btn btn-ghost btn-block" id="doneBtn">${tx('done.ok')}</button></div>`;
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+lastOrder.from+' '+tx('msg.to')+' '+lastOrder.to):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
+      ${(payWait||trackHref)?`<div style="display:flex;gap:.5rem">
+        ${payWait?`<label class="btn btn-ghost" for="proofFile" id="proofLbl" style="flex:1;justify-content:center">${tx('pay.upload')}</label>`:''}
+        ${trackHref?`<a class="btn btn-ghost" style="flex:1;justify-content:center" href="${trackHref}">${tx('done.track')} ↗</a>`:''}
+      </div>`:''}
+      <button class="btn btn-ghost btn-block" id="doneBtn" style="border:0;background:none;color:var(--muted)">${tx('done.ok')}</button></div>`;
     document.getElementById('doneBtn').onclick=()=>{closeSheet();paintList();};
     const pf=document.getElementById('proofFile'); if(pf) pf.onchange=()=>uploadProof(pf.files&&pf.files[0]);
     const ch=document.getElementById('copyH'); if(ch) ch.onclick=()=>{ const v=payHandle();
