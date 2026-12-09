@@ -82,6 +82,19 @@ for (const f of shipped) {
   if (/https?:\/\/(localhost|127\.0\.0\.1)/.test(text)) errors.push(f + ' points at localhost');
 }
 
+/* 6. the business-type list in db/shop-kind-set.sql must match the templates app.js ships */
+const kindSql = read('db/shop-kind-set.sql');
+const kindMatch = kindSql.match(/not in \(([^)]*)\)/);
+const sqlTpl = kindMatch ? [...kindMatch[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]).sort() : [];
+const appText = read('app.js');
+const jsTpl = [...new Set([
+  ...[...appText.matchAll(/\badd\("([a-z]+)"/g)].map(m => m[1]),
+  ...[...appText.matchAll(/^ {4}([a-z]+): \{$/gm)].map(m => m[1])
+])].sort();
+if (!sqlTpl.length) errors.push('db/shop-kind-set.sql: business-type list not found');
+else if (sqlTpl.join(',') !== jsTpl.join(',')) errors.push('business-type list differs: db/shop-kind-set.sql [' + sqlTpl.join(',') + '] vs app.js [' + jsTpl.join(',') + ']');
+else notes.push('business-type list matches between db/shop-kind-set.sql and app.js (' + sqlTpl.length + ' types)');
+
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);
 if (errors.length) {

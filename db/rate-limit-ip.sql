@@ -41,9 +41,13 @@ begin
   if v_ip = '' then
     -- last entry is the one the edge appended; earlier entries are client-supplied
     v_x := coalesce(v_h->>'x-forwarded-for','');
-    v_ip := btrim((string_to_array(v_x, ','))[greatest(array_upper(string_to_array(v_x, ','), 1), 1)]);
+    /* string_to_array('', ',') is an empty array, so element 1 is NULL, not ''. Without the
+       coalesce this fell through with v_ip = NULL and the insert below failed the not-null
+       constraint: any write with no request headers (a SQL session, a service context) was
+       rejected with 23502 instead of passing. Found on 2026-12-09 while seeding a fixture. */
+    v_ip := btrim(coalesce((string_to_array(v_x, ','))[greatest(array_upper(string_to_array(v_x, ','), 1), 1)], ''));
   end if;
-  if v_ip = '' then return new; end if;
+  if coalesce(v_ip,'') = '' then return new; end if;
 
   delete from public.rl_hits where ip = v_ip and ts < now() - interval '2 hours';
 

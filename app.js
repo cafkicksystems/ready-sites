@@ -121,6 +121,8 @@
     },
     createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }, true); },
     saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
+    /* نوع النشاط بعد الإنشاء: القاعدة هي اللي بتقرر مسموح ولا مرفوض (db/shop-kind-set.sql) */
+    kindSet(slug, template) { return this.rpc('shop_kind_set', { p_slug: slug, p_template: template }, true); },
     getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
     setHandle(slug, handle) { return this.rpc('shop_handle_set', { p_slug: slug, p_handle: handle }, true); },
     /* منيو بس من غير سلة: بيشغلها ويطفيها صاحب المحل */
