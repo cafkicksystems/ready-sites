@@ -435,6 +435,10 @@
       ]
     }
   };
+/* أسماء الأقسام بالإنجليزي للقوالب. القاعدة: القسم بيظهر باسمه الإنجليزي لو موجود،
+   ولو مش موجود بيرجع للعربي زي ما صاحب المحل كتبه — مش لفراغ ومش لترجمة مخترعة. */
+window.RS_CAT_EN = {
+  "أحذية": "Shoes", "أطفال": "Kids", "أظافر": "Nails", "إكسسوار": "Accessories", "اشتراكات": "Memberships", "بسكويت": "Biscuits", "بشرة": "Skin", "بوكيهات": "Bouquets", "تجميل": "Beauty", "تلميع وحماية": "Polish & protection", "تورتات": "Cakes", "حصص": "Classes", "رجال": "Men", "شرقي": "Oriental", "شعر": "Hair", "صوتيات": "Audio", "صيانة": "Maintenance", "عناية بالبشرة": "Skincare", "عناية شخصية": "Personal care", "غسيل": "Wash", "فيتامينات": "Vitamins", "كشف وعلاج": "Checkup & treatment", "كمبيوتر": "Computers", "معجنات": "Pastries", "مكملات": "Supplements", "مكياج": "Makeup", "موبايلات": "Phones", "نباتات": "Plants", "نساء": "Women", "هدايا": "Gifts"};
   window.TEMPLATES = TEMPLATES;
   /* the kinds whose template is a menu with no cart. One list, mirrored by public.shop_menu_forced in
      db/shop-menu-forced.sql; scripts/ci.mjs compares the two on every push. */

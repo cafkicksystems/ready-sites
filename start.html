@@ -10,7 +10,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=87">
-<script src="app.js?v=83"></script>
+<script src="app.js?v=84"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09);--ok:#0f7a5a}
 *{box-sizing:border-box}
@@ -216,7 +216,8 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
       const theme={preset:S.look,primary:(S.look===(t.preset)&&t.accent)?t.accent:(p.primary||'#1f6f5c'),bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,
         radius:p.radius,hero:p.hero,font:p.font,layout:p.layout,card:p.card,dark:p.dark,ratio:p.ratio,price:p.price,btn:p.btn};
       const created=await SB.createShop(S.tpl,v.name,theme);
-      const products=(t.products||[]).map((x,i)=>Object.assign({},x,{sort:i,active:true,minDays:x.minDays||1,fromTemplate:true}));
+      const products=(t.products||[]).map((x,i)=>Object.assign({},x,{sort:i,active:true,minDays:x.minDays||1,fromTemplate:true,
+        category_en:x.category_en||(window.RS_CAT_EN&&window.RS_CAT_EN[x.category])||null}));
       const shop=Object.assign({},t.defaults||{},{name:v.name,theme:theme,hero:t.hero,currency:'ج.م',phone:v.phone,whatsapp:v.phone});
       await SB.saveShop(created.slug,shop,products);
       let lead=null;
