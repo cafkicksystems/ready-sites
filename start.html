@@ -1,263 +1,354 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>اطلب موقعك — ريدِي سايتس</title>
-<meta name="description" content="اختار نشاطك وشكل موقعك، ابعت بياناتك، وموقع متجرك يبقى جاهز بلينك وداشبورد للطلبات.">
-<meta property="og:title" content="اطلب موقعك — ريدِي سايتس">
-<meta property="og:description" content="موقع متجر جاهز لمحلك في دقايق: اختار الشكل، ابعت بياناتك، واستلم اللينك.">
-<meta property="og:type" content="website">
+<title>موقع محلك — ريدِي سايتس</title>
+<meta name="description" content="اختار نشاطك، شوف شكل الموقع، وكلمني على واتساب. متاجر جاهزة لأصحاب المحلات في مصر.">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://ready-sites.pages.dev/start">
-<meta name="theme-color" content="#1f6f5c">
-
-<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=88">
-<script src="app.js?v=84"></script>
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css?v=2">
 <style>
-:root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09);--ok:#0f7a5a}
+:root{
+  --ink:#14181c; --ink-2:#5c666e; --line:#e2e2dd; --surface:#f7f7f5; --paper:#fff;
+  --accent:#1a6b56; --accent-ink:#fff;
+  --f:'Cairo',system-ui,sans-serif;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+}
 *{box-sizing:border-box}
-body{background:#fff;color:var(--text);font-family:Cairo,system-ui,sans-serif}
-.s-nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
-.s-nav .in{display:flex;align-items:center;gap:.6rem;padding:.65rem 0}
-.s-nav .s-lg{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-weight:900;font-size:.95rem}
-.s-nav b{font-weight:900;font-size:1rem}
-.s-nav .s-sp{flex:1}
-.s-nav a.s-ghost{font-size:.82rem;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:.4rem .7rem;border-radius:10px}
-.s-head{padding:1.5rem 0 .4rem}
-.s-head h1{font-size:clamp(1.5rem,5.6vw,2.1rem);font-weight:900;margin:0 0 .35rem;line-height:1.25}
-.s-head p{color:var(--muted);margin:0;font-size:.95rem}
-.s-steps{display:flex;gap:.35rem;margin:1rem 0 0;flex-wrap:wrap}
-.s-steps span{font-size:.72rem;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:.3rem .6rem;border-radius:99px}
-.s-steps span.s-on{background:#eaf4f1;color:var(--p);border-color:rgba(31,111,92,.3)}
-.s-steps span.s-done{background:rgba(15,122,90,.1);color:var(--ok);border-color:rgba(15,122,90,.25)}
-.s-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:1rem;margin-top:.9rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.s-card h2{font-size:1rem;font-weight:900;margin:0 0 .2rem;display:flex;align-items:center;gap:.5rem}
-.s-card h2 i{font-style:normal;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-size:.75rem}
-.s-card .s-hint{color:var(--muted);font-size:.8rem;margin:0 0 .8rem}
-.s-tpls{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-@media(min-width:640px){.s-tpls{grid-template-columns:repeat(3,1fr)}}
-.s-tpl{border:2px solid var(--border);border-radius:16px;background:#fff;padding:0;overflow:hidden;cursor:pointer;font:inherit;color:inherit;text-align:right;transition:.15s}
-.s-tpl:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.1)}
-.s-tpl.s-on{border-color:var(--p);box-shadow:0 0 0 3px rgba(31,111,92,.14)}
-.s-tpl .s-im{height:82px;display:grid;place-items:center;color:#1f6f5c;background:linear-gradient(135deg,#eaf4f1,#f2fbf9)}
-.s-tpl .s-im .vi-ic{width:34px;height:34px}
-.s-tpl .s-tx{padding:.55rem .65rem .65rem}
-.s-tpl b{display:block;font-size:.86rem}
-.s-tpl small{color:var(--muted);font-size:.7rem}
-.s-looks{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem}
-@media(min-width:640px){.s-looks{grid-template-columns:repeat(4,1fr)}}
-.s-look{border:2px solid var(--border);border-radius:14px;background:#fff;padding:.55rem;cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;gap:.45rem;transition:.15s}
-.s-look.s-on{border-color:var(--p);box-shadow:0 0 0 3px rgba(31,111,92,.13)}
-.s-look .s-sw{display:flex;gap:2px}
-.s-look .s-sw i{width:9px;height:20px;border-radius:4px;display:block}
-.s-look b{font-size:.76rem;font-weight:800}
-.f{display:grid;gap:.6rem}
-@media(min-width:560px){.f.s-two{grid-template-columns:1fr 1fr}}
-.f label{font-size:.78rem;font-weight:800;color:var(--muted);display:block;margin-bottom:.25rem}
-.f input,.f select,.f textarea{width:100%;font:inherit;font-size:.92rem;padding:.62rem .7rem;border:1.5px solid var(--border);border-radius:12px;background:#fff;color:var(--text)}
-.f input:focus,.f textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(31,111,92,.12)}
-.f .s-err{color:#b42318;font-size:.75rem;margin-top:.2rem;display:none}
-.f .s-err.s-on{display:block}
-.s-pay{display:grid;gap:.5rem}
-.s-pm{display:flex;align-items:center;gap:.6rem;border:2px solid var(--border);border-radius:14px;padding:.7rem .8rem;cursor:pointer;background:#fff;font:inherit;color:inherit;text-align:right;width:100%}
-.s-pm.s-on{border-color:var(--p);box-shadow:0 0 0 3px rgba(31,111,92,.12)}
-.s-pm .s-ic{width:34px;height:34px;border-radius:10px;background:var(--surface);display:grid;place-items:center;font-size:1rem}
-.s-pm b{display:block;font-size:.85rem}
-.s-pm small{color:var(--muted);font-size:.72rem}
-.s-pm .s-tag{margin-inline-start:auto;font-size:.66rem;font-weight:800;color:var(--muted);background:var(--surface);padding:.2rem .5rem;border-radius:99px}
-.s-sum{background:linear-gradient(150deg,#f7fbfa,#edf5f3);border:1px solid rgba(31,111,92,.16);border-radius:18px;padding:.9rem 1rem;margin-top:.9rem}
-.s-sum .s-row{display:flex;justify-content:space-between;gap:.6rem;font-size:.84rem;padding:.28rem 0}
-.s-sum .s-row span{color:var(--muted)}
-.s-sum .s-row b{font-weight:800}
-.s-sum .s-total{border-top:1px dashed rgba(31,111,92,.25);margin-top:.4rem;padding-top:.5rem;font-size:.95rem}
-.s-sum .s-total b{font-size:1.05rem;color:var(--p)}
-.s-btn-go{width:100%;margin-top:.9rem;padding:.95rem;font-size:1rem;font-weight:900;border:none;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--p),#2f9c8a);box-shadow:0 12px 30px rgba(31,111,92,.3);cursor:pointer;font-family:inherit}
-.s-btn-go:disabled{opacity:.65;box-shadow:none}
-.s-note{font-size:.74rem;color:var(--muted);text-align:center;margin:.55rem 0 0;line-height:1.6}
-.s-done{text-align:center;padding:1.4rem 1rem}
-.s-done .s-ok{width:56px;height:56px;border-radius:50%;background:rgba(15,122,90,.12);color:var(--ok);display:grid;place-items:center;font-size:1.6rem;margin:0 auto .7rem}
-.s-done h2{font-size:1.2rem;justify-content:center}
-.s-links{display:grid;gap:.5rem;margin-top:1rem;text-align:right}
-.s-linkbox{border:1px solid var(--border);border-radius:14px;padding:.6rem .75rem;display:flex;align-items:center;gap:.5rem}
-.s-linkbox .u{flex:1;font-size:.74rem;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
-.s-linkbox a{font-size:.78rem;font-weight:800;color:var(--p);text-decoration:none}
-.s-toast{position:fixed;inset-inline:0;bottom:1rem;margin:auto;width:max-content;max-width:90%;background:#0f172a;color:#fff;padding:.6rem 1rem;border-radius:99px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60}
-.s-toast.s-on{opacity:1;transform:translateY(-4px)}
-footer{text-align:center;color:var(--muted);font-size:.72rem;padding:1.6rem 0 2rem}
-footer a{color:var(--p);text-decoration:none;font-weight:700}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f);font-weight:400;line-height:1.6}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.35}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 var(--s4)}
+
+/* الهيدر */
+.nav{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:var(--s3);height:56px}
+.nav .brand{font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.nav .sp{flex:1}
+.nav a.link{font-size:.82rem;font-weight:700;color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
+.nav a.link:hover{color:var(--ink);border-bottom-color:var(--line)}
+
+/* أول الشاشة: المتجر هو الدليل */
+.hero{padding:var(--s5) 0 0}
+.hero h1{font-size:1.55rem;letter-spacing:-.02em}
+.hero .lede{color:var(--ink-2);font-size:.95rem;margin-top:var(--s2)}
+.hero .cta{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border:1px solid transparent;border-radius:10px;padding:.7rem 1.1rem;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn-p{background:var(--accent);color:var(--accent-ink)}
+.btn-p:hover{background:#155847}
+.btn-g{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-g:hover{border-color:var(--ink-2)}
+.btn[disabled]{opacity:.55;cursor:default}
+
+/* إطار التليفون */
+.phone{width:100%;max-width:280px;margin:0 auto;border:1px solid var(--line);border-radius:28px;background:var(--surface);padding:6px}
+.phone .scr{border-radius:22px;overflow:hidden;background:#fff;aspect-ratio:390/788}
+.phone .scr img{width:100%;display:block}
+.hero .phone{margin-top:var(--s5)}
+
+/* قسم النماذج */
+.sec{padding:var(--s7) 0 0}
+.sec>h2{font-size:1.1rem;letter-spacing:-.01em}
+.sec>.sub{color:var(--ink-2);font-size:.86rem;margin-top:var(--s1)}
+.samples{display:flex;gap:var(--s3);overflow-x:auto;padding:var(--s4) 0 var(--s2);scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.samples .item{flex:0 0 176px;scroll-snap-align:start}
+.samples .item .phone{max-width:none;padding:4px;border-radius:18px}
+.samples .item .scr{border-radius:14px;aspect-ratio:390/788}
+.samples .item b{display:block;font-size:.84rem;margin-top:var(--s2)}
+.samples .item span{display:block;font-size:.76rem;color:var(--ink-2)}
+.note{font-size:.8rem;color:var(--ink-2);margin-top:var(--s2)}
+.note a{font-weight:700}
+
+/* كيف بيشتغل */
+.steps3{list-style:none;padding:0;margin:var(--s4) 0 0;display:grid;gap:var(--s3)}
+.steps3 li{display:flex;gap:var(--s3);align-items:baseline}
+.steps3 .n{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:1.4em}
+.steps3 b{font-weight:700}
+.steps3 span.t{color:var(--ink-2);font-size:.88rem}
+
+/* الويزارد */
+.flow{margin-top:var(--s7);border-top:1px solid var(--line);padding-top:var(--s5)}
+.flow .bar{display:flex;gap:var(--s2);align-items:center;margin-bottom:var(--s4)}
+.flow .bar .dot{font-size:.72rem;font-weight:700;color:var(--ink-2);border:1px solid var(--line);border-radius:99px;padding:.25rem .55rem}
+.flow .bar .dot.on{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.flow .bar .dot.done{color:var(--accent);border-color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:14px;padding:var(--s4);background:var(--paper)}
+.card h2{font-size:1rem}
+.card .hint{color:var(--ink-2);font-size:.82rem;margin-top:var(--s1);margin-bottom:var(--s3)}
+.f{display:grid;gap:var(--s3)}
+.f label{display:block;font-size:.8rem;font-weight:700;color:var(--ink-2);margin-bottom:var(--s1)}
+.f input{width:100%;font:inherit;font-size:.92rem;padding:.62rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.f input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,107,86,.14)}
+.err{display:none;color:#a8231b;font-size:.76rem;margin-top:var(--s1)}
+.err.on{display:block}
+.alt{font-size:.82rem;color:var(--ink-2);margin-top:var(--s3)}
+.alt button{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+@media(min-width:560px){.grid2{grid-template-columns:repeat(3,1fr)}}
+.pick{font:inherit;text-align:right;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;cursor:pointer;display:block;width:100%}
+.pick:hover{border-color:var(--ink-2)}
+.pick.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pick b{display:block;font-size:.86rem;font-weight:700}
+.pick small{display:block;font-size:.72rem;color:var(--ink-2)}
+.grp{margin-top:var(--s4)}
+.grp>h3{font-size:.84rem;font-weight:700;color:var(--ink-2);margin-bottom:var(--s2)}
+.sw{display:flex;gap:var(--s2);flex-wrap:wrap}
+.sw button{font:inherit;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:.45rem .6rem;cursor:pointer;display:flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:700;color:var(--ink)}
+.sw button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.sw i{width:14px;height:14px;border-radius:4px;display:block;border:1px solid rgba(0,0,0,.08)}
+.fw{display:flex;gap:var(--s2);flex-wrap:wrap}
+.fw button{font:inherit;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:.5rem .8rem;cursor:pointer;font-size:.95rem;color:var(--ink)}
+.fw button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.fw button small{display:block;font-size:.68rem;color:var(--ink-2);font-weight:400}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;color:var(--ink-2);border:1px solid var(--line);border-radius:99px;padding:.15rem .5rem}
+.sum{list-style:none;padding:0;margin:var(--s3) 0 0;display:grid;gap:var(--s1)}
+.sum li{display:flex;justify-content:space-between;gap:var(--s3);font-size:.85rem;padding:.3rem 0;border-bottom:1px solid var(--line)}
+.sum li span{color:var(--ink-2)}
+.sum li b{font-weight:700}
+.go{width:100%;margin-top:var(--s4)}
+.mini{font-size:.76rem;color:var(--ink-2);margin-top:var(--s2);text-align:center}
+footer{border-top:1px solid var(--line);margin-top:var(--s7);padding:var(--s4) 0 var(--s6);font-size:.78rem;color:var(--ink-2)}
+footer a{color:var(--ink-2)}
+.toast{position:fixed;inset-inline:0;bottom:var(--s4);margin:auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:.55rem .9rem;border-radius:8px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
-<div class="s-nav"><div class="wrap"><div class="in">
-  <div class="s-lg">ر</div><b>ريدِي سايتس</b><div class="s-sp"></div>
-  <a class="s-ghost" href="/s/salwn-alanaqa" target="_blank" rel="noopener">شوف نموذج ↗</a>
+
+<div class="nav"><div class="wrap"><div class="in">
+  <span class="brand">ريدِي سايتس</span>
+  <span class="sp"></span>
+  <a class="link" href="https://ready-sites.pages.dev/s/bwtyk-lmsa" target="_blank" rel="noopener">افتح متجر نموذج</a>
 </div></div></div>
 
 <main class="wrap">
-  <div class="s-head">
-    <h1>موقع محلك جاهز في دقايق</h1>
-    <p>اختار نشاطك وشكل الموقع، ابعت بياناتك، والباقي علينا.</p>
-    <div class="s-steps" id="steps">
-      <span data-s="1" class="s-on">١ النشاط</span><span data-s="2">٢ الشكل</span><span data-s="3">٣ بياناتك</span><span data-s="4">٤ المراجعة</span>
+
+  <section class="hero">
+    <h1>موقع لمحلك، جاهز بلينك وداشبورد</h1>
+    <p class="lede">اختار نشاطك، شوف شكل الموقع، وكلمني على واتساب.</p>
+    <div class="cta">
+      <a class="btn btn-p" href="#flow" id="startBtn">ابدأ</a>
+      <a class="btn btn-g" href="https://ready-sites.pages.dev/s/hlwyat-alsaada" target="_blank" rel="noopener">شوف متجر شغال</a>
     </div>
-  </div>
-
-  <section class="s-card" id="s1">
-    <h2><i>١</i> نشاطك إيه؟</h2>
-    <p class="s-hint">كل نشاط له تصميم وبنود جاهزة تقدر تعدلها بعد كده.</p>
-    <div class="s-tpls" id="tpls"></div>
+    <div class="phone"><div class="scr"><img src="/img/shop-clothes.webp" width="390" height="788" alt="متجر ملابس على الموبايل" fetchpriority="high" decoding="async"></div></div>
   </section>
 
-  <section class="s-card" id="s2">
-    <h2><i>٢</i> شكل الموقع</h2>
-    <p class="s-hint">تقدر تغيّره في أي وقت من الداشبورد.</p>
-    <div class="s-looks" id="looks"></div>
-  </section>
-
-  <section class="s-card" id="s3">
-    <h2><i>٣</i> بياناتك</h2>
-    <p class="s-hint">بنستخدمها في الفاتورة والدخول على الداشبورد.</p>
-    <div class="f s-two">
-      <div><label for="shopName">اسم المحل</label><input id="shopName" placeholder="مثال: صالون الأناقة" autocomplete="organization"><div class="s-err" id="e-name">اكتب اسم المحل</div></div>
-      <div><label for="ownerName">اسمك</label><input id="ownerName" placeholder="اسم صاحب المحل" autocomplete="name"><div class="s-err" id="e-owner">اكتب اسمك</div></div>
-      <div><label for="phone">الموبايل / واتساب</label><input id="phone" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" dir="ltr"><div class="s-err" id="e-phone">رقم الموبايل ناقص</div></div>
-      <div><label for="email">الإيميل</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email" dir="ltr"><div class="s-err" id="e-email">الإيميل مش صح</div></div>
-      <div><label for="pass">باسورد للداشبورد</label><input id="pass" type="password" placeholder="٦ حروف على الأقل" autocomplete="new-password" dir="ltr"><div class="s-err" id="e-pass">الباسورد قصير — ٦ حروف على الأقل</div></div>
-      <div><label for="note">حاجة تحب تقولها؟ (اختياري)</label><input id="note" placeholder="مثال: عايز اللون أزرق"></div>
+  <section class="sec">
+    <h2>شكل المتجر من جوه الموبايل</h2>
+    <p class="sub">صور حقيقية من متاجر عملناها. دي نماذج تجريبية، مش عملاء.</p>
+    <div class="samples">
+      <div class="item">
+        <div class="phone"><div class="scr"><img src="/img/shop-clothes.webp" width="390" height="788" alt="متجر ملابس" loading="lazy" decoding="async"></div></div>
+        <b>بوتيك ملابس</b><span>أقسام ومقاسات وسلة</span>
+      </div>
+      <div class="item">
+        <div class="phone"><div class="scr"><img src="/img/shop-bakery.webp" width="390" height="788" alt="متجر حلويات" loading="lazy" decoding="async"></div></div>
+        <b>حلويات</b><span>طلب على واتساب</span>
+      </div>
+      <div class="item">
+        <div class="phone"><div class="scr"><img src="/img/shop-barber.webp" width="390" height="788" alt="صالون حلاقة" loading="lazy" decoding="async"></div></div>
+        <b>صالون</b><span>حجز مواعيد</span>
+      </div>
     </div>
+    <p class="note">تقدر تفتح واحد منهم وتلف فيه: <a href="https://ready-sites.pages.dev/s/bwtyk-lmsa" target="_blank" rel="noopener">بوتيك ملابس ↗</a></p>
   </section>
 
-  <section class="s-card" id="s4">
-    <h2><i>٤</i> راجع وابدأ</h2>
-    <p class="s-hint" id="payHint">الموقع بتعمله بنفسك من هنا على طول. السعر بنتفق عليه معاك على واتساب بعد ما تشوف شغلك — مفيش أي دفع على الصفحة دي.</p>
-    <div class="s-sum" id="sum"></div>
-    <button class="s-btn-go" id="go">اعمل موقعي</button>
-    <p class="s-note" id="goNote">الموقع هيتعمل فورًا على لينك تجريبي، وبعدها بنكلمك على رقمك نتفق على السعر.</p>
+  <section class="sec">
+    <h2>بيحصل إيه بالترتيب</h2>
+    <ol class="steps3">
+      <li><span class="n">١</span><span><b>تعمل حساب</b> <span class="t">بإيميل وباسورد، وده اللي هتدخل بيه على الداشبورد بعد كده.</span></span></li>
+      <li><span class="n">٢</span><span><b>تختار نشاطك وشكل الموقع</b> <span class="t">اللون والخط وشكل الأرقام، وتشوف المعاينة قبل أي حاجة.</span></span></li>
+      <li><span class="n">٣</span><span><b>تبعتلي على واتساب</b> <span class="t">الاختيارات بتوصل معاك في الرسالة، وأنا أبني المتجر وأبعتلك اللينك.</span></span></li>
+    </ol>
   </section>
 
-  <div id="out"></div>
-  <footer>ريدِي سايتس · <a href="/">الرئيسية</a></footer>
+  <section class="flow" id="flow">
+    <div class="bar" id="bar"></div>
+    <div id="step"></div>
+    <div id="out"></div>
+  </section>
+
+  <footer>
+    ريدِي سايتس · <a href="https://wa.me/201501015999" target="_blank" rel="noopener">واتساب 0150 101 5999</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a>
+  </footer>
 </main>
-<div class="s-toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js?v=84"></script>
 <script>
 (function(){
-  const $=id=>document.getElementById(id);
-  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const TPL=window.TEMPLATES||{}, PR=window.PRESETS||{};
-  /* الحالة في مكان واحد، وكل حاجة معروضة بتتحسب منها في paint().
-     كل كليك بيمر من setState، فمفيش زرار بيغيّر جزء ويسيب الملخص على قيمة قديمة،
-     وأي كونترول جديد بيتضاف بيدخل من نفس الباب. */
-  const S={tpl:Object.keys(TPL)[0]||'barber', look:''};
-  S.look=((TPL[S.tpl]||{}).preset)||'modern';
-  const tplNow=()=>TPL[S.tpl]||{};
-  const lookNow=()=>PR[S.look]||{};
-  let toastT=0;
-  function toast(m){const t=$('toast');t.textContent=m;t.classList.add('s-on');
-    clearTimeout(toastT);
-    toastT=setTimeout(()=>{t.classList.remove('s-on');t.textContent='';},2600);}
-  function step(n){
-    document.querySelectorAll('#steps span').forEach(s=>{
-      const k=+s.dataset.s; s.classList.toggle('s-on',k===n); s.classList.toggle('s-done',k<n);
-    });
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var TPL=window.TEMPLATES||{}, PR=window.PRESETS||{};
+  var FONTS=[{k:'cairo',n:'كايرو',f:'Cairo'},{k:'tajawal',n:'تجوال',f:'Tajawal'},{k:'almarai',n:'المراعي',f:'Almarai'}];
+  /* كل حاجة معروضة بتتحسب من S، ومفيش محل بيتعمل في آخر الفلو: الاختيارات بس اللي بتتحفظ على الحساب */
+  var S={mode:'signup',tpl:'',preset:'',font:'cairo',num:'western',name:'',phone:'',note:''};
+  var step=1, user=null;
+
+  function arNum(s){ if(S.num!=='arabic') return String(s); return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function money(n){ var v=Number(n)||0, p=String(v).split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g, S.num==='arabic'?'\u066C':','); return arNum(p.join('.'))+' ج.م'; }
+  function tplNow(){ return TPL[S.tpl]||{}; }
+  function presetNow(){ return PR[S.preset]||{}; }
+  function fontNow(){ for(var i=0;i<FONTS.length;i++) if(FONTS[i].k===S.font) return FONTS[i]; return FONTS[0]; }
+  var toastT=0;
+  function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');t.textContent=''},2800); }
+  function bar(){
+    var names=['حسابك','نشاطك','الشكل','المعاينة','واتساب'];
+    $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">'+arNum(k)+' '+esc(n)+'</span>'; }).join('');
   }
-  function renderTpls(){
-    $('tpls').innerHTML=Object.keys(TPL).map(k=>{
-      const t=TPL[k];
-      return `<button class="s-tpl ${k===S.tpl?'s-on':''}" data-k="${esc(k)}">
-        <div class="s-im">${viIcon(k)}</div>
-        <div class="s-tx"><b>${esc(t.label||k)}</b><small><bdi>${(t.products||[]).length.toLocaleString('ar-EG')}</bdi> ${t.rental?'وحدات':'عناصر'} جاهزة</small></div></button>`;
-    }).join('');
-    $('tpls').querySelectorAll('.s-tpl').forEach(b=>b.onclick=()=>{
-      const k=b.dataset.k;
-      setState({tpl:k, look:(TPL[k]||{}).preset||S.look});
-      step(2); $('shopName').placeholder='مثال: '+((TPL[k]||{}).defaults||{}).name;
-    });
-  }
-  function renderLooks(){
-    $('looks').innerHTML=Object.keys(PR).map(k=>{
-      const p=PR[k];
-      return `<button class="s-look ${k===S.look?'s-on':''}" data-k="${esc(k)}">
-        <span class="s-sw"><i style="background:${esc(p.primary)}"></i><i style="background:${esc(p.bg)}"></i><i style="background:${esc(p.surface)}"></i></span>
-        <b>${esc(p.name)}</b></button>`;
-    }).join('');
-    $('looks').querySelectorAll('.s-look').forEach(b=>b.onclick=()=>{ setState({look:b.dataset.k}); step(3); });
-  }
-  /* الملخص بيتحسب من S نفسها، مش من نسخة محفوظة وقت الرسم */
-  function renderSum(){
-    const t=tplNow(), p=lookNow();
-    $('sum').innerHTML=`
-      <div class="s-row"><span>النشاط</span><b>${esc(t.label||S.tpl)}</b></div>
-      <div class="s-row"><span>الشكل</span><b>${esc(p.name||S.look)}</b></div>
-      <div class="s-row"><span>السعر</span><b>بنتفق عليه معاك على واتساب</b></div>`;
-  }
-  function paint(){ renderTpls(); renderLooks(); renderSum(); }
-  function setState(patch){ Object.assign(S,patch); paint(); }
-  function bad(id,on){ const e=$(id); if(e) e.classList.toggle('s-on',!!on); }
-  function validate(){
-    const name=$('shopName').value.trim(), owner=$('ownerName').value.trim();
-    const phone=$('phone').value.replace(/\D/g,''), email=$('email').value.trim(), pass=$('pass').value;
-    bad('e-name',name.length<2); bad('e-owner',owner.length<2);
-    bad('e-phone',phone.length<8); bad('e-email',!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)); bad('e-pass',pass.length<6);
-    const ok=name.length>=2&&owner.length>=2&&phone.length>=8&&/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)&&pass.length>=6;
-    if(!ok){ step(3); document.getElementById('s3').scrollIntoView({behavior:'smooth',block:'start'}); }
-    return ok?{name,owner,phone,email,pass}:null;
-  }
-  async function submit(){
-    const v=validate(); if(!v) return;
-    const btn=$('go'); btn.disabled=true; const label=btn.textContent; btn.textContent='بنجهز موقعك...';
-    try{
-      if(SB.auth.get()){ try{ await SB.auth.signOut(); }catch(e){} }
-      try{ await SB.auth.signUp(v.email,v.pass); }
-      catch(e){
-        if(/already|exists|registered/i.test(e.message||'')){
-          try{ await SB.auth.signIn(v.email,v.pass); }
-          catch(e2){ toast('الإيميل ده متسجل قبل كده بباسورد مختلف — سجّل دخولك من صفحة الدخول'); throw e2; }
-        } else { throw e; }
+  function go(n){ step=n; paint(); var f=$('flow'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'}); }
+
+  /* ---------- خطوة ١: الحساب ---------- */
+  function paintAccount(){
+    $('step').innerHTML='<div class="card"><h2>اعمل حسابك</h2><p class="hint">بالإيميل والباسورد. ده حسابك على الداشبورد بعد كده، ومفيش أي دفع هنا.</p>'
+      +'<div class="f"><div><label for="em">الإيميل</label><input id="em" type="email" dir="ltr" autocomplete="email" value="'+esc(S.email||'')+'"><div class="err" id="e-em">الإيميل مش صح</div></div>'
+      +'<div><label for="pw">الباسورد</label><input id="pw" type="password" dir="ltr" autocomplete="'+(S.mode==='signup'?'new-password':'current-password')+'"><div class="err" id="e-pw">٦ حروف على الأقل</div></div></div>'
+      +'<button class="btn btn-p go" id="next1">'+(S.mode==='signup'?'كمّل':'ادخل وكمّل')+'</button>'
+      +'<p class="alt">'+(S.mode==='signup'?'عندك حساب؟ <button type="button" id="sw">ادخل بيه</button>':'حساب جديد؟ <button type="button" id="sw">اعمل حساب</button>')+'</p></div>';
+    $('sw').onclick=function(){ S.mode=(S.mode==='signup'?'signin':'signup'); paintAccount(); };
+    $('next1').onclick=async function(){
+      var em=$('em').value.trim(), pw=$('pw').value;
+      var okMail=/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em), okPw=pw.length>=6;
+      $('e-em').classList.toggle('on',!okMail); $('e-pw').classList.toggle('on',!okPw);
+      if(!okMail||!okPw) return;
+      var b=$('next1'); b.disabled=true; var lbl=b.textContent; b.textContent='لحظة...';
+      try{
+        if(S.mode==='signup'){
+          try{ await SB.auth.signUp(em,pw); }
+          catch(e){ if(/already|exists|registered/i.test(e.message||'')){ await SB.auth.signIn(em,pw); } else throw e; }
+        } else { await SB.auth.signIn(em,pw); }
+        user=SB.auth.get();
+        if(!user) throw new Error('auth');
+        S.email=em; go(2);
+      }catch(e){
+        console.error(e);
+        toast(/already|exists|registered/i.test(e.message||'')?'الإيميل ده متسجل بباسورد تاني — ادخل بيه':'مش عارف أسجل دلوقتي، جرّب تاني');
       }
-      const t=tplNow(), p=lookNow();
-      const theme={preset:S.look,primary:(S.look===(t.preset)&&t.accent)?t.accent:(p.primary||'#1f6f5c'),bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,
-        radius:p.radius,hero:p.hero,font:p.font,layout:p.layout,card:p.card,dark:p.dark,ratio:p.ratio,price:p.price,btn:p.btn};
-      const created=await SB.createShop(S.tpl,v.name,theme);
-      const products=(t.products||[]).map((x,i)=>Object.assign({},x,{sort:i,active:true,minDays:x.minDays||1,fromTemplate:true,
-        category_en:x.category_en||(window.RS_CAT_EN&&window.RS_CAT_EN[x.category])||null}));
-      const shop=Object.assign({},t.defaults||{},{name:v.name,theme:theme,hero:t.hero,currency:'ج.م',phone:v.phone,whatsapp:v.phone});
-      await SB.saveShop(created.slug,shop,products);
-      let lead=null;
-      try{ lead=await SB.leadCreate({shop_slug:created.slug,template:S.tpl,preset:S.look,shop_name:v.name,owner_name:v.owner,
-        phone:v.phone,email:v.email,payment_method:null,plan_price:'',note:$('note').value.trim()}); }catch(e){ console.warn(e); }
-      const base=new URL('.',location.href).href;
-      const site=base+'s/'+encodeURIComponent(created.handle||created.slug);
-      const dash=base+'dashboard.html?site='+encodeURIComponent(created.slug);
-      /* نفس ليستة الداشبورد (window.RS_SETUP_STEPS): اللوحة هنا ما تقولش "جاهز" واللي هناك لسه ناقص */
-      const steps=window.RS_SETUP_STEPS(Object.assign({},shop,{handle:created.handle||created.slug}),products,t);
-      const left=steps.filter(x=>!x.ok);
-      const n=x=>x.toLocaleString('ar-EG');
-      $('out').innerHTML=`<section class="s-card s-done">
-        <div class="s-ok">✓</div><h2>موقعك اتعمل</h2>
-        <p class="s-note" style="font-size:.84rem">${esc(v.name)} بقى على اللينك ده، والداشبورد بيفتح بالإيميل <b dir="ltr">${esc(v.email)}</b> والباسورد اللي كتبته.</p>
-        <div class="s-links">
-          <div class="s-linkbox"><span class="u">${esc(site)}</span><a href="${esc(site)}" target="_blank" rel="noopener">افتح الموقع ↗</a></div>
-          <div class="s-linkbox"><span class="u">${esc(dash)}</span><a href="${esc(dash)}">الداشبورد ↗</a></div>
-        </div>
-        <div class="s-sum" style="margin-top:1rem">
-          <div class="s-row"><span>فاضل تجهيز</span><b>${n(left.length)} من ${n(steps.length)}</b></div>
-          ${left.map(x=>`<div class="s-row"><span>• ${esc(x.t)}</span><b>من الداشبورد ›</b></div>`).join('')}
-        </div>
-        <p class="s-note">الموقع مش جاهز للعملاء غير لما الليستة دي تخلص — الداشبورد بيعرض نفس الخطوات بنفس الترتيب.</p>
-        <p class="s-note">طلبك مسجل${lead&&lead['ok']?' رقم #'+esc(lead.id):''} — هنكلمك على ${esc(v.phone)} نتفق على السعر.</p>
-      </section>`;
-      document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='none';
-      document.getElementById('s3').style.display='none';document.getElementById('s4').style.display='none';
-      $('out').scrollIntoView({behavior:'smooth',block:'start'});
-      document.querySelectorAll('#steps span').forEach(s=>{s.classList.remove('s-on');s.classList.add('s-done');});
-    }catch(e){
-      console.error(e);
-      const msg=/already|exists|registered/i.test(e.message||'')?'الإيميل ده متسجل قبل كده — جرّب تدخل بيه أو استخدم إيميل تاني':'حصلت مشكلة، جرّب تاني';
-      toast(msg);
-    }
-    btn.disabled=false; btn.textContent=label;
+      b.disabled=false; b.textContent=lbl;
+    };
   }
-  $('go').onclick=submit;
-  ['shopName','ownerName','phone','email','pass'].forEach(id=>$(id).addEventListener('input',()=>{ if(id==='pass'||id==='email'||id==='phone') step(4); }));
-  paint(); step(1);
+
+  /* ---------- خطوة ٢: النشاط ---------- */
+  function paintNiche(){
+    var keys=Object.keys(TPL);
+    $('step').innerHTML='<div class="card"><h2>نشاطك إيه؟</h2><p class="hint">كل نشاط له بنود جاهزة بأسماء وأسعار حقيقية تقدر تعدلها بعد كده.</p>'
+      +'<div class="grid2">'+keys.map(function(k){ var t=TPL[k], n=(t.products||[]).length;
+        return '<button class="pick '+(k===S.tpl?'on':'')+'" data-k="'+esc(k)+'"><b>'+esc(t.label||k)+'</b><small>'+arNum(n)+' '+(t.rental?'وحدة':'بند')+' جاهز</small></button>'; }).join('')+'</div></div>';
+    $('step').querySelectorAll('.pick').forEach(function(b){ b.onclick=function(){
+      var k=b.dataset.k; S.tpl=k; if(!S.preset) S.preset=(TPL[k]||{}).preset||'modern';
+      if(!S.name) S.name=((TPL[k]||{}).defaults||{}).name||'';
+      go(3);
+    };});
+  }
+
+  /* ---------- خطوة ٣: الشكل ---------- */
+  function paintLook(){
+    var pk=Object.keys(PR);
+    $('step').innerHTML='<div class="card"><h2>شكل الموقع</h2><p class="hint">تلاتة مستقلين عن بعض: الثيم، والخط، وشكل الأرقام. كل واحد بيتغير لوحده.</p>'
+      +'<div class="grp"><h3>الثيم</h3><div class="sw">'+pk.map(function(k){ var p=PR[k];
+          return '<button data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(p.name||k)+'</button>'; }).join('')+'</div></div>'
+      +'<div class="grp"><h3>الخط</h3><div class="fw">'+FONTS.map(function(f){
+          return '<button data-f="'+f.k+'" class="'+(f.k===S.font?'on':'')+'" style="font-family:\''+f.f+'\',sans-serif">'+esc(f.n)+'<small>أ ب ت ١٢٣</small></button>'; }).join('')+'</div></div>'
+      +'<div class="grp"><h3>الأرقام</h3><div class="fw">'
+      +'<button data-n="western" class="'+(S.num==='western'?'on':'')+'">123<small>1,450</small></button>'
+      +'<button data-n="arabic" class="'+(S.num==='arabic'?'on':'')+'">١٢٣<small>١٬٤٥٠</small></button></div></div>'
+      +'<button class="btn btn-p go" id="next3">شوف المعاينة</button></div>';
+    $('step').querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ S.preset=b.dataset.p; paintLook(); }; });
+    $('step').querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ S.font=b.dataset.f; paintLook(); }; });
+    $('step').querySelectorAll('[data-n]').forEach(function(b){ b.onclick=function(){ S.num=b.dataset.n; paintLook(); }; });
+    $('next3').onclick=function(){ saveLead(); go(4); };
+  }
+
+  /* ---------- خطوة ٤: المعاينة ---------- */
+  function previewHtml(){
+    var t=tplNow(), p=presetNow(), f=fontNow(), prods=(t.products||[]).slice(0,4);
+    var name=(S.name||((t.defaults||{}).name)||'محلك');
+    var head='<div style="padding:14px 12px 10px;border-bottom:1px solid rgba(0,0,0,.07)"><div style="font-weight:700;font-size:15px">'+esc(name)+'</div><div style="font-size:11px;color:'+esc(p.muted||'#666')+'">'+esc((t.defaults||{}).tagline||'')+'</div></div>';
+    var hero=t.hero?'<img src="'+esc(t.hero)+'" alt="" style="width:100%;display:block;aspect-ratio:16/9;object-fit:cover">':'';
+    var grid='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px">'+prods.map(function(x){
+      return '<div style="border:1px solid rgba(0,0,0,.07);border-radius:'+(Number(p.radius)||12)+'px;overflow:hidden;background:'+esc(p.surface||'#fff')+'">'
+        +(x.image?'<img src="'+esc(x.image)+'" alt="" style="width:100%;display:block;aspect-ratio:1;object-fit:cover">':'')
+        +'<div style="padding:6px 7px"><div style="font-size:11px;font-weight:700">'+esc(x.name||'')+'</div><div style="font-size:11px;color:'+esc(p.primary||'#000')+';font-weight:700">'+money(x.price)+'</div></div></div>'; }).join('')+'</div>';
+    return '<div style="background:'+esc(p.bg||'#fff')+';color:'+esc(p.text||'#111')+';font-family:\''+f.f+'\',sans-serif;min-height:100%;display:flex;flex-direction:column">'+head+hero+grid
+      +'<div style="margin-top:auto;padding:10px"><div style="background:'+esc(p.primary||'#1a6b56')+';color:#fff;border-radius:10px;text-align:center;font-size:12px;font-weight:700;padding:9px">'+(t.cta||'اطلب على واتساب')+'</div></div></div>';
+  }
+  function paintPreview(){
+    $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
+      +'<p class="hint">دي معاينة بشكل المتجر ببنود '+esc(tplNow().label||'النشاط')+' نفسها. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
+      +'<div class="phone" style="max-width:260px"><div class="scr" style="aspect-ratio:390/620;overflow-y:auto">'+previewHtml()+'</div></div>'
+      +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(((tplNow().defaults||{}).name)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
+      +'<button class="btn btn-p go" id="next4">كمّل على واتساب</button></div>';
+    $('sh').addEventListener('input',function(){ S.name=this.value.trim(); });
+    $('next4').onclick=function(){ saveLead(); go(5); };
+  }
+
+  /* ---------- خطوة ٥: واتساب ---------- */
+  function waText(){
+    var f=fontNow();
+    return 'عايز موقع لمحلي\n'
+      +'النشاط: '+(tplNow().label||'—')+'\n'
+      +'الثيم: '+(presetNow().name||'—')+'\n'
+      +'الخط: '+f.n+'\n'
+      +'الأرقام: '+(S.num==='arabic'?'١٢٣':'123')+'\n'
+      +'اسم المحل: '+(S.name||'—')+'\n'
+      +'اسم صاحب المحل: '+(S.owner||'—')+'\n'
+      +'الموبايل: '+(S.phone||'—')+'\n'
+      +'الإيميل: '+(S.email||'—');
+  }
+  function paintHandoff(){
+    $('step').innerHTML='<div class="card"><h2>ابعت الاختيارات على واتساب</h2><p class="hint">الرسالة بتوصل جاهزة باللي اخترته. مفيش أي دفع على الصفحة دي، والسعر بنتفق عليه في المحادثة.</p>'
+      +'<div class="f"><div><label for="nm">اسم المحل</label><input id="nm" value="'+esc(S.name)+'"></div>'
+      +'<div><label for="ow">اسمك</label><input id="ow" autocomplete="name" value="'+esc(S.owner||'')+'"><div class="err" id="e-ow">اكتب اسمك</div></div>'
+      +'<div><label for="ph">الموبايل / واتساب</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
+      +'<ul class="sum" id="sum"></ul>'
+      +'<a class="btn btn-p go" id="wa" href="#" target="_blank" rel="noopener">افتح واتساب وابعت</a>'
+      +'<p class="mini">اختياراتك محفوظة على حسابك (<bdi dir="ltr">'+esc(S.email||'')+'</bdi>)، فلو قفلت الصفحة ورجعت هتلاقيها.</p></div>';
+    var sum=function(){
+      var rows=[['النشاط',tplNow().label||'—'],['الثيم',presetNow().name||'—'],['الخط',fontNow().n],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
+      $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
+    };
+    sum();
+    ['nm','ow','ph'].forEach(function(id){ $(id).addEventListener('input',function(){
+      if(id==='nm') S.name=this.value.trim(); if(id==='ow') S.owner=this.value.trim(); if(id==='ph') S.phone=this.value.trim();
+      sum();
+    });});
+    $('wa').onclick=function(e){
+      var okName=(S.name||'').length>=2, okOwner=(S.owner||'').length>=2, okPh=(S.phone||'').replace(/\D/g,'').length>=8;
+      $('e-ow').classList.toggle('on',!okOwner); $('e-ph').classList.toggle('on',!okPh);
+      if(!okName){ toast('اكتب اسم المحل'); e.preventDefault(); return; }
+      if(!okOwner||!okPh){ e.preventDefault(); return; }
+      this.href='https://wa.me/201501015999?text='+encodeURIComponent(waText());
+      saveLead();
+    };
+  }
+
+  /* ---------- الحفظ: آخر حالة بس، على الحساب ---------- */
+  var saveT=0;
+  function saveLead(){
+    if(!user) return;
+    clearTimeout(saveT);
+    saveT=setTimeout(async function(){
+      try{
+        if(!SB.leadUpsert) return;
+        await SB.leadUpsert({template:S.tpl||null,preset:S.preset||null,shop_name:S.name||'',owner_name:S.owner||'',
+          phone:S.phone||'',email:S.email||'',font:S.font||null,num_style:S.num||null,note:S.note||''});
+      }catch(e){ console.warn('lead',e); }
+    },400);
+  }
+
+  function paint(){
+    bar();
+    if(step===1) paintAccount();
+    else if(step===2) paintNiche();
+    else if(step===3) paintLook();
+    else if(step===4) paintPreview();
+    else paintHandoff();
+  }
+
+  $('startBtn').onclick=function(e){ e.preventDefault(); go(1); };
+  paint();
 })();
 </script>
 </body></html>
