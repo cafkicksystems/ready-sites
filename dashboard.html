@@ -1057,7 +1057,10 @@ function catalogueCard(){
   const missing=(Array.isArray(PRODUCTS)?PRODUCTS:[]).filter(p=>p.active!==false && !SB.imagePath(p.image));
   return `<div class="sect" style="margin-top:1rem"><h2>اربط كتالوج جوجل</h2>
     <p class="tiny muted">ده رابط منتجات محلك اللي جوجل ميرشانت سنتر بيقرا منه. في ميرشانت سنتر: المنتجات ← خلاصات ← إضافة خلاصة برابط ← الصق الرابط.</p>
-    <div class="opt-row" style="margin-top:.4rem"><input id="feedUrl" dir="ltr" readonly value="${esc(feed)}" style="flex:1"><button class="btn btn-ghost btn-sm" id="copyFeed">انسخ</button></div>
+    <div style="display:flex;flex-direction:column;gap:.45rem;margin-top:.5rem">
+      <input id="feedUrl" dir="ltr" readonly value="${esc(feed)}" style="width:100%;min-width:0;font-size:.78rem;text-align:left">
+      <button class="btn btn-ghost btn-sm" id="copyFeed" style="align-self:flex-start">انسخ الرابط</button>
+    </div>
     ${missing.length?`<div class="warnbox">جوجل بترفض أي منتج من غير صورة، والمنتجات دي مش هتظهر: <b>${missing.map(p=>esc(p.name)).join('، ')}</b>. ضيف صورة لكل واحد من تبويب المنتجات قبل ما تربط.</div>`
       :`<p class="tiny muted" style="margin-top:.5rem">كل المنتجات عندها صورة — الفيد جاهز للربط.</p>`}
   </div>`;
