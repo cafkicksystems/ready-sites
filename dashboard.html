@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=115">
+<link rel="stylesheet" href="app.css?v=116">
 <script src="app.js?v=91"></script>
 <script src="qr.js?v=1"></script>
 <style>
@@ -148,6 +148,34 @@ const siteUrl = () => location.origin + '/s/' + encodeURIComponent((SHOP && SHOP
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
 /* مينيو-بس: القاعدة في مكان واحد (public.shop_menu_forced) وبتوصل هنا مع المحل كـ menu_forced،
    ودي نفس القاعدة اللي المتجر بيعرض بيها السلة، فالخانة والموقع مبيقدروش يختلفوا */
+/* ساعات كل يوم: بتتحفظ في shops.hours_struct، والنص اللي فوق بيفضل زي ما صاحبه كتبه */
+const HS_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function hsRowsHtml(){
+  const a=Array.isArray(SHOP&&SHOP.hours_struct)?SHOP.hours_struct:[];
+  const rows=[];
+  for(let d=0;d<7;d++){
+    const r=a.find(x=>x&&Number(x.d)===d)||{};
+    const o=/^\d{2}:\d{2}$/.test(String(r.o||''))?String(r.o):'';
+    const c=/^\d{2}:\d{2}$/.test(String(r.c||''))?String(r.c):'';
+    rows.push(`<div class="hs-row" data-d="${d}">
+      <span class="hs-d">${HS_DAYS[d]}</span>
+      <input class="hs-o" type="time" step="60" aria-label="فتح ${HS_DAYS[d]}" value="${o}">
+      <span class="hs-sep">-</span>
+      <input class="hs-c" type="time" step="60" aria-label="قفل ${HS_DAYS[d]}" value="${c}">
+      <label class="hs-x"><input type="checkbox" class="hs-xc" ${r.x?'checked':''}> مقفول</label>
+    </div>`);
+  }
+  return rows.join('');
+}
+function hsPayload(el){
+  return Array.from(el.querySelectorAll('#hsRows .hs-row')).map(row=>{
+    const o=(row.querySelector('.hs-o').value||'').trim();
+    const c=(row.querySelector('.hs-c').value||'').trim();
+    const x=!!row.querySelector('.hs-xc').checked;
+    if(!x && !(o&&c)) return null;
+    return {d:Number(row.dataset.d), o:o||'', c:c||'', x:x};
+  }).filter(Boolean);
+}
 const foodFixed = () => !!(SHOP && (typeof SHOP.menu_forced!=='undefined'
   ? SHOP.menu_forced
   : (window.RS_MENU_FORCED||[]).indexOf(SHOP.template)>=0));
@@ -1475,6 +1503,11 @@ function paintInfo(){
       <div><label>واتساب</label><input id="iWa" aria-label="واتساب" value="${esc(SHOP.whatsapp||'')}" placeholder="201xxxxxxxxx" inputmode="tel"></div>
     </div>
     ${(String((SHOP&&SHOP.phone)||'').replace(/\D/g,'')&&!shopPhone())?`<div class="tiny muted" style="margin-top:.35rem">الرقم الافتراضي (01000000000) مش بيتعرض للعملاء — اكتب رقمك الحقيقي عشان يبان في صفحة المحل والفواتير.</div>`:''}
+    <div class="hs-wrap">
+      <label style="display:block;margin-bottom:.35rem">ساعات كل يوم</label>
+      <p class="tiny muted" style="margin:0 0 .45rem">المواعيد اللي فوق هي اللي بتتعرض للعميل. اللي هنا بيحدد امتى الطلب بيقف كل يوم، ولو المحل بيقفل بعد نص الليل اكتب الساعة زي ما هي (مثال 03:00).</p>
+      <div id="hsRows" class="hs-rows">${hsRowsHtml()}</div>
+    </div>
     <div class="opt-row">
       <div><label>المواعيد</label><input id="iHours" aria-label="المواعيد" value="${esc(SHOP.hours||'')}"></div>
       <div><label>العملة</label><input id="iCur" aria-label="العملة" value="${esc(SHOP.currency||'ج.م')}"></div>
@@ -1727,6 +1760,7 @@ function paintInfo(){
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),hours_en:el.querySelector('#iHoursEn').value.trim(),
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
+      hours_struct:hsPayload(el),
       address:el.querySelector('#iAddr').value.trim(),
       schedule_on:!!el.querySelector('#iSched').checked,
       prep_minutes:Math.min(240,Math.max(5,numOf(el.querySelector('#iPrep').value)||30)),
