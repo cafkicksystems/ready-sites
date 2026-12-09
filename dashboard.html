@@ -597,10 +597,22 @@ function markNameless(list){
   });
   return bad;
 }
+/* أصناف النوع القديم: بند ثابت على تاب المنتجات/الخدمات لحد ما تتغيّر أو تتمسح.
+   العلامة من القاعدة (shops.samples_from_template)، فبيفضل ظاهر بعد أي تحميل ومش بس على كارت التحويل */
+const samplesBanner = () => {
+  const from = SHOP && SHOP.samples_from_template;
+  if(!from) return '';
+  const t = (window.TEMPLATES||{})[from];
+  const nm = (t && t.label) ? t.label : from;
+  return `<div class="sect" style="border-color:#e7c27d;background:#fff9ec">
+    <b>فيه أصناف من النوع القديم لسه هنا</b>
+    <p class="tiny muted" style="margin:.35rem 0 0">الأصناف اللي تحت جاية من «${esc(nm)}»، النوع اللي كان قبل التغيير. غيّرها أو امسحها من هنا — البند ده هيفضل ظاهر لحد ما تخلص.</p>
+  </div>`;
+};
 function paintProducts(){
   if(isRental()) return paintUnits();
   const el=document.getElementById('p-products');
-  el.innerHTML = `<div class="sect">
+  el.innerHTML = samplesBanner() + `<div class="sect">
     <div class="p-head"><h2>المنتجات</h2>
       <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="impProds">⤓ استيراد قايمة</button><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف منتج</button></div>
     <div id="impBox"></div>
@@ -974,7 +986,7 @@ function paintBookings(){
 }
 function paintUnits(){
   const el=document.getElementById('p-products');
-  el.innerHTML = `<div class="sect">
+  el.innerHTML = samplesBanner() + `<div class="sect">
     <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem"><h2 style="margin:0">الوحدات</h2>
       <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف وحدة</button></div>
     <p class="tiny muted">كل وحدة ليها تقويمها لوحدها. السعر هو سعر ${esc(unitWord())}، وأقل مدة أقل عدد ${esc(unitWord())} للحجز.</p>
