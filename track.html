@@ -190,7 +190,8 @@ button{font:inherit;cursor:pointer}
     $('res').classList.remove('t-hide');
     const s=o.shop||{};
     document.title=t('t.docOrder')+' '+o.code+' — '+ (s.name||t('t.brand'));
-    $('shopName').textContent=(s.name||'')+(s.handle?' · '+s.handle:'');
+    /* اسم المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، وإلا الاسم العربي زي ما هو */
+    $('shopName').textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
     $('code').textContent=o.code;
     const pill=$('pill'); pill.textContent=({new:t('t.pNew'),preparing:t('t.pPrep'),ready:t('t.pReady'),done:t('t.pDone'),cancelled:t('t.pCancel')})[o.status]||o.status;
     pill.className='t-pill '+(o.status||'new');
@@ -235,7 +236,8 @@ button{font:inherit;cursor:pointer}
     $('res').classList.remove('t-hide');
     const s=b.shop||{};
     document.title=t('t.docBooking')+' '+b.code+' — '+(s.name||t('t.brand'));
-    $('shopName').textContent=(s.name||'')+(s.handle?' · '+s.handle:'');
+    /* اسم المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، وإلا الاسم العربي زي ما هو */
+    $('shopName').textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
     $('code').textContent=b.code;
     const pill=$('pill'), map=BKST()[b.status]||[b.status,'new'];
     pill.textContent=map[0]; pill.className='t-pill '+map[1];
