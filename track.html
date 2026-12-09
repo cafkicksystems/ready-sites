@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=74"></script>
+<script src="/app.js?v=75"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -183,7 +183,7 @@ button{font:inherit;cursor:pointer}
         const path=await SB.uploadReceipt(o.code, f);
         const r=await SB.orderPayProof(o.code, $('ph').value.trim(), path, PAYMETHOD);
         if(r&&r.ok){ o.pay_state='awaiting'; o.has_proof=true; go.textContent=t('t.uploaded'); renderPay(o); }
-        else { msg.textContent=t('t.linkFail'); go.disabled=false; go.textContent=t('t.upload'); }
+        else { msg.textContent=(r&&r.error==='busy')?t('t.busy'):t('t.linkFail'); go.disabled=false; go.textContent=t('t.upload'); }
       }catch(e){ console.error(e); msg.textContent=t('t.uploadFail'); go.disabled=false; go.textContent=t('t.upload'); }
     };
   }
@@ -297,7 +297,7 @@ button{font:inherit;cursor:pointer}
       try{
         const r=await SB.reviewCreate(s.slug,{code:o.code,phone:arDigits($('ph').value||'').replace(/\D/g,''),rating:STAR,text:($('revText').value||'').trim()});
         if(r&&r.ok){ box.innerHTML='<p class="t-thanks">'+t('t.revThanks')+'</p>'; return; }
-        const m={order:t('t.revNoOrder'),not_done:t('t.revNotDone'),exists:t('t.revExists'),rating:t('t.revPick')};
+        const m={order:t('t.revNoOrder'),not_done:t('t.revNotDone'),exists:t('t.revExists'),rating:t('t.revPick'),busy:t('t.busy')};
         $('revMsg').textContent=m[r&&r.error]||t('t.revFail'); $('revMsg').className='t-msg bad';
       }catch(e){ console.error(e); $('revMsg').textContent=t('t.revFail'); $('revMsg').className='t-msg bad'; }
       b.disabled=false; b.textContent=t('t.revSend');
@@ -319,7 +319,7 @@ button{font:inherit;cursor:pointer}
       if(document.hidden||!PAIR) return;
       const code=PAIR.code, phone=PAIR.phone;
       try{
-        const r=await SB.trackOrder(code, phone);
+        const r=await SB.trackOrder(code, phone, SHOP);
         if(!r || !r.code || !CUR) return;
         if(r.status!==CUR.status || String(r.status_at||'')!==String(CUR.status_at||'')){
           const before=CUR.status;
@@ -341,7 +341,7 @@ button{font:inherit;cursor:pointer}
     if(phone.length<4){ say('t.needPhone','bad'); return; }
     const b=$('go'); b.disabled=true; const keep=b.textContent; b.textContent=t('t.searching');
     try{
-      const r=await SB.trackOrder(code, phone);
+      const r=await SB.trackOrder(code, phone, SHOP);
       if(r && r.code){ say(''); CUR=r; paint(r); showReview(r); startPoll(code, phone); }
       else {
         const bk=await SB.bookingTrack(code, phone, SHOP);

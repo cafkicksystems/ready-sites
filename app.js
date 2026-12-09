@@ -252,7 +252,7 @@
     setStatus(slug, id, status) { return this.rpc('order_status', { p_slug: slug, p_order: id, p_status: status }, true); },
     delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); },
     /* customer side: order number + last 4 digits of the phone */
-    trackOrder(code, phone) { return this.rpc('order_track', { p_code: code, p_phone: phone }); },
+    trackOrder(code, phone, slug) { return this.rpc('order_track', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     bookingTrack(code, phone, slug) { return this.rpc('booking_track', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     bookingCancel(code, phone, slug) { return this.rpc('booking_cancel', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     /* rentals: units booked by date range */
