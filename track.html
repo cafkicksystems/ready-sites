@@ -63,6 +63,10 @@ button{font:inherit;cursor:pointer}
 .t-star.on{color:#f5b301}
 .t-rev textarea{width:100%;padding:.7rem .8rem;border:1.5px solid rgba(15,29,24,.12);border-radius:12px;font:inherit;font-size:.9rem;resize:vertical;min-height:70px}
 .t-thanks{text-align:center;font-weight:800;color:#166534;font-size:.95rem}
+.t-lang{display:flex;gap:6px;justify-content:flex-end;margin:0 0 10px}
+[dir="ltr"] .t-lang{justify-content:flex-start}
+.t-lang-b{border:1px solid rgba(15,29,24,.15);background:#fff;color:#3d5249;border-radius:999px;padding:5px 11px;font:inherit;font-size:.75rem;font-weight:800;line-height:1;cursor:pointer}
+.t-lang-b.on{background:#1f6f5c;border-color:#1f6f5c;color:#fff}
 
   .t-pay{margin:1rem 0;padding:1rem;border:1px solid var(--border,#e2e8e6);border-radius:14px;background:#fff}
   .t-pay h3{margin:0 0 .5rem;font-size:1rem}
@@ -82,15 +86,19 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <div class="t-wrap">
+  <div class="t-lang" role="group" aria-label="Language">
+    <button type="button" class="t-lang-b" data-lang="ar">AR</button>
+    <button type="button" class="t-lang-b" data-lang="en">EN</button>
+  </div>
   <div class="t-card" id="ask">
-    <div class="t-brand"><i></i> ريدِي سايتس</div>
-    <h1>متابعة الطلب أو الحجز</h1>
-    <p class="t-sub">اكتب رقم الطلب أو الحجز اللي خدته، وآخر ٤ أرقام من موبايلك، وشوف وصل لفين.</p>
-    <label for="c">رقم الطلب أو الحجز</label>
+    <div class="t-brand"><i></i> <span data-t="t.brand">ريدِي سايتس</span></div>
+    <h1 data-t="t.h1">متابعة الطلب أو الحجز</h1>
+    <p class="t-sub" data-t="t.sub">اكتب رقم الطلب أو الحجز اللي خدته، وآخر ٤ أرقام من موبايلك، وشوف وصل لفين.</p>
+    <label for="c" data-t="t.codeLbl">رقم الطلب أو الحجز</label>
     <input id="c" class="t-code-in" inputmode="text" autocomplete="off" maxlength="10" placeholder="ABC123">
-    <label for="ph" style="margin-top:.7rem">آخر ٤ أرقام من الموبايل</label>
+    <label for="ph" style="margin-top:.7rem" data-t="t.phLbl">آخر ٤ أرقام من الموبايل</label>
     <input id="ph" class="t-phone-in" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1234">
-    <button class="t-go" id="go">شوف الطلب</button>
+    <button class="t-go" id="go" data-t="t.go">شوف الطلب</button>
     <div class="t-msg" id="msg"></div>
   </div>
 
@@ -99,28 +107,32 @@ button{font:inherit;cursor:pointer}
     <div class="t-head"><span class="t-big" id="code"></span><span class="t-pill" id="pill"></span></div>
     <div class="t-changed t-hide" id="changed"></div>
     <ol class="t-steps" id="steps"></ol>
-    <p class="t-live" id="liveNote"><i></i>الصفحة بتتحدّث لوحدها — سيبها مفتوحة.</p>
-    <div class="t-cancel t-hide" id="cancelNote">الطلب ده اتلغى. لو محتاج تعرف السبب كلم المحل.</div>
+    <p class="t-live" id="liveNote"><i></i><span data-t="t.live">الصفحة بتتحدّث لوحدها — سيبها مفتوحة.</span></p>
+    <div class="t-cancel t-hide" id="cancelNote"><span data-t="t.cancelNote">الطلب ده اتلغى. لو محتاج تعرف السبب كلم المحل.</span></div>
     <div class="t-items" id="items"></div>
     <div class="t-acts" id="acts"></div>
-    <button class="t-again" id="again">متابعة طلب تاني</button>
+    <button class="t-again" id="again" data-t="t.again">متابعة طلب تاني</button>
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
+<script src="/i18n.js?v=19"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
+  const t=k=>(window.RS_T?window.RS_T(k):k);
+  const EN=()=>(window.RS_LANG?RS_LANG()==='en':false);
+  const num=n=>Number(n||0).toLocaleString(EN()?"en-GB":"ar-EG");
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money=(n,c)=>Number(n||0).toLocaleString('ar-EG')+' '+(c||'ج.م');
-  const STEPS=[['new','تم استلام الطلب','وصلنا طلبك'],['preparing','بيتجهز','المحل شغال عليه'],['ready','جاهز','مستني الاستلام أو المندوب'],['done','تم التسليم','بالهنا والشفا']];
+  const money=(n,c)=>num(n)+' '+(c||t('t.cur'));
+  const STEPS=()=>[['new',t('t.st1'),t('t.st1s')],['preparing',t('t.st2'),t('t.st2s')],['ready',t('t.st3'),t('t.st3s')],['done',t('t.st4'),t('t.st4s')]];
   const say=(t,cls)=>{ const m=$('msg'); m.textContent=t||''; m.className='t-msg '+(cls||''); };
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
   const SHOP=qs('s');   /* the shop the customer came from: the lookup is counted and matched against it */
 
-  function fmt(ts){ try{ return new Date(ts).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
+  function fmt(ts){ try{ return new Date(ts).toLocaleString(EN()?'en-GB':'ar-EG',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
 
   /* ---- الدفع بالتحويل: الحالة، وطرق الدفع من إعدادات المحل، ورفع صورة الإيصال ---- */
-  const PAY_LBL={awaiting:'بانتظار تأكيد الدفع',confirmed:'الدفع متأكد',rejected:'الإيصال مرفوض، ارفع صورة تانية'};
+  const PAY_LBL=()=>({awaiting:t('t.payAwait'),confirmed:t('t.payOk'),rejected:t('t.payNo')});
   let PAYSET=null, PAYMETHOD='';
   async function loadPay(slug){
     if(PAYSET!==null) return PAYSET;
@@ -140,49 +152,50 @@ button{font:inherit;cursor:pointer}
     if(!methods.length){ box.innerHTML=''; box.classList.add('t-hide'); return; }
     box.classList.remove('t-hide');
     const st=o.pay_state||'';
-    const chipTxt=st?PAY_LBL[st]||st:'اختار طريقة الدفع وارفع صورة الإيصال';
+    const chipTxt=st?PAY_LBL()[st]||st:t('t.pickPay');
     const canUpload = st==='' || st==='rejected';
-    box.innerHTML = `<h3>الدفع</h3>
+    box.innerHTML = `<h3>${t('t.pay')}</h3>
       <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
-      ${(st==='rejected'&&o.pay_note)?`<p class="t-pay-note" style="color:#a12222;font-weight:700">سبب الرفض: ${esc(o.pay_note)}</p>`:''}
-      ${set.handle?`<p class="t-pay-line">حوّل <b>${esc(money(o.total, s.currency))}</b> على <b dir="ltr">${esc(set.handle)}</b></p>`:''}
+      ${(st==='rejected'&&o.pay_note)?`<p class="t-pay-note" style="color:#a12222;font-weight:700">${t('t.rejectWhy')} ${esc(o.pay_note)}</p>`:''}
+      ${set.handle?`<p class="t-pay-line">${t('t.transfer')} <b>${esc(money(o.total, s.currency))}</b> ${t('t.on')} <b dir="ltr">${esc(set.handle)}</b></p>`:''}
       ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
       ${canUpload?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
-      <label class="t-pay-file">صورة الإيصال<input type="file" id="payFile" accept="image/jpeg,image/png,image/webp" hidden></label>
-      <button type="button" class="t-btn p" id="payGo" disabled>ارفع الإيصال</button>
+      <label class="t-pay-file">${t('t.receipt')}<input type="file" id="payFile" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <button type="button" class="t-btn p" id="payGo" disabled>${t('t.upload')}</button>
       <p class="t-pay-note" id="payMsg"></p>`:''}`;
     box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ PAYMETHOD=b.dataset.m; box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); const g=document.getElementById('payGo'); if(g) g.disabled=!(document.getElementById('payFile').files[0]); });
     const fileIn=document.getElementById('payFile'), go=document.getElementById('payGo'), msg=document.getElementById('payMsg');
     if(fileIn) fileIn.onchange=()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
-      if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ msg.textContent='الصورة لازم تكون JPG أو PNG أو WebP'; go.disabled=true; return; }
-      if(f.size>5*1024*1024){ msg.textContent='الصورة كبيرة، خليها أقل من ٥ ميجا'; go.disabled=true; return; }
-      msg.textContent=''; go.disabled=!(PAYMETHOD); if(!PAYMETHOD) msg.textContent='اختار طريقة الدفع الأول';
+      if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ msg.textContent=t('t.badType'); go.disabled=true; return; }
+      if(f.size>5*1024*1024){ msg.textContent=t('t.bigFile'); go.disabled=true; return; }
+      msg.textContent=''; go.disabled=!(PAYMETHOD); if(!PAYMETHOD) msg.textContent=t('t.pickFirst');
     };
     if(go) go.onclick=async()=>{
       const f=fileIn.files[0]; if(!f) return;
-      if(!PAYMETHOD){ msg.textContent='اختار طريقة الدفع الأول'; return; }
-      go.disabled=true; go.textContent='بنرفع...';
+      if(!PAYMETHOD){ msg.textContent=t('t.pickFirst'); return; }
+      go.disabled=true; go.textContent=t('t.uploading');
       try{
         const path=await SB.uploadReceipt(o.code, f);
         const r=await SB.orderPayProof(o.code, $('ph').value.trim(), path, PAYMETHOD);
-        if(r&&r.ok){ o.pay_state='awaiting'; o.has_proof=true; go.textContent='اترفع'; renderPay(o); }
-        else { msg.textContent='مش عارفين نربط الإيصال بالطلب، جرّب تاني'; go.disabled=false; go.textContent='ارفع الإيصال'; }
-      }catch(e){ console.error(e); msg.textContent='الرفع فشل، جرّب تاني'; go.disabled=false; go.textContent='ارفع الإيصال'; }
+        if(r&&r.ok){ o.pay_state='awaiting'; o.has_proof=true; go.textContent=t('t.uploaded'); renderPay(o); }
+        else { msg.textContent=t('t.linkFail'); go.disabled=false; go.textContent=t('t.upload'); }
+      }catch(e){ console.error(e); msg.textContent=t('t.uploadFail'); go.disabled=false; go.textContent=t('t.upload'); }
     };
   }
 
   function paint(o){
+    BKCUR=null;
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
     const s=o.shop||{};
-    document.title='طلب '+o.code+' — '+ (s.name||'ريدِي سايتس');
+    document.title=t('t.docOrder')+' '+o.code+' — '+ (s.name||t('t.brand'));
     $('shopName').textContent=(s.name||'')+(s.handle?' · '+s.handle:'');
     $('code').textContent=o.code;
-    const pill=$('pill'); pill.textContent=({new:'جديد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي'})[o.status]||o.status;
+    const pill=$('pill'); pill.textContent=({new:t('t.pNew'),preparing:t('t.pPrep'),ready:t('t.pReady'),done:t('t.pDone'),cancelled:t('t.pCancel')})[o.status]||o.status;
     pill.className='t-pill '+(o.status||'new');
     if($('liveNote')) $('liveNote').classList.toggle('t-hide', o.status==='done'||o.status==='cancelled');
-    const idx=STEPS.findIndex(x=>x[0]===o.status);
-    $('steps').innerHTML = STEPS.map((s2,i)=>{
+    const idx=STEPS().findIndex(x=>x[0]===o.status);
+    $('steps').innerHTML = STEPS().map((s2,i)=>{
       const cls = o.status==='cancelled' ? (i===0?'done':'') : (i<idx?'done':(i===idx?'on':''));
       const mark = (cls==='done')?'✓':String(i+1);
       return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${(i===idx&&o.status_at)?' · '+esc(fmt(o.status_at)):''}</small></li>`;
@@ -191,89 +204,90 @@ button{font:inherit;cursor:pointer}
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.svc_mode==='pickup' || o.address==='استلام من الفرع';
     const dinein = o.svc_mode==='dinein';
-    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>الطلب</span><span>في المحل${o.table?' · ترابيزة '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>الاستلام</span><span>من المحل</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>التوصيل على</span><span>${esc(o.address)}</span></div>`:''))) + items + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>زيادة الدفع عند الاستلام</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(o.total,s.currency))}</span></div>`;
+    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.order')}</span><span>${t('t.dinein')}${o.table?' · '+t('t.table')+' '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>${t('t.pickup')}</span><span>${t('t.fromShop')}</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>${t('t.deliverTo')}</span><span>${esc(o.address)}</span></div>`:''))) + items + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>${t('t.codFee')}</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(o.total,s.currency))}</span></div>`;
     /* a placeholder number (01000000000) is not the shop's phone, so don't offer it */
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
     const tel=realNum(s.phone);
-    $('acts').innerHTML = (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن طلب رقم '+o.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`:'')
+    $('acts').innerHTML = (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAsk')+' '+o.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
-      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
+      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
     renderPay(o).catch(()=>{});
   }
 
 
   /* ---- a booking, not an order ---- */
-  const BKST={new:['جديد','new'],confirmed:['مؤكد','ready'],cancelled:['ملغي','cancelled'],blocked:['محجوز','preparing']};
-  const arNum=s=>String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const BKST=()=>({new:[t('t.bNew'),'new'],confirmed:[t('t.bConfirmed'),'ready'],cancelled:[t('t.bCancel'),'cancelled'],blocked:[t('t.bBlocked'),'preparing']});
+  const arNum=s=>EN()?String(s==null?'':s):String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
   function bkDay(d){
-    try{ return new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
+    try{ return new Date(d+'T00:00:00').toLocaleDateString(EN()?'en-GB':'ar-EG',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
   }
   function paintBooking(b){
+    BKCUR=b;
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
     const s=b.shop||{};
-    document.title='حجز '+b.code+' — '+(s.name||'ريدِي سايتس');
+    document.title=t('t.docBooking')+' '+b.code+' — '+(s.name||t('t.brand'));
     $('shopName').textContent=(s.name||'')+(s.handle?' · '+s.handle:'');
     $('code').textContent=b.code;
-    const pill=$('pill'), map=BKST[b.status]||[b.status,'new'];
+    const pill=$('pill'), map=BKST()[b.status]||[b.status,'new'];
     pill.textContent=map[0]; pill.className='t-pill '+map[1];
     if($('liveNote')) $('liveNote').classList.add('t-hide');
     const steps=$('steps'); if(steps) steps.innerHTML='';
     $('changed').classList.add('t-hide');
     $('cancelNote').classList.toggle('t-hide', b.status!=='cancelled');
     const svc=(b.items&&b.items.length? b.items.map(i=>i.name).join(' + ') : (b.service_name||''));
-    const when=bkDay(b.date)+' · '+arNum(b.time||'')+(b.dur_min?' · '+Number(b.dur_min).toLocaleString('ar-EG')+' دقيقة':'');
+    const when=bkDay(b.date)+' · '+arNum(b.time||'')+(b.dur_min?' · '+num(b.dur_min)+' '+t('t.min'):'');
     $('items').innerHTML =
-      `<div class="t-row"><span>الخدمة</span><span>${esc(svc)}</span></div>`
-      + `<div class="t-row"><span>الميعاد</span><span>${esc(when)}</span></div>`
-      + (b.staff_name?`<div class="t-row"><span>مع</span><span>${esc(b.staff_name)}</span></div>`:'')
-      + (b.notes?`<div class="t-row" style="color:#66756e"><span>ملاحظات</span><span>${esc(b.notes)}</span></div>`:'')
-      + `<div class="t-total"><span>الإجمالي</span><span>${esc(money(b.total,s.currency))}</span></div>`;
+      `<div class="t-row"><span>${t('t.service')}</span><span>${esc(svc)}</span></div>`
+      + `<div class="t-row"><span>${t('t.when')}</span><span>${esc(when)}</span></div>`
+      + (b.staff_name?`<div class="t-row"><span>${t('t.with')}</span><span>${esc(b.staff_name)}</span></div>`:'')
+      + (b.notes?`<div class="t-row" style="color:#66756e"><span>${t('t.notes')}</span><span>${esc(b.notes)}</span></div>`:'')
+      + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(b.total,s.currency))}</span></div>`;
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
     const tel=realNum(s.phone);
     $('acts').innerHTML =
-      (b.cancellable?`<button class="t-btn" id="bkCancel" style="color:#991b1b;border-color:#fecaca;background:#fff5f5">إلغاء الحجز</button>`:'')
-      + (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('استفسار عن حجز رقم '+b.code+' من '+(s.name||''))}">كلم المحل على واتساب</a>`:'')
+      (b.cancellable?`<button class="t-btn" id="bkCancel" style="color:#991b1b;border-color:#fecaca;background:#fff5f5">${t('t.cancelBk')}</button>`:'')
+      + (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAskB')+' '+b.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
-      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">شوف المحل</a>`:'');
+      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
     const cb=$('bkCancel');
     if(cb) cb.onclick=async()=>{
-      if(!confirm('تلغي الحجز ده؟')) return;
-      cb.disabled=true; cb.textContent='بنلغي...';
+      if(!confirm(t('t.cancelConfirm'))) return;
+      cb.disabled=true; cb.textContent=t('t.cancelling');
       try{
         const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '', SHOP||(b.shop&&b.shop.slug));
         if(r && r.ok){ b.status='cancelled'; b.cancellable=false; paintBooking(b); }
-        else { cb.disabled=false; cb.textContent='إلغاء الحجز'; alert(r&&r.error==='past'?'الميعاد فات، كلم المحل.':'مش عارفين نلغي دلوقتي — كلم المحل.'); }
-      }catch(e){ cb.disabled=false; cb.textContent='إلغاء الحجز'; alert('مش عارفين نلغي دلوقتي — كلم المحل.'); }
+        else { cb.disabled=false; cb.textContent=t('t.cancelBk'); alert(r&&r.error==='past'?t('t.pastTime'):t('t.cancelFail')); }
+      }catch(e){ cb.disabled=false; cb.textContent=t('t.cancelBk'); alert(t('t.cancelFail')); }
     };
   }
 
-  let CUR=null, STAR=0;
+  let CUR=null, BKCUR=null, STAR=0;
   function showReview(o){
     const box=$('rev'); const s=o.shop||{};
     if(o.status!=='done' || !s.slug){ box.classList.add('t-hide'); return; }
     STAR=0;
     box.className='t-card t-rev';
-    box.innerHTML = `<h2>قيّم طلبك</h2>
-      <p>رأيك بيوصل للمحل، وهو اللي بيقرر ينشره على صفحته أو لأ.</p>
-      <div class="t-stars" id="stars">${[1,2,3,4,5].map(i=>`<button class="t-star" data-s="${i}" aria-label="${i} نجوم">★</button>`).join('')}</div>
-      <textarea id="revText" maxlength="600" placeholder="اكتب رأيك (اختياري)"></textarea>
-      <button class="t-go" id="revGo" disabled>ابعت التقييم</button>
+    box.innerHTML = `<h2>${t('t.revTitle')}</h2>
+      <p>${t('t.revSub')}</p>
+      <div class="t-stars" id="stars">${[1,2,3,4,5].map(i=>`<button class="t-star" data-s="${i}" aria-label="${i} ${t('t.starAria')}">★</button>`).join('')}</div>
+      <textarea id="revText" maxlength="600" placeholder="${t('t.revPh')}"></textarea>
+      <button class="t-go" id="revGo" disabled>${t('t.revSend')}</button>
       <div class="t-msg" id="revMsg"></div>`;
     const stars=[...box.querySelectorAll('.t-star')];
     stars.forEach(b=>b.onclick=()=>{ STAR=Number(b.dataset.s); stars.forEach(x=>x.classList.toggle('on', Number(x.dataset.s)<=STAR)); $('revGo').disabled=false; });
     $('revGo').onclick=async()=>{
       if(!STAR) return;
-      const b=$('revGo'); b.disabled=true; b.textContent='بنبعت...';
+      const b=$('revGo'); b.disabled=true; b.textContent=t('t.revSending');
       try{
         const r=await SB.reviewCreate(s.slug,{code:o.code,phone:arDigits($('ph').value||'').replace(/\D/g,''),rating:STAR,text:($('revText').value||'').trim()});
-        if(r&&r.ok){ box.innerHTML='<p class="t-thanks">شكرًا! تقييمك وصل للمحل.</p>'; return; }
-        const m={order:'مش عارفين نلاقي الطلب ده',not_done:'التقييم بيتفتح بعد ما تستلم الطلب',exists:'انت قيّمت الطلب ده قبل كده',rating:'اختار عدد النجوم'};
-        $('revMsg').textContent=m[r&&r.error]||'مش عارفين نبعت التقييم دلوقتي'; $('revMsg').className='t-msg bad';
-      }catch(e){ console.error(e); $('revMsg').textContent='مش عارفين نبعت التقييم دلوقتي'; $('revMsg').className='t-msg bad'; }
-      b.disabled=false; b.textContent='ابعت التقييم';
+        if(r&&r.ok){ box.innerHTML='<p class="t-thanks">'+t('t.revThanks')+'</p>'; return; }
+        const m={order:t('t.revNoOrder'),not_done:t('t.revNotDone'),exists:t('t.revExists'),rating:t('t.revPick')};
+        $('revMsg').textContent=m[r&&r.error]||t('t.revFail'); $('revMsg').className='t-msg bad';
+      }catch(e){ console.error(e); $('revMsg').textContent=t('t.revFail'); $('revMsg').className='t-msg bad'; }
+      b.disabled=false; b.textContent=t('t.revSend');
     };
   }
 
@@ -298,9 +312,9 @@ button{font:inherit;cursor:pointer}
           const before=CUR.status;
           CUR=r; paint(r); showReview(r);
           if(r.status!==before){
-            const m={new:'\u0637\u0644\u0628\u0643 \u0631\u062c\u0639 \u062c\u062f\u064a\u062f \u0639\u0646\u062f \u0627\u0644\u0645\u062d\u0644',preparing:'\u0637\u0644\u0628\u0643 \u0628\u062f\u0623 \u064a\u062a\u062c\u0647\u0632',ready:'\u0637\u0644\u0628\u0643 \u062c\u0627\u0647\u0632 \u062f\u0644\u0648\u0642\u062a\u064a',done:'\u0637\u0644\u0628\u0643 \u0627\u062a\u0633\u0644\u0645 \u2014 \u0628\u0627\u0644\u0647\u0646\u0627 \u0648\u0627\u0644\u0634\u0641\u0627',cancelled:'\u0627\u0644\u0637\u0644\u0628 \u0627\u062a\u0644\u063a\u0649 \u2014 \u0643\u0644\u0645 \u0627\u0644\u0645\u062d\u0644 \u0644\u0648 \u0641\u064a\u0647 \u062d\u0627\u062c\u0629'};
+            const m={new:t('t.chNew'),preparing:t('t.chPrep'),ready:t('t.chReady'),done:t('t.chDone'),cancelled:t('t.chCancel')};
             const el=document.getElementById('changed');
-            if(el){ el.textContent=m[r.status]||'\u062d\u0627\u0644\u0629 \u0637\u0644\u0628\u0643 \u0627\u062a\u063a\u064a\u0631\u062a'; el.classList.remove('t-hide'); setTimeout(function(){ el.classList.add('t-hide'); }, 9000); }
+            if(el){ el.textContent=m[r.status]||t('t.chOther'); el.classList.remove('t-hide'); setTimeout(function(){ el.classList.add('t-hide'); }, 9000); }
           }
         }
         if(r.status==='done'||r.status==='cancelled') stopPoll();
@@ -310,24 +324,41 @@ button{font:inherit;cursor:pointer}
   async function look(){
     const code=arDigits(($('c').value||'').trim()).toUpperCase();
     const phone=arDigits($('ph').value||'').replace(/\D/g,'');
-    if(code.length<4){ say('اكتب رقم الطلب زي ما خدته','bad'); return; }
-    if(phone.length<4){ say('اكتب آخر ٤ أرقام من موبايلك','bad'); return; }
-    const b=$('go'); b.disabled=true; const t=b.textContent; b.textContent='بندور...';
+    if(code.length<4){ say(t('t.needCode'),'bad'); return; }
+    if(phone.length<4){ say(t('t.needPhone'),'bad'); return; }
+    const b=$('go'); b.disabled=true; const keep=b.textContent; b.textContent=t('t.searching');
     try{
       const r=await SB.trackOrder(code, phone);
       if(r && r.code){ say(''); CUR=r; paint(r); showReview(r); startPoll(code, phone); }
       else {
         const bk=await SB.bookingTrack(code, phone, SHOP);
         if(bk && bk.code){ say(''); paintBooking(bk); }
-        else if(bk && bk.error==='busy') say('محاولات كتير على المحل ده في وقت قصير — استنى شوية وجرب تاني.','bad');
-        else say('مفيش طلب أو حجز بالرقم ده. اتأكد من الرقم والأربعة أرقام وجرب تاني.','bad');
+        else if(bk && bk.error==='busy') say(t('t.busy'),'bad');
+        else say(t('t.notFound'),'bad');
       }
-    }catch(e){ console.error(e); say('مش عارفين نجيب الطلب دلوقتي — جرب تاني','bad'); }
-    b.disabled=false; b.textContent=t;
+    }catch(e){ console.error(e); say(t('t.lookupFail'),'bad'); }
+    b.disabled=false; b.textContent=keep;
   }
   $('go').onclick=look;
   $('ph').onkeydown=e=>{ if(e.key==='Enter') look(); };
-  $('again').onclick=()=>{ stopPoll(); $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title='متابعة الطلب — ريدِي سايتس'; };
+  $('again').onclick=()=>{ stopPoll(); $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title=t('t.docTitle'); };
+  /* ---- اللغة: نفس اختيار العميل في صفحة المحل، وزرار يغيّرها هنا ---- */
+  const LANG=()=>(window.RS_LANG?RS_LANG():'ar');
+  function paintStatic(){ document.querySelectorAll('[data-t]').forEach(e=>{ e.textContent=t(e.dataset.t); }); }
+  function markLang(){ document.querySelectorAll('[data-lang]').forEach(b=>{ const on=b.dataset.lang===LANG(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); }
+  function applyLang(l){
+    if(window.RS_setLang) RS_setLang(l);
+    document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
+    document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
+    paintStatic(); markLang();
+    document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
+    if(CUR){ paint(CUR); showReview(CUR); }
+    if(BKCUR){ paintBooking(BKCUR); }
+  }
+  function setLang(l){ l=(l==='en')?'en':'ar'; try{ if(SHOP) localStorage.setItem('rs_lang_'+SHOP,l); }catch(e){} applyLang(l); }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lang]'); if(!b) return; e.preventDefault(); setLang(b.dataset.lang); });
+  (function(){ let l='ar'; try{ l=localStorage.getItem('rs_lang_'+SHOP)||'ar'; }catch(e){} applyLang(l); })();
+
   const c0=qs('code'), p0=qs('phone');
   if(c0){ $('c').value=c0.toUpperCase(); }
   if(p0){ $('ph').value=p0.replace(/\D/g,'').slice(-4); }
