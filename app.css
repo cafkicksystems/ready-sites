@@ -832,6 +832,9 @@ body[data-structure] .hero .media{background:var(--p)}
 body[data-structure] .hero .media::after{background:rgba(0,0,0,.42)}
 body[data-structure] .p-card .ph{background:var(--surface)}
 body[data-structure] .p-card:hover{transform:none;box-shadow:none}
+/* زر واتساب بيلبس لون المحل، مش أخضر واتساب، عشان الشكل يفضل لوحة واحدة */
+body[data-structure] .menubar{background:var(--p);color:var(--on-p,#fff)}
+body[data-structure] .wafab{background:var(--p);color:var(--on-p,#fff)}
 body[data-structure] .p-card .ds,body[data-structure] .p-card .tag{display:none}
 
 /* A — صفوف الدفتر: صورة صغيرة، اسم وسعر على خط رفيع، وصف واحد كبير فوق */
