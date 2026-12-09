@@ -871,3 +871,13 @@ body[data-structure="c"] .p-card .row{margin:0;flex:0 0 auto}
 body[data-structure="c"] .p-card .pr{font-size:.9rem}
 body[data-structure="c"] .sec-h{margin-top:.6rem}
 body[data-structure="c"] .sec-h h2{font-size:.82rem;letter-spacing:0}
+/* المنيو (كافيه/باكري) بيمشي على نفس الشكل: B شبكة صنفين بالصور، A وC صفوف */
+body[data-structure="b"].menu-mode .grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:.5rem!important;padding:.4rem 0 1.6rem!important}
+body[data-structure="b"].menu-mode .p-card.menu-card{display:flex;flex-direction:column;background:none;border:0;border-bottom:0;padding:0}
+body[data-structure="b"].menu-mode .menu-card .ph{display:block;aspect-ratio:1;overflow:hidden;background:var(--surface);border:1px solid var(--border)}
+body[data-structure="b"].menu-mode .menu-card .ph img{width:100%;height:100%;object-fit:cover}
+body[data-structure="b"].menu-mode .menu-card .body{display:block;padding:.35rem 0 0}
+body[data-structure="b"].menu-mode .menu-card .nm{max-width:none;font-size:.9rem;line-height:1.35}
+body[data-structure="b"].menu-mode .menu-card .ds{display:none}
+body[data-structure="b"].menu-mode .menu-card .row{display:flex;margin:.15rem 0 0}
+body[data-structure="c"].menu-mode .menu-card .row{min-width:5.5rem;justify-content:flex-end}
