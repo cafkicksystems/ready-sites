@@ -137,13 +137,27 @@ h1,h2,h3{margin:0;font-weight:700}
 <script>
 (function(){
 var AR='٠١٢٣٤٥٦٧٨٩';
-var S={s:'a',pal:'green',font:'Cairo',num:'arabic',niche:'cafe'};
+var S={s:'a',pal:'modern',font:'Cairo',num:'arabic',niche:'cafe'};
 
 var PAL={
-  green:{n:'أخضر هادي',bg:'#faf8f4',ink:'#14140f',ink2:'#5f6158',line:'#e3e1d8',acc:'#1a6b56',dot:'#1a6b56'},
-  clay:{n:'ترابي',bg:'#fbf6ee',ink:'#1d1712',ink2:'#6b5b4a',line:'#e8ddcc',acc:'#9a4b2f',dot:'#9a4b2f'},
-  ink:{n:'حبر',bg:'#15171b',ink:'#f4f2ec',ink2:'#a3a49f',line:'#2c3138',acc:'#7fb2a0',dot:'#7fb2a0'},
-  sand:{n:'رملي',bg:'#f8f4ea',ink:'#24211c',ink2:'#6d6455',line:'#e2d8c6',acc:'#8a6a2f',dot:'#8a6a2f'}
+  modern:{n:'أخضر',bg:'#ffffff',ink:'#12140f',ink2:'#5c6157',line:'#e6e6e0',acc:'#1f5d4c',dot:'#1f5d4c'},
+  classic:{n:'كلاسيك',bg:'#fbf7f0',ink:'#241a12',ink2:'#746556',line:'#e2ded3',acc:'#7a3f22',dot:'#7a3f22'},
+  night:{n:'ليلي',bg:'#0e1013',ink:'#f3f2ec',ink2:'#a2a39d',line:'#202227',acc:'#d8c48a',dot:'#d8c48a'},
+  fresh:{n:'فاتح',bg:'#f3fbf9',ink:'#0e2a27',ink2:'#4f6a66',line:'#dbe2db',acc:'#0d7d70',dot:'#0d7d70'},
+  bold:{n:'جريء',bg:'#ffffff',ink:'#1d0a0e',ink2:'#6a4b50',line:'#e6e6e0',acc:'#b81c3a',dot:'#b81c3a'},
+  warm:{n:'مجلة',bg:'#fdf8f1',ink:'#24140a',ink2:'#7a5b47',line:'#e4dfd4',acc:'#a83a10',dot:'#a83a10'},
+  minimal:{n:'بسيط',bg:'#ffffff',ink:'#131313',ink2:'#6d6d69',line:'#e6e6e0',acc:'#131313',dot:'#131313'},
+  ocean:{n:'أزرق',bg:'#f5f9fd',ink:'#0c1b2e',ink2:'#54657a',line:'#dce0df',acc:'#1d5fa8',dot:'#1d5fa8'},
+  royal:{n:'ملكي',bg:'#faf9f5',ink:'#131a2b',ink2:'#636b7d',line:'#e1e0d8',acc:'#22335c',dot:'#22335c'},
+  rose:{n:'وردي',bg:'#fdf6f8',ink:'#2a0f19',ink2:'#7a5a65',line:'#e4ddda',acc:'#a81f52',dot:'#a81f52'},
+  earth:{n:'ترابي',bg:'#f7f5ee',ink:'#1c2110',ink2:'#6a6f57',line:'#dedcd1',acc:'#46551f',dot:'#46551f'},
+  carbon:{n:'فحمي',bg:'#0b0b0b',ink:'#f7f7f2',ink2:'#9d9d97',line:'#1d1d1f',acc:'#b6cf74',dot:'#b6cf74'},
+  slate:{n:'رصاصي',bg:'#f4f4f2',ink:'#1a1c1d',ink2:'#6c6f70',line:'#dcdcd5',acc:'#3a3f42',dot:'#3a3f42'},
+  navy:{n:'كحلي',bg:'#f6f8fc',ink:'#0f1826',ink2:'#58647a',line:'#dddfde',acc:'#1b3a6b',dot:'#1b3a6b'},
+  plum:{n:'بنفسجي',bg:'#f8f6fc',ink:'#1a1230',ink2:'#64597c',line:'#dfddde',acc:'#4a2d80',dot:'#4a2d80'},
+  clay:{n:'طوبي',bg:'#fdf5f1',ink:'#28140c',ink2:'#7b5c4e',line:'#e4dcd4',acc:'#98361a',dot:'#98361a'},
+  sand:{n:'رملي',bg:'#faf6ec',ink:'#241d10',ink2:'#7b7057',line:'#e1ddd0',acc:'#8a6a24',dot:'#8a6a24'},
+  wine:{n:'خمري',bg:'#fbf5f6',ink:'#2a1015',ink2:'#7a5a61',line:'#e2dcd8',acc:'#7d1f33',dot:'#7d1f33'}
 };
 var FONTS=[{k:'Cairo',n:'كايرو'},{k:'Tajawal',n:'تجوال'},{k:'Almarai',n:'المراعي'}];
 var STRUCTS=[
