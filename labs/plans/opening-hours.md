@@ -41,7 +41,7 @@ Rule inside `site.html` `hoursRange()`, which applies only while a shop has no `
 
 The editor built on 10 Dec keeps both: `shops.hours` is what the customer reads, `hours_struct` is what decides when ordering stops. A shop that types «8 ص - 5 م» and leaves the grid at 09:00-23:30 shows one thing and behaves another. The owner will read that as a bug, and he is right to.
 
-Two ways to close it. Recommendation: the second.
+Two ways to close it. **Decided 10 Dec: the second (B), with the conditions below.**
 
 **A. The grid writes the text.** Editing the grid regenerates `shops.hours` (and `hours_en`) as a display string, e.g. «9 ص - 11:30 م». One source, no drift, and the typed field becomes a read-only preview of the grid.
 - Cost to a shop with typed text: its own words are replaced the first time it touches the grid. Owners write things a grid cannot say back ("من ١٠ الصبح لحد ما نقفل", "في رمضان لحد 2"). Anything not representable is lost, or needs a free-text note field beside the grid.
@@ -53,7 +53,12 @@ Two ways to close it. Recommendation: the second.
 
 **How I would land it, either way:** the grid is the source, and a shop that already has typed text gets a one-time, deliberate conversion. Open the editor, show the grid pre-filled from a best-effort parse of the text where the parse succeeds, leave it empty where it does not, and ask for a confirm before the first save writes over the typed string. Never convert silently, and never let a guess at «12 م» become a closing time without the owner seeing it.
 
-**Not decided here, and not built:** neither option is implemented. The editor as shipped keeps both fields, which is correct only until this is decided.
+**Decided 10 Dec: B, with two conditions from the owner's side.**
+
+1. The old typed value is kept in the row, never overwritten in place, so a shop can be put back. Concretely: the conversion copies `shops.hours` (and `hours_en`) into a kept column (`hours_prev`, additive) and only then writes the generated label. Nothing is lost by the conversion, and a restore is a single update.
+2. The conversion is a deliberate step the owner sees, not something that happens to him on his next save: he opens the editor, sees the grid pre-filled from a best-effort parse, confirms, and only then is the label generated. Where the parse fails the grid opens empty and the typed string stays as it is.
+
+**Not built:** neither option is implemented. The editor as shipped keeps both fields, which is correct only until B lands.
 
 ## Order of work
 
