@@ -700,3 +700,24 @@
     return m ? m[1] : qs('site');
   };
 })();
+
+/* خطوات تجهيز المحل: مصدر واحد بيقراه الداشبورد وصفحة البداية، عشان شاشتين ما يقولوش حاجتين مختلفتين.
+   shop وproducts زي ما هما في الداشبورد، وtpl هو قالب النشاط. */
+window.RS_SETUP_STEPS = function(shop, products, tpl){
+  shop = shop || {}; products = Array.isArray(products) ? products : []; tpl = tpl || {};
+  const def = tpl.defaults || {};
+  const realPhone = String(shop.phone || '').replace(/\D/g, '');
+  const same = (a, b) => String(a || '').trim() !== '' && String(a || '').trim() === String(b || '').trim();
+  const addrIsTpl = same(shop.address, def.address);
+  const hoursIsTpl = same(shop.hours, def.hours);
+  const heroIsTpl = same(shop.hero, tpl.hero);
+  const hasPhoto = !!(shop.hero && !heroIsTpl) || products.some(p => p && p.image && !p.fromTemplate);
+  return [
+    {k:'name',  ok:!!shop.name && shop.name !== def.name,                       t:'اسم المحل',                       tab:'info'},
+    {k:'phone', ok:realPhone.length >= 8 && realPhone !== '01000000000',        t:'رقم موبايل حقيقي',                tab:'info'},
+    {k:'addr',  ok:!!(shop.address && String(shop.address).trim()) && !addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', tab:'info'},
+    {k:'hours', ok:!!(shop.hours && String(shop.hours).trim()) && !hoursIsTpl,  t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', tab:'info'},
+    {k:'handle',ok:!!shop.handle,                                              t:'لينك المحل باسمه',                tab:'info'},
+    {k:'photo', ok:hasPhoto,                                                   t:(heroIsTpl && !hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'}
+  ];
+};

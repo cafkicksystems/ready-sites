@@ -10,7 +10,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=86">
-<script src="app.js?v=79"></script>
+<script src="app.js?v=80"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09);--ok:#0f7a5a}
 *{box-sizing:border-box}
@@ -96,7 +96,7 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
     <h1>موقع محلك جاهز في دقايق</h1>
     <p>اختار نشاطك وشكل الموقع، ابعت بياناتك، والباقي علينا.</p>
     <div class="s-steps" id="steps">
-      <span data-s="1" class="s-on">١ النشاط</span><span data-s="2">٢ الشكل</span><span data-s="3">٣ بياناتك</span><span data-s="4">٤ الدفع</span>
+      <span data-s="1" class="s-on">١ النشاط</span><span data-s="2">٢ الشكل</span><span data-s="3">٣ بياناتك</span><span data-s="4">٤ المراجعة</span>
     </div>
   </div>
 
@@ -126,12 +126,11 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
   </section>
 
   <section class="s-card" id="s4">
-    <h2><i>٤</i> الدفع</h2>
-    <p class="s-hint" id="payHint">اختار طريقة الدفع المناسبة، وهنأكد معاك قبل أي خصم.</p>
-    <div class="s-pay" id="pay"></div>
+    <h2><i>٤</i> راجع وابدأ</h2>
+    <p class="s-hint" id="payHint">الموقع بتعمله بنفسك من هنا على طول. السعر بنتفق عليه معاك على واتساب بعد ما تشوف شغلك — مفيش أي دفع على الصفحة دي.</p>
     <div class="s-sum" id="sum"></div>
     <button class="s-btn-go" id="go">اعمل موقعي</button>
-    <p class="s-note" id="goNote">مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.</p>
+    <p class="s-note" id="goNote">الموقع هيتعمل فورًا على لينك تجريبي، وبعدها بنكلمك على رقمك نتفق على السعر.</p>
   </section>
 
   <div id="out"></div>
@@ -143,7 +142,13 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const TPL=window.TEMPLATES||{}, PR=window.PRESETS||{};
-  let tpl=Object.keys(TPL)[0]||'barber', look=((TPL[tpl]||{}).preset)||'modern', pay='', cfg=null;
+  /* الحالة في مكان واحد، وكل حاجة معروضة بتتحسب منها في paint().
+     كل كليك بيمر من setState، فمفيش زرار بيغيّر جزء ويسيب الملخص على قيمة قديمة،
+     وأي كونترول جديد بيتضاف بيدخل من نفس الباب. */
+  const S={tpl:Object.keys(TPL)[0]||'barber', look:''};
+  S.look=((TPL[S.tpl]||{}).preset)||'modern';
+  const tplNow=()=>TPL[S.tpl]||{};
+  const lookNow=()=>PR[S.look]||{};
   let toastT=0;
   function toast(m){const t=$('toast');t.textContent=m;t.classList.add('s-on');
     clearTimeout(toastT);
@@ -156,68 +161,35 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
   function renderTpls(){
     $('tpls').innerHTML=Object.keys(TPL).map(k=>{
       const t=TPL[k];
-      return `<button class="s-tpl ${k===tpl?'s-on':''}" data-k="${esc(k)}">
+      return `<button class="s-tpl ${k===S.tpl?'s-on':''}" data-k="${esc(k)}">
         <div class="s-im">${viIcon(k)}</div>
         <div class="s-tx"><b>${esc(t.label||k)}</b><small><bdi>${(t.products||[]).length.toLocaleString('ar-EG')}</bdi> ${t.rental?'وحدات':'عناصر'} جاهزة</small></div></button>`;
     }).join('');
     $('tpls').querySelectorAll('.s-tpl').forEach(b=>b.onclick=()=>{
-      tpl=b.dataset.k; look=(TPL[tpl]||{}).preset||look;
-      renderTpls(); renderLooks(); step(2); $('shopName').placeholder='مثال: '+((TPL[tpl]||{}).defaults||{}).name;
+      const k=b.dataset.k;
+      setState({tpl:k, look:(TPL[k]||{}).preset||S.look});
+      step(2); $('shopName').placeholder='مثال: '+((TPL[k]||{}).defaults||{}).name;
     });
   }
   function renderLooks(){
     $('looks').innerHTML=Object.keys(PR).map(k=>{
       const p=PR[k];
-      return `<button class="s-look ${k===look?'s-on':''}" data-k="${esc(k)}">
+      return `<button class="s-look ${k===S.look?'s-on':''}" data-k="${esc(k)}">
         <span class="s-sw"><i style="background:${esc(p.primary)}"></i><i style="background:${esc(p.bg)}"></i><i style="background:${esc(p.surface)}"></i></span>
         <b>${esc(p.name)}</b></button>`;
     }).join('');
-    $('looks').querySelectorAll('.s-look').forEach(b=>b.onclick=()=>{ look=b.dataset.k; renderLooks(); step(3); });
+    $('looks').querySelectorAll('.s-look').forEach(b=>b.onclick=()=>{ setState({look:b.dataset.k}); step(3); });
   }
-  function money(v){ return v==null?'—':Number(v).toLocaleString('en-US')+' '+(cfg&&cfg.plan&&cfg.plan.currency||'ج.م'); }
-  function payLabel(k){
-    const P=(cfg&&cfg.payments)||{};
-    const m=(Array.isArray(P.methods)?P.methods:[]).find(x=>x&&x.k===k);
-    return m?(m.t||m.k):'';
-  }
-  function renderPay(){
-    const P=(cfg&&cfg.payments)||{};
-    const all=(Array.isArray(P.methods)?P.methods:[]).filter(m=>m&&m.k);
-    const list=all.filter(m=>m.on!==false);
-    if(!list.length){
-      pay='';
-      $('pay').innerHTML='<div class="s-note" style="text-align:right">طرق الدفع لسه متحددتش على المنصة — أول ما تتحدد في الإعدادات هتظهر هنا.</div>';
-      $('payHint').textContent='مفيش طريقة دفع متاحة دلوقتي — بنسجل طلبك ونتواصل معاك لتأكيد التفاصيل.';
-      $('goNote').textContent='مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.';
-      return;
-    }
-    const def=(P.default_method&&list.some(m=>m.k===P.default_method))?P.default_method:'';
-    if(!list.some(m=>m.k===pay)) pay=def;
-    const ico={card:'💳',instapay:'⚡',bank:'🏦'};
-    $('pay').innerHTML=list.map(m=>{
-      const off=!!m.soon;
-      return `<button class="s-pm ${m.k===pay?'s-on':''}" data-k="${esc(m.k)}" ${off?'data-off="1"':''}>
-        <span class="s-ic">${ico[m.k]||'💳'}</span>
-        <span><b>${esc(m.t||m.k)}</b><small>${esc(m.s||'')}</small></span>
-        ${off?'<span class="s-tag">قريب</span>':''}</button>`;
-    }).join('');
-    $('pay').querySelectorAll('.s-pm').forEach(b=>b.onclick=()=>{
-      if(b.dataset.off){ toast('الطريقة دي لسه مش مفعّلة'); return; }
-      pay=b.dataset.k; renderPay(); renderSum();
-    });
-    $('payHint').textContent=pay?'اختار طريقة الدفع، وهنأكد الطلب قبل أي خصم.':'اختار طريقة الدفع المناسبة، وهنأكد معاك قبل أي خصم.';
-    $('goNote').textContent='مفيش أي خصم دلوقتي — بنسجل طلبك ونتواصل معاك.';
-  }
+  /* الملخص بيتحسب من S نفسها، مش من نسخة محفوظة وقت الرسم */
   function renderSum(){
-    const t=TPL[tpl]||{}, p=PR[look]||{};
-    const price=cfg&&cfg.plan?cfg.plan.price:null;
-    const method=pay?(payLabel(pay)||pay):'لسه مختارة';
+    const t=tplNow(), p=lookNow();
     $('sum').innerHTML=`
-      <div class="s-row"><span>النشاط</span><b>${esc(t.label||tpl)}</b></div>
-      <div class="s-row"><span>الشكل</span><b>${esc(p.name||look)}</b></div>
-      <div class="s-row"><span>طريقة الدفع</span><b>${esc(method)}</b></div>
-      <div class="s-row s-total"><span>${price==null?'الاشتراك الشهري':'الاشتراك الشهري'}</span><b>${price==null?'يتأكد معاك قبل الدفع':money(price)}</b></div>`;
+      <div class="s-row"><span>النشاط</span><b>${esc(t.label||S.tpl)}</b></div>
+      <div class="s-row"><span>الشكل</span><b>${esc(p.name||S.look)}</b></div>
+      <div class="s-row"><span>السعر</span><b>بنتفق عليه معاك على واتساب</b></div>`;
   }
+  function paint(){ renderTpls(); renderLooks(); renderSum(); }
+  function setState(patch){ Object.assign(S,patch); paint(); }
   function bad(id,on){ const e=$(id); if(e) e.classList.toggle('s-on',!!on); }
   function validate(){
     const name=$('shopName').value.trim(), owner=$('ownerName').value.trim();
@@ -240,27 +212,36 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
           catch(e2){ toast('الإيميل ده متسجل قبل كده بباسورد مختلف — سجّل دخولك من صفحة الدخول'); throw e2; }
         } else { throw e; }
       }
-      const t=TPL[tpl]||{}, p=PR[look]||{};
-      const theme={preset:look,primary:(look===(t.preset)&&t.accent)?t.accent:(p.primary||'#1f6f5c'),bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,
+      const t=tplNow(), p=lookNow();
+      const theme={preset:S.look,primary:(S.look===(t.preset)&&t.accent)?t.accent:(p.primary||'#1f6f5c'),bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,
         radius:p.radius,hero:p.hero,font:p.font,layout:p.layout,card:p.card,dark:p.dark,ratio:p.ratio,price:p.price,btn:p.btn};
-      const created=await SB.createShop(tpl,v.name,theme);
+      const created=await SB.createShop(S.tpl,v.name,theme);
       const products=(t.products||[]).map((x,i)=>Object.assign({},x,{sort:i,active:true,minDays:x.minDays||1,fromTemplate:true}));
       const shop=Object.assign({},t.defaults||{},{name:v.name,theme:theme,hero:t.hero,currency:'ج.م',phone:v.phone,whatsapp:v.phone});
       await SB.saveShop(created.slug,shop,products);
       let lead=null;
-      try{ lead=await SB.leadCreate({shop_slug:created.slug,template:tpl,preset:look,shop_name:v.name,owner_name:v.owner,
-        phone:v.phone,email:v.email,payment_method:pay||null,plan_price:(cfg&&cfg.plan&&cfg.plan.price)||'',note:$('note').value.trim()}); }catch(e){ console.warn(e); }
+      try{ lead=await SB.leadCreate({shop_slug:created.slug,template:S.tpl,preset:S.look,shop_name:v.name,owner_name:v.owner,
+        phone:v.phone,email:v.email,payment_method:null,plan_price:'',note:$('note').value.trim()}); }catch(e){ console.warn(e); }
       const base=new URL('.',location.href).href;
       const site=base+'s/'+encodeURIComponent(created.handle||created.slug);
       const dash=base+'dashboard.html?site='+encodeURIComponent(created.slug);
+      /* نفس ليستة الداشبورد (window.RS_SETUP_STEPS): اللوحة هنا ما تقولش "جاهز" واللي هناك لسه ناقص */
+      const steps=window.RS_SETUP_STEPS(Object.assign({},shop,{handle:created.handle||created.slug}),products,t);
+      const left=steps.filter(x=>!x.ok);
+      const n=x=>x.toLocaleString('ar-EG');
       $('out').innerHTML=`<section class="s-card s-done">
-        <div class="s-ok">✓</div><h2>موقعك جاهز</h2>
-        <p class="s-note" style="font-size:.84rem">${esc(v.name)} شغال على اللينك ده، والداشبورد بيفتح بالإيميل <b dir="ltr">${esc(v.email)}</b> والباسورد اللي كتبته.</p>
+        <div class="s-ok">✓</div><h2>موقعك اتعمل</h2>
+        <p class="s-note" style="font-size:.84rem">${esc(v.name)} بقى على اللينك ده، والداشبورد بيفتح بالإيميل <b dir="ltr">${esc(v.email)}</b> والباسورد اللي كتبته.</p>
         <div class="s-links">
           <div class="s-linkbox"><span class="u">${esc(site)}</span><a href="${esc(site)}" target="_blank" rel="noopener">افتح الموقع ↗</a></div>
           <div class="s-linkbox"><span class="u">${esc(dash)}</span><a href="${esc(dash)}">الداشبورد ↗</a></div>
         </div>
-        <p class="s-note" style="margin-top:.9rem">طلبك مسجل${lead&&lead['ok']?' رقم #'+esc(lead.id):''} — هنكلمك على ${esc(v.phone)} نأكد الدفع ونظبط الباقي.</p>
+        <div class="s-sum" style="margin-top:1rem">
+          <div class="s-row"><span>فاضل تجهيز</span><b>${n(left.length)} من ${n(steps.length)}</b></div>
+          ${left.map(x=>`<div class="s-row"><span>• ${esc(x.t)}</span><b>من الداشبورد ›</b></div>`).join('')}
+        </div>
+        <p class="s-note">الموقع مش جاهز للعملاء غير لما الليستة دي تخلص — الداشبورد بيعرض نفس الخطوات بنفس الترتيب.</p>
+        <p class="s-note">طلبك مسجل${lead&&lead['ok']?' رقم #'+esc(lead.id):''} — هنكلمك على ${esc(v.phone)} نتفق على السعر.</p>
       </section>`;
       document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='none';
       document.getElementById('s3').style.display='none';document.getElementById('s4').style.display='none';
@@ -275,8 +256,7 @@ footer a{color:var(--p);text-decoration:none;font-weight:700}
   }
   $('go').onclick=submit;
   ['shopName','ownerName','phone','email','pass'].forEach(id=>$(id).addEventListener('input',()=>{ if(id==='pass'||id==='email'||id==='phone') step(4); }));
-  renderTpls(); renderLooks(); renderPay(); renderSum(); step(1);
-  SB.settings().then(c=>{ cfg=c||{}; renderPay(); renderSum(); }).catch(()=>{ cfg={}; renderPay(); renderSum(); });
+  paint(); step(1);
 })();
 </script>
 </body></html>
