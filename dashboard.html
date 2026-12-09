@@ -11,6 +11,8 @@
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
 .wa{color:#16a34a;font-weight:800}
+.warnbox{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:.7rem .85rem;margin-top:.6rem;font-size:.82rem;line-height:1.65}
+.warnbox b{font-weight:800}
 .phone{width:min(100%,400px);height:640px;margin:.4rem auto 0;border:8px solid #111827;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.2)}
 .phone iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 .swatches{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.8rem}
@@ -1049,6 +1051,22 @@ function downloadOrders(){
   toast('اتنزّل ملف فيه '+r.count.toLocaleString('ar-EG-u-nu-latn')+' طلب');
 }
 
+/* كتالوج جوجل: رابط الفيد + المنتجات اللي جوجل هيرفضها لأنها من غير صورة */
+function catalogueCard(){
+  const feed=siteUrl()+'/feed.xml';
+  const missing=(Array.isArray(PRODUCTS)?PRODUCTS:[]).filter(p=>p.active!==false && !SB.imagePath(p.image));
+  return `<div class="sect" style="margin-top:1rem"><h2>اربط كتالوج جوجل</h2>
+    <p class="tiny muted">ده رابط منتجات محلك اللي جوجل ميرشانت سنتر بيقرا منه. في ميرشانت سنتر: المنتجات ← خلاصات ← إضافة خلاصة برابط ← الصق الرابط.</p>
+    <div class="opt-row" style="margin-top:.4rem"><input id="feedUrl" dir="ltr" readonly value="${esc(feed)}" style="flex:1"><button class="btn btn-ghost btn-sm" id="copyFeed">انسخ</button></div>
+    ${missing.length?`<div class="warnbox">جوجل بترفض أي منتج من غير صورة، والمنتجات دي مش هتظهر: <b>${missing.map(p=>esc(p.name)).join('، ')}</b>. ضيف صورة لكل واحد من تبويب المنتجات قبل ما تربط.</div>`
+      :`<p class="tiny muted" style="margin-top:.5rem">كل المنتجات عندها صورة — الفيد جاهز للربط.</p>`}
+  </div>`;
+}
+function wireCatalogue(el){
+  const b=el.querySelector('#copyFeed'), i=el.querySelector('#feedUrl');
+  if(!b||!i) return;
+  b.onclick=async()=>{ try{ await navigator.clipboard.writeText(i.value); b.textContent='اتنسخ'; setTimeout(()=>{b.textContent='انسخ';},1500); }catch(e){ i.focus(); i.select(); } };
+}
 function paintReports(){
   const el=document.getElementById('p-reports'); if(!el) return;
   if(isSlot()||isRental()){ el.innerHTML=`<div class="sect empty tiny">التقارير بتظهر لمحلات الطلبات.</div>`; return; }
@@ -1102,9 +1120,11 @@ function paintReports(){
           <div class="cust-a">${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">📞</a><a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}</div>
         </div>`;
       }).join(''):'<div class="empty tiny">لسه مفيش عملاء — أول طلب هيظهر هنا.</div>'}
-    </div>`;
+    </div>
+    ${catalogueCard()}`;
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ RPERIOD=Number(b.dataset.r); paintReports(); });
   const csvBtn=el.querySelector('#csvOrders'); if(csvBtn) csvBtn.onclick=downloadOrders;
+  wireCatalogue(el);
   paintReviews();
 }
 function paintDesign(){
