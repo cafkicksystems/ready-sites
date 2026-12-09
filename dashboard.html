@@ -75,6 +75,18 @@ function prodsPayload(){
 }
 const main=document.getElementById('main');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+/* الحفظ بيرفض أي حقل مش معروف في البيانات، فالمالك بيشوف جملة بسيطة فيها اسم الحقل.
+   النص الخام من السيرفر بيروح للكونسول بس، مش للشاشة: فيه أسماء داخلية مش ليها. */
+function saveFailMsg(e){
+  const raw=String((e&&e.message)||'');
+  try{ if(raw) console.error('save failed:',raw); }catch(_){}
+  const m=raw.match(/unknown (?:product|shop) keys[^()]*\(\{([^}]*)\}\)/);
+  if(m){
+    const f=String(m[1]||'').split(',').map(x=>x.trim()).filter(Boolean).join('، ');
+    return 'مش عارفين نحفظ: فيه حقل مش معروف في البيانات'+(f?' ('+f+')':'')+' — حدّث الصفحة وجرّب تاني';
+  }
+  return 'مش عارفين نحفظ';
+}
 let _imgPick=null;
 function pickImageFor(btn){
   const row=btn.closest('.prod-row'); if(!row) return;
@@ -655,7 +667,7 @@ function paintProducts(){
       await SB.saveShop(SLUG,{},payload);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
       return true;
-    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); return false; }
+    }catch(e){ toast(saveFailMsg(e)); return false; }
     finally{ if(btn){ btn.disabled=false; btn.textContent='حفظ المنتجات'; } }
   }
   el.querySelector('#saveProds').onclick=()=>saveProds(el.querySelector('#saveProds'));
@@ -985,7 +997,7 @@ function paintUnits(){
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
       rows(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
-    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ الوحدات';
   };
 }
@@ -1181,7 +1193,7 @@ function paintDesign(){
       SHOP.theme=theme; SHOP.hero=hero; applyTheme(theme);
       document.body.setAttribute('data-layout',theme.layout);
       toast('اتحفظ التصميم'); paintChecklist();
-    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ التصميم';
   };
 }
@@ -1496,7 +1508,7 @@ function paintInfo(){
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات'); paintChecklist();
-    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
 }
