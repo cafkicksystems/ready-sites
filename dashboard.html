@@ -638,6 +638,7 @@ function paintProducts(){
               <input class="pvn" value="${esc(v.name||'')}" placeholder="مثال: كبير" aria-label="اسم الخيار">
               <input class="pvne" dir="ltr" value="${esc(v.name_en||'')}" placeholder="Large" aria-label="اسم الخيار بالإنجليزي">
               <input class="pvp" type="text" inputmode="decimal" value="${arN(Number(v.price)||0)}" aria-label="سعر الخيار">
+              <label class="pv-sold"><input type="checkbox" class="pvsold" ${v.sold?'checked':''} aria-label="الخيار ده خلص"> <span>خلص</span></label>
               <button class="btn btn-ghost btn-sm" type="button" data-vrm="${i}:${j}" aria-label="احذف الخيار">✕</button>
             </div>`).join('')}
           </div>`:''}
@@ -671,7 +672,7 @@ function paintProducts(){
       const ne=r.querySelector('.pne'), ce=r.querySelector('.pce'), de=r.querySelector('.pde');
       if(ne) p.name_en=ne.value.trim(); if(ce) p.category_en=ce.value.trim(); if(de) p.descr_en=de.value.trim();
       const so=r.querySelector('.psold'); if(so) p.sold_out=so.checked;
-      const pv=[...r.querySelectorAll('.pv-r')].map(x=>{const ne2=x.querySelector('.pvne');const o={name:(x.querySelector('.pvn').value||'').trim(),price:numOf(x.querySelector('.pvp').value)||0};if(ne2&&ne2.value.trim())o.name_en=ne2.value.trim();return o;}).filter(v=>v.name);
+      const pv=[...r.querySelectorAll('.pv-r')].map(x=>{const ne2=x.querySelector('.pvne');const o={name:(x.querySelector('.pvn').value||'').trim(),price:numOf(x.querySelector('.pvp').value)||0};if(ne2&&ne2.value.trim())o.name_en=ne2.value.trim();const so2=x.querySelector('.pvsold');if(so2&&so2.checked)o.sold=true;return o;}).filter(v=>v.name);
       if(pv.length) p.variants=pv; else delete p.variants;
     });
   }

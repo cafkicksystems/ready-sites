@@ -461,7 +461,7 @@ function cardHtml(p){
   if(shop&&shop.menu_only) return menuCard(p);
   if(isRental()) return rtCard(p);
   if(isSlotBook()) return bkCard(p);
-  const n=qtyOf(p.id), e=TPL().emoji||'🛍️', sold=!!p.sold_out, hv=varsOf(p).length>0;
+  const vsAll=varsOf(p), allOut=vsAll.length>0&&vsAll.every(v=>v.sold), n=qtyOf(p.id), e=TPL().emoji||'🛍️', sold=!!p.sold_out||allOut, hv=vsAll.length>0;
   const act = sold? `<span class="sold-pill">${tx('soldout')}</span>`
     : hv? `<button class="add" data-open="${esc(p.id)}" aria-label="${tx('choose')} ${esc(p.name)}">${I.cart} ${n?n+' · ':''}${tx('choose')}</button>`
     : n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="${tx('qty.minus')}">−</button><span>${arNum(n)}</span><button data-inc="${esc(p.id)}" aria-label="${tx('qty.plus')}">+</button></div>`
@@ -570,15 +570,18 @@ function renderPm(){
   const p=byId(pmId); if(!p) return; const e=TPL().emoji||'🛍️';
   if(isRental()) return renderPmRental(p,e);
   const vs=varsOf(p), hv=vs.length>0;
-  if(hv && !vs.some(v=>String(v.name)===pmVar)) pmVar=String(vs[0].name);
-  const unit=hv?Number((vs.find(v=>String(v.name)===pmVar)||vs[0]).price):Number(p.price);
+  /* الخيار اللي خلص بيفضل ظاهر ومعلّم: اللي بيدور على مقاسه لازم يعرف إنه خلص ليه */
+  if(hv && !vs.some(v=>String(v.name)===pmVar && !v.sold)) pmVar=String((vs.filter(v=>!v.sold)[0]||vs[0]).name);
+  const selV=hv?(vs.find(v=>String(v.name)===pmVar)||null):null;
+  const unit=hv?Number((selV||vs[0]).price):Number(p.price);
+  const pmOut=!!(p.sold_out||(selV&&selV.sold));
   pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}<button class="pm-x" id="pmX" aria-label="${tx('close.aria')}">✕</button></div>
     <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(catLabel(p.category))}</span>`:''}
       <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
-      ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(vname(v))}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
+      ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>{const out=!!v.sold;return `<button type="button" class="vr${String(v.name)===pmVar&&!out?' on':''}${out?' out':''}" data-vr="${esc(v.name)}"${out?' disabled aria-disabled="true"':''}><span>${esc(vname(v))}</span><b>${moneyHtml(v.price,cur())}</b>${out?`<em class="vr-out">${tx('sold')}</em>`:''}</button>`;}).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
-        ${p.sold_out?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${(unit*pmQty).toLocaleString('ar-EG-u-nu-latn')} ${esc(CURTXT(cur()))}</button>`}</div></div>`;
+        ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${(unit*pmQty).toLocaleString('ar-EG-u-nu-latn')} ${esc(CURTXT(cur()))}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
   document.getElementById('pmP').onclick=()=>{ pmQty++; renderPm(); };
