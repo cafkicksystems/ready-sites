@@ -114,6 +114,19 @@ footer{border-top:1px solid var(--line);margin-top:var(--s7);padding:var(--s4) 0
 footer a{color:var(--ink-2)}
 .toast{position:fixed;inset-inline:0;bottom:var(--s4);margin:auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:.55rem .9rem;border-radius:8px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .toast.on{opacity:1}
+
+/* على اللابتوب: المتجر جنب الكلام مش تحته، والنماذج أربعة في صف واحد */
+@media(min-width:900px){
+  .wrap{max-width:1040px}
+  .hero{display:grid;grid-template-columns:1fr 300px;gap:var(--s7);align-items:center;padding:var(--s7) 0 var(--s5)}
+  .hero .phone{margin-top:0;max-width:none}
+  .hero h1{font-size:2.1rem}
+  .samples{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
+  .samples .item{flex:none}
+  .steps3{grid-template-columns:repeat(3,1fr);gap:var(--s4)}
+  .steps3 li{display:block}
+  .steps3 .n{display:block;margin-bottom:var(--s1)}
+}
 </style>
 </head>
 <body>
@@ -127,12 +140,14 @@ footer a{color:var(--ink-2)}
 <main class="wrap">
 
   <section class="hero">
+   <div class="hero-t">
     <h1>موقع محلك جاهز، ومعاه داشبورد</h1>
     <p class="lede">اختار نشاطك، شوف شكله، وكلمني على واتساب.</p>
     <div class="cta">
       <a class="btn btn-p" href="#flow" id="startBtn">ابدأ</a>
       <a class="btn btn-g" href="https://ready-sites.pages.dev/s/hlwyat-alsaada" target="_blank" rel="noopener">شوف متجر شغال</a>
     </div>
+   </div>
     <div class="phone"><div class="scr"><img src="/img/shop-clothes.webp" width="390" height="788" alt="متجر ملابس على الموبايل" fetchpriority="high" decoding="async"></div></div>
   </section>
 
