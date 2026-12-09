@@ -809,3 +809,62 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .sec-nav a:hover{color:inherit;border-bottom-color:var(--border)}
 .sec-nav a:focus-visible{outline:2px solid var(--p);outline-offset:2px}
 .sec-h{scroll-margin-top:76px}
+
+/* ============================================================
+   أشكال المتجر التلاتة — A صفوف، B شبكة صور، C عمود بيانات
+   قواعد الاتجاه: حواف مربعة، مفيش تدرجات، خطين بس، صفحات قصيرة.
+   الشكل بييجي من shops.structure وبيتحط على <body data-structure>.
+   ============================================================ */
+body[data-structure]{--radius:0px;--shadow:none}
+body[data-structure] .p-card,body[data-structure] .p-card .add,body[data-structure] .p-card .ph,
+body[data-structure] .btn,body[data-structure] .btn-sm,body[data-structure] .chip,body[data-structure] .pill,
+body[data-structure] .cartbar,body[data-structure] .menubar,body[data-structure] .wafab,
+body[data-structure] .logo,body[data-structure] .icon-btn,body[data-structure] .cart-top,
+body[data-structure] .stp,body[data-structure] .stp button,body[data-structure] .tag,
+body[data-structure] .sold-pill,body[data-structure] .badge,body[data-structure] .langseg,
+body[data-structure] .lang-b,body[data-structure] .svc-b,body[data-structure] .sec-nav a,
+body[data-structure] .search,body[data-structure] .sort,body[data-structure] .gal-i,
+body[data-structure] .ci img,body[data-structure] .rvw-i,body[data-structure] .empty,
+body[data-structure] .sheet,body[data-structure] .pm,body[data-structure] .toast,
+body[data-structure] input,body[data-structure] select,body[data-structure] textarea,
+body[data-structure] .bk-day,body[data-structure] .bk-chip{border-radius:0!important}
+body[data-structure] .hero .media{background:var(--p)}
+body[data-structure] .hero .media::after{background:rgba(0,0,0,.42)}
+body[data-structure] .p-card .ph{background:var(--surface)}
+body[data-structure] .p-card:hover{transform:none;box-shadow:none}
+body[data-structure] .p-card .ds,body[data-structure] .p-card .tag{display:none}
+
+/* A — صفوف الدفتر: صورة صغيرة، اسم وسعر على خط رفيع، وصف واحد كبير فوق */
+body[data-structure="a"] .grid{grid-template-columns:1fr;gap:0;padding:.2rem 0 1.4rem}
+body[data-structure="a"] .p-card{display:flex;flex-direction:row;align-items:center;gap:.7rem;background:none;border:0;border-bottom:1px solid var(--border);padding:.55rem 0}
+body[data-structure="a"] .p-card .ph{width:62px;flex:0 0 62px;aspect-ratio:1;border:1px solid var(--border)}
+body[data-structure="a"] .p-card .body{padding:0;flex:1;gap:.1rem}
+body[data-structure="a"] .p-card .row{margin-top:.15rem}
+body[data-structure="a"] .gal{display:none}
+body[data-structure="a"] .hero .media{height:clamp(150px,26vw,240px)}
+
+/* B — شبكة صور: مربعات كبيرة، الاسم والسعر تحت الصورة، من غير وصف */
+body[data-structure="b"] .grid{grid-template-columns:1fr 1fr;gap:.5rem;padding:.5rem 0 1.6rem}
+body[data-structure="b"] .p-card{border:0;background:none}
+body[data-structure="b"] .p-card .ph{aspect-ratio:1}
+body[data-structure="b"] .p-card .body{padding:.4rem 0 0}
+body[data-structure="b"] .hero .media{height:clamp(210px,44vw,360px)}
+body[data-structure="b"] .hero .txt{background:rgba(0,0,0,.42);padding:.7rem .9rem}
+body[data-structure="b"] .hero .txt h1{font-size:1.15rem}
+
+/* C — عمود بيانات: المواعيد والعنوان والرقم في بلوك مربع فوق، والأصناف صفوف نصية جنبه */
+body[data-structure="c"] .hero{display:none}
+body[data-structure="c"] .info{margin:.9rem 0 0;border:1px solid var(--border);background:var(--surface);display:block}
+body[data-structure="c"] .info > *{display:flex;align-items:center;gap:.6rem;padding:.5rem .7rem;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+body[data-structure="c"] .info > *:last-child{border-bottom:0}
+body[data-structure="c"] .info small{color:var(--muted);font-size:.7rem}
+body[data-structure="c"] .gal{display:none}
+body[data-structure="c"] .grid{grid-template-columns:1fr;gap:0;padding:.2rem 0 1.4rem}
+body[data-structure="c"] .p-card{display:flex;flex-direction:row;align-items:center;gap:.6rem;background:none;border:0;border-bottom:1px solid var(--border);padding:.5rem 0}
+body[data-structure="c"] .p-card .ph{display:none}
+body[data-structure="c"] .p-card .body{padding:0;flex:1;flex-direction:row;align-items:center;gap:.5rem}
+body[data-structure="c"] .p-card .top{flex:1;min-width:0}
+body[data-structure="c"] .p-card .row{margin:0;flex:0 0 auto}
+body[data-structure="c"] .p-card .pr{font-size:.9rem}
+body[data-structure="c"] .sec-h{margin-top:.6rem}
+body[data-structure="c"] .sec-h h2{font-size:.82rem;letter-spacing:0}
