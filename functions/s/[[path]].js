@@ -7,6 +7,17 @@
 const SB_URL = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
 const SB_KEY = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 
+/* English labels for the template kinds and ISO codes for the currency, used only where an
+   English shop needs them: the page head, the product head and the feed. Nothing here touches
+   the Arabic page, which keeps KIND and the shop's own currency label. */
+const KIND_EN = {
+  barber: 'Barber / Salon', cafe: 'Cafe / Restaurant', shop: 'Grocery Store', bakery: 'Bakery & Sweets',
+  beauty: 'Beauty Center', dental: 'Dental Clinic', carwash: 'Car Wash', elec: 'Electronics',
+  clothes: 'Clothing Store', pharmacy: 'Pharmacy', flowers: 'Flowers & Gifts', gym: 'Gym & Fitness',
+  rental: 'Places for rent', restaurant: 'Restaurant'
+};
+const ISO_CUR = { 'ج.م': 'EGP', 'ج.م.': 'EGP', 'ر.س': 'SAR', 'د.إ': 'AED', 'د.ك': 'KWD', '$': 'USD' };
+function isoCur(c) { const r = String(c || 'EGP').trim(); return ISO_CUR[r] || r; }
 const KIND = {
   barber: ['حلاق / صالون', 'HairSalon'], cafe: ['كافيه / مطعم', 'CafeOrCoffeeShop'],
   shop: ['سوبر ماركت', 'GroceryStore'], bakery: ['حلويات ومخبوزات', 'Bakery'],
@@ -91,15 +102,18 @@ function imageOf(s, products) {
 function head(data, handle, origin) {
   const s = data.shop, products = data.products || [];
   const kind = KIND[s.template] || ['متجر', 'Store'];
-  const name = s.name || 'متجر';
+  const en = String(s.lang || 'ar').toLowerCase() === 'en';
+  const kindLabel = en ? (KIND_EN[s.template] || 'Store') : kind[0];
+  const name = en ? (s.name_en || s.name || 'Store') : (s.name || 'متجر');
   const url = origin + '/s/' + handle;
   const img = imageOf(s, products) || origin + '/og-default.png';
-  const tag = (s.tagline || '').trim();
+  const tag = (en ? (s.tagline_en || s.tagline || '') : (s.tagline || '')).trim();
   const desc = tag ? name + ' — ' + tag
-    : name + ': ' + kind[0] + '. اطلب أونلاين أو احجز موعد من ' + name + (s.address ? ' — ' + s.address : '') + '.';
-  const title = name + ' | ' + kind[0];
-  const isEn = String(s.lang || 'ar').toLowerCase() === 'en';
-  const feedTitle = isEn ? ((s.name_en || name) + ' product feed') : (name + ' — قائمة المنتجات');
+    : (en
+      ? name + ': ' + kindLabel + '. Order online or book an appointment from ' + name + (s.address ? ' — ' + s.address : '') + '.'
+      : name + ': ' + kind[0] + '. اطلب أونلاين أو احجز موعد من ' + name + (s.address ? ' — ' + s.address : '') + '.');
+  const title = name + ' | ' + kindLabel;
+  const feedTitle = en ? (name + ' product feed') : (name + ' — قائمة المنتجات');
   const color = (s.theme && s.theme.primary) || '#1f6f5c';
   const initial = (name.trim().charAt(0) || 'م');
   const fav = 'data:image/svg+xml,' + encodeURIComponent(
@@ -114,18 +128,18 @@ function head(data, handle, origin) {
   /* the products themselves, as an ItemList of offers: the shop page is the only URL a
      product has today, so this is what tells a crawler what is for sale and at what price */
   const live = (products || []).filter(p => p && p.name && !p.sold_out && Number(p.price) >= 0);
-  const cur = String(s.currency || 'ج.م');
+  const cur = isoCur(s.currency);
   const list = live.length ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'منتجات ' + name,
+    name: (en ? 'Products from ' : 'منتجات ') + name,
     numberOfItems: live.length,
     itemListElement: live.slice(0, 60).map((p, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       item: Object.assign({
         '@type': 'Product',
-        name: String(p.name),
+        name: String(en ? (p.name_en || p.name) : p.name),
         url: url,
         offers: {
           '@type': 'Offer',
@@ -143,16 +157,18 @@ function head(data, handle, origin) {
     '<meta name="description" content="' + esc(desc) + '">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="ريدِي سايتس">',
+    '<meta property="og:site_name" content="' + (en ? 'Ready Sites' : 'ريدِي سايتس') + '">',
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:url" content="' + esc(url) + '">',
     '<meta property="og:image" content="' + esc(img) + '">',
-    '<meta property="og:locale" content="ar_EG">',
+    '<meta property="og:image:alt" content="' + esc(name) + '">',
+    '<meta property="og:locale" content="' + (en ? 'en_US' : 'ar_EG') + '">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:title" content="' + esc(title) + '">',
     '<meta name="twitter:description" content="' + esc(desc) + '">',
     '<meta name="twitter:image" content="' + esc(img) + '">',
+    '<meta name="twitter:image:alt" content="' + esc(name) + '">',
     '<link rel="alternate" type="application/rss+xml" title="' + esc(feedTitle) + '" href="' + esc(url) + '/feed.xml">',
     '<meta name="theme-color" content="' + esc(color) + '">',
     '<link rel="icon" href="' + esc(fav) + '">',
@@ -165,25 +181,30 @@ function productHead(data, handle, pid, origin) {
   const s = data.shop;
   const p = (data.products || []).find(x => x && String(x.id) === pid);
   if (!p) return null;
+  const en = String(s.lang || 'ar').toLowerCase() === 'en';
   const cur = String(s.currency || 'ج.م');
+  const curIso = isoCur(s.currency);
   const shopUrl = origin + '/s/' + handle;
   const url = shopUrl + '/p/' + encodeURIComponent(pid);
   const price = Number(p.price) || 0;
-  const kind = (KIND[s.template] || ['متجر', 'Store'])[0];
-  const name = String(p.name || 'منتج');
-  const desc = (String(p.descr || '').trim() || (name + ' من ' + (s.name || '') + ' — ' + kind)) + ' — ' +
-    price.toLocaleString('ar-EG') + ' ' + cur + (s.address ? ' — ' + s.address : '');
-  const title = name + ' — ' + (s.name || '') + ' | ' + price.toLocaleString('ar-EG') + ' ' + cur;
+  const kindLabel = en ? (KIND_EN[s.template] || 'Store') : (KIND[s.template] || ['متجر', 'Store'])[0];
+  const shopName = en ? (s.name_en || s.name || '') : (s.name || '');
+  const name = String((en ? (p.name_en || p.name) : p.name) || (en ? 'Product' : 'منتج'));
+  const pdesc = String((en ? (p.descr_en || p.descr) : p.descr) || '').trim();
+  const money = price.toLocaleString(en ? 'en-US' : 'ar-EG') + ' ' + (en ? curIso : cur);
+  const desc = (pdesc || (en ? (name + ' from ' + shopName + ' — ' + kindLabel) : (name + ' من ' + (s.name || '') + ' — ' + kindLabel))) +
+    ' — ' + money + (s.address ? ' — ' + s.address : '');
+  const title = name + ' — ' + shopName + ' | ' + money;
   const img = (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image
     : (imageOf(s, data.products) || origin + '/og-default.png');
   const ld = {
     '@context': 'https://schema.org', '@type': 'Product',
     name: name, description: desc, image: [img], url: url,
-    brand: { '@type': 'Brand', name: String(s.name || '') },
+    brand: { '@type': 'Brand', name: String(shopName) },
     offers: {
-      '@type': 'Offer', price: String(price), priceCurrency: cur,
+      '@type': 'Offer', price: String(price), priceCurrency: curIso,
       availability: p.sold_out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-      url: url, seller: { '@type': 'Organization', name: String(s.name || '') }
+      url: url, seller: { '@type': 'Organization', name: String(shopName) }
     }
   };
   return [
@@ -192,16 +213,18 @@ function productHead(data, handle, pid, origin) {
     '<meta name="description" content="' + esc(desc) + '">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="product">',
-    '<meta property="og:site_name" content="ريدِي سايتس">',
+    '<meta property="og:site_name" content="' + (en ? 'Ready Sites' : 'ريدِي سايتس') + '">',
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:url" content="' + esc(url) + '">',
     '<meta property="og:image" content="' + esc(img) + '">',
-    '<meta property="og:locale" content="ar_EG">',
+    '<meta property="og:image:alt" content="' + esc(name) + '">',
+    '<meta property="og:locale" content="' + (en ? 'en_US' : 'ar_EG') + '">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:title" content="' + esc(title) + '">',
     '<meta name="twitter:description" content="' + esc(desc) + '">',
     '<meta name="twitter:image" content="' + esc(img) + '">',
+    '<meta name="twitter:image:alt" content="' + esc(name) + '">',
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>'
   ].filter(Boolean).join('\n');
 }
@@ -246,6 +269,9 @@ export async function onRequestGet(ctx) {
   } else { injected = head(data, handle, origin); status = 200; }
 
   html = html.replace('<title>متجر</title>', injected);
+  if (data && data.shop && String(data.shop.lang || 'ar').toLowerCase() === 'en') {
+    html = html.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
+  }
   const claimed = !!(data && data.shop && data.shop.claimed);
   return new Response(html, {
     status: status,
