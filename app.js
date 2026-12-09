@@ -122,7 +122,7 @@
     createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }, true); },
     saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
     /* الأرقام اختيار على المحل نفسه، مش على الثيم: عشان كده ليها نداء لوحدها */
-    numStyleSet(slug, style) { return this.rpc('shop_num_style_set', { p_slug: slug, p_style: style }); },
+    numStyleSet(slug, style) { return this.rpc('shop_num_style_set', { p_slug: slug, p_style: style }, true); },
     /* نوع النشاط بعد الإنشاء: القاعدة هي اللي بتقرر مسموح ولا مرفوض (db/shop-kind-set.sql) */
     kindSet(slug, template) { return this.rpc('shop_kind_set', { p_slug: slug, p_template: template }, true); },
     getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
