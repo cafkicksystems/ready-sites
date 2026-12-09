@@ -714,7 +714,7 @@ function renderBookSheet(){
     const on=bSvcIds.some(x=>String(x)===String(p.id));
     return `<button type="button" class="bk-svcrow${on?' on':''}" data-svc="${esc(p.id)}">
       <span class="bk-chk">${on?'✓':'+'}</span>
-      <span class="bk-svcname">${esc(p.name)}</span>
+      <span class="bk-svcname">${esc(arNum(pname(p)))}</span>
       <span class="bk-svcmeta">${esc(durLabel(Math.max(5,Number(p.dur_min)||30)))} · ${money(p.price,cur())}</span></button>`;
   }).join('');
   const chosen=bkSel();
