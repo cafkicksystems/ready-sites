@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=99">
+<link rel="stylesheet" href="/app.css?v=100">
 <script src="/app.js?v=87"></script>
 <script src="/i18n.js?v=24"></script>
 </head>
@@ -201,7 +201,7 @@ function payFormHtml(bk){
   if(payM!=='transfer'&&!canC) payM='transfer';
   const btn=(k,lbl)=>`<button type="button" class="seg-b${(payM===k)?' on':''}" data-pay="${k}" aria-pressed="${payM===k}">${lbl}</button>`;
   const opts=[];
-  if(canC) opts.push(btn('cod', tx('pay.cod')+(codFeeRaw()>0?' '+money(codFeeRaw(),shop.currency):'')));
+  if(canC) opts.push(btn('cod', codFeeRaw()>0 ? (tx('pay.cod')+' '+money(codFeeRaw(),shop.currency)) : tx('pay.cod0')));
   if(canT) opts.push(btn('transfer', tx('pay.transfer')));
   const note = (payM==='cod'&&codFeeRaw()>0) ? tx('pay.codNote')
     : ((payM!=='cod'&&payHandle()) ? tx('pay.to').replace('{h}',payHandle()) : '');
@@ -216,7 +216,6 @@ function payDoneHtml(){
     ${h?`<div class="paycard-r"><span class="tiny muted">${tx('pay.send')}</span><b class="paycard-num">${esc(h)}</b><button type="button" class="btn btn-ghost btn-sm" id="copyH">${tx('pay.copy')}</button></div>`:''}
     ${amt?`<div class="paycard-r"><span class="tiny muted">${tx('pay.amount')}</span><b>${amt}</b></div>`:''}
     <p class="tiny muted" style="margin:.4rem 0 .1rem">${tx('pay.how')}</p>
-    <label class="btn btn-primary btn-block" for="proofFile" id="proofLbl">${tx('pay.upload')}</label>
     <input id="proofFile" type="file" accept="image/*" capture="environment" class="sr-only" aria-label="ارفع صورة التحويل">
     <p class="tiny" id="proofState" aria-live="polite"></p></div>`;
 }
@@ -235,7 +234,13 @@ async function uploadProof(file){
   if(st){ st.style.color=''; st.textContent=tx('pay.uploading'); }
   if(lbl){ lbl.setAttribute('aria-disabled','true'); }
   try{
-    const blob=await shrinkReceipt(file);
+    /* a phone photo that the browser cannot decode yet still has to go through:
+       retry once, then upload the original file as long as it is a normal image under the 5 MB bucket limit */
+    let blob=null;
+    for(let i=0;i<2 && !blob;i++){
+      try{ blob=await shrinkReceipt(file); }catch(e){ await new Promise(r=>setTimeout(r,400)); }
+    }
+    if(!blob && /^image\/(jpeg|png|webp)$/.test(file.type||'') && file.size<=5*1024*1024) blob=file;
     if(!blob) throw new Error('shrink');
     const f=new File([blob],'receipt.jpg',{type:'image/jpeg'});
     const path=await SB.uploadReceipt(lastOrder.code,f);
@@ -972,8 +977,11 @@ function renderSheet(){
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const wa = waNum();
+    const payWait = lastOrder.pay==='transfer';
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+lastOrder.from+' '+tx('msg.to')+' '+lastOrder.to):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
+      ${payWait?`<label class="btn btn-primary btn-block" for="proofFile" id="proofLbl">${tx('pay.upload')}</label>`:''}
+      ${(wa&&!payWait)?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+lastOrder.from+' '+tx('msg.to')+' '+lastOrder.to):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
+      ${(wa&&payWait)?`<a class="btn btn-ghost btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
       ${(!bk&&!lastOrder.from&&lastOrder.code)?`<a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(lastOrder.code)}&phone=${encodeURIComponent(lastOrder.phone||'')}&s=${encodeURIComponent(shop.slug)}">${tx('done.track')} ↗</a>`:''}
       <button class="btn btn-ghost btn-block" id="doneBtn">${tx('done.ok')}</button></div>`;
     document.getElementById('doneBtn').onclick=()=>{closeSheet();paintList();};
