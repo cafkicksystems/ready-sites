@@ -334,7 +334,8 @@ function normTime(v){
 function setupSteps(){
   const t=tplOf(), def=(t.defaults||{});
   const realPhone=(SHOP&&SHOP.phone||'').replace(/\D/g,'');
-  const hasPhoto=!!(SHOP&&SHOP.hero)||PRODUCTS.some(p=>p&&p.image);
+  /* صورة القالب مش صورة المالك: الصفوف اللي جاية من القالب مبتتحسبش */
+  const hasPhoto=!!(SHOP&&SHOP.hero)||PRODUCTS.some(p=>p&&p.image&&!p.fromTemplate);
   /* القالب بيحط عنوان ومواعيد تجربة؛ لو المالك سابهم زي ما هما يبقى المحل لسه مش جاهز */
   const same=(a,b)=>String(a||'').trim()!==''&&String(a||'').trim()===String(b||'').trim();
   const addrIsTpl=same(SHOP&&SHOP.address, def.address);

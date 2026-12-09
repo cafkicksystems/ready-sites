@@ -274,7 +274,8 @@ document.getElementById('create').onclick = async function(){
     const theme = themeFor(chosenPreset);
     if(!SB.auth.get()){ btn.disabled=false; btn.textContent='اعمل الموقع'; try{ await AuthUI.open({mode:'up',cancel:true,note:'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.'}); }catch(e){ return; } btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...'; }
     const created = await SB.createShop(chosenTpl, name, theme);
-    const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1}));
+    /* fromTemplate: الصف ده من القالب، مش محتوى المالك — الداشبورد مبيحسبهوش في الجاهزية */
+    const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1, fromTemplate:true}));
     const shop = Object.assign({}, t.defaults, {name:name, phone:phone, whatsapp:phone, theme:theme, hero:t.hero, currency:'ج.م'});
     await SB.saveShop(created.slug, shop, products);
     const base = new URL('.', location.href).href;
