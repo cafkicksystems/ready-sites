@@ -361,32 +361,30 @@
   window.px = px;
 
   /* look presets: style + colors + layout + font */
+  /* ١٨ لوحة جاهزة، كل واحدة متصممة لوحدها مش لون متدار حول نفسه.
+     قواعد الاتجاه اللي اتفقنا عليه: حواف مربعة (radius 0)، مفيش تدرجات، خطين بس
+     (Cairo وTajawal)، والأزرار والأسعار مربعة. الأسماء اللي العميل بيشوفها بالعربي. */
+  const P = (o) => Object.assign({ radius: 0, price: 'plain', btn: 'square', ratio: '4 / 5' }, o);
   const PRESETS = {
-    modern: { name: 'أخضر', desc: 'كروت ناعمة وصورة غلاف كبيرة', primary: '#1f6f5c', bg: '#ffffff', surface: '#f3f6f6', text: '#0f172a', muted: '#5b6770', radius: 18, hero: 'image', font: 'cairo', layout: 'grid', card: 'soft', dark: false },
-    classic: { name: 'كلاسيك', desc: 'هادي ومرتب بدون حواف', primary: '#8a4b2a', bg: '#fbf6ef', surface: '#ffffff', text: '#2b2118', muted: '#7a6a58', radius: 8, hero: 'solid', font: 'tajawal', layout: 'grid', card: 'flat', dark: false },
-    night: { name: 'ليلي', desc: 'خلفية غامقة والاسم فوق الصورة', primary: '#d4af37', bg: '#0f1115', surface: '#191d25', text: '#f4f4f5', muted: '#a1a1aa', radius: 14, hero: 'image', font: 'cairo', layout: 'grid', card: 'overlay', dark: true },
-    fresh: { name: 'فاتح', desc: 'ألوان منعشة وصورة بجانب النص', primary: '#0e9488', bg: '#f2fdfb', surface: '#ffffff', text: '#0f2b2a', muted: '#4d6b69', radius: 24, hero: 'split', font: 'tajawal', layout: 'grid', card: 'soft', dark: false },
-    bold: { name: 'جريء', desc: 'قائمة طولية وألوان جريئة', primary: '#e11d48', bg: '#ffffff', surface: '#fff5f6', text: '#1f0a0f', muted: '#6b4a52', radius: 6, hero: 'gradient', font: 'cairo', layout: 'list', card: 'soft', dark: false },
-    warm: { name: 'مجلة', desc: 'منتج مميز كبير وباقي الشبكة', primary: '#c2410c', bg: '#fff8f1', surface: '#ffffff', text: '#26140b', muted: '#7c5a45', radius: 16, hero: 'image', font: 'tajawal', layout: 'magazine', card: 'soft', dark: false },
-    minimal: { name: 'بسيط', desc: 'أبيض وأسود، صور بس', primary: '#111827', bg: '#ffffff', surface: '#f5f5f5', text: '#111827', muted: '#6b7280', radius: 0, hero: 'solid', font: 'system', layout: 'grid', card: 'flat', dark: false },
-    ocean: { name: 'أزرق', desc: 'تدرج أزرق وكروت بالصور', primary: '#2563eb', bg: '#f5f9ff', surface: '#ffffff', text: '#0b1b3a', muted: '#52607a', radius: 20, hero: 'gradient', font: 'cairo', layout: 'grid', card: 'overlay', dark: false }
+    modern:  P({ name: 'أخضر',    desc: 'أبيض وأخضر غامق، مرتب وهادي',        primary: '#1f5d4c', bg: '#ffffff', surface: '#f4f5f3', text: '#12140f', muted: '#5c6157', hero: 'image', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false }),
+    classic: P({ name: 'كلاسيك',  desc: 'ورقي ودفء بني، زي دفاتر المحل',      primary: '#7a3f22', bg: '#fbf7f0', surface: '#ffffff', text: '#241a12', muted: '#746556', hero: 'solid', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false }),
+    night:   P({ name: 'ليلي',    desc: 'خلفية غامقة وذهبي هادي',            primary: '#d8c48a', bg: '#0e1013', surface: '#171a1f', text: '#f3f2ec', muted: '#a2a39d', hero: 'image', font: 'cairo',   layout: 'grid',     card: 'soft', dark: true,  price: 'tag' }),
+    fresh:   P({ name: 'فاتح',    desc: 'تركواز فاتح، مناسب للكافيهات',       primary: '#0d7d70', bg: '#f3fbf9', surface: '#ffffff', text: '#0e2a27', muted: '#4f6a66', hero: 'image', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false, ratio: '1 / 1' }),
+    bold:    P({ name: 'جريء',    desc: 'أحمر غامق وقائمة طولية',            primary: '#b81c3a', bg: '#ffffff', surface: '#fdf3f4', text: '#1d0a0e', muted: '#6a4b50', hero: 'solid', font: 'cairo',   layout: 'list',     card: 'flat', dark: false, ratio: '1 / 1', price: 'tag' }),
+    warm:    P({ name: 'مجلة',    desc: 'برتقالي محروق وصنف مميز كبير',       primary: '#a83a10', bg: '#fdf8f1', surface: '#ffffff', text: '#24140a', muted: '#7a5b47', hero: 'image', font: 'tajawal', layout: 'magazine', card: 'flat', dark: false, ratio: '1 / 1' }),
+    minimal: P({ name: 'بسيط',    desc: 'أبيض وأسود، الصور هي الحكاية',       primary: '#131313', bg: '#ffffff', surface: '#f6f6f5', text: '#131313', muted: '#6d6d69', hero: 'solid', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false }),
+    ocean:   P({ name: 'أزرق',    desc: 'أزرق بحري ومساحات بيضا',            primary: '#1d5fa8', bg: '#f5f9fd', surface: '#ffffff', text: '#0c1b2e', muted: '#54657a', hero: 'image', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false }),
+    royal:   P({ name: 'ملكي',    desc: 'كحلي غامق وورق دافي',               primary: '#22335c', bg: '#faf9f5', surface: '#ffffff', text: '#131a2b', muted: '#636b7d', hero: 'image', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false, price: 'tag' }),
+    rose:    P({ name: 'وردي',    desc: 'توتي هادي، مناسب للهدايا والتجميل',  primary: '#a81f52', bg: '#fdf6f8', surface: '#ffffff', text: '#2a0f19', muted: '#7a5a65', hero: 'solid', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false, ratio: '1 / 1' }),
+    earth:   P({ name: 'ترابي',   desc: 'زيتوني وألوان طبيعية',              primary: '#46551f', bg: '#f7f5ee', surface: '#ffffff', text: '#1c2110', muted: '#6a6f57', hero: 'image', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false }),
+    carbon:  P({ name: 'فحمي',    desc: 'أسود فاخر مع ليموني باهت',           primary: '#b6cf74', bg: '#0b0b0b', surface: '#151514', text: '#f7f7f2', muted: '#9d9d97', hero: 'image', font: 'cairo',   layout: 'grid',     card: 'flat', dark: true,  ratio: '1 / 1', price: 'tag' }),
+    slate:   P({ name: 'رصاصي',   desc: 'رمادي محايد، بيسيب الصور تتكلم',     primary: '#3a3f42', bg: '#f4f4f2', surface: '#ffffff', text: '#1a1c1d', muted: '#6c6f70', hero: 'solid', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false }),
+    navy:    P({ name: 'كحلي',    desc: 'كحلي هادي وورق أبيض',              primary: '#1b3a6b', bg: '#f6f8fc', surface: '#ffffff', text: '#0f1826', muted: '#58647a', hero: 'image', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false }),
+    plum:    P({ name: 'بنفسجي',  desc: 'بنفسجي غامق، مناسب للتجميل',         primary: '#4a2d80', bg: '#f8f6fc', surface: '#ffffff', text: '#1a1230', muted: '#64597c', hero: 'solid', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false, ratio: '1 / 1' }),
+    clay:    P({ name: 'طوبي',    desc: 'طوبي غامق وقائمة طولية',            primary: '#98361a', bg: '#fdf5f1', surface: '#ffffff', text: '#28140c', muted: '#7b5c4e', hero: 'image', font: 'cairo',   layout: 'list',     card: 'flat', dark: false, ratio: '1 / 1', price: 'tag' }),
+    sand:    P({ name: 'رملي',    desc: 'ذهبي رملي وورق كريمي',             primary: '#8a6a24', bg: '#faf6ec', surface: '#ffffff', text: '#241d10', muted: '#7b7057', hero: 'solid', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false }),
+    wine:    P({ name: 'خمري',    desc: 'نبيتي غامق وصنف مميز كبير',         primary: '#7d1f33', bg: '#fbf5f6', surface: '#ffffff', text: '#2a1015', muted: '#7a5a61', hero: 'image', font: 'cairo',   layout: 'magazine', card: 'flat', dark: false, ratio: '1 / 1' })
   };
-  /* extra look options: image ratio, price style, button shape */
-  const EXTRA = {
-    modern: { ratio: '1 / 1', price: 'plain', btn: 'round' },
-    classic: { ratio: '4 / 5', price: 'plain', btn: 'square' },
-    night: { ratio: '4 / 5', price: 'pill', btn: 'round' },
-    fresh: { ratio: '1 / 1', price: 'pill', btn: 'pill' },
-    bold: { ratio: '1 / 1', price: 'tag', btn: 'square' },
-    warm: { ratio: '1 / 1', price: 'plain', btn: 'round' },
-    minimal: { ratio: '4 / 5', price: 'plain', btn: 'square' },
-    ocean: { ratio: '4 / 5', price: 'pill', btn: 'pill' }
-  };
-  Object.keys(EXTRA).forEach(function (k) { Object.assign(PRESETS[k], EXTRA[k]); });
-  PRESETS.royal = { name: 'ملكي', desc: 'كحلي وذهبي، فخم وهادي', primary: '#1b2a4e', bg: '#fafaf7', surface: '#ffffff', text: '#141a2e', muted: '#646b80', radius: 10, hero: 'gradient', font: 'tajawal', layout: 'grid', card: 'soft', dark: false, ratio: '4 / 5', price: 'tag', btn: 'square' };
-  PRESETS.rose = { name: 'وردي', desc: 'ناعم ومناسب للهدايا والتجميل', primary: '#be185d', bg: '#fff7fa', surface: '#ffffff', text: '#3b0a1f', muted: '#8a5468', radius: 22, hero: 'split', font: 'cairo', layout: 'grid', card: 'soft', dark: false, ratio: '1 / 1', price: 'pill', btn: 'pill' };
-  PRESETS.earth = { name: 'ترابي', desc: 'زيتوني وألوان طبيعية دافية', primary: '#3f6212', bg: '#f7f5ee', surface: '#ffffff', text: '#1c2410', muted: '#64704f', radius: 14, hero: 'image', font: 'tajawal', layout: 'grid', card: 'flat', dark: false, ratio: '4 / 5', price: 'plain', btn: 'round' };
-  PRESETS.carbon = { name: 'فحمي', desc: 'أسود فاخر مع لون ليموني', primary: '#a3e635', bg: '#0a0a0a', surface: '#151515', text: '#fafafa', muted: '#9ca3af', radius: 12, hero: 'image', font: 'cairo', layout: 'grid', card: 'soft', dark: true, ratio: '1 / 1', price: 'pill', btn: 'square' };
   window.PRESETS = PRESETS;
 
   const TEMPLATES = {
