@@ -32,13 +32,14 @@ begin
   create schema if not exists bak;
   create table if not exists bak.fn_20261209v (proname text primary key, body text, saved_at timestamptz default now());
 
+  /* order_create_checked مجرد غلاف بيرفض التكرار وبينادي order_create — الفحص بيتحط في order_create */
   for r in select p.oid, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and p.proname in ('order_create','order_create_checked') loop
+            where n.nspname = 'public' and p.proname in ('order_create','order_create_checked') order by p.proname loop
     o := pg_get_functiondef(r.oid);
     insert into bak.fn_20261209v(proname, body) values (r.proname, o)
       on conflict (proname) do update set body = excluded.body, saved_at = now();
     if position('from jsonb_array_elements(p_items) x' in o) = 0 then continue; end if;
-    if position('q.vk' in o) > 0 then continue; end if;   -- اتظبط قبل كده
+    if position('خيار خلص: السلة القديمة' in o) > 0 then continue; end if;   -- اتظبط قبل كده
     if position(v_marker in o) > 0 then
       d := replace(o, v_marker, v_marker || v_check);
     else
