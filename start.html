@@ -123,7 +123,7 @@ a{color:var(--accent)}
 .sum li span{color:var(--ink-2)}
 .sum li b{font-weight:700}
 .go{width:100%;margin-top:var(--s4)}
-.mini{font-size:.76rem;color:var(--ink-2);margin-top:var(--s2);text-align:center}
+.hintline{font-size:.76rem;color:var(--ink-2);margin-top:var(--s2);text-align:center;line-height:1.7;overflow-wrap:anywhere}
 .mail{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums;word-break:break-all;max-width:100%}
 footer{border-top:1px solid var(--line);margin-top:var(--s7);padding:var(--s4) 0 var(--s6);font-size:.78rem;color:var(--ink-2)}
 footer a{color:var(--ink-2)}
@@ -375,7 +375,7 @@ footer a{color:var(--ink-2)}
       +'<div><label for="ph">الموبايل / واتساب</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
       +'<ul class="sum" id="sum"></ul>'
       +'<a class="btn btn-p go" id="wa" href="#" target="_blank" rel="noopener">افتح واتساب وابعت</a>'
-      +'<p class="mini">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p></div>';
+      +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p></div>';
     var sum=function(){
       var rows=[['النشاط',tplNow().label||'—'],['الثيم',presetNow().name||'—'],['الخط',fontNow().n],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
