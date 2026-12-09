@@ -46,6 +46,10 @@
     body.tk .tk-bar{display:none !important}
     @page{margin:6mm}
   }
+.enbar{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:.5rem .7rem;margin:.5rem 0 .6rem;font-size:.85rem;line-height:1.5}
+.enbar.ok{background:#eef8ee;border-color:#cfe6cf}
+.prod-row.no-en{border-color:#f0d9a8;box-shadow:inset 3px 0 0 #e2b552}
+.enbadge{color:#a3711a;margin-bottom:.15rem}
 </style></head>
 <body data-layout="grid" data-hero="image">
 <div class="dash-head"><div class="wrap"><div class="in">
@@ -535,15 +539,32 @@ function paintProducts(){
     <div class="p-head"><h2>المنتجات</h2>
       <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="impProds">⤓ استيراد قايمة</button><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف منتج</button></div>
     <div id="impBox"></div>
+    <div id="enBox"></div>
     <div id="prodList"></div>
   </div>
   <div class="savebar"><button class="btn btn-primary btn-block" id="saveProds">حفظ المنتجات</button></div>`;
   const list=el.querySelector('#prodList');
+  let enOnly=false;
+  const missEn=p=>!(p.name_en&&p.descr_en&&p.category_en);
   const rows=()=>{
-    list.innerHTML = PRODUCTS.map((p,i)=>`
-      <div class="prod-row${p.sold_out?' sold':''}" data-i="${i}">
+    const missing=PRODUCTS.filter(missEn).length;
+    const box=el.querySelector('#enBox');
+    if(box){
+      box.innerHTML = PRODUCTS.length
+        ? (missing
+            ? `<div class="enbar"><span>${missing.toLocaleString('ar-EG')} من ${PRODUCTS.length.toLocaleString('ar-EG')} منتج من غير ترجمة إنجليزية كاملة — الزائر الإنجليزي هيشوف العربي في الخانات الناقصة.</span><button class="btn btn-ghost btn-sm" type="button" id="enOnly">${enOnly?'اعرض الكل':'اعرض الناقص بس'}</button></div>`
+            : `<div class="enbar ok"><span>كل المنتجات ليها اسم ووصف وقسم بالإنجليزي.</span></div>`)
+        : '';
+      const eb=box.querySelector('#enOnly');
+      if(eb) eb.onclick=()=>{ readProds(); enOnly=!enOnly; rows(); };
+    }
+    list.innerHTML = PRODUCTS.map((p,i)=>{
+      if(enOnly && !missEn(p)) return '';
+      return `
+      <div class="prod-row${p.sold_out?' sold':''}${missEn(p)?' no-en':''}" data-i="${i}">
         ${p.image?`<img src="${esc(p.image)}" alt="" onerror="var s=document.createElement('span');s.className='pimg-empty';s.setAttribute('aria-hidden','true');s.textContent='صورة';this.replaceWith(s)">`:`<span class="pimg-empty" aria-hidden="true">صورة</span>`}
         <div class="f">
+          ${missEn(p)?'<div class="tiny enbadge">من غير إنجليزي كامل</div>':''}
           <div class="two two-price">
             <label class="pf"><span>الاسم</span><input class="pn" value="${esc(p.name||'')}" placeholder="مثال: كابتشينو"></label>
             <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${arN(Number(p.price)||0)}" placeholder="٠"></label>
@@ -576,7 +597,7 @@ function paintProducts(){
           </div>
         </div>
         <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
-      </div>`).join('') || `<div class="empty tiny">مفيش منتجات — اضغط "أضف منتج"</div>`;
+      </div>`;}).join('') || `<div class="empty tiny">${enOnly?'مفيش منتجات ناقصة إنجليزي':'مفيش منتجات — اضغط "أضف منتج"'}</div>`;
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ if(!confirm('تحذف المنتج ده؟ لازم تضغط "حفظ المنتجات" بعدها عشان يتشال نهائي.')) return; readProds(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
     list.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=()=>{ readProds(); const p=PRODUCTS[+b.dataset.vadd]; if(!p) return; p.variants=Array.isArray(p.variants)?p.variants:[]; if(p.variants.length>=10){ toast('الحد الأقصى 10 خيارات للمنتج الواحد'); return; } p.variants.push({name:'',price:Number(p.price)||0}); rows(); });
     list.querySelectorAll('[data-vrm]').forEach(b=>b.onclick=()=>{ readProds(); const q=b.dataset.vrm.split(':').map(Number); const p=PRODUCTS[q[0]]; if(!p||!Array.isArray(p.variants)) return; p.variants.splice(q[1],1); if(!p.variants.length) delete p.variants; rows(); });
