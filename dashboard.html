@@ -908,7 +908,7 @@ function paintBookings(){
       <div class="top"><span class="who">${esc(b.customer||'محجوز لصاحب المحل')}</span>
         <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'محجوز'}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}<bdi dir="ltr">${esc(when)}</bdi></span></div>
-      <div class="items">${esc(unitName(b.product_id))}<br>📅 ${fmtDay(b.d_from)} ← ${fmtDay(b.d_to)} · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="items">${esc(unitName(b.product_id))}<br>📅 <span dir="rtl">من <bdi>${fmtDay(b.d_from)}</bdi> إلى <bdi>${fmtDay(b.d_to)}</bdi></span> · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">
         ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}
         ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
