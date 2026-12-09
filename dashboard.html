@@ -334,19 +334,20 @@ function normTime(v){
 function setupSteps(){
   const t=tplOf(), def=(t.defaults||{});
   const realPhone=(SHOP&&SHOP.phone||'').replace(/\D/g,'');
-  /* صورة القالب مش صورة المالك: الصفوف اللي جاية من القالب مبتتحسبش */
-  const hasPhoto=!!(SHOP&&SHOP.hero)||PRODUCTS.some(p=>p&&p.image&&!p.fromTemplate);
   /* القالب بيحط عنوان ومواعيد تجربة؛ لو المالك سابهم زي ما هما يبقى المحل لسه مش جاهز */
   const same=(a,b)=>String(a||'').trim()!==''&&String(a||'').trim()===String(b||'').trim();
   const addrIsTpl=same(SHOP&&SHOP.address, def.address);
   const hoursIsTpl=same(SHOP&&SHOP.hours, def.hours);
+  /* صورة القالب مش صورة المالك: لا غلاف القالب ولا صفوف القالب بتتحسب */
+  const heroIsTpl=same(SHOP&&SHOP.hero, t.hero);
+  const hasPhoto=!!(SHOP&&SHOP.hero&&!heroIsTpl)||PRODUCTS.some(p=>p&&p.image&&!p.fromTemplate);
   return [
     {k:'name', ok:!!(SHOP&&SHOP.name)&&SHOP.name!==def.name, t:'اسم المحل', tab:'info'},
     {k:'phone', ok:realPhone.length>=8&&realPhone!=='01000000000', t:'رقم موبايل حقيقي', tab:'info'},
     {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim())&&!addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', tab:'info'},
     {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim())&&!hoursIsTpl, t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', tab:'info'},
     {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
-    {k:'photo', ok:hasPhoto, t:'صورة واحدة على الأقل', tab:'products'}
+    {k:'photo', ok:hasPhoto, t:heroIsTpl?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'}
   ];
 }
 function paintChecklist(){
