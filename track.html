@@ -134,7 +134,7 @@ button{font:inherit;cursor:pointer}
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
   const SHOP=qs('s');   /* the shop the customer came from: the lookup is counted and matched against it */
 
-  function fmt(ts){ try{ return new Date(ts).toLocaleString(EN()?'en-GB':'ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
+  function fmt(ts){ try{ return window.dmyTime(ts); }catch(e){ return ''; } }
 
   /* ---- الدفع بالتحويل: الحالة، وطرق الدفع من إعدادات المحل، ورفع صورة الإيصال ---- */
   const PAY_LBL=()=>({awaiting:t('t.payAwait'),confirmed:t('t.payOk'),rejected:t('t.payNo')});
@@ -210,7 +210,7 @@ button{font:inherit;cursor:pointer}
          عشان خطوة رمادية مكتوب جنبها وقت ما تتقريش كإنها خلصت. */
       const reached = (o.status==='cancelled') ? (i===0) : (i<=idx);
       const wt = reached ? (ST[s2[0]] || (s2[0]==='new'? o.created_at : null)) : null;
-      return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${wt?' · '+esc(fmt(wt)):''}</small></li>`;
+      return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${wt?' · <bdi dir="ltr">'+esc(fmt(wt))+'</bdi>':''}</small></li>`;
     }).join('');
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
     const items=(o.items||[]).map(i=>`<div class="t-row"><span><bdi>${esc(i.name)}</bdi> × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');

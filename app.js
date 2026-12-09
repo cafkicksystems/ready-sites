@@ -507,6 +507,23 @@
     var d = new Date(String(iso) + 'T00:00:00');
     return d.getDate() + ' ' + window.MO_AR[d.getMonth()];
   };
+  /* a date written out part by part: day/month/year, no locale marks. The ar-EG short date
+     carries RLM between the parts and renders year-first inside an Arabic paragraph. */
+  window.dmy = function (ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleDateString('en-GB', { dateStyle: 'short' });
+    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+  };
+  window.dmyTime = function (ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+    var h = d.getHours(), hh = h % 12 || 12;
+    return window.dmy(ts) + '، ' + hh + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (h < 12 ? 'ص' : 'م');
+  };
   /* ranges are [from, to): the last day is the hand-back day, so one booking can start when another ends */
   window.rangeHit = function (a1, a2, b1, b2) { return a1 < b2 && a2 > b1; };
 
