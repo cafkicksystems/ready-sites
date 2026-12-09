@@ -68,7 +68,9 @@ function paintAria(){const cs=document.getElementById('closeSheet'); if(cs) cs.s
 function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
   const show=canEn(); document.querySelectorAll('.langbar,.langseg').forEach(e=>{e.style.display=show?'':'none';});
   if(!show && l==='en'){ RS_setLang('ar'); return; }
-  document.querySelectorAll('.lang-b').forEach(b=>{const on=b.dataset.lang===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');}); paintAria(); paintSheetTitle();}
+  document.querySelectorAll('.lang-b').forEach(b=>{const on=b.dataset.lang===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');}); paintAria(); paintSheetTitle();
+  /* شريط الواتساب الثابت: نصه بلغة الصفحة، بيتظبط هنا لأن markLang بتتنادى وقت التحميل ووقت التبديل */
+  const mb=document.getElementById('menubar'); if(mb) mb.textContent=tx('menu.bar');}
 function setLang(l){ if(!window.RS_setLang) return; const was=RS_LANG(); RS_setLang(l);
   try{localStorage.setItem('rs_lang_'+((shop&&shop.slug)||slug),l);}catch(e){}
   markLang();
