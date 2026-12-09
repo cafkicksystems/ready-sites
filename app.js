@@ -734,6 +734,25 @@ window.RS_CAT_EN = {
   };
 })();
 
+/* رقم المحل الحقيقي: القوالب بتحط 01000000000، وده مش رقم.
+   نفس القاعدة اللي بيستخدمها الداشبورد وصفحة المحل، عشان التلاتة ما يختلفوش. */
+window.RS_PHONE_REAL = function(shop){
+  const n = String((shop && shop.phone) || '').replace(/\D/g, '');
+  return n.length >= 8 && n !== '01000000000';
+};
+
+/* بوابة الطلب: المحل مايستقبلش طلبات أونلاين وهو لسه على رقم القالب،
+   لأن الطلب بيروح لمحل محدش يقدر يوصله. الديمو بيفضل بيفتح طلبات عشان نعرض التمبلت. */
+window.RS_GATE_EXEMPT_SLUGS = ['caf-f5ed2', 'shop-165e9'];
+/* ↑ مؤقت ومقصود: دول محلي مازن نفسه، ومش بنوقفهم من غير كلامه.
+   بيتشالوا أول ما يحط رقم حقيقي لكل واحد (رقم واحد في «الموبايل» في بيانات المحل). */
+window.RS_ORDER_GATE_OK = function(shop){
+  if (!shop) return false;
+  if (shop.demo) return true;
+  if (window.RS_GATE_EXEMPT_SLUGS.indexOf(String(shop.slug || '')) >= 0) return true;
+  return window.RS_PHONE_REAL(shop);
+};
+
 /* خطوات تجهيز المحل: مصدر واحد بيقراه الداشبورد وصفحة البداية، عشان شاشتين ما يقولوش حاجتين مختلفتين.
    shop وproducts زي ما هما في الداشبورد، وtpl هو قالب النشاط. */
 window.RS_SETUP_STEPS = function(shop, products, tpl){
