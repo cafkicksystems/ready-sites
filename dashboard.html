@@ -1065,7 +1065,7 @@ function paintUnits(){
       needOk(await SB.saveShop(SLUG,{},payload),'units');
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
-      rows(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
+      rows(); refreshSamplesBanner(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ الوحدات';
   };
