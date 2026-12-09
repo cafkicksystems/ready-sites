@@ -672,16 +672,20 @@ function paintProducts(){
       const ne=r.querySelector('.pne'), ce=r.querySelector('.pce'), de=r.querySelector('.pde');
       if(ne) p.name_en=ne.value.trim(); if(ce) p.category_en=ce.value.trim(); if(de) p.descr_en=de.value.trim();
       const so=r.querySelector('.psold'); if(so) p.sold_out=so.checked;
-      const pv=[...r.querySelectorAll('.pv-r')].map(x=>{const ne2=x.querySelector('.pvne');const o={name:(x.querySelector('.pvn').value||'').trim(),price:numOf(x.querySelector('.pvp').value)||0};if(ne2&&ne2.value.trim())o.name_en=ne2.value.trim();const so2=x.querySelector('.pvsold');if(so2&&so2.checked)o.sold=true;return o;}).filter(v=>v.name);
+      /* الصفوف بتفضل زي ما هي حتى لو الاسم لسه فاضي: الصف بيتشال بس لما المالك يضغط ✕ */
+      const pv=[...r.querySelectorAll('.pv-r')].map(x=>{const ne2=x.querySelector('.pvne');const o={name:(x.querySelector('.pvn').value||'').trim(),price:numOf(x.querySelector('.pvp').value)||0};if(ne2&&ne2.value.trim())o.name_en=ne2.value.trim();const so2=x.querySelector('.pvsold');if(so2&&so2.checked)o.sold=true;return o;});
       if(pv.length) p.variants=pv; else delete p.variants;
     });
   }
   async function saveProds(btn, okMsg){
     readProds();
     if(markNameless(list)){ toast('فيه منتج من غير اسم — اكتب اسمه الأول'); return false; }
+    /* خيار من غير اسم: بنقول للمالك بدل ما نحذفه في صمت */
+    const vNoName=PRODUCTS.findIndex(p=>Array.isArray(p.variants)&&p.variants.some(v=>!(v&&String(v.name||'').trim())));
+    if(vNoName>=0){ toast('فيه خيار من غير اسم — اكتب اسمه أو امسحه'); return false; }
     if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...'; }
     try{
-      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.length)?p.variants:null}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.filter(v=>v&&String(v.name||'').trim()).length)?p.variants.filter(v=>v&&String(v.name||'').trim()):null}));
       /* المنتج اللي بيتشال لازم تمسح صورته الأول: بعد الحفظ مفيش حاجة بتشاور عليها */
       try{ await pruneProds(payload); }
       catch(e){
