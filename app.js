@@ -52,15 +52,39 @@
       if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.error_description || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
       return true;
     },
+    /* returns 'ok' | 'expired' | false: an expired recovery link comes back with an
+       error in the hash (otp_expired), and that must not look like a good link */
     adoptHash() {
-      const h = (location.hash || '').replace(/^#/, '');
-      if (!h) return false;
-      const q = new URLSearchParams(h);
+      const raw = (location.hash || '').replace(/^#/, '') || (location.search || '').replace(/^\?/, '');
+      if (!raw) return false;
+      const q = new URLSearchParams(raw);
       const at = q.get('access_token'), rt = q.get('refresh_token');
-      if (!at) return false;
+      if (!at) {
+        const err = q.get('error_code') || q.get('error') || '';
+        if (err) { try { history.replaceState(null, '', location.pathname); } catch (e) {} return 'expired'; }
+        return false;
+      }
       AUTH.save({ access_token: at, refresh_token: rt || '', expires_in: Number(q.get('expires_in') || 3600) });
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
-      return true;
+      return 'ok';
+    },
+    /* a link's token has to still be good: ask the server before showing a password form */
+    async linkOk() {
+      const tok = await AUTH.token(); if (!tok) return false;
+      try {
+        const res = await fetch(URL_ + '/auth/v1/user', { headers: { apikey: KEY_, Authorization: 'Bearer ' + tok } });
+        if (res.status === 401 || res.status === 403) { this.clear(); return false; }
+        return true;
+      } catch (e) { return true; }
+    },
+    /* a password change has to end every other session, not only this browser */
+    async signOutEverywhere() {
+      const s = this.get(); this.clear();
+      if (!s) return true;
+      try {
+        const res = await fetch(URL_ + '/auth/v1/logout?scope=global', { method: 'POST', headers: { apikey: KEY_, Authorization: 'Bearer ' + s.access_token } });
+        return res.ok;
+      } catch (e) { return false; }
     },
     async signOut() {
       const s = this.get(); this.clear();

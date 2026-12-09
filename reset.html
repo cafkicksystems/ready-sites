@@ -4,7 +4,7 @@
 <title>باسورد جديد — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=71"></script>
+<script src="/app.js?v=74"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px}
@@ -69,14 +69,37 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
       } else {
         const pw=$('pw').value;
         if(pw.length<8){ say('الباسورد لازم 8 حروف على الأقل','bad'); }
-        else { await SB.auth.setPassword(pw); say('اتحفظ الباسورد ✓ — جاري تحويلك للداشبورد','ok'); setTimeout(()=>{ location.href='/dashboard.html'; },900); }
+        else {
+          await SB.auth.setPassword(pw);
+          /* كل جلسة تانية لازم تقع مع تغيير الباسورد، وإلا اللي معاه جلسة مسروقة بيفضل داخل */
+          const all = await SB.auth.signOutEverywhere();
+          say(all ? 'اتحفظ الباسورد ✓ — طلّعنا كل الأجهزة من الحساب. ادخل بالباسورد الجديد.'
+                  : 'اتحفظ الباسورد ✓ — بس مش عارفين نطلّع الأجهزة التانية من الحساب دلوقتي. ادخل وغيّره تاني.',
+              all ? 'ok' : 'bad');
+          setTimeout(()=>{ location.href='/dashboard.html'; },1600);
+        }
       }
     }catch(e){ console.error(e); say(e&&e.code==='same_password'?'الباسورد الجديد زي القديم — اكتب واحد مختلف':'مش عارفين نكمل دلوقتي — جرب تاني','bad'); }
     b.disabled=false; b.textContent=t;
   };
   $('sw2').onclick=async(e)=>{ e.preventDefault(); await SB.auth.signOut(); $('pw').value=''; showAsk(); };
-  const had = SB.auth.adoptHash();
-  if(had || SB.auth.get()){ showSet(had); } else { showAsk(); }
+  function badLink(){
+    showAsk();
+    $('ttl').textContent='اللينك مش صالح';
+    $('sub').textContent='اللينك ده مش صالح أو انتهت صلاحيته. اكتب إيميلك تحت وهنبعتلك لينك جديد.';
+    say('اللينك القديم مش هينفع تاني — اطلب واحد جديد من هنا.','bad');
+  }
+  (async()=>{
+    const had = SB.auth.adoptHash();
+    if(had==='expired'){ badLink(); return; }
+    if(had==='ok'){
+      /* the token in the link must still work before anyone types a password */
+      if(await SB.auth.linkOk()){ showSet(true); } else { badLink(); }
+      return;
+    }
+    if(SB.auth.get()){ showSet(false); return; }
+    showAsk();
+  })();
 })();
 </script>
 </body></html>
