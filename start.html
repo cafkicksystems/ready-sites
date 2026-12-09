@@ -326,7 +326,7 @@ footer a{color:var(--ink-2)}
       +'<div><label for="ph">الموبايل / واتساب</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
       +'<ul class="sum" id="sum"></ul>'
       +'<a class="btn btn-p go" id="wa" href="#" target="_blank" rel="noopener">افتح واتساب وابعت</a>'
-      +'<p class="mini">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، فلو قفلت الصفحة ورجعت هتلاقيها.</p></div>';
+      +'<p class="mini">الاختيارات اللي فوق هي اللي هتتبعت في الرسالة على واتساب.</p></div>';
     var sum=function(){
       var rows=[['النشاط',tplNow().label||'—'],['الثيم',presetNow().name||'—'],['الخط',fontNow().n],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
