@@ -25,8 +25,8 @@ h1,h2,h3{margin:0;font-weight:700}
 .st .cap b{font-size:.82rem}
 .st .cap small{font-size:.7rem;color:var(--ink2);display:block;font-weight:400}
 .st .k{font-size:.68rem;color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
-.thumb{height:118px;overflow:hidden;border-bottom:1px solid var(--line);background:#f3f1ea;position:relative}
-.thumb .tin{width:390px;transform:scale(.30);transform-origin:top right;position:absolute;top:0;right:0;pointer-events:none}
+.thumb{height:150px;overflow:hidden;border-bottom:1px solid var(--line);background:#f3f1ea;position:relative}
+.thumb .tin{width:390px;transform:scale(.78);transform-origin:top right;position:absolute;top:0;right:0;pointer-events:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font:inherit;font-size:.76rem;cursor:pointer;color:inherit}
 .sw.on{border-color:var(--ink)}
@@ -147,9 +147,9 @@ var PAL={
 };
 var FONTS=[{k:'Cairo',n:'كايرو'},{k:'Tajawal',n:'تجوال'},{k:'Almarai',n:'المراعي'}];
 var STRUCTS=[
-  {k:'a',n:'صفوف الدفتر',d:'قائمة بأسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق',tag:'مناسب لمحل قائمته طويلة'},
-  {k:'b',n:'شبكة صور',d:'كل صنف في مربع بصورة كبيرة، زي معرض',tag:'مناسب لمحل صوره هي المبيعات'},
-  {k:'c',n:'عمود بيانات',d:'المواعيد والعنوان والرقم في عمود ثابت، والأصناف صفوف جنبه',tag:'مناسب لمحل العميل محتاج يوصل له'}
+  {k:'a',n:'صفوف الدفتر',d:'قائمة بأسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق',tag:'قائمة'},
+  {k:'b',n:'شبكة صور',d:'كل صنف في مربع بصورة كبيرة، زي معرض',tag:'صور'},
+  {k:'c',n:'عمود بيانات',d:'المواعيد والعنوان والرقم في عمود ثابت، والأصناف صفوف جنبه',tag:'بيانات'}
 ];
 
 var SHOP={
@@ -178,6 +178,7 @@ var SHOP={
 };
 
 function ar(v){ var t=String(v); return S.num==='arabic'?t.replace(/[0-9]/g,function(d){return AR[+d]}):t; }
+function own(txt){ var h=''; for(var i=0;i<txt.length;i++){ var c=txt[i]; h+= (c>='0'&&c<='9')? ar(c) : c; } return h; }
 function css(){ var p=PAL[S.pal]; return '--s-bg:'+p.bg+';--s-ink:'+p.ink+';--s-ink2:'+p.ink2+';--s-line:'+p.line+';--s-acc:'+p.acc+';--s-f:\''+S.font+'\',system-ui,sans-serif'; }
 function money(p){ return '<span class="pr">'+ar(p)+' <small>ج.م</small></span>'; }
 function thumbImg(it){ return it.img? '<img src="'+it.img+'" alt="" loading="lazy">' : '<span>'+ (it.n||'').slice(0,1) +'</span>'; }
@@ -206,7 +207,7 @@ function B(s){
   var h='<div class="B" style="'+css()+'">';
   h+='<div class="bar"><span class="n" data-t="'+s.name+'">'+s.name+'</span><span class="go">'+s.cta+'</span></div>';
   h+= s.hero? '<figure class="hero" style="margin:0"><img src="'+s.hero+'" alt=""></figure>' : '<div class="hero noimg"></div>';
-  h+='<div class="head"><h1 data-t="'+s.name+'">'+s.name+'</h1><p><span data-t="'+s.tag+'">'+s.tag+'</span> · <span data-t="'+s.pickup+'">'+s.pickup+'</span></p></div>';
+  h+='<div class="head"><h1 data-t="'+s.tag+'">'+s.tag+'</h1><p><span data-t="'+s.pickup+'">'+s.pickup+'</span> · <span data-t="'+s.cats.length+' أقسام">'+ar(s.cats.length)+' أقسام</span></p></div>';
   h+='<div class="grid">';
   s.cats.forEach(function(c){ c.items.forEach(function(it){
     h+='<a class="tile" href="#"><span class="im">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'<span class="ph">'+it.n.slice(0,1)+'</span>')+'</span>'
@@ -242,7 +243,7 @@ function html(){ return R[S.s](SHOP[S.niche]); }
 function paintStructs(){
   document.getElementById('structs').innerHTML=STRUCTS.map(function(x){
     return '<button class="st '+(x.k===S.s?'on':'')+'" data-s="'+x.k+'"><span class="thumb"><span class="tin">'+R[x.k](SHOP[S.niche])+'</span></span>'
-      + '<span class="cap"><span><b>'+x.n+'</b><small>'+x.d+'</small></span><span class="k">'+x.tag.split(' ')[0]+'</span></span></button>';
+      + '<span class="cap"><span><b>'+x.n+'</b><small>'+x.d+'</small></span><span class="k">'+x.tag+'</span></span></button>';
   }).join('');
   document.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ S.s=b.dataset.s; render(); }; });
 }
@@ -269,6 +270,7 @@ function paintNiches(){
 function render(){
   paintStructs(); paintPals(); paintFonts(); paintNums(); paintNiches();
   var scr=document.getElementById('scr'); scr.innerHTML=html();
+  scr.querySelectorAll('[data-t]').forEach(function(e){ e.textContent=own(e.getAttribute('data-t')); });
   var st=STRUCTS.filter(function(x){return x.k===S.s})[0];
   document.getElementById('lbl-struct').textContent='الشكل: '+st.n;
   document.getElementById('lbl-rest').textContent=PAL[S.pal].n+' · '+S.font+' · '+(S.num==='arabic'?'أرقام عربية':'أرقام غربية')+' · '+(S.niche==='cafe'?'كافيه':'حلاق');
