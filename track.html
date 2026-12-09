@@ -247,7 +247,7 @@ button{font:inherit;cursor:pointer}
     const steps=$('steps'); if(steps) steps.innerHTML='';
     $('changed').classList.add('t-hide');
     $('cancelNote').classList.toggle('t-hide', b.status!=='cancelled');
-    const svc=(b.items&&b.items.length? b.items.map(i=>i.name).join(' + ') : (b.service_name||''));
+    const svc=(b.items&&b.items.length? b.items.map(i=>(EN()&&i.name_en)?i.name_en:i.name).join(' + ') : ((EN()&&b.service_name_en)?b.service_name_en:(b.service_name||'')));
     const when=bkDay(b.date)+' · '+arNum(b.time||'')+(b.dur_min?' · '+num(b.dur_min)+' '+t('t.min'):'');
     $('items').innerHTML =
       `<div class="t-row"><span>${t('t.service')}</span><span>${esc(svc)}</span></div>`
