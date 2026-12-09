@@ -4,7 +4,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=85">
-<script src="/app.js?v=72"></script>
+<script src="/app.js?v=73"></script>
 <script src="/i18n.js?v=21"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -300,6 +300,7 @@ function paint(){
   if(shop&&shop.menu_only){
     document.body.classList.add('menu-mode');
   }
+  if(isFoodMenu()){ document.body.classList.add('menu-list'); }
   const initial = (sname()||'م').trim().charAt(0);
   const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
   const mapUrl = shop.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
@@ -453,8 +454,22 @@ function menuCard(p){
       <span class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${sold?'<span class="sold-pill">'+tx('sold')+'</span>':''}</span></div>
   </article>`;
 }
+/* قوالب الأكل: منيو يتقري ويتطلب من نفس السطر — اسم وسعر وسطر وصف وزرار صغير على اليمين */
+const FOOD_TPLS=['cafe','bakery'];
+const isFoodMenu=()=>!!(shop&&FOOD_TPLS.indexOf(shop.template)>=0&&!shop.menu_only);
+function foodRow(p){
+  const sold=!!p.sold_out, n=qtyOf(p.id), hv=varsOf(p).length>0;
+  const act = sold? `<span class="sold-pill">${tx('soldout')}</span>`
+    : hv? `<button class="add sm" data-open="${esc(p.id)}" aria-label="${tx('choose')} ${esc(p.name)}">${tx('choose')}</button>`
+    : n? `<div class="stp sm"><button data-dec="${esc(p.id)}" aria-label="${tx('qty.minus')}">−</button><span>${arNum(n)}</span><button data-inc="${esc(p.id)}" aria-label="${tx('qty.plus')}">+</button></div>`
+    : `<button class="add sm" data-add="${esc(p.id)}" aria-label="${isBook()?tx('book'):tx('add')}">${I.cart}<span class="sm-t">${tx('addShort')}</span></button>`;
+  return `<article class="p-card menu-card food${sold?' sold':''}">
+    <div class="body" data-open="${esc(p.id)}"><div class="top"><span class="nm">${esc(arNum(pname(p)))}</span><span class="pr">${moneyHtml(p.price,cur())}</span></div><span class="ds">${esc(arNum(pdescr(p)))}</span></div>
+    <div class="fadd">${act}</div></article>`;
+}
 function cardHtml(p){
   if(shop&&shop.menu_only) return menuCard(p);
+  if(isFoodMenu()) return foodRow(p);
   if(isRental()) return rtCard(p);
   if(isSlotBook()) return bkCard(p);
   const n=qtyOf(p.id), e=TPL().emoji||'🛍️', sold=!!p.sold_out, hv=varsOf(p).length>0;
