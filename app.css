@@ -881,3 +881,13 @@ body[data-structure="b"].menu-mode .menu-card .nm{max-width:none;font-size:.9rem
 body[data-structure="b"].menu-mode .menu-card .ds{display:none}
 body[data-structure="b"].menu-mode .menu-card .row{display:flex;margin:.15rem 0 0}
 body[data-structure="c"].menu-mode .menu-card .row{min-width:5.5rem;justify-content:flex-end}
+/* C على الكروت العادية (مش المنيو): اسم وسعر في سطر واحد رفيع، والسعر في عمود ثابت */
+body[data-structure="c"] .p-card{min-height:46px}
+body[data-structure="c"] .p-card .body{flex-direction:row;align-items:center;gap:.5rem;overflow:visible}
+body[data-structure="c"] .p-card .top{flex:1 1 auto;min-width:0;justify-content:flex-start;gap:.5rem;align-items:baseline}
+body[data-structure="c"] .p-card .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-structure="c"] .p-card .ds{display:none!important}
+body[data-structure="c"] .p-card .row{margin:0;flex:0 0 auto}
+body[data-structure="c"] .p-card .pr{font-size:.92rem;white-space:nowrap}
+body[data-structure="c"] .p-card .add{width:auto;min-width:0;height:auto;padding:.35rem .6rem;font-size:.76rem;line-height:1}
+body[data-structure="c"] .p-card .stp{height:30px}
