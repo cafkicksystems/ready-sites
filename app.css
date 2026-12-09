@@ -1010,4 +1010,6 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
 @media (min-width:900px){
   /* كل عمود الشكل (ج) بيتقفل على عرض مقروء ويتوسّط، عشان البحث والأقسام والقايمة على خط واحد */
   body[data-structure="c"] main{max-width:790px;margin-left:auto;margin-right:auto}
+  /* شريط البحث والترتيب بيمشي مع عرض العمود بدل ما يتزحلق لناحية */
+  body[data-structure="c"] .tools{max-width:none}
 }
