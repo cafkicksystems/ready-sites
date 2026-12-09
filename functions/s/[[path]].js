@@ -34,7 +34,8 @@ function feedXml(data, handle, origin) {
   const en = String(s.lang || 'ar').toLowerCase() === 'en';
   const shopName = (en && s.name_en) ? s.name_en : (s.name || '');
   const tagline = (en && s.tagline_en) ? s.tagline_en : (s.tagline || '');
-  const cur = String(s.currency || 'EGP');
+  const raw = String(s.currency || 'EGP').trim();
+  const cur = ({ 'ج.م': 'EGP', 'ج.م.': 'EGP', 'ر.س': 'SAR', 'د.إ': 'AED', 'د.ك': 'KWD', '$': 'USD' })[raw] || raw;
   const money = n => (Number(n) || 0).toFixed(2) + ' ' + cur;
   const base = origin + '/s/' + encodeURIComponent(handle);
   const items = ((data && data.products) || [])
@@ -97,6 +98,8 @@ function head(data, handle, origin) {
   const desc = tag ? name + ' — ' + tag
     : name + ': ' + kind[0] + '. اطلب أونلاين أو احجز موعد من ' + name + (s.address ? ' — ' + s.address : '') + '.';
   const title = name + ' | ' + kind[0];
+  const isEn = String(s.lang || 'ar').toLowerCase() === 'en';
+  const feedTitle = isEn ? ((s.name_en || name) + ' product feed') : (name + ' — قائمة المنتجات');
   const color = (s.theme && s.theme.primary) || '#1f6f5c';
   const initial = (name.trim().charAt(0) || 'م');
   const fav = 'data:image/svg+xml,' + encodeURIComponent(
@@ -150,7 +153,7 @@ function head(data, handle, origin) {
     '<meta name="twitter:title" content="' + esc(title) + '">',
     '<meta name="twitter:description" content="' + esc(desc) + '">',
     '<meta name="twitter:image" content="' + esc(img) + '">',
-    '<link rel="alternate" type="application/rss+xml" title="' + esc(title) + ' feed" href="' + esc(url) + '/feed.xml">',
+    '<link rel="alternate" type="application/rss+xml" title="' + esc(feedTitle) + '" href="' + esc(url) + '/feed.xml">',
     '<meta name="theme-color" content="' + esc(color) + '">',
     '<link rel="icon" href="' + esc(fav) + '">',
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>',
