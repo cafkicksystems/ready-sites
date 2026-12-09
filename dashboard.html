@@ -1352,7 +1352,7 @@ function paintDesign(){
   function themeObj(){ return {preset:pick.preset,primary:pick.primary,bg:pick.bg,surface:pick.surface,text:pick.text,muted:pick.muted,radius:pick.radius,hero:pick.hero,font:pick.font,layout:pick.layout,card:pick.card,dark:pick.dark,ratio:pick.ratio,price:pick.price,btn:pick.btn,showDesc:pick.showDesc,showTag:pick.showTag}; }
   function preview(now){
     clearTimeout(tmr);
-    tmr=setTimeout(()=>{ const u=new URL('site.html',location.href); u.searchParams.set('site',SLUG); u.searchParams.set('pv',JSON.stringify(Object.assign(themeObj(),{num:numStyle}))); $('prev').src=u.href; }, now?0:350);
+    tmr=setTimeout(()=>{ const u=new URL('site.html',location.href); u.searchParams.set('site',SLUG); u.searchParams.set('pv',JSON.stringify(Object.assign(themeObj(),{num:numStyle,structure:(SHOP&&SHOP.structure)||'a'}))); $('prev').src=u.href; }, now?0:350);
   }
   preview(true);
   (function(){
