@@ -17,25 +17,25 @@ a{color:inherit;text-decoration:none}
 .btn:hover{background:#000;border-color:#000}
 .muted{color:var(--ink2)}
 
-.mast{border-bottom:1px solid var(--line);background:var(--paper)}
+.mast{border-bottom:1px solid var(--line)}
 .mast-in{display:grid;grid-template-columns:1fr auto auto;gap:32px;align-items:baseline;padding-top:18px;padding-bottom:18px}
 .mast .n{font-size:17px;font-weight:600}
 .mast .t{font-size:13px;color:var(--ink2);margin-top:2px}
 .mast .meta{font-size:12px;color:var(--ink2);white-space:nowrap}
-.strip img{width:100%;height:min(46vh,420px);object-fit:cover;filter:saturate(.92)}
+.strip img{width:100%;height:min(42vh,380px);object-fit:cover;object-position:50% 60%;filter:saturate(.9)}
 .strip figcaption{padding-top:8px;font-size:11px;color:var(--ink2)}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:0;align-items:start}
-.ledger{padding:34px 32px 56px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 272px;align-items:start}
+.ledger{padding:30px 32px 56px 32px}
 .cat{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--ink);padding:22px 0 7px}
 .cat:first-child{padding-top:0}
-.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto auto;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
-.row .th img{width:56px;height:56px;object-fit:cover;filter:saturate(.92)}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row .th img{width:56px;height:56px;object-fit:cover;filter:saturate(.9)}
 .row .nm{font-size:14px;font-weight:600}
 .row .ds{font-size:12px;color:var(--ink2)}
 .row .pr{font-size:14px}
 .row .cur{font-size:11px;color:var(--ink2)}
 .row:hover{background:#f3f1ea}
-.rail{border-right:1px solid var(--line);padding:34px 24px 0 0;position:sticky;top:0}
+.rail{border-right:1px solid var(--line);padding:30px 24px 0 0;position:sticky;top:0}
 .rail h2{font-size:13px;font-weight:600;margin:0 0 12px}
 .rail .btn{width:100%}
 .meta-list{margin:18px 0 0;padding:0;list-style:none}
@@ -43,31 +43,34 @@ a{color:inherit;text-decoration:none}
 .meta-list span:first-child{color:var(--ink2)}
 .note{font-size:12px;color:var(--ink2);margin-top:14px}
 @media(max-width:820px){
- .mast-in{grid-template-columns:1fr auto;gap:8px 16px}
+ .mast-in{grid-template-columns:1fr auto;gap:6px 16px}
  .mast .meta.ma{display:none}
- .strip img{height:210px}
+ .strip img{height:200px}
  .grid{grid-template-columns:1fr}
- .ledger{padding:26px 0 32px}
- .rail{position:static;border-right:0;border-top:1px solid var(--ink);padding:18px 0 40px}
- .row{grid-template-columns:44px minmax(0,1fr) auto auto auto;gap:10px}
+ .ledger{padding:22px 18px 28px}
+ .rail{position:static;border-right:0;border-top:1px solid var(--ink);padding:18px 18px 40px}
+ .row{grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px}
  .row .th img{width:44px;height:44px}
 }
 
 </style></head><body>
-
-<header class="mast"><div class="wrap mast-in"><div><div class="n">كافيه الركن</div><div class="t">قهوة مختصة وأكل طازة</div></div><div class="meta mono">08:00 — 01:00</div><div class="meta mono ma">شارع 9، المعادي</div></div></header>
+<header class="mast"><div class="wrap mast-in">
+<div><div class="n">كافيه الركن</div><div class="t">قهوة مختصة وأكل طازة</div></div>
+<div class="meta mono">08:00 — 01:00</div>
+<div class="meta mono ma">شارع 9، المعادي</div>
+</div></header>
 <figure class="strip" style="margin:0"><img src="https://images.pexels.com/photos/29255517/pexels-photo-29255517.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt="صورة من كافيه الركن"><figcaption class="wrap mono">صورة من المحل · كافيه الركن</figcaption></figure>
 <main class="wrap grid"><section class="ledger">
 <div class="cat"><span class="eyebrow">مشروبات</span><span class="mono muted" style="font-size:11px">4</span></div>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/39152139/pexels-photo-39152139.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">قهوة تركي</span><br><span class="ds">على الرمل</span></span><span></span><span class="pr mono">40</span><span class="cur">ج.م</span></a>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">كابتشينو</span><br><span class="ds">حجم كبير</span></span><span></span><span class="pr mono">65</span><span class="cur">ج.م</span></a>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/12975714/pexels-photo-12975714.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">إسبريسو دبل</span><br><span class="ds">شوت مزدوج</span></span><span></span><span class="pr mono">50</span><span class="cur">ج.م</span></a>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/8679355/pexels-photo-8679355.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">عصير برتقال</span><br><span class="ds">طازة 100%</span></span><span></span><span class="pr mono">45</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/39152139/pexels-photo-39152139.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">قهوة تركي</span><br><span class="ds">على الرمل</span></span><span class="pr mono">40</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/2013798/pexels-photo-2013798.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">كابتشينو</span><br><span class="ds">حجم كبير</span></span><span class="pr mono">65</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/12975714/pexels-photo-12975714.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">إسبريسو دبل</span><br><span class="ds">شوت مزدوج</span></span><span class="pr mono">50</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/8679355/pexels-photo-8679355.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">عصير برتقال</span><br><span class="ds">طازة 100%</span></span><span class="pr mono">45</span><span class="cur">ج.م</span></a>
 <div class="cat"><span class="eyebrow">حلويات</span><span class="mono muted" style="font-size:11px">2</span></div>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/30853716/pexels-photo-30853716.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">كرواسون</span><br><span class="ds">بالزبدة</span></span><span></span><span class="pr mono">35</span><span class="cur">ج.م</span></a>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/8813992/pexels-photo-8813992.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">تشيز كيك</span><br><span class="ds">قطعة</span></span><span></span><span class="pr mono">60</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/30853716/pexels-photo-30853716.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">كرواسون</span><br><span class="ds">بالزبدة</span></span><span class="pr mono">35</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/8813992/pexels-photo-8813992.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">تشيز كيك</span><br><span class="ds">قطعة</span></span><span class="pr mono">60</span><span class="cur">ج.م</span></a>
 <div class="cat"><span class="eyebrow">ساندوتشات</span><span class="mono muted" style="font-size:11px">2</span></div>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/10681098/pexels-photo-10681098.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">ساندوتش جبنة</span><br><span class="ds">توست محمص</span></span><span></span><span class="pr mono">70</span><span class="cur">ج.م</span></a>
-<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/27373214/pexels-photo-27373214.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">برجر لحم</span><br><span class="ds">مع بطاطس</span></span><span></span><span class="pr mono">120</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/10681098/pexels-photo-10681098.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">ساندوتش جبنة</span><br><span class="ds">توست محمص</span></span><span class="pr mono">70</span><span class="cur">ج.م</span></a>
+<a class="row" href="#"><span class="th"><img src="https://images.pexels.com/photos/27373214/pexels-photo-27373214.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop" alt=""></span><span><span class="nm">برجر لحم</span><br><span class="ds">مع بطاطس</span></span><span class="pr mono">120</span><span class="cur">ج.م</span></a>
 </section><aside class="rail"><h2>اطلب من غير ما تستنى</h2><a class="btn" href="#">اطلب على واتساب</a><ul class="meta-list"><li><span>مواعيد العمل</span><span class="mono">08:00 — 01:00</span></li><li><span>العنوان</span><span>شارع 9، المعادي</span></li><li><span>الاستلام</span><span>تيك أواي · في المحل</span></li><li><span>وقت التحضير</span><span class="mono">~30 دقيقة</span></li></ul><p class="note">الأسعار بالجنيه المصري. الأصناف المتاحة بتتحدّث من لوحة المحل.</p></aside></main>
 </body></html>
