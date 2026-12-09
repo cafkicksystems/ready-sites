@@ -467,7 +467,7 @@ function paintList(){
     return ia-ib;
   });
   if(group && cats.length>1){
-    const navLbl=EN()?'Menu sections':'أقسام المنيو';
+    const navLbl=(window.RS_LANG&&RS_LANG()==='en')?'Menu sections':'أقسام المنيو';
     const nav=`<nav class="sec-nav" aria-label="${esc(navLbl)}">${cats.filter(Boolean).map((c,i)=>`<a href="#sec-${i}" data-sec="${i}">${esc(catLabel(c))}</a>`).join('')}</nav>`;
     g.innerHTML = nav + cats.map((c,i)=>{ const items=list.filter(p=>(p.category||'')===c);
       return `${c?`<div class="sec-h" id="sec-${i}"><h2>${esc(catLabel(c))}</h2><span class="n"><bdi>${items.length.toLocaleString('ar-EG-u-nu-latn')}</bdi></span></div>`:''}<div class="grid">${items.map(cardHtml).join('')}</div>`; }).join('');

@@ -4,6 +4,7 @@
 alter table public.shops add column if not exists menu_order jsonb not null default '[]'::jsonb;
 
 -- shop_save: يسمح بمفتاح menu_order ويحفظه بعد ما ينضفه (مصفوفة نصوص، كل قسم لحد 80 حرف، بحد أقصى 60 قسم).
+-- ملاحظة: القيمة بتتحفظ زي ما هي بالاسم العربي للقسم، لأن ده اللي المنتجات شايلاه في category.
 do $$
 declare d text; n int;
 begin
@@ -17,12 +18,13 @@ begin
   n := (length(d) - length(replace(d, $q$  where slug = p_slug;$q$, ''))) / length($q$  where slug = p_slug;$q$);
   if n <> 1 then raise exception 'shop_save: update anchor found % times', n; end if;
   d := replace(d, $q$  where slug = p_slug;$q$,
-$q$  menu_order = case when jsonb_typeof(p_shop->'menu_order') = 'array' then (
+$q$,
+  menu_order = case when jsonb_typeof(p_shop->'menu_order') = 'array' then (
     select coalesce(jsonb_agg(x.v order by x.i), '[]'::jsonb) from (
       select e.v, e.i from jsonb_array_elements_text(p_shop->'menu_order') with ordinality as e(v, i)
       where length(e.v) <= 80 limit 60
     ) x
-  ) else menu_order end,
+  ) else menu_order end
   where slug = p_slug;$q$);
   execute d;
   raise notice 'shop_save patched';
