@@ -552,7 +552,7 @@ function paintProducts(){
     if(box){
       box.innerHTML = PRODUCTS.length
         ? (missing
-            ? `<div class="enbar"><span>${missing.toLocaleString('ar-EG')} من ${PRODUCTS.length.toLocaleString('ar-EG')} منتج من غير ترجمة إنجليزية كاملة — الزائر الإنجليزي هيشوف العربي في الخانات الناقصة.</span><button class="btn btn-ghost btn-sm" type="button" id="enOnly">${enOnly?'اعرض الكل':'اعرض الناقص بس'}</button></div>`
+            ? `<div class="enbar"><span>${missing} من ${PRODUCTS.length} منتج من غير ترجمة إنجليزية كاملة — الزائر الإنجليزي هيشوف العربي في الخانات الناقصة.</span><button class="btn btn-ghost btn-sm" type="button" id="enOnly">${enOnly?'اعرض الكل':'اعرض الناقص بس'}</button></div>`
             : `<div class="enbar ok"><span>كل المنتجات ليها اسم ووصف وقسم بالإنجليزي.</span></div>`)
         : '';
       const eb=box.querySelector('#enOnly');

@@ -28,7 +28,10 @@ const tx=k=>(window.RS_T?window.RS_T(k):k);
    الداشبورد بيستخدم نفس app.js ولسه بأرقام عربية، فالتغيير هنا بس. */
 const SHOP_LOC='ar-EG-u-nu-latn';
 /* لافتة العملة بلغة الصفحة: «ج.م» في العربي وEGP في الإنجليزي */
-const CURTXT=c=>(window.RS_LANG&&RS_LANG()==='en')?'EGP':(c||'ج.م');
+/* عملة واحدة للصفحة كلها: الرقم الأول وبعده اللافتة — لافتة عربية في العربي وكود في الإنجليزي */
+const CUR_AR={'EGP':'ج.م','SAR':'ر.س','AED':'د.إ','KWD':'د.ك','QAR':'ر.ق','JOD':'د.أ','OMR':'ر.ع','BHD':'د.ب','USD':'$','EUR':'€','GBP':'£','ILS':'₪','TRY':'₺'};
+const CURCODE=c=>{const v=String(c||'').trim();const up=v.toUpperCase();if(/^[A-Z]{3}$/.test(up))return up;const k=Object.keys(CUR_AR).find(k=>CUR_AR[k]===v);return k||'EGP';};
+const CURTXT=c=>(window.RS_LANG&&RS_LANG()==='en')?CURCODE(c):(CUR_AR[CURCODE(c)]||'ج.م');
 /* bilingual fallback: English value when present and page is in English, else the Arabic original */
 const pname=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.name_en)?p.name_en:((p&&p.name)||'');
 const pdescr=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.descr_en)?p.descr_en:((p&&p.descr)||'');
