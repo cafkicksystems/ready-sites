@@ -69,7 +69,7 @@ a{color:var(--accent)}
 .steps3 span.t{color:var(--ink-2);font-size:.88rem}
 
 /* الويزارد */
-.flow{margin-top:var(--s7);border-top:1px solid var(--line);padding-top:var(--s5)}
+.flow{margin-top:var(--s7);border-top:1px solid var(--line);padding-top:var(--s5);scroll-margin-top:64px}
 .flow .bar{display:flex;gap:var(--s2);align-items:center;margin-bottom:var(--s4)}
 .flow .bar .dot{font-size:.72rem;font-weight:700;color:var(--ink-2);border:1px solid var(--line);border-radius:99px;padding:.25rem .55rem}
 .flow .bar .dot.on{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
@@ -109,6 +109,7 @@ a{color:var(--accent)}
 .sum li b{font-weight:700}
 .go{width:100%;margin-top:var(--s4)}
 .mini{font-size:.76rem;color:var(--ink-2);margin-top:var(--s2);text-align:center}
+.mail{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums;word-break:break-all;max-width:100%}
 footer{border-top:1px solid var(--line);margin-top:var(--s7);padding:var(--s4) 0 var(--s6);font-size:.78rem;color:var(--ink-2)}
 footer a{color:var(--ink-2)}
 .toast{position:fixed;inset-inline:0;bottom:var(--s4);margin:auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:.55rem .9rem;border-radius:8px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
@@ -304,7 +305,7 @@ footer a{color:var(--ink-2)}
       +'<div><label for="ph">الموبايل / واتساب</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
       +'<ul class="sum" id="sum"></ul>'
       +'<a class="btn btn-p go" id="wa" href="#" target="_blank" rel="noopener">افتح واتساب وابعت</a>'
-      +'<p class="mini">اختياراتك محفوظة على حسابك (<bdi dir="ltr">'+esc(S.email||'')+'</bdi>)، فلو قفلت الصفحة ورجعت هتلاقيها.</p></div>';
+      +'<p class="mini">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، فلو قفلت الصفحة ورجعت هتلاقيها.</p></div>';
     var sum=function(){
       var rows=[['النشاط',tplNow().label||'—'],['الثيم',presetNow().name||'—'],['الخط',fontNow().n],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
