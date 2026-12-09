@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=103">
+<link rel="stylesheet" href="app.css?v=106">
 <script src="app.js?v=84"></script>
 <script src="qr.js?v=1"></script>
 <style>
@@ -69,6 +69,9 @@
 <script>
 let SLUG = qs('site'); const KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
+/* مفتاح Web Push العام — النص ده مش سر، والنص الخاص بيه في متغير بيئة على الاستضافة */
+const VAPID_PUBLIC='BE8Ocwlb862hECXE2udkkWEv4UJeLMYQMtiCZvda5GWqccQtwjitOjHrZ7Clt36XOfx3GG_hNVcqJ-UjvYZS8Aw';
+function urlB64(v){ const s=String(v).replace(/-/g,'+').replace(/_/g,'/'); const bin=atob(s+'='.repeat((4-s.length%4)%4)); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='', PAY={}, PAYQ=[];
 /* the products payload for shop_save: saving the shop's own data must not disturb the list,
    and shop_save refuses a non-array, so send the products exactly as they are loaded */
@@ -292,7 +295,17 @@ function startPolling(){
   if(bell) bell.onclick=async()=>{
     if(!('Notification' in window)) return toast('المتصفح ده مش بيدعم تنبيهات');
     const p=await Notification.requestPermission();
-    toast(p==='granted'?'التنبيهات شغالة — هتوصلك حتى لو في تاب تاني':'المتصفح رفض التنبيهات — هتلاقي شارة في اسم التاب');
+    if(p!=='granted') return toast('المتصفح رفض التنبيهات — هتلاقي شارة في اسم التاب');
+    /* التنبيه الحقيقي: الاشتراك بيتسجل على المحل، والخادم هو اللي يبعت للجهاز
+       حتى لو الداشبورد مقفول. لو الإعداد ناقص على الاستضافة بنقولها صريحة. */
+    try{
+      const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+      await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:urlB64(VAPID_PUBLIC)});
+      const j=sub.toJSON();
+      const r=await SB.pushSave(SLUG, sub.endpoint, j.keys.p256dh, j.keys.auth, navigator.userAgent);
+      toast(r&&r.ok?'التنبيهات شغالة على الجهاز ده — هتوصلك ولو الداشبورد مقفول':'التنبيهات اتفعلت على الجهاز، ومحتاجة تفعيل الإرسال على الاستضافة');
+    }catch(e){ console.error(e); toast('المتصفح مش سامح بالتنبيهات هنا — جرّب من كروم على الأندرويد'); }
   };
 }
 async function pollNew(){

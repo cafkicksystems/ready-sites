@@ -138,6 +138,13 @@
     codSet(slug, fee) { return this.rpc('shop_cod_set', { p_slug: slug, p_fee: Number(fee) || 0 }, true); },
     paySet(slug, methods, handle, note) { return this.rpc('shop_pay_set', { p_slug: slug, p_methods: methods || [], p_handle: handle || '', p_note: note || '' }, true); },
     payQueue(slug) { return this.rpc('shop_pay_queue', { p_slug: slug }, true); },
+    /* اشتراك تنبيهات الجهاز: صاحب المحل بس هو اللي يقدر يسجله أو يشيله */
+    pushSave(slug, endpoint, p256dh, auth, ua) { return this.rpc('push_sub_save', { p_slug: slug, p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_ua: ua || '' }, true); },
+    pushDrop(endpoint) { return this.rpc('push_sub_drop', { p_endpoint: endpoint }, true); },
+    /* العميل بينادي الدالة بعد الطلب، وهي اللي توقّظ جهاز صاحب المحل */
+    async notifyOwner(code, phone, slug, title, text) {
+      try{ const r=await fetch('/api/push-notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,phone,slug,title,text})}); return await r.json(); }catch(e){ return null; }
+    },
     /* a receipt is other people's payment data: it goes into a private bucket under the
        order code, and only the owning shop can ever read it back, with its own token */
     async uploadReceipt(code, file) {
