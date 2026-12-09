@@ -415,7 +415,7 @@ function paintOrders(){
         <div class="top"><span class="who">${esc(o.customer||'عميل')}</span>
           <span class="st ${esc(stt(o))}">${esc(OCHIP[stt(o)]||stt(o))}</span>
           <div class="spacer"></div><span class="tiny muted">#${esc(o.code)} · ${esc(when)}</span></div>
-        ${(o.status_times&&Object.keys(o.status_times).length)?`<div class="tiny muted" style="margin-top:.3rem;display:flex;gap:.6rem;flex-wrap:wrap">${['new','preparing','ready','done','cancelled'].filter(k=>o.status_times[k]).map(k=>`<span><b>${esc(OCHIP[k]||k)}</b> ${new Date(o.status_times[k]).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>`).join('')}</div>`:''}
+        ${(()=>{const ST=o.status_times||{};const rows=['new','preparing','ready','done','cancelled'].map(k=>[k,ST[k]||(k==='new'?o.created_at:null)]).filter(r=>r[1]);return rows.length?`<div class="tiny muted" style="margin-top:.3rem;display:flex;gap:.6rem;flex-wrap:wrap">${rows.map(r=>`<span><b>${esc(OCHIP[r[0]]||r[0])}</b> ${new Date(r[1]).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>`).join('')}</div>`:'';})()}
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 '+esc(o.notes)+'</div>':''}</div>
