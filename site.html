@@ -3,8 +3,8 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=107">
-<script src="/app.js?v=89"></script>
+<link rel="stylesheet" href="/app.css?v=108">
+<script src="/app.js?v=90"></script>
 <script src="/i18n.js?v=24"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -471,6 +471,7 @@ function paint(){
       ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(saddr())}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
     ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(shours()))}</span></div></div>`:''}
+    <div class="ret-block"><h3>${tx('ret.title')}</h3><p dir="auto">${esc(tx('ret.body'))}</p>${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(tx('ret.ask'))}">${I.wa}<span>${tx('ret.askLabel')}</span></a>`:''}</div>
   </div><p class="tiny copy">© ${esc(sname())} · ${tx('builtWith')} ready-sites</p></div></footer>
   ${waNum()?`<a class="wafab" target="_blank" rel="noopener" aria-label="${tx('wa.name')}" href="https://wa.me/${waNum()}">${I.wa}</a>`:''}`;
   /* الشريط اللي فوق الأقسام بيترسم هنا، فلازم نعلّم اللغة المختارة بعد الرسم مش قبله */
@@ -732,7 +733,7 @@ function renderPm(){
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
         ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}</div>
-      ${askHtml(p)}</div>`;
+      ${askHtml(p)}<p class="ret-line" dir="auto">${esc(tx('ret.short'))}</p></div>`;
   setFabAsk(p);
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
