@@ -13,6 +13,12 @@
 --   نوع مش order (booking/rental)     -> menu_only = false
 --   نوع order مش بيجبر المينيو         -> القيمة زي ما هي (يمكن صاحب المحل اختارها)
 -- واللوحة والمتجر بيقروا menu_forced وkind من shop_public، فمش بيقدروا يختلفوا عن القاعدة.
+--
+-- CONFIRMED RULE (2026-12-09, owner via main), do not reverse quietly:
+--   a menu_only value the old template FORCED does not travel across a switch, a value the OWNER set does.
+--   Why: "leave it alone" was about not overwriting a choice, and on a cafe the value was never a choice.
+--   So cafe -> supermarket comes out menu_only = false (exactly as a supermarket created from scratch),
+--   while an order shop whose owner turned menu_only on keeps it when it switches to another order kind.
 
 rollback;
 begin;
@@ -71,10 +77,9 @@ begin
   end if;
 
   /* the one rule (public.shop_menu_forced): a switched shop ends up in exactly the state a shop of
-     that kind would have been created in, and no other state. A value the old template forced was never
-     the owner's choice, so it does not travel: cafe -> supermarket comes out menu_only = false, the same
-     as a supermarket created from scratch. An order kind that does not force it, switched from another
-     order kind that did not force it, keeps whatever the owner set. */
+     that kind would have been created in, and no other state. CONFIRMED 2026-12-09: a value the old
+     template forced does not travel (it was never the owner's choice), a value the owner set does.
+     cafe -> supermarket = false; order shop with owner-set menu_only -> another order kind = kept. */
   v_menu_set := public.shop_menu_forced(v_tpl) and not coalesce(s.menu_only, false);
   v_menu_cleared := not public.shop_menu_forced(v_tpl) and coalesce(s.menu_only, false)
                     and (public.shop_kind(v_tpl) <> 'order' or public.shop_menu_forced(s.template));
