@@ -200,8 +200,11 @@ button{font:inherit;cursor:pointer}
     $('steps').innerHTML = STEPS().map((s2,i)=>{
       const cls = o.status==='cancelled' ? (i===0?'done':'') : (i<idx?'done':(i===idx?'on':''));
       const mark = (cls==='done')?'✓':String(i+1);
-      /* وقت كل خطوة وصلها الطلب فعلاً، وفاضي من غير شرطة لو مفيش وقت مسجل */
-      const wt = ST[s2[0]] || (s2[0]==='new'? o.created_at : null);
+      /* وقت الخطوة بيظهر للخطوات اللي الطلب واقف عندها أو عدّاها بس. لو الطلب رجع
+         لورا، الوقت القديم بيفضل محفوظ في status_times لكن مش بيتعرض على العميل،
+         عشان خطوة رمادية مكتوب جنبها وقت ما تتقريش كإنها خلصت. */
+      const reached = (o.status==='cancelled') ? (i===0) : (i<=idx);
+      const wt = reached ? (ST[s2[0]] || (s2[0]==='new'? o.created_at : null)) : null;
       return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${wt?' · '+esc(fmt(wt)):''}</small></li>`;
     }).join('');
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
