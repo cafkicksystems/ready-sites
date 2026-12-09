@@ -201,7 +201,7 @@ footer a{color:var(--ink-2)}
   function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');t.textContent=''},2800); }
   function bar(){
     var names=['حسابك','نشاطك','الشكل','المعاينة','واتساب'];
-    $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">''+k+' '+esc(n)+'</span>'; }).join('');
+    $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">'+k+' '+esc(n)+'</span>'; }).join('');
   }
   function go(n){ step=n; paint(); var f=$('flow'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'}); }
 
