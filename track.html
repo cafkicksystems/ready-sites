@@ -219,7 +219,7 @@ button{font:inherit;cursor:pointer}
 
   /* ---- a booking, not an order ---- */
   const BKST=()=>({new:[t('t.bNew'),'new'],confirmed:[t('t.bConfirmed'),'ready'],cancelled:[t('t.bCancel'),'cancelled'],blocked:[t('t.bBlocked'),'preparing']});
-  const arNum=s=>EN()?String(s==null?'':s):String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const arNum=s=>String(s==null?'':s);
   function bkDay(d){
     try{ return new Date(d+'T00:00:00').toLocaleDateString(EN()?'en-GB':'ar-EG-u-nu-latn',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
   }
