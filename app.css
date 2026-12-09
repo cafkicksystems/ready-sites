@@ -957,3 +957,4 @@ body[data-structure="b"] .p-card .ph{height:auto!important;aspect-ratio:1}
 .paycard-num{font-variant-numeric:tabular-nums;letter-spacing:.02em;direction:ltr;unicode-bidi:embed;font-size:1rem}
 .paycard .btn-block{margin-top:.55rem}
 body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
