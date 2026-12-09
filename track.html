@@ -196,10 +196,13 @@ button{font:inherit;cursor:pointer}
     pill.className='t-pill '+(o.status||'new');
     if($('liveNote')) $('liveNote').classList.toggle('t-hide', o.status==='done'||o.status==='cancelled');
     const idx=STEPS().findIndex(x=>x[0]===o.status);
+    const ST=(o.status_times&&typeof o.status_times==='object')?o.status_times:{};
     $('steps').innerHTML = STEPS().map((s2,i)=>{
       const cls = o.status==='cancelled' ? (i===0?'done':'') : (i<idx?'done':(i===idx?'on':''));
       const mark = (cls==='done')?'✓':String(i+1);
-      return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${(i===idx&&o.status_at)?' · '+esc(fmt(o.status_at)):''}</small></li>`;
+      /* وقت كل خطوة وصلها الطلب فعلاً، وفاضي من غير شرطة لو مفيش وقت مسجل */
+      const wt = (cls==='done'||cls==='on') ? (ST[s2[0]] || (s2[0]==='new'? o.created_at : null)) : null;
+      return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${wt?' · '+esc(fmt(wt)):''}</small></li>`;
     }).join('');
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
