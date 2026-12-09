@@ -3,7 +3,7 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=117">
+<link rel="stylesheet" href="/app.css?v=118">
 <script src="/app.js?v=92"></script>
 <script src="/i18n.js?v=24"></script>
 </head>
@@ -757,13 +757,15 @@ function renderPm(){
       <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
       ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>{const out=!!v.sold;return `<button type="button" class="vr${String(v.name)===pmVar&&!out?' on':''}${out?' out':''}" data-vr="${esc(v.name)}"${out?' disabled aria-disabled="true"':''}><span>${esc(vname(v))}</span><b>${moneyHtml(v.price,cur())}</b>${out?`<em class="vr-out">${tx('sold')}</em>`:''}</button>`;}).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
-      <div class="pm-act"><div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
-        ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}</div>
+      <div class="pm-act">${orderGated()
+        ? `<p class="gate-line" dir="auto">${tx('gate.off')}</p>`
+        : `<div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
+        ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}`}</div>
       ${askHtml(p)}<p class="ret-line" dir="auto">${esc(tx('ret.short'))}</p></div>`;
   setFabAsk(p);
   document.getElementById('pmX').onclick=closePm;
-  document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
-  document.getElementById('pmP').onclick=()=>{ pmQty++; renderPm(); };
+  const pmMEl=document.getElementById('pmM'); if(pmMEl) pmMEl.onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
+  const pmPEl=document.getElementById('pmP'); if(pmPEl) pmPEl.onclick=()=>{ pmQty++; renderPm(); };
   pm.querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{ pmVar=b.dataset.vr; renderPm(); });
   const pmA=document.getElementById('pmAdd'); if(pmA) pmA.onclick=()=>{ const k=vKey(p.id, hv?pmVar:''); cart[k]=(cart[k]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); toast(isBook()?tx('toast.addedBook'):tx('toast.added')); };
 }

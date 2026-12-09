@@ -1036,3 +1036,4 @@ body[data-structure="a"] .grid .p-card:first-child{grid-column:auto;grid-row:aut
 /* بوابة الطلب: سطر هادي بلون المحل بدل ما الزائر يحس إن حاجة بايظة */
 .gate-bar{background:var(--surface);color:var(--ink-2);border-bottom:1px solid var(--border);
   font-size:.84rem;line-height:1.6;text-align:center;padding:.6rem .9rem}
+.gate-line{margin:0;font-size:.84rem;line-height:1.6;color:var(--ink-2);text-align:center;padding:.35rem 0}
