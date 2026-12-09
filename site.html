@@ -997,6 +997,7 @@ async function submitRental(){
       if(err==='booked'){ toast(tx('rt.errBooked')); step='cart'; renderSheet(); paintList(); }
       else if(err==='min_days'){ toast(tx('rt.errMin').replace('{n}',String(r.min_days)).replace('{u}',unitWordN(Number(r.min_days)||1))); }
       else if(err==='past'){ toast(tx('rt.errPast')); }
+      else if(err==='wrong_kind'){ toast(tx('rt.errWrongKind')); }
       else { toast(tx('bk.errGen')); }
       btn.disabled=false; btn.textContent=tx('checkout.confirmBook'); return;
     }
