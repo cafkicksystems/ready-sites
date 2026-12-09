@@ -1019,3 +1019,6 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
 
 /* الشكل (أ) صفوف أفقية: عمود واحد، وإلا العمود الضيق بيعصر الاسم والسعر على زرار الإضافة */
 body[data-structure="a"] .grid{grid-template-columns:1fr}
+/* العمود الواحد في الشكل (أ) مايستحملش «أول صنف ياخد عمودين»: السبان بيفتح عمود تاني
+   ضمني، فيرجع صفين بعرضين مختلفين ويعصر الاسم والسعر على زرار الإضافة */
+body[data-structure="a"] .grid .p-card:first-child{grid-column:auto;grid-row:auto}
