@@ -449,9 +449,10 @@
 window.RS_CAT_EN = {
   "أحذية": "Shoes", "أطفال": "Kids", "أظافر": "Nails", "إكسسوار": "Accessories", "اشتراكات": "Memberships", "بسكويت": "Biscuits", "بشرة": "Skin", "بوكيهات": "Bouquets", "تجميل": "Beauty", "تلميع وحماية": "Polish & protection", "تورتات": "Cakes", "حصص": "Classes", "رجال": "Men", "شرقي": "Oriental", "شعر": "Hair", "صوتيات": "Audio", "صيانة": "Maintenance", "عناية بالبشرة": "Skincare", "عناية شخصية": "Personal care", "غسيل": "Wash", "فيتامينات": "Vitamins", "كشف وعلاج": "Checkup & treatment", "كمبيوتر": "Computers", "معجنات": "Pastries", "مكملات": "Supplements", "مكياج": "Makeup", "موبايلات": "Phones", "نباتات": "Plants", "نساء": "Women", "هدايا": "Gifts"};
   window.TEMPLATES = TEMPLATES;
-  /* the kinds whose template is a menu with no cart. One list, mirrored by public.shop_menu_forced in
-     db/shop-menu-forced.sql; scripts/ci.mjs compares the two on every push. */
-  window.RS_MENU_FORCED = ['cafe', 'bakery'];
+  /* nothing forces the menu any more: every kind gets the cart and the order flow. The list stays
+     empty on purpose, and scripts/ci.mjs checks that it is empty and that public.shop_menu_forced
+     is the constant-false form, so the pair cannot drift apart again. */
+  window.RS_MENU_FORCED = [];
 
 /* more industries */
 (function(){
