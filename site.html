@@ -343,14 +343,14 @@ function paint(){
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
     ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>${tx('rvw.title')}</h2><span class="rvw-avg" title="${tx('rvw.avgTitle')}"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="rtl">${rvwCnt} ${tx('rvw.count')}</bdi></span></div>
-      <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b>${esc(r.name||tx('rvw.anon'))}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p>${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
+      <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b dir="auto">${esc(r.name||tx('rvw.anon'))}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p dir="auto">${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
   </main>
   <footer class="foot"><div class="wrap"><div class="fcols">
-    <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div><a class="fl" href="/track?s=${encodeURIComponent(shop.slug)}" style="margin-top:.6rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><span>${tx('foot.track')}</span></a></div>
+    <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b dir="auto" style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div><a class="fl" href="/track?s=${encodeURIComponent(shop.slug)}" style="margin-top:.6rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><span>${tx('foot.track')}</span></a></div>
     <div><h3>${tx('contact')}</h3>
       ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(phOk(shop.phone))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>${tx('wa.name')}</span></a>`:''}
-      ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(saddr())}</span></a>`:''}
+      ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(saddr())}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
     ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(shours()))}</span></div></div>`:''}
   </div><p class="tiny copy">© ${esc(sname())} · ${tx('builtWith')} ready-sites</p></div></footer>
@@ -453,7 +453,7 @@ function markChips(){
 function menuCard(p){
   const sold=!!p.sold_out;
   return `<article class="p-card menu-card${sold?' sold':''}">
-    <div class="body"><span class="nm">${esc(arNum(pname(p)))}</span><span class="ds">${esc(arNum(pdescr(p)))}</span>
+    <div class="body"><span class="nm" dir="auto">${esc(arNum(pname(p)))}</span><span class="ds" dir="auto">${esc(arNum(pdescr(p)))}</span>
       <span class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${sold?'<span class="sold-pill">'+tx('sold')+'</span>':''}</span></div>
   </article>`;
 }
@@ -469,7 +469,7 @@ function cardHtml(p){
   return `<article class="p-card${sold?' sold':''}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}${sold?`<span class="sold-b">${tx('sold')}</span>`:''}${n&&!sold?`<span class="inc">${arNum(n)}×</span>`:''}</div>
-    <div class="body"><div class="top"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(pname(p)))}</a><span class="pr">${moneyHtml(p.price,cur())}</span></div><div class="ds">${esc(arNum(pdescr(p)))}</div>
+    <div class="body"><div class="top"><a class="nm" dir="auto" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(pname(p)))}</a><span class="pr">${moneyHtml(p.price,cur())}</span></div><div class="ds">${esc(arNum(pdescr(p)))}</div>
       <div class="row act-row">${act}</div></div>
   </article>`;
 }
@@ -652,7 +652,7 @@ function bkCard(p){
   return `<article class="p-card">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}</div>
-    <div class="body"><div class="nm" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds">${esc(p.descr||'')}</div>
+    <div class="body"><div class="nm" dir="auto" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds" dir="auto">${esc(p.descr||'')}</div>
       <div class="bk-meta"><span class="bk-dur">${esc(durLabel(dur))}</span></div>
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span><button class="add" data-add="${esc(p.id)}">${tx('book')}</button></div></div>
   </article>`;
@@ -874,7 +874,7 @@ function renderSheet(){
         <p class="tiny muted" style="margin:.35rem 0 0">${tx('dinein.hint')}</p>
       </div>
       <div id="pickBox"${mode==='pickup'?'':' style="display:none"'}>
-        <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?tx('pickup.fromShop')+esc(saddr()):tx('pickup.note')}</p>
+        <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?tx('pickup.fromShop')+'<bdi>'+esc(saddr())+'</bdi>':tx('pickup.note')}</p>
       </div>
 `}
       ${(!bk&&slots().length)?`<label for="fWhen">${mode!=='delivery'?tx('when.pickup'):tx('when.delivery')}</label>

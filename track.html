@@ -103,7 +103,7 @@ button{font:inherit;cursor:pointer}
   </div>
 
   <div class="t-card t-hide" id="res">
-    <div class="t-shop" id="shopName"></div>
+    <div class="t-shop" id="shopName" dir="auto"></div>
     <div class="t-head"><span class="t-big" id="code"></span><span class="t-pill" id="pill"></span></div>
     <div class="t-changed t-hide" id="changed"></div>
     <ol class="t-steps" id="steps"></ol>
@@ -213,10 +213,10 @@ button{font:inherit;cursor:pointer}
       return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${wt?' · '+esc(fmt(wt)):''}</small></li>`;
     }).join('');
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
-    const items=(o.items||[]).map(i=>`<div class="t-row"><span>${esc(i.name)} × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
+    const items=(o.items||[]).map(i=>`<div class="t-row"><span><bdi>${esc(i.name)}</bdi> × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.svc_mode==='pickup' || o.address==='استلام من الفرع';
     const dinein = o.svc_mode==='dinein';
-    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.order')}</span><span>${t('t.dinein')}${o.table?' · '+t('t.table')+' '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>${t('t.pickup')}</span><span>${t('t.fromShop')}</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>${t('t.deliverTo')}</span><span>${esc(o.address)}</span></div>`:''))) + items + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>${t('t.codFee')}</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(o.total,s.currency))}</span></div>`;
+    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.order')}</span><span>${t('t.dinein')}${o.table?' · '+t('t.table')+' '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>${t('t.pickup')}</span><span>${t('t.fromShop')}</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>${t('t.deliverTo')}</span><span dir="auto">${esc(o.address)}</span></div>`:''))) + items + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>${t('t.codFee')}</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(o.total,s.currency))}</span></div>`;
     /* a placeholder number (01000000000) is not the shop's phone, so don't offer it */
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
@@ -252,10 +252,10 @@ button{font:inherit;cursor:pointer}
     const svc=(b.items&&b.items.length? b.items.map(i=>(EN()&&i.name_en)?i.name_en:i.name).join(' + ') : ((EN()&&b.service_name_en)?b.service_name_en:(b.service_name||'')));
     const when=bkDay(b.date)+' · '+arNum(b.time||'')+(b.dur_min?' · '+num(b.dur_min)+' '+t('t.min'):'');
     $('items').innerHTML =
-      `<div class="t-row"><span>${t('t.service')}</span><span>${esc(svc)}</span></div>`
+      `<div class="t-row"><span>${t('t.service')}</span><span dir="auto">${esc(svc)}</span></div>`
       + `<div class="t-row"><span>${t('t.when')}</span><span>${esc(when)}</span></div>`
-      + (b.staff_name?`<div class="t-row"><span>${t('t.with')}</span><span>${esc(b.staff_name)}</span></div>`:'')
-      + (b.notes?`<div class="t-row" style="color:#66756e"><span>${t('t.notes')}</span><span>${esc(b.notes)}</span></div>`:'')
+      + (b.staff_name?`<div class="t-row"><span>${t('t.with')}</span><span dir="auto">${esc(b.staff_name)}</span></div>`:'')
+      + (b.notes?`<div class="t-row" style="color:#66756e"><span>${t('t.notes')}</span><span dir="auto">${esc(b.notes)}</span></div>`:'')
       + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(b.total,s.currency))}</span></div>`;
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
