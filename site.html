@@ -5,19 +5,19 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=85">
 <script src="/app.js?v=71"></script>
-<script src="/i18n.js?v=19"></script>
+<script src="/i18n.js?v=20"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
 <div class="sheet-bg" id="bg"></div>
 <aside class="sheet" id="sheet" aria-hidden="true">
-  <header><b id="sheetTitle">طلبك</b><div class="spacer"></div><span class="langseg"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></span><button class="icon-btn" id="closeSheet" aria-label="إغلاق">✕</button></header>
+  <header><b id="sheetTitle">طلبك</b><div class="spacer"></div><span class="langseg"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></span><button class="icon-btn" id="closeSheet" aria-label="">✕</button></header>
   <div class="body" id="sheetBody"></div>
   <div class="foot2" id="sheetFoot"></div>
 </aside>
 <div class="pm-bg" id="pmBg"></div>
 <div class="pm" id="pm" role="dialog" aria-modal="true"></div>
-<button class="cartbar" id="cartbar" aria-label="عرض السلة"></button>
+<button class="cartbar" id="cartbar" aria-label=""></button>
 <a class="cartbar menubar" id="menubar" hidden>اطلب على واتساب</a>
 <div class="toast" id="toast"></div>
 <script>
@@ -61,10 +61,12 @@ function menuMsg(){
   return 'https://wa.me/'+n+'?text='+encodeURIComponent(body);
 }
 function canEn(){ return true; }
+function paintAria(){const cs=document.getElementById('closeSheet'); if(cs) cs.setAttribute('aria-label',tx('close.aria'));
+  const cb=document.getElementById('cartbar'); if(cb) cb.setAttribute('aria-label',tx('cart.aria'));}
 function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
   const show=canEn(); document.querySelectorAll('.langbar,.langseg').forEach(e=>{e.style.display=show?'':'none';});
   if(!show && l==='en'){ RS_setLang('ar'); return; }
-  document.querySelectorAll('.lang-b').forEach(b=>{const on=b.dataset.lang===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+  document.querySelectorAll('.lang-b').forEach(b=>{const on=b.dataset.lang===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');}); paintAria();}
 function setLang(l){ if(!window.RS_setLang) return; const was=RS_LANG(); RS_setLang(l);
   try{localStorage.setItem('rs_lang_'+((shop&&shop.slug)||slug),l);}catch(e){}
   markLang();
@@ -158,8 +160,8 @@ const codFeeRaw=()=> Math.max(0,Number(shop.cod_fee)||0);
 const codFee=()=> (isBook()||isRental()||mode!=='delivery'||payM!=='cod') ? 0 : codFeeRaw();
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 const gal=()=>(Array.isArray(shop.gallery)?shop.gallery:[]).filter(u=>typeof u==='string' && /^https?:\/\//i.test(u));
-const SOCIAL=[['facebook','فيسبوك'],['instagram','إنستجرام'],['tiktok','تيك توك'],['x','إكس'],['youtube','يوتيوب']];
-const social=()=>SOCIAL.filter(x=>{const v=(shop.social||{})[x[0]]; return typeof v==='string' && /^https?:\/\//i.test(v);}).map(x=>({url:shop.social[x[0]],label:x[1]}));
+const SOCIAL=['facebook','instagram','tiktok','x','youtube'];
+const social=()=>SOCIAL.filter(k=>{const v=(shop.social||{})[k]; return typeof v==='string' && /^https?:\/\//i.test(v);}).map(k=>({url:shop.social[k],label:tx('social.'+k)}));
 const grand=()=> total()+shopFee();
 const disc=()=> (cp&&cp.code)?Math.min(Number(cp.discount)||0,total()):0;
 const grandD=()=> Math.max(0,grand()+codFee()-disc());
@@ -214,7 +216,7 @@ async function boot(){
   try{ d = await withTimeout(SB.getShop(slug), 12000); }
   catch(e){ console.error(e); return netFail(); }
   try{
-    if(!d || !d.shop){ return fail('الموقع مش موجود'); }
+    if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
     shop=d.shop; products=d.products||[];
     /* لغة الزائر محفوظة على الجهاز، ولو مفيش يبقى لغة المحل */
     let _sl=''; try{_sl=localStorage.getItem('rs_lang_'+(shop.slug||slug))||localStorage.getItem('rs_lang_'+slug)||'';}catch(e){}
@@ -251,31 +253,31 @@ async function boot(){
 /* the shop loaded but its product list did not: say so instead of an empty grid */
 function productsNotice(){
   const g=document.getElementById('list'); if(!g) return;
-  g.innerHTML = `<div class="empty">مش قادرين نجيب منتجات المحل دلوقتي<br><button type="button" class="btn btn-ghost btn-sm" id="gridRetry" style="margin-top:.7rem">جرّب تاني</button></div>`;
+  g.innerHTML = `<div class="empty">${tx('err.grid')}<br><button type="button" class="btn btn-ghost btn-sm" id="gridRetry" style="margin-top:.7rem">${tx('retry')}</button></div>`;
   const gb=document.getElementById('gridRetry');
-  if(gb) gb.onclick=()=>{ gb.disabled=true; gb.textContent='بنحاول...';
+  if(gb) gb.onclick=()=>{ gb.disabled=true; gb.textContent=tx('trying');
     refreshShop().then(()=>{ if(products&&products.length) paintList(); else productsNotice(); })
-      .catch(()=>{ gb.disabled=false; gb.textContent='جرّب تاني'; }); };
+      .catch(()=>{ gb.disabled=false; gb.textContent=tx('retry'); }); };
 }
 /* the shop exists but the page could not get it: say that, and give a way back in */
 function netFail(){
   document.body.setAttribute('data-dead','1');
-  document.title='مش قادرين نفتح المحل';
+  document.title=tx('err.deadTitle');
   const nr=document.querySelector('meta[name="robots"]'); if(nr) nr.setAttribute('content','noindex');
-  app.innerHTML = `<div class="center dead"><div><h2>مش قادرين نفتح المحل دلوقتي</h2>`+
-    `<p class="muted">النت فصل أو السيرفر اتأخر. المحل موجود، جرّب تاني.</p>`+
-    `<button class="btn btn-primary" id="netRetry">جرّب تاني</button>`+
-    `<p style="margin-top:.8rem"><a class="linkback" href="/">${tx('cart.back')} للرئيسية</a></p></div></div>`;
-  const b=document.getElementById('netRetry'); if(b) b.onclick=()=>{ b.disabled=true; b.textContent='بنحاول...'; location.reload(); };
+  app.innerHTML = `<div class="center dead"><div><h2>${tx('err.deadH')}</h2>`+
+    `<p class="muted">${tx('err.deadP')}</p>`+
+    `<button class="btn btn-primary" id="netRetry">${tx('retry')}</button>`+
+    `<p style="margin-top:.8rem"><a class="linkback" href="/">${tx('cart.back')} ${tx('back.home')}</a></p></div></div>`;
+  const b=document.getElementById('netRetry'); if(b) b.onclick=()=>{ b.disabled=true; b.textContent=tx('trying'); location.reload(); };
 }
 /* no shop means no shop: drop the cart chrome so a stale link never shows a floating
    "طلبك" drawer over an empty page */
 function fail(msg, sub){
   document.body.setAttribute('data-dead','1');
-  document.title = 'الموقع مش موجود';
-  const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content','الصفحة مش موجودة.');
+  document.title = tx('err.nfTitle');
+  const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute('content',tx('err.nfDesc'));
   const nr=document.querySelector('meta[name="robots"]'); if(nr) nr.setAttribute('content','noindex');
-  app.innerHTML = `<div class="center dead"><div><h2>${esc(msg)}</h2><p class="muted">${esc(sub||'اتأكد إن اللينك صح، أو كلّم صاحب المحل.')}</p><a class="btn btn-primary" href="/">${tx('cart.back')} للرئيسية</a></div></div>`;
+  app.innerHTML = `<div class="center dead"><div><h2>${esc(msg)}</h2><p class="muted">${esc(sub||tx('err.nfSub'))}</p><a class="btn btn-primary" href="/">${tx('cart.back')} ${tx('back.home')}</a></div></div>`;
 }
 const waNum=()=>(phOk(shop.whatsapp)||phOk(shop.phone)||'').replace(/\D/g,'').replace(/^0/,'20');
 function paint(){
@@ -290,18 +292,18 @@ function paint(){
   const rvwCnt=(Number(shop.review_count)||0).toLocaleString('ar-EG-u-nu-latn');
   const info = [
     hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(shours()))}</span></div></div>`:'',
-    phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>اتصل بنا</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
+    phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
     shop.address?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(saddr())}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
   ${shop.demo?`<div class="demo-bar"><b>${tx('demo.b')}</b> · ${tx('demo.t')}</div>`:''}
-  ${shop.closed?`<div class="closed-bar"><b>المحل مقفول مؤقتًا</b> — مش بناخد طلبات دلوقتي${hasHours?' · بنفتح '+esc(arNum(hrsTxt)):''}</div>`:''}
+  ${shop.closed?`<div class="closed-bar"><b>${tx('closed.t')}</b> — ${tx('closed.p')}${hasHours?' · '+tx('closed.open')+' '+esc(arNum(hrsTxt)):''}</div>`:''}
   <header class="topbar"><div class="wrap"><div class="in">
     <div class="logo">${esc(initial)}</div>
     <div class="brand"><span dir="auto">${esc(sname())}</span><small dir="auto">${esc(stag())}</small></div>
     <div class="spacer"></div>
-    ${waNum()?`<a class="cart-top wa-top" id="waTop" href="https://wa.me/${waNum()}" target="_blank" rel="noopener" aria-label="اطلب على واتساب">${I.wa}</a>`:''}
-    <button class="cart-top" id="cartBtn" aria-label="السلة">${I.cart}<span id="cartTxt"></span></button>
+    ${waNum()?`<a class="cart-top wa-top" id="waTop" href="https://wa.me/${waNum()}" target="_blank" rel="noopener" aria-label="${tx('wa.orderAria')}">${I.wa}</a>`:''}
+    <button class="cart-top" id="cartBtn" aria-label="${tx('cart.btnAria')}">${I.cart}<span id="cartTxt"></span></button>
   </div></div></header>
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(sname())}">`:''}
     <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
@@ -309,10 +311,10 @@ function paint(){
     </div></div></section>
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
-    ${gal().length?`<section class="gal"><h2>صور المحل</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
+    ${gal().length?`<section class="gal"><h2>${tx('gal.title')}</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
     <div class="tools" id="menu">
-      <label class="search">${I.search}<input id="q" type="search" aria-label="بحث" placeholder="${isRental()?tx('shop.searchUnits'):(isBook()?tx('shop.searchSvc'):`${tx('shop.search')}`)}" value="${esc(q)}"></label>
-      <select class="sort" id="sort" aria-label="ترتيب">
+      <label class="search">${I.search}<input id="q" type="search" aria-label="${tx('search.aria')}" placeholder="${isRental()?tx('shop.searchUnits'):(isBook()?tx('shop.searchSvc'):`${tx('shop.search')}`)}" value="${esc(q)}"></label>
+      <select class="sort" id="sort" aria-label="${tx('sort.aria')}">
         <option value="def">${tx('shop.sort')}</option><option value="asc">${tx('shop.sortLow')}</option><option value="desc">${tx('shop.sortHigh')}</option></select>
     </div>
     ${isRental()?dateBarHtml():''}
@@ -321,19 +323,19 @@ function paint(){
     ${canEn()?`<div class="langbar"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></div>`:''}
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
-    ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>تقييمات العملاء</h2><span class="rvw-avg" title="متوسط التقييم من ٥"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="rtl">${rvwCnt} تقييم</bdi></span></div>
-      <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b>${esc(r.name||'عميل')}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p>${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
+    ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>${tx('rvw.title')}</h2><span class="rvw-avg" title="${tx('rvw.avgTitle')}"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="rtl">${rvwCnt} ${tx('rvw.count')}</bdi></span></div>
+      <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b>${esc(r.name||tx('rvw.anon'))}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p>${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
   </main>
   <footer class="foot"><div class="wrap"><div class="fcols">
     <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div></div>
     <div><h3>${tx('contact')}</h3>
       ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(phOk(shop.phone))}</span></a>`:''}
-      ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>واتساب</span></a>`:''}
+      ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>${tx('wa.name')}</span></a>`:''}
       ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span>${esc(saddr())}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
     ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(shours()))}</span></div></div>`:''}
   </div><p class="tiny copy">© ${esc(sname())} · ${tx('builtWith')} ready-sites</p></div></footer>
-  ${waNum()?`<a class="wafab" target="_blank" rel="noopener" aria-label="واتساب" href="https://wa.me/${waNum()}">${I.wa}</a>`:''}`;
+  ${waNum()?`<a class="wafab" target="_blank" rel="noopener" aria-label="${tx('wa.name')}" href="https://wa.me/${waNum()}">${I.wa}</a>`:''}`;
   document.getElementById('cartBtn').onclick = ()=>{ if(shop.closed){ toast(tx('err.closed')); return; } openSheet(); };
   const qi=document.getElementById('q'); qi.oninput=()=>{q=qi.value;paintList();};
   const so=document.getElementById('sort'); so.value=sortBy; so.onchange=()=>{sortBy=so.value;paintList();};
@@ -424,7 +426,7 @@ function menuCard(p){
   const sold=!!p.sold_out;
   return `<article class="p-card menu-card${sold?' sold':''}">
     <div class="body"><span class="nm">${esc(arNum(pname(p)))}</span><span class="ds">${esc(arNum(pdescr(p)))}</span>
-      <span class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${sold?'<span class="sold-pill">خلص</span>':''}</span></div>
+      <span class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${sold?'<span class="sold-pill">'+tx('sold')+'</span>':''}</span></div>
   </article>`;
 }
 function cardHtml(p){
@@ -433,12 +435,12 @@ function cardHtml(p){
   if(isSlotBook()) return bkCard(p);
   const n=qtyOf(p.id), e=TPL().emoji||'🛍️', sold=!!p.sold_out, hv=varsOf(p).length>0;
   const act = sold? `<span class="sold-pill">${tx('soldout')}</span>`
-    : hv? `<button class="add" data-open="${esc(p.id)}" aria-label="اختار ${esc(p.name)}">${I.cart} ${n?n+' · ':''}اختار</button>`
+    : hv? `<button class="add" data-open="${esc(p.id)}" aria-label="${tx('choose')} ${esc(p.name)}">${I.cart} ${n?n+' · ':''}${tx('choose')}</button>`
     : n? `<div class="stp"><button data-dec="${esc(p.id)}" aria-label="${tx('qty.minus')}">−</button><span>${arNum(n)}</span><button data-inc="${esc(p.id)}" aria-label="${tx('qty.plus')}">+</button></div>`
     : `<button class="add" data-add="${esc(p.id)}" aria-label="${isBook()?tx('book'):tx('add')}">${isBook()?tx('book'):I.cart+' '+tx('addShort')}</button>`;
   return `<article class="p-card${sold?' sold':''}">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
-      ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}${sold?`<span class="sold-b">خلص</span>`:''}${n&&!sold?`<span class="inc">${arNum(n)}×</span>`:''}</div>
+      ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}${sold?`<span class="sold-b">${tx('sold')}</span>`:''}${n&&!sold?`<span class="inc">${arNum(n)}×</span>`:''}</div>
     <div class="body"><div class="top"><a class="nm" href="/s/${esc(shop.handle||slug)}/p/${encodeURIComponent(p.id)}">${esc(arNum(pname(p)))}</a><span class="pr">${moneyHtml(p.price,cur())}</span></div><div class="ds">${esc(arNum(pdescr(p)))}</div>
       <div class="row act-row">${act}</div></div>
   </article>`;
@@ -449,7 +451,7 @@ function paintList(){
   const t=arNorm(q);
   if(t) list=list.filter(p=>arNorm([pname(p),pdescr(p),catLabel(p.category),p.name,p.descr,p.category].join(' ')).includes(t));
   if(sortBy!=='def') list.sort((a,b)=>sortBy==='asc'?a.price-b.price:b.price-a.price);
-  if(!list.length){ g.innerHTML=`<div class="empty">${t?'مفيش نتيجة للبحث ده':'مفيش منتجات هنا لسه'}</div>`; return; }
+  if(!list.length){ g.innerHTML=`<div class="empty">${t?tx('empty.search'):tx('empty.cat')}</div>`; return; }
   const mag=document.body.getAttribute('data-layout')==='magazine';
   const group = curCat==='الكل' && !t && sortBy==='def' && !mag;
   const cats=[...new Set(list.map(p=>p.category||''))];
@@ -529,12 +531,12 @@ function renderPm(){
   const vs=varsOf(p), hv=vs.length>0;
   if(hv && !vs.some(v=>String(v.name)===pmVar)) pmVar=String(vs[0].name);
   const unit=hv?Number((vs.find(v=>String(v.name)===pmVar)||vs[0]).price):Number(p.price);
-  pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}<button class="pm-x" id="pmX" aria-label="إغلاق">✕</button></div>
+  pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}<button class="pm-x" id="pmX" aria-label="${tx('close.aria')}">✕</button></div>
     <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(catLabel(p.category))}</span>`:''}
       <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
-      ${hv?`<div class="vrs" role="group" aria-label="اختار الخيار">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(v.name)}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
+      ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>`<button type="button" class="vr${String(v.name)===pmVar?' on':''}" data-vr="${esc(v.name)}"><span>${esc(v.name)}</span><b>${moneyHtml(v.price,cur())}</b></button>`).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
-      <div class="pm-act"><div class="stp"><button id="pmM" aria-label="نقص">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="زود">+</button></div>
+      <div class="pm-act"><div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
         ${p.sold_out?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${(unit*pmQty).toLocaleString('ar-EG-u-nu-latn')} ${esc(CURTXT(cur()))}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
@@ -545,7 +547,7 @@ function renderPm(){
 function renderPmRental(p,e){
   const st=unitState(p), min=Math.max(1,Number(p.min_days)||1);
   const taken=unitBusy(p).slice(0,6).map(b=>`<li>${fmtDay(b.a)} - ${fmtDay(b.b)}</li>`).join('');
-  pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.parentNode.textContent='${e}'">`:e}<button class="pm-x" id="pmX" aria-label="إغلاق">✕</button></div>
+  pm.innerHTML = `<div class="pm-img${p.image?'':' noimg'}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.add('noimg');this.parentNode.textContent='${e}'">`:e}<button class="pm-x" id="pmX" aria-label="${tx('close.aria')}">✕</button></div>
     <div class="pm-b">${p.category?`<span class="pill" style="align-self:flex-start">${esc(catLabel(p.category))}</span>`:''}
       <h2>${esc(arNum(pname(p)))}</h2>${p.descr?`<p>${esc(arNum(pdescr(p)))}</p>`:''}
       <div class="pr pm-price">${moneyHtml(p.price,cur())}<em class="rt-per">/ ${esc(unitWord())}</em></div>
@@ -608,7 +610,7 @@ function bkCard(p){
       ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}</div>
     <div class="body"><div class="nm" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds">${esc(p.descr||'')}</div>
       <div class="bk-meta"><span class="bk-dur">${esc(durLabel(dur))}</span></div>
-      <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span><button class="add" data-add="${esc(p.id)}">احجز</button></div></div>
+      <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span><button class="add" data-add="${esc(p.id)}">${tx('book')}</button></div></div>
   </article>`;
 }
 function bkSel(){ return bSvcIds.map(x=>byId(x)).filter(Boolean); }
@@ -875,7 +877,7 @@ function renderSheet(){
   sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
     ${p.image?`<img src="${esc(p.image)}" alt="">`:`<span class="ci-ph" aria-hidden="true">${PH()}</span>`}
     <div><div class="nm">${esc(arNum(pname(p)))}${l.vk?` <span class="vb">${esc(l.vk)}</span>`:''}</div>${q>1?`<div class="tiny muted">${tx('cart.unitPrice')} ${money(l.price,shop.currency)} × ${q.toLocaleString('ar-EG-u-nu-latn')}</div><div class="ln"><small>${tx('cart.lineTotal')}</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
-    <div class="qty stp"><button data-m="${esc(k)}" aria-label="نقص">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="زود">+</button></div>
+    <div class="qty stp"><button data-m="${esc(k)}" aria-label="${tx('qty.minus')}">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="${tx('qty.plus')}">+</button></div>
   </div>`}).join('');
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
   sheetBody.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setQty(b.dataset.m,(cart[b.dataset.m]||0)-1));
@@ -940,7 +942,7 @@ async function submitRental(){
     lastOrder={code:r.code, phone:phone, total:r.total, from:rFrom, to:rTo, nights:r.nights, name:p.name};
     cart={}; saveCart(); await refreshBusy();
     step='done'; renderSheet(); paintList();
-  }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent='تأكيد الحجز'; }
+  }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=tx('checkout.confirmBook'); }
 }
 function readForm(){
   const g=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():'';};
@@ -997,27 +999,27 @@ async function submitOrder(){
     }
     else if(mode==='pickup'){ addr='استلام من الفرع'; }
     else{
-      if(!validAddr(cust.addr)){ toast('اكتب العنوان بالتفصيل: الشارع ورقم العمارة'); const f=document.getElementById('fAddr'); if(f) f.focus(); return; }
+      if(!validAddr(cust.addr)){ toast(tx('addr.detail')); const f=document.getElementById('fAddr'); if(f) f.focus(); return; }
       addr=cust.addr;
     }
   }
   const items = Object.entries(cart).map(([k,q])=>{const l=lineOf(k);return l?{id:l.p.id,qty:q,variant:l.vk||undefined}:null;}).filter(Boolean);
-  if(!items.length){ toast('السلة فاضية'); return; }
-  const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنبعت...';
+  if(!items.length){ toast(tx('cart.emptyOrder')); return; }
+  const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('sending');
   try{
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
     const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:(bk?'cash':(mode!=='delivery'?'cash':payM)),mode:(bk?null:mode),table:table});
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='when_early'){ toast('الوقت ده قريب أوي — أقرب ميعاد بعد '+(r.prep||30)+' دقيقة'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='when_far'){ toast('اختار وقت أقرب من أسبوع'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='when_early'){ toast(tx('when.early')+(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='coupon'){ cp=null; toast(tx('err.coupon')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='coupon_min'){ cp=null; toast('كود الخصم للطلبات من '+money(r.min,shop.currency)+' وأكتر'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='coupon_min'){ cp=null; toast(tx('coupon.min')+money(r.min,shop.currency)+tx('coupon.minUp')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='address'){ toast('اكتب العنوان بالتفصيل: الشارع ورقم العمارة'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='mode'){ toast('الطريقة دي مش متاحة في المحل ده — جرّب التوصيل أو الاستلام'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='address'){ toast(tx('addr.detail')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='mode'){ toast(tx('mode.unavail')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='closed'){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='sold_out'){ toast('خلص: '+((r.names||[]).join('، ')||'حاجة في السلة')+' — شيلهم من السلة وجرب تاني'); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); refreshShop(); return; }
-    if(r&&r.error==='min'){ toast('الحد الأدنى للطلب '+money(r.min,shop.currency)+' — ناقصك '+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); refreshShop(); return; }
+    if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r.code){ throw new Error('no code'); }
     lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
