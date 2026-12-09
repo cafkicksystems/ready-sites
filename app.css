@@ -891,3 +891,16 @@ body[data-structure="c"] .p-card .row{margin:0;flex:0 0 auto}
 body[data-structure="c"] .p-card .pr{font-size:.92rem;white-space:nowrap}
 body[data-structure="c"] .p-card .add{width:auto;min-width:0;height:auto;padding:.35rem .6rem;font-size:.76rem;line-height:1}
 body[data-structure="c"] .p-card .stp{height:30px}
+/* A على الكروت العادية: صورة صغيرة، اسم وسعر في سطر، والوصف سطر تحته، والزرار في عمود شمال */
+body[data-structure="a"] .p-card .body{display:grid;grid-template-columns:1fr auto;gap:.1rem .5rem;align-items:center;padding:0}
+body[data-structure="a"] .p-card .top{grid-column:1;grid-row:1;display:flex;gap:.5rem;align-items:baseline;min-width:0}
+body[data-structure="a"] .p-card .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-structure="a"] .p-card .ds{grid-column:1;grid-row:2;display:block!important;min-height:0;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-structure="a"] .p-card .row{grid-column:2;grid-row:1 / span 2;margin:0;justify-content:flex-end;align-items:center}
+body[data-structure="a"] .p-card .add{width:auto;min-width:0;height:auto;padding:.35rem .6rem;font-size:.76rem;line-height:1}
+body[data-structure="a"] .p-card .stp{height:30px}
+body[data-structure="a"] .p-card .pr{font-size:.92rem}
+/* السعر في صفوف C لازم يبان كامل في عمود ضيق */
+body[data-structure="c"] .p-card .pr{display:flex;align-items:baseline;gap:.15rem;overflow:visible}
+body[data-structure="c"] .p-card .pr .num{font-size:1rem}
+body[data-structure="a"] .p-card .pr .num{font-size:1.05rem}
