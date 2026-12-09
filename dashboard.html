@@ -415,14 +415,16 @@ function waStatus(o){
   const who=String(o.customer||'').trim().split(' ')[0];
   const nm=SHOP.name||'المحل', code=String(o.code||''); /* the code is an identifier: keep it exactly as the tracking page shows it */
   const hi=who?('أهلاً '+who+'، '):'';
+  /* the code is an identifier: isolate it so it never splits around the Arabic word before it */
+  const codeIso=code?('\u2066#'+code+'\u2069'):'';
   /* the message carries the page that shows the status live, so one tap opens the order */
   const ph=String(o.phone||'').replace(/\D/g,'');
   const trk=(code&&ph)?(' تابع من هنا: '+location.origin+'/track?code='+encodeURIComponent(code)+'&phone='+ph+'&s='+encodeURIComponent(SLUG)):'';
   switch(o.status||'new'){
-    case 'preparing': return hi+'طلبك #'+code+' من '+nm+' بيتحضّر دلوقتي، وهنبلغك أول ما يبقى جاهز.'+trk;
-    case 'ready': return hi+'طلبك #'+code+' جاهز عند '+nm+' ✅'+trk;
-    case 'done': return hi+'طلبك #'+code+' اتسلّم. شكراً إنك طلبت من '+nm+'.'+trk;
-    case 'cancelled': return hi+'طلبك #'+code+' من '+nm+' اتلغى. لو ده مش متوقع كلمنا.'+trk;
+    case 'preparing': return hi+'طلبك '+codeIso+' من '+nm+' بيتحضّر دلوقتي، وهنبلغك أول ما يبقى جاهز.'+trk;
+    case 'ready': return hi+'طلبك '+codeIso+' جاهز عند '+nm+' ✅'+trk;
+    case 'done': return hi+'طلبك '+codeIso+' اتسلّم. شكراً إنك طلبت من '+nm+'.'+trk;
+    case 'cancelled': return hi+'طلبك '+codeIso+' من '+nm+' اتلغى. لو ده مش متوقع كلمنا.'+trk;
     default: return hi+'وصلنا طلبك #'+code+' من '+nm+'، وهنبدأ نحضّره حالاً.'+trk;
   }
 }
