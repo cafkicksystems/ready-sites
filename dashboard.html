@@ -104,6 +104,8 @@ function pickImageFor(btn){
 }
 const siteUrl = () => location.origin + '/s/' + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
+/* قوالب الأكل منيو + واتساب على طول: التريجر في القاعدة بيرجّع menu_only لـtrue، فالسويتش بيتقفل بدل ما يوهم المالك */
+const foodFixed = () => ['cafe','bakery'].indexOf(SHOP&&SHOP.template)>=0;
 const isRental = () => tplOf().rental===true;
 const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
 const isSlot = () => isBookTpl() && !isRental();
@@ -1237,9 +1239,12 @@ function paintInfo(){
       <div><label>زيادة الدفع عند الاستلام</label><input id="iCodFee" type="text" inputmode="decimal" min="0" step="1" aria-label="زيادة الدفع عند الاستلام" placeholder="من غير زيادة" value="${Number(SHOP.cod_fee)?Number(SHOP.cod_fee):''}"></div>
       <div><label>الحد الأدنى للطلب</label><input id="iMin" type="text" inputmode="decimal" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${Number(SHOP.min_order)||0}"></div>
     <div style="margin-top:.7rem">
-      <label class="sold-tog" style="display:inline-flex"><input type="checkbox" id="iMenu" ${SHOP.menu_only?'checked':''}> <span>منيو بس من غير سلة</span></label>
+      ${foodFixed()
+        ? `<label class="sold-tog" style="display:inline-flex;opacity:.65"><input type="checkbox" id="iMenu" checked disabled> <span>منيو بس من غير سلة</span></label>
+      <p class="tiny muted" style="margin:.35rem 0 0">قوالب الكافيه والمخبز منيو بس على طول: الأصناف وأسعارها للقراية، والعميل بيطلب على واتساب. مفيش سلة أونلاين على القوالب دي.</p>`
+        : `<label class="sold-tog" style="display:inline-flex"><input type="checkbox" id="iMenu" ${SHOP.menu_only?'checked':''}> <span>منيو بس من غير سلة</span></label>`}
       <label class="sold-tog" style="display:inline-flex;margin-inline-start:.6rem"><input type="checkbox" id="iDineIn" ${SHOP.dine_in?'checked':''}> <span>الناس تقعد في المحل</span></label>
-      <p class="tiny muted" style="margin:.35rem 0 0">لو شغال، صفحة المحل بتعرض الأصناف وأسعارها من غير أزرار كمية، والعميل بيطلب على واتساب. المحلات الجديدة من قوالب الكافيه والمخبز بتبدأ شغالة.</p>
+      ${foodFixed()?'':`<p class="tiny muted" style="margin:.35rem 0 0">لو شغال، صفحة المحل بتعرض الأصناف وأسعارها من غير أزرار كمية، والعميل بيطلب على واتساب.</p>`}
     </div>
     </div>
     <label>صور المحل <span class="tiny muted">(بتظهر في صفحة المحل — أقصى ١٢ صورة)</span></label>
@@ -1439,7 +1444,7 @@ function paintInfo(){
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   };
   const mnIn=el.querySelector('#iMenu');
-  if(mnIn) mnIn.onchange=async()=>{
+  if(mnIn && !mnIn.disabled) mnIn.onchange=async()=>{
     const on=!!mnIn.checked;
     try{ const r=await SB.setMenu(SLUG,on);
       if(r&&r.ok){ SHOP.menu_only=!!r.menu_only; toast(on?'المنيو شغال — مفيش سلة':'السلة رجعت زي الأول'); }
