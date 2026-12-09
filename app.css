@@ -436,7 +436,7 @@ body.has-bar .cartbar{padding-inline-end:74px}
 body:not(.has-bar) .wafab{display:none}
 body.has-bar .wa-top{display:none}
 body.menu-mode .wa-top{display:none}
-.wa-top{background:#22c55e;color:#fff;border-color:transparent;padding:0 .8rem}
+.wa-top{background:var(--p,#22c55e);color:var(--on-p,#fff);border-color:transparent;padding:0 .8rem}
 .wa-top svg{width:20px;height:20px}
 body.menu-mode .wafab{display:none !important}
 /* منيو بس: تيك أواي ولا قاعد في المحل */
@@ -1005,3 +1005,11 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
 /* شروط الاستبدال والاسترجاع قبل الطلب */
 .ret-block p{font-size:.85rem;color:var(--muted);margin:.3rem 0 .45rem;line-height:1.6;max-width:34ch}
 .ret-line{font-size:.78rem;color:var(--muted);margin:.45rem 0 0;line-height:1.5}
+
+/* الشكل (ج): قايمة الأصناف بتتقفل على عرض مقروء وبتتوسّط على الشاشات الكبيرة */
+@media (min-width:900px){
+  body[data-structure="c"] .grid,
+  body[data-structure="c"] .sec-h,
+  body[data-structure="c"] .catbar,
+  body[data-structure="c"] .info{max-width:790px;margin-left:auto;margin-right:auto}
+}
