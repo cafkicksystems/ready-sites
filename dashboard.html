@@ -87,6 +87,19 @@ function saveFailMsg(e){
   }
   return 'مش عارفين نحفظ';
 }
+/* صور المنتجات اللي اتشالت: تتمسح قبل الحفظ، لأن بعد الحفظ مفيش حاجة بتشاور عليها.
+   على المستوى الأعلى عن قصد: تبويب المنتجات وبيانات المحل الاتنين بيستخدموها،
+   ولما كانت جوه تبويب المنتجات، حفظ بيانات المحل كان بيرمي ReferenceError قبل ما يوصل للسيرفر. */
+async function pruneProds(payload){
+  const cur=await SB.admin(SLUG);
+  const keepIds=new Set(payload.map(x=>String(x.id)).filter(Boolean));
+  const keepImgs=new Set(payload.map(x=>SB.imagePath(x.image)).filter(Boolean));
+  const gone=(cur.products||[]).filter(x=>!keepIds.has(String(x.id)))
+              .map(x=>SB.imagePath(x.image)).filter(x=>x&&!keepImgs.has(x));
+  if(gone.length) await SB.deleteFiles('shop-images', gone);
+  return gone.length;
+}
+
 let _imgPick=null;
 function pickImageFor(btn){
   const row=btn.closest('.prod-row'); if(!row) return;
@@ -639,16 +652,6 @@ function paintProducts(){
       const pv=[...r.querySelectorAll('.pv-r')].map(x=>{const ne2=x.querySelector('.pvne');const o={name:(x.querySelector('.pvn').value||'').trim(),price:numOf(x.querySelector('.pvp').value)||0};if(ne2&&ne2.value.trim())o.name_en=ne2.value.trim();return o;}).filter(v=>v.name);
       if(pv.length) p.variants=pv; else delete p.variants;
     });
-  }
-  /* صور المنتجات اللي اتشالت: تتمسح قبل الحفظ، لأن بعد الحفظ مفيش حاجة بتشاور عليها */
-  async function pruneProds(payload){
-    const cur=await SB.admin(SLUG);
-    const keepIds=new Set(payload.map(x=>String(x.id)).filter(Boolean));
-    const keepImgs=new Set(payload.map(x=>SB.imagePath(x.image)).filter(Boolean));
-    const gone=(cur.products||[]).filter(x=>!keepIds.has(String(x.id)))
-                .map(x=>SB.imagePath(x.image)).filter(x=>x&&!keepImgs.has(x));
-    if(gone.length) await SB.deleteFiles('shop-images', gone);
-    return gone.length;
   }
   async function saveProds(btn, okMsg){
     readProds();
