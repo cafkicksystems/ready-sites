@@ -357,7 +357,9 @@ function setupSteps(){
     {k:'addr', ok:!!(SHOP&&SHOP.address&&SHOP.address.trim())&&!addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', tab:'info'},
     {k:'hours', ok:!!(SHOP&&SHOP.hours&&SHOP.hours.trim())&&!hoursIsTpl, t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', tab:'info'},
     {k:'handle', ok:!!(SHOP&&SHOP.handle), t:'لينك المحل باسمه', tab:'info'},
-    {k:'photo', ok:hasPhoto, t:(heroIsTpl&&!hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'}
+    {k:'photo', ok:hasPhoto, t:(heroIsTpl&&!hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'products'},
+    /* أصناف النوع القديم: البانر بيشرح، والبند ده بيمنع إن "محلك جاهز للعملاء ✓" يبان فوق حاجة لسه محتاجة تشطيب */
+    ...((SHOP&&SHOP.samples_from_template)?[{k:'samples', ok:false, t:'أصناف النوع القديم اتشالت', tab:'products'}]:[])
   ];
 }
 function paintChecklist(){
@@ -604,11 +606,20 @@ const samplesBanner = () => {
   if(!from) return '';
   const t = (window.TEMPLATES||{})[from];
   const nm = (t && t.label) ? t.label : from;
-  return `<div class="sect" style="border-color:#e7c27d;background:#fff9ec">
+  return `<div class="sect" id="samplesBanner" style="border-color:#e7c27d;background:#fff9ec">
     <b>فيه أصناف من النوع القديم لسه هنا</b>
     <p class="tiny muted" style="margin:.35rem 0 0">الأصناف اللي تحت جاية من «${esc(nm)}»، النوع اللي كان قبل التغيير. غيّرها أو امسحها من هنا — البند ده هيفضل ظاهر لحد ما تخلص.</p>
   </div>`;
 };
+/* البانر بيتحدّث لوحده بعد تحويل ناجح، من غير ما نعيد رسم صفوف المنتجات (يمكن المالك بيكتب فيها) */
+function refreshSamplesBanner(){
+  const pp=document.getElementById('p-products'); if(!pp) return;
+  const cur=pp.querySelector('#samplesBanner');
+  if(!(SHOP&&SHOP.samples_from_template)){ if(cur) cur.remove(); return; }
+  if(cur){ cur.outerHTML=samplesBanner(); return; }
+  const w=document.createElement('div'); w.innerHTML=samplesBanner();
+  if(w.firstElementChild) pp.insertBefore(w.firstElementChild, pp.firstChild);
+}
 function paintProducts(){
   if(isRental()) return paintUnits();
   const el=document.getElementById('p-products');
@@ -1228,6 +1239,10 @@ function paintKind(box){
         else if(typeof r.menu_only !== 'undefined') SHOP.menu_only = !!r.menu_only;
       }
       try{ paintInfo(); }catch(e){ console.error(e); }
+      /* البانر والبند بيتقروا من المحل اللي في الذاكرة، فلازم يتحدّثوا هنا — مش بعد «حدّث اللوحة» */
+      if(typeof r.samples_from_template!=='undefined') SHOP.samples_from_template=r.samples_from_template;
+      try{ refreshSamplesBanner(); }catch(e){ console.error(e); }
+      try{ paintChecklist(); }catch(e){ console.error(e); }
       done=`بقى «${esc(name(r.template))}» — ${esc(KIND_SITE[r.kind]||'')}. شكل الموقع وألوانه زي ما هما.`
         +(n?` أصناف النوع القديم (${num(n)}) لسه في تاب ${esc(tplTabWord(r.template))} زي ما هي — غيّرها أو امسحها من هناك.`:'')
         +(r.menu_cleared?' الموقع هيعرض صفحة حجز بدل المنيو، لأن «منيو بس» كان مفروض على المحل من نوعه القديم واتشال.':'')
