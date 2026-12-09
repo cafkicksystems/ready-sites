@@ -118,7 +118,7 @@ body{background:#fff}
 .foot2{margin-top:3rem;background:#0f172a;color:#cbd5e1;padding:2rem 0;font-size:.85rem}
 .foot2 .row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .foot2 b{color:#fff}
-#shopName.bad{border-color:#dc2626;background:#fff7f7;box-shadow:0 0 0 2px rgba(220,38,38,.12)}
+#shopName.bad,#shopPhone.bad{border-color:#dc2626;background:#fff7f7;box-shadow:0 0 0 2px rgba(220,38,38,.12)}
 </style></head>
 <body>
 <nav class="nav"><div class="wrap"><div class="in">
@@ -181,6 +181,9 @@ body{background:#fff}
     <div class="nm-box">
       <label for="shopName">اسم المحل</label>
       <input id="shopName" placeholder="مثال: صالون الأناقة">
+      <label for="shopPhone" style="display:block;margin-top:.9rem">الموبايل / واتساب</label>
+      <input id="shopPhone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx">
+      <p class="tiny muted" style="margin:.35rem 0 0">الرقم ده اللي العملاء هيكلموك عليه من الموقع. تقدر تغيّره بعدين من الداشبورد.</p>
       <div style="margin-top:.9rem"><button class="btn btn-primary btn-block btn-lg" id="create">اعمل الموقع</button></div>
       <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر، فاللينك بيفتح من أي جهاز.</p>
     </div>
@@ -261,13 +264,18 @@ document.getElementById('create').onclick = async function(){
   if(name.length < 2){ nameEl.classList.add('bad'); nameEl.focus(); toast('اكتب اسم المحل الأول'); return; }
   if(name.length > 40){ nameEl.classList.add('bad'); nameEl.focus(); toast('الاسم طويل — خليه ٤٠ حرف أو أقل'); return; }
   nameEl.classList.remove('bad');
+  /* الرقم مطلوب من الأول: محل من غير رقم بيفتح للعملاء ومفيش حد يقدر يكلم صاحبه */
+  const phoneEl = document.getElementById('shopPhone');
+  const phone = (phoneEl.value || '').replace(/\D/g, '');
+  if(phone.length < 8 || phone === '01000000000'){ phoneEl.classList.add('bad'); phoneEl.focus(); toast('اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه'); return; }
+  phoneEl.classList.remove('bad');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنجهز الموقع...';
   try{
     const theme = themeFor(chosenPreset);
     if(!SB.auth.get()){ btn.disabled=false; btn.textContent='اعمل الموقع'; try{ await AuthUI.open({mode:'up',cancel:true,note:'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.'}); }catch(e){ return; } btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...'; }
     const created = await SB.createShop(chosenTpl, name, theme);
     const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1}));
-    const shop = Object.assign({}, t.defaults, {name:name, theme:theme, hero:t.hero, currency:'ج.م'});
+    const shop = Object.assign({}, t.defaults, {name:name, phone:phone, whatsapp:phone, theme:theme, hero:t.hero, currency:'ج.م'});
     await SB.saveShop(created.slug, shop, products);
     const base = new URL('.', location.href).href;
     const siteUrl = base + 's/' + encodeURIComponent(created.handle || created.slug);
