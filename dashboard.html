@@ -1210,6 +1210,7 @@ function paintKind(box){
       if(SHOP){
         SHOP.template = r.template || SHOP.template;
         SHOP.kind = r.kind || SHOP.kind;
+        SHOP.menu_forced = (window.RS_MENU_FORCED||['cafe','bakery']).indexOf(SHOP.template)>=0;
         if(r.menu_forced_on) SHOP.menu_only = true;
         else if(r.menu_cleared) SHOP.menu_only = false;
         else if(typeof r.menu_only !== 'undefined') SHOP.menu_only = !!r.menu_only;
