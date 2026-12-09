@@ -434,6 +434,9 @@
     }
   };
   window.TEMPLATES = TEMPLATES;
+  /* the kinds whose template is a menu with no cart. One list, mirrored by public.shop_menu_forced in
+     db/shop-menu-forced.sql; scripts/ci.mjs compares the two on every push. */
+  window.RS_MENU_FORCED = ['cafe', 'bakery'];
 
 /* more industries */
 (function(){

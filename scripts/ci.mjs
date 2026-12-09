@@ -95,6 +95,17 @@ if (!sqlTpl.length) errors.push('db/shop-kind-set.sql: business-type list not fo
 else if (sqlTpl.join(',') !== jsTpl.join(',')) errors.push('business-type list differs: db/shop-kind-set.sql [' + sqlTpl.join(',') + '] vs app.js [' + jsTpl.join(',') + ']');
 else notes.push('business-type list matches between db/shop-kind-set.sql and app.js (' + sqlTpl.length + ' types)');
 
+/* 7. the menu-forced list in db/shop-menu-forced.sql must match window.RS_MENU_FORCED in app.js */
+const mfSql = read('db/shop-menu-forced.sql');
+const mfMatch = mfSql.match(/shop_menu_forced\(p_template text\)[\s\S]*?in \(([^)]*)\)/);
+const mfList = mfMatch ? [...mfMatch[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]).sort() : [];
+const mfJsMatch = appText.match(/window\.RS_MENU_FORCED\s*=\s*\[([^\]]*)\]/);
+const mfJs = mfJsMatch ? [...mfJsMatch[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]).sort() : [];
+if (!mfList.length) errors.push('db/shop-menu-forced.sql: menu-forced list not found');
+else if (!mfJs.length) errors.push('app.js: window.RS_MENU_FORCED not found');
+else if (mfList.join(',') !== mfJs.join(',')) errors.push('menu-forced list differs: db/shop-menu-forced.sql [' + mfList.join(',') + '] vs app.js [' + mfJs.join(',') + ']');
+else notes.push('menu-forced list matches between db/shop-menu-forced.sql and app.js (' + mfList.length + ' kinds)');
+
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);
 if (errors.length) {

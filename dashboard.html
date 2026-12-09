@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=86">
-<script src="app.js?v=77"></script>
+<script src="app.js?v=78"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -142,8 +142,13 @@ function pickImageFor(btn){
 }
 const siteUrl = () => location.origin + '/s/' + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
-/* قوالب الأكل منيو + واتساب على طول: التريجر في القاعدة بيرجّع menu_only لـtrue، فالسويتش بيتقفل بدل ما يوهم المالك */
-const foodFixed = () => ['cafe','bakery'].indexOf(SHOP&&SHOP.template)>=0;
+/* مينيو-بس: القاعدة في مكان واحد (public.shop_menu_forced) وبتوصل هنا مع المحل كـ menu_forced،
+   ودي نفس القاعدة اللي المتجر بيعرض بيها السلة، فالخانة والموقع مبيقدروش يختلفوا */
+const foodFixed = () => !!(SHOP && (typeof SHOP.menu_forced!=='undefined'
+  ? SHOP.menu_forced
+  : (window.RS_MENU_FORCED||['cafe','bakery']).indexOf(SHOP.template)>=0));
+const shopKindOf = () => (SHOP && (SHOP.kind || tplKind(SHOP.template))) || 'order';
+const isOrderKind = () => shopKindOf()==='order';
 const isRental = () => tplOf().rental===true;
 const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
 const isSlot = () => isBookTpl() && !isRental();
@@ -190,7 +195,12 @@ async function boot(){
       if(!d || !d.shop){ return errorScreen((pub&&pub.shop)?'المحل ده مش على حسابك':'مفيش محل باللينك ده'); }
     }
     SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
-    try{ const pub=await SB.getShop(SLUG); if(pub&&pub.shop&&typeof pub.shop.menu_only!=='undefined') SHOP.menu_only=!!pub.shop.menu_only; }catch(e){}
+    try{ const pub=await SB.getShop(SLUG);
+      if(pub&&pub.shop){
+        if(typeof pub.shop.menu_only!=='undefined') SHOP.menu_only=!!pub.shop.menu_only;
+        if(typeof pub.shop.menu_forced!=='undefined') SHOP.menu_forced=!!pub.shop.menu_forced;
+        if(pub.shop.kind) SHOP.kind=pub.shop.kind;
+      } }catch(e){}
     /* the owner's payment instructions and the receipts waiting for a yes/no; both
        are owner-only calls, and the queue merges into ORDERS by id */
     PAY={}; try{ const pp=await SB.shopPay(SLUG); if(pp&&Array.isArray(pp.methods)) PAY=pp; }catch(e){}
@@ -1198,6 +1208,7 @@ function paintKind(box){
       done=`بقى «${esc(name(r.template))}» — ${esc(KIND_SITE[r.kind]||'')}. شكل الموقع وألوانه زي ما هما.`
         +(n?` أصناف النوع القديم (${num(n)}) لسه في تاب ${esc(tplTabWord(r.template))} زي ما هي — غيّرها أو امسحها من هناك.`:'')
         +(r.menu_cleared?' الموقع هيعرض صفحة حجز بدل المنيو، لأن «منيو بس» كان مفروض على المحل من نوعه القديم واتشال.':'')
+        +(r.menu_forced_on?' «منيو بس» اتفعّل تلقائي لأن النوع الجديد منيو على طول: الموقع هيعرض الأصناف والأسعار من غير سلة.':'')
         +`<div class="kind-btns" style="margin-top:.5rem"><button class="btn btn-primary btn-sm" id="kindReload">حدّث اللوحة</button></div>`;
       paint(); return;
     }
@@ -1369,17 +1380,21 @@ function paintInfo(){
     <div class="opt-row">
       <div><label>المواعيد</label><input id="iHours" aria-label="المواعيد" value="${esc(SHOP.hours||'')}"></div>
       <div><label>العملة</label><input id="iCur" aria-label="العملة" value="${esc(SHOP.currency||'ج.م')}"></div>
-      <div><label>رسوم التوصيل</label><input id="iFee" type="text" inputmode="decimal" min="0" step="1" aria-label="رسوم التوصيل" value="${Number(SHOP.delivery_fee)||0}"></div>
-      <div><label>توصيل مجاني فوق</label><input id="iFreeShip" type="text" inputmode="decimal" min="0" step="1" aria-label="توصيل مجاني فوق" placeholder="من غير حد" value="${Number(SHOP.free_ship_over)?Number(SHOP.free_ship_over):''}"></div>
-      <div><label>زيادة الدفع عند الاستلام</label><input id="iCodFee" type="text" inputmode="decimal" min="0" step="1" aria-label="زيادة الدفع عند الاستلام" placeholder="من غير زيادة" value="${Number(SHOP.cod_fee)?Number(SHOP.cod_fee):''}"></div>
-      <div><label>الحد الأدنى للطلب</label><input id="iMin" type="text" inputmode="decimal" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${Number(SHOP.min_order)||0}"></div>
+      <div${isOrderKind()?'':' style="display:none"'}><label>رسوم التوصيل</label><input id="iFee" type="text" inputmode="decimal" min="0" step="1" aria-label="رسوم التوصيل" value="${Number(SHOP.delivery_fee)||0}"></div>
+      <div${isOrderKind()?'':' style="display:none"'}><label>توصيل مجاني فوق</label><input id="iFreeShip" type="text" inputmode="decimal" min="0" step="1" aria-label="توصيل مجاني فوق" placeholder="من غير حد" value="${Number(SHOP.free_ship_over)?Number(SHOP.free_ship_over):''}"></div>
+      <div${isOrderKind()?'':' style="display:none"'}><label>زيادة الدفع عند الاستلام</label><input id="iCodFee" type="text" inputmode="decimal" min="0" step="1" aria-label="زيادة الدفع عند الاستلام" placeholder="من غير زيادة" value="${Number(SHOP.cod_fee)?Number(SHOP.cod_fee):''}"></div>
+      <div${isOrderKind()?'':' style="display:none"'}><label>الحد الأدنى للطلب</label><input id="iMin" type="text" inputmode="decimal" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${Number(SHOP.min_order)||0}"></div>
     <div style="margin-top:.7rem">
+      ${isOrderKind()?`
       ${foodFixed()
-        ? `<label class="sold-tog" style="display:inline-flex;opacity:.65"><input type="checkbox" id="iMenu" checked disabled> <span>منيو بس من غير سلة</span></label>
-      <p class="tiny muted" style="margin:.35rem 0 0">قوالب الكافيه والمخبز منيو بس على طول: الأصناف وأسعارها للقراية، والعميل بيطلب على واتساب. مفيش سلة أونلاين على القوالب دي.</p>`
+        ? `<label class="sold-tog" style="display:inline-flex;opacity:.65"><input type="checkbox" id="iMenu" ${SHOP.menu_only?'checked':''} disabled> <span>منيو بس من غير سلة</span></label>
+      <p class="tiny muted" style="margin:.35rem 0 0">${SHOP.menu_only
+        ? 'النوع ده منيو بس على طول: الأصناف وأسعارها للقراية، والعميل بيطلب على واتساب، ومفيش سلة أونلاين على الموقع.'
+        : 'النوع ده المفروض منيو بس، بس المحل ده لسه شغال بسلة على الموقع. غيّر النوع أو شغّل المنيو عشان اللوحة والموقع يتطابقوا.'}</p>`
         : `<label class="sold-tog" style="display:inline-flex"><input type="checkbox" id="iMenu" ${SHOP.menu_only?'checked':''}> <span>منيو بس من غير سلة</span></label>`}
       <label class="sold-tog" style="display:inline-flex;margin-inline-start:.6rem"><input type="checkbox" id="iDineIn" ${SHOP.dine_in?'checked':''}> <span>الناس تقعد في المحل</span></label>
-      ${foodFixed()?'':`<p class="tiny muted" style="margin:.35rem 0 0">لو شغال، صفحة المحل بتعرض الأصناف وأسعارها من غير أزرار كمية، والعميل بيطلب على واتساب.</p>`}
+      ${foodFixed()?'':`<p class="tiny muted" style="margin:.35rem 0 0">لو شغال، صفحة المحل بتعرض الأصناف وأسعارها من غير أزرار كمية، والعميل بيطلب على واتساب.</p>`}`
+      : `<p class="tiny muted" style="margin:.35rem 0 0">النوع ده ${shopKindOf()==='rental'?'بيأجّر وحدات':'بيحجز مواعيد'} مش بيبيع، فمفيش سلة ولا رسوم توصيل ولا حد أدنى للطلب على الموقع، ومفيش إعدادات طلبات هنا.</p>`}
     </div>
     </div>
     <label>صور المحل <span class="tiny muted">(بتظهر في صفحة المحل — أقصى ١٢ صورة)</span></label>

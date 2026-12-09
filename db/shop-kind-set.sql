@@ -1,5 +1,9 @@
 -- Changing the business type after the shop exists (template-switch, safe subset).
 --
+-- SUPERSEDED for menu_only: db/shop-menu-forced.sql now carries the current shop_kind_set, where the
+-- menu_only rule lives in one place (public.shop_menu_forced). The business-type list below is still the
+-- copy scripts/ci.mjs compares against app.js, so keep it here.
+--
 -- kind is never written directly: shops_kind_sync derives it from template on insert or on an update
 -- of template (db/shop-kind-guard.sql), so this function writes template and kind follows.
 --
