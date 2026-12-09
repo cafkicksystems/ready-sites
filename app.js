@@ -557,7 +557,15 @@
     if (en || window.RS_NUM_STYLE !== 'arabic') return String(s);
     return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
   };
-  window.grp = function (n) { var p = String(Number(n) || 0).split('.'); return window.rsNum(p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p[1] ? '.' + p[1] : '')); };
+  /* الفاصل بيتغير مع الأرقام: أرقام عربية بفاصل عربي (١٬٤٥٠)، وأرقام لاتينية بفاصلة لاتينية (1,450).
+     فاصلة لاتينية وسط أرقام عربية بتتقري غلط على صفحة محل. */
+  window.grp = function (n) {
+    var p = String(Number(n) || 0).split('.');
+    var arabic = !(window.RS_LANG && window.RS_LANG() === 'en') && window.RS_NUM_STYLE === 'arabic';
+    var th = arabic ? '\u066C' : ',';
+    var dec = arabic ? '\u066B' : '.';
+    return window.rsNum(p[0].replace(/\B(?=(\d{3})+(?!\d))/g, th) + (p[1] ? dec + p[1] : ''));
+  };
   window.h12 = function (h, m) { var ap = h < 12 ? 'ص' : 'م'; var hh = h % 12 || 12; return hh + ':' + String(m).padStart(2, '0') + ' ' + ap; };
   window.fmtTime = function (hm) { var n = t2m(hm); return window.h12(Math.floor(n / 60), n % 60); };
   window.durLabel = function (min) {
