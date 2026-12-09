@@ -286,12 +286,32 @@ function hoursRange(txt){
   if(o===null||c===null||o===c) return null;
   return {o:o,c:c};
 }
+/* ساعات اليوم من shops.hours_struct لو صاحب المحل ظبطها، وإلا بنرجع للنص اللي كتبه زي الأول.
+   النص بيفضل هو اللي بيتعرض زي ما هو؛ البنية بس هي اللي بتحكم إمتى الطلب بيقف. */
+function hmMin(v){ const m=String(v||'').match(/^(\d{1,2}):(\d{2})$/); if(!m) return null; const h=Number(m[1]), mi=Number(m[2]); if(h>23||mi>59) return null; return h*60+mi; }
+function hoursStructToday(){
+  const a=Array.isArray(shop.hours_struct)?shop.hours_struct:[];
+  if(!a.length) return null;
+  const d=new Date().getDay(); /* 0 = الأحد، نفس ترتيب d في البنية */
+  const row=a.find(x=>x && Number(x.d)===d);
+  return row||null;
+}
+function hoursStructRange(){
+  const row=hoursStructToday();
+  if(!row) return null;
+  if(row.x) return {closed:true};
+  const o=hmMin(row.o), c=hmMin(row.c);
+  if(o===null||c===null||o===c) return null;
+  return {o:o,c:c};
+}
 function slots(){
   if(!shop.schedule_on) return [];
   const prep=Number(shop.prep_minutes)||30;
   const out=[]; const now=new Date(); const t0=new Date(now.getTime()+prep*60000);
   t0.setMinutes(Math.ceil(t0.getMinutes()/15)*15, 0, 0);
-  const r=hoursRange(shop.hours);
+  const sr=hoursStructRange();
+  if(sr && sr.closed) return [];  /* مقفول النهاردة في البنية، فمفيش مواعيد */
+  const r=sr||hoursRange(shop.hours);
   let end;
   if(!r){ end=new Date(now); end.setHours(23,59,0,0); }
   else {
