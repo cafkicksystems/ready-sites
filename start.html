@@ -295,8 +295,10 @@ footer a{color:var(--ink-2)}
       +'<div style="margin-top:auto;padding:10px"><div style="background:'+esc(p.primary||'#1a6b56')+';color:#fff;border-radius:10px;text-align:center;font-size:12px;font-weight:700;padding:9px">'+(t.cta||'اطلب على واتساب')+'</div></div></div>';
   }
   function paintPreview(){
+    var pn=(tplNow().products||[]).slice(0,3).map(function(x){ return x.name||''; }).filter(Boolean);
+    var itemsTxt=pn.length?pn.join(' و'):'أصناف من نشاطك';
     $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
-      +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف من «'+esc(tplNow().label||'نشاطك')+'». المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
+      +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي '+esc(itemsTxt)+'. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
       +'<div class="phone" style="max-width:260px"><div class="scr" style="aspect-ratio:390/620;overflow-y:auto">'+previewHtml()+'</div></div>'
       +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(((tplNow().defaults||{}).name)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
       +'<button class="btn btn-p go" id="next4">كمّل على واتساب</button></div>';
