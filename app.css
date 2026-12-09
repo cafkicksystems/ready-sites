@@ -795,7 +795,8 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 /* مفتاح اللغة: عربي/إنجليزي — فوق الأقسام وفي هيدر الورقة */
 .langbar{display:flex;gap:.25rem;justify-content:flex-end;margin:0 0 .5rem}
 .langseg{display:flex;gap:.15rem;margin-inline-end:.35rem}
-.lang-b{border:1px solid var(--line,#e5e0d8);background:#fff;color:inherit;font:inherit;font-size:.78rem;line-height:1;padding:.4rem .55rem;border-radius:.6rem;cursor:pointer}
+/* زرار اللغة أبيض بنص غامق ثابت: على ثيم غامق كان بيورث نص فاتح فيختفي على الأبيض */
+.lang-b{border:1px solid rgba(0,0,0,.14);background:#fff;color:#1b1b1f;font:inherit;font-size:.78rem;line-height:1;padding:.4rem .55rem;border-radius:.6rem;cursor:pointer;font-weight:600}
 .lang-b.on{background:var(--primary,#8a4b2a);border-color:var(--primary,#8a4b2a);color:#fff}
 [dir="ltr"] .langbar{justify-content:flex-start}
 /* في الصفحة الإنجليزية، نص صاحب المحل العربي يتقرا RTL جواه لكن يقف على أول السطر زي باقي الصفحة */
