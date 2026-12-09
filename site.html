@@ -407,7 +407,16 @@ function rtCard(p){
   </article>`;
 }
 function paintChips(){
-  const cats = ['الكل'].concat([...new Set(products.map(p=>p.category).filter(Boolean))]);
+  /* نفس ترتيب صاحب المحل اللي الأقسام بتترسم بيه، عشان الشرايط وشريط التنقل ما يتناقضوش */
+  const ord=(shop&&Array.isArray(shop.menu_order))?shop.menu_order:[];
+  const raw=[...new Set(products.map(p=>p.category).filter(Boolean))].sort((a,b)=>{
+    const ia=ord.indexOf(a), ib=ord.indexOf(b);
+    if(ia<0&&ib<0) return 0;
+    if(ia<0) return 1;
+    if(ib<0) return -1;
+    return ia-ib;
+  });
+  const cats = ['الكل'].concat(raw);
   const el=document.getElementById('chips');
   if(cats.length<=2){ el.parentNode.style.display='none'; return; }
   const seen={}; cats.forEach(c=>{ if(c!=='الكل'){ const l=catLabel(c); seen[l]=(seen[l]||0)+1; } });
