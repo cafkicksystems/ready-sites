@@ -11,8 +11,11 @@
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
   --space-6:24px; --space-8:32px; --space-10:40px;
 }
-/* one family now: a theme saved with the old "tajawal" choice renders in Cairo instead */
-[data-font="tajawal"]{--font:'Cairo',Tahoma,system-ui,sans-serif}
+/* the fonts a shop can pick. Every one of them is self-hosted with an Arabic and a Latin subset,
+   and each falls back to Cairo so a missing file can never leave a shop in a browser default. */
+[data-font="cairo"]{--font:'Cairo',Tahoma,system-ui,sans-serif}
+[data-font="tajawal"]{--font:'Tajawal','Cairo',Tahoma,system-ui,sans-serif}
+[data-font="almarai"]{--font:'Almarai','Cairo',Tahoma,system-ui,sans-serif}
 [data-font="system"]{--font:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}

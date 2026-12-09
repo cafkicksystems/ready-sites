@@ -3,8 +3,8 @@
 <title>متجر</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="/app.css?v=86">
-<script src="/app.js?v=80"></script>
+<link rel="stylesheet" href="/app.css?v=87">
+<script src="/app.js?v=81"></script>
 <script src="/i18n.js?v=24"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -241,6 +241,8 @@ async function boot(){
   try{
     if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
     shop=d.shop; products=d.products||[];
+    /* اختيار الأرقام بيتقرا من المحل قبل أي رسم، والإنجليزي بيتحول لاتيني في الهوك نفسه */
+    window.RS_NUM_STYLE = (shop.num_style==='arabic') ? 'arabic' : 'western';
     /* لغة الزائر محفوظة على الجهاز، ولو مفيش يبقى لغة المحل */
     let _sl=''; try{_sl=localStorage.getItem('rs_lang_'+(shop.slug||slug))||localStorage.getItem('rs_lang_'+slug)||'';}catch(e){}
     if(window.RS_setLang) RS_setLang(_sl||shop.lang||'ar');
@@ -262,7 +264,9 @@ async function boot(){
       if(r){ if(r.shop) shop=Object.assign({},shop,r.shop); if(r.services) products=r.services; bset=r.settings||{}; bbusy=r.busy||[]; }
     }
     let th=shop.theme||{};
-    const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th; }catch(e){} }
+    const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th;
+      /* المعاينة بتوصل الأرقام كمان، عشان صاحب المحل يشوف اختياره قبل ما يحفظ */
+      if(th.num==='arabic'||th.num==='western') window.RS_NUM_STYLE=th.num; }catch(e){} }
     applyTheme(th); document.title=sname();
     if(shop.tagline){ setMeta(sname()+' — '+stag()); }
     const deepP=(location.pathname.match(/\/s\/[^/]+\/p\/([^/?#]+)/)||[])[1] || (window.__RS_P?String(window.__RS_P):'');
@@ -312,7 +316,7 @@ function paint(){
   const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
   const mapUrl = shop.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
   const rvwAvg=(Math.round((Number(shop.review_avg)||0)*10)/10).toLocaleString('ar-EG-u-nu-latn',{minimumFractionDigits:1,maximumFractionDigits:1});
-  const rvwCnt=(Number(shop.review_count)||0).toLocaleString('ar-EG-u-nu-latn');
+  const rvwCnt=nfmt(Number(shop.review_count)||0);
   const info = [
     hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(shours()))}</span></div></div>`:'',
     phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
@@ -501,7 +505,7 @@ function paintList(){
     const navLbl=(window.RS_LANG&&RS_LANG()==='en')?'Menu sections':'أقسام المنيو';
     const nav=`<nav class="sec-nav" aria-label="${esc(navLbl)}">${cats.filter(Boolean).map((c,i)=>`<a href="#sec-${i}" data-sec="${i}">${esc(catLabel(c))}</a>`).join('')}</nav>`;
     g.innerHTML = nav + cats.map((c,i)=>{ const items=list.filter(p=>(p.category||'')===c);
-      return `${c?`<div class="sec-h" id="sec-${i}"><h2>${esc(catLabel(c))}</h2><span class="n"><bdi>${items.length.toLocaleString('ar-EG-u-nu-latn')}</bdi></span></div>`:''}<div class="grid">${items.map(cardHtml).join('')}</div>`; }).join('');
+      return `${c?`<div class="sec-h" id="sec-${i}"><h2>${esc(catLabel(c))}</h2><span class="n"><bdi>${nfmt(items.length)}</bdi></span></div>`:''}<div class="grid">${items.map(cardHtml).join('')}</div>`; }).join('');
   } else g.innerHTML = `<div class="grid" style="padding-top:1rem">${list.map(cardHtml).join('')}</div>`;
 }
 document.addEventListener('click',e=>{
@@ -586,7 +590,7 @@ function renderPm(){
       ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>{const out=!!v.sold;return `<button type="button" class="vr${String(v.name)===pmVar&&!out?' on':''}${out?' out':''}" data-vr="${esc(v.name)}"${out?' disabled aria-disabled="true"':''}><span>${esc(vname(v))}</span><b>${moneyHtml(v.price,cur())}</b>${out?`<em class="vr-out">${tx('sold')}</em>`:''}</button>`;}).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act"><div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
-        ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${(unit*pmQty).toLocaleString('ar-EG-u-nu-latn')} ${esc(CURTXT(cur()))}</button>`}</div></div>`;
+        ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   document.getElementById('pmM').onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
   document.getElementById('pmP').onclick=()=>{ pmQty++; renderPm(); };
@@ -621,7 +625,8 @@ function bkSettings(){
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 /* every numeral a person reads is Arabic-Indic; typed fields and phone numbers stay Latin */
 /* المتجر بيعرض أرقام لاتينية */
-function arNum(x){ return String(x==null?'':x); }
+function arNum(x){ const v=String(x==null?'':x); return window.rsNum?window.rsNum(v):v; }
+const nfmt=n=>window.rsNum?window.rsNum((Number(n)||0).toLocaleString('en-US')):String(n);
 function nowMin(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
 function bkHm(x){ const m=/^(\d{1,2}):(\d{2})/.exec(String(x||'')); return m?(+m[1])*60+(+m[2]):-1; }
 function bkClosedDay(iso,s){ const wd=new Date(iso+'T00:00:00').getDay(); return (s.closed_days||[]).some(d=>Number(d)===wd); }
@@ -948,7 +953,7 @@ function renderSheet(){
     sheetBody.querySelectorAll('[data-cross]').forEach(b=>b.onclick=()=>setQty(b.dataset.cross,1));
   }
   const f=shopFee(), mo=minOrder(), short=Math.max(0,mo-total());
-  sheetFoot.innerHTML = `<div class="sub-r"><span>${bk?tx('sheet.services'):tx('cart.items')}</span><span>${count().toLocaleString('ar-EG-u-nu-latn')}</span></div>
+  sheetFoot.innerHTML = `<div class="sub-r"><span>${bk?tx('sheet.services'):tx('cart.items')}</span><span>${nfmt(count())}</span></div>
     ${f>0?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span>${money(f,shop.currency)}</span></div>`:''}
     ${(!bk&&mode!=='pickup'&&freeOver()>0)?(freeOver()>shipBase()
       ?`<div class="ship-bar"><div class="ship-txt">${tx('ship.left')} ${money(freeOver()-shipBase(),shop.currency)} ${tx('ship.free')}</div><div class="ship-tr"><i style="width:${Math.min(100,Math.round(shipBase()/freeOver()*100))}%"></i></div></div>`

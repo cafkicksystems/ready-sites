@@ -121,6 +121,8 @@
     },
     createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }, true); },
     saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
+    /* الأرقام اختيار على المحل نفسه، مش على الثيم: عشان كده ليها نداء لوحدها */
+    numStyleSet(slug, style) { return this.rpc('shop_num_style_set', { p_slug: slug, p_style: style }); },
     /* نوع النشاط بعد الإنشاء: القاعدة هي اللي بتقرر مسموح ولا مرفوض (db/shop-kind-set.sql) */
     kindSet(slug, template) { return this.rpc('shop_kind_set', { p_slug: slug, p_template: template }, true); },
     getShop(slug) { return this.rpc('shop_public', { p_slug: slug }); },
@@ -546,7 +548,16 @@
   var CUR_AR = { 'EGP': 'ج.م', 'SAR': 'ر.س', 'AED': 'د.إ', 'KWD': 'د.ك', 'QAR': 'ر.ق', 'JOD': 'د.أ', 'OMR': 'ر.ع', 'BHD': 'د.ب', 'USD': '$', 'EUR': '€', 'GBP': '£', 'ILS': '₪', 'TRY': '₺' };
   window.curCode = function (c) { var v = String(c == null ? '' : c).trim(), up = v.toUpperCase(); if (/^[A-Z]{3}$/.test(up)) return up; for (var k in CUR_AR) { if (CUR_AR[k] === v) return k; } return 'EGP'; };
   window.curLabel = function (c) { return CUR_AR[window.curCode(c)] || 'ج.م'; };
-  window.grp = function (n) { var p = String(Number(n) || 0).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p[1] ? '.' + p[1] : ''); };
+  /* الأرقام: صاحب المحل بيختار ١٢٣ أو 123. القاعدة: الإنجليزي بيظهر 123 دايمًا، والعربي بيظهر اختياره.
+     RS_NUM_STYLE بتتحدد من صفحة المتجر بس، عشان أرقام لوحة التحكم تفضل في شكل واحد ومقروءة. */
+  window.RS_NUM_STYLE = 'western';
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  window.rsNum = function (s) {
+    var en = window.RS_LANG && window.RS_LANG() === 'en';
+    if (en || window.RS_NUM_STYLE !== 'arabic') return String(s);
+    return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+  };
+  window.grp = function (n) { var p = String(Number(n) || 0).split('.'); return window.rsNum(p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p[1] ? '.' + p[1] : '')); };
   window.h12 = function (h, m) { var ap = h < 12 ? 'ص' : 'م'; var hh = h % 12 || 12; return hh + ':' + String(m).padStart(2, '0') + ' ' + ap; };
   window.fmtTime = function (hm) { var n = t2m(hm); return window.h12(Math.floor(n / 60), n % 60); };
   window.durLabel = function (min) {
