@@ -75,7 +75,7 @@ function setLang(l){ if(!window.RS_setLang) return; const was=RS_LANG(); RS_setL
   try{localStorage.setItem('rs_lang_'+((shop&&shop.slug)||slug),l);}catch(e){}
   markLang();
   try{ if(shop){ document.title=sname(); setMeta(sname()+' — '+stag()); } }catch(e){}
-  if(was!==l){ paint(); paintChips(); paintSvc(); if(sheet&&sheet.classList.contains('on')) renderSheet(); } }
+  if(was!==l){ paint(); paintChips(); paintSvc(); if(sheet&&sheet.classList.contains('on')){ if(sheet.dataset.mode==='book') renderBookSheet(); else renderSheet(); } } }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b)return;e.preventDefault();setLang(b.dataset.lang);});
 function paintSvc(){
   const box=document.getElementById('svc'); if(!box) return;
@@ -669,6 +669,7 @@ function bkSummary(s){
   </div>`;
 }
 function renderBookSheet(){
+  sheet.dataset.mode='book';
   const s=bkSettings(); const T=bkTotals(); const dur=T.dur;
   const EN=!!(window.RS_LANG&&RS_LANG()==='en');
   const t=document.getElementById('sheetTitle');
@@ -793,6 +794,7 @@ function closeSheet(){ sheet.classList.remove('on'); bg.classList.remove('on'); 
 document.getElementById('closeSheet').onclick=closeSheet; bg.onclick=closeSheet;
 
 function renderSheet(){
+  sheet.dataset.mode='cart';
   const bk=isBook();
   sheet.classList.toggle('tall', step==='form'||step==='done');
   paintSheetTitle();
