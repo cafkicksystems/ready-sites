@@ -187,9 +187,10 @@ const codFee=()=> (isBook()||isRental()||mode!=='delivery'||payM!=='cod') ? 0 : 
 const payHandle=()=> String((payCfg&&payCfg.handle)||'').trim();
 const payList=()=>{ const out=new Set();
   const m=(payCfg&&Array.isArray(payCfg.methods))?payCfg.methods:[];
-  m.forEach(k=>{ const x=String(k||'').toLowerCase();
-    if(x==='cod'||x==='cash'||x==='delivery') out.add('cod');
-    else if(x) out.add('transfer'); });
+  /* اللوحة بتحفظ أسماء عربية (إنستاباي، فودافون كاش، كاش عند الاستلام)، والاسم الإنجليزي وارد كمان */
+  m.forEach(k=>{ const x=String(k||'').toLowerCase(); if(!x) return;
+    if(/كاش|cod|cash|delivery|استلام/.test(x)) out.add('cod');
+    else if(/instapay|wallet|vodafone|bank|تحويل|محفظة|إنستاباي|انستاباي|فودافون|بنكي/.test(x)) out.add('transfer'); });
   if(codFeeRaw()>0) out.add('cod');
   return out; };
 function payFormHtml(bk){
