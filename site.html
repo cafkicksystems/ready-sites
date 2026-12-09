@@ -792,6 +792,7 @@ async function submitBooking(){
       const err=(r&&r.error)||'';
       if(err==='full'){ toast(tx('bk.errFull')); bStep='pick'; bTime=''; await bkRefresh(); renderBookSheet(); }
       else if(err==='busy'){ toast(tx('bk.errBusy')); }
+      else if(err==='wrong_kind'){ toast(tx('bk.errWrongKind')); }
       else if(err==='past'){ toast(tx('bk.errPast')); bStep='pick'; renderBookSheet(); }
       else if(err==='far'){ toast(tx('bk.errFar')); bStep='pick'; renderBookSheet(); }
       else if(err==='closed'){ toast(tx('bk.errClosed')); bStep='pick'; renderBookSheet(); }
@@ -1080,6 +1081,7 @@ async function submitOrder(){
     if(r&&r.error==='closed'){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); refreshShop(); return; }
     if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='wrong_kind'){ toast(tx('err.wrongKind')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r.code){ throw new Error('no code'); }
