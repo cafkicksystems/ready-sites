@@ -1,14 +1,7 @@
--- خيار خلص: variants[i].sold داخل jsonb الموجود، من غير عمود جديد
--- applied on 2026-12-09. rollback: restore the two bodies from bak.fn_20261209v.
--- shape: products.variants = [{"name":"وسط","price":45},{"name":"كبير","price":55,"sold":true}]
--- order_create / order_create_checked بيرفضوا الخيار اللي عليه sold ويرجعوا اسمه،
--- والمنتج بيفضل يتطلب من الخيارات التانية.
-
 do $mig$
-declare d text; o text; v_hit int := 0;
-  r record;
-  v_check text := $c$
-  /* خيار خلص: العميل ممكن يبعت خيار عليه sold من سلة قديمة أو من بره الواجهة — السيرفر هو الحكم */
+declare
+  r record; o text; d text; lines text[]; i int; idx int; v_hit int := 0;
+  v_check text := $c$  /* خيار خلص: السلة القديمة أو طلب من بره الواجهة — السيرفر هو الحكم */
   if exists (
     select 1 from (select distinct (x->>'id')::bigint as id, nullif(trim(coalesce(x->>'variant','')),'') as vk
                      from jsonb_array_elements(p_items) x where coalesce((x->>'qty')::int,0) > 0) q
@@ -27,32 +20,46 @@ declare d text; o text; v_hit int := 0;
           where (e->>'name' = q.vk or e->>'key' = q.vk) and coalesce((e->>'sold')::boolean,false))));
   end if;
 $c$;
-  v_marker text := 'if v_sold is not null then return jsonb_build_object(''ok'',false,''error'',''sold_out'',''names'',v_sold); end if;';
 begin
   create schema if not exists bak;
-  create table if not exists bak.fn_20261209v (proname text primary key, body text, saved_at timestamptz default now());
+  create table if not exists bak.fn_20261209v2 (proname text primary key, body text, saved_at timestamptz default now());
 
-  /* order_create_checked مجرد غلاف بيرفض التكرار وبينادي order_create — الفحص بيتحط في order_create */
   for r in select p.oid, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname in ('order_create','order_create_checked') order by p.proname loop
     o := pg_get_functiondef(r.oid);
-    insert into bak.fn_20261209v(proname, body) values (r.proname, o)
+    if position('خيار خلص: السلة القديمة' in o) > 0 then continue; end if;
+    if position('p_items' in o) = 0 or position('p_slug' in o) = 0 then continue; end if;
+
+    insert into bak.fn_20261209v2(proname, body) values (r.proname, o)
       on conflict (proname) do update set body = excluded.body, saved_at = now();
-    if position('from jsonb_array_elements(p_items) x' in o) = 0 then continue; end if;
-    if position('خيار خلص: السلة القديمة' in o) > 0 then continue; end if;   -- اتظبط قبل كده
-    if position(v_marker in o) > 0 then
-      d := replace(o, v_marker, v_marker || v_check);
-    else
-      /* النسخة اللي مالهاش المتغير v_sold: نحط الفحص بعد فحص المنتج اللي خلص أو قبل حساب الإجمالي */
-      d := replace(o, 'select jsonb_agg(jsonb_build_object(''id'',p.id,', v_check || '  select jsonb_agg(jsonb_build_object(''id'',p.id,');
-      if d = o then
-        d := replace(o, 'v_total := greatest(0,', v_check || '  v_total := greatest(0,');
-      end if;
+
+    lines := regexp_split_to_array(o, E'\n');
+    idx := null;
+    /* آخر سطر بيرفض منتج خلص: الفحص بتاعنا بيتحط بعده بالظبط */
+    for i in 1 .. array_length(lines,1) loop
+      if lines[i] like '%sold_out%' and lines[i] like '%return jsonb_build_object%' then idx := i; end if;
+    end loop;
+    if idx is null then
+      for i in 1 .. array_length(lines,1) loop
+        if lines[i] like '%v_items%' and lines[i] like '%select jsonb_agg%' then idx := i - 1; exit; end if;
+      end loop;
     end if;
+    if idx is null or idx < 1 then continue; end if;
+
+    d := array_to_string(lines[1:idx], E'\n') || E'\n' || v_check || array_to_string(lines[idx+1:array_length(lines,1)], E'\n');
     if d = o then continue; end if;
     execute d;
     v_hit := v_hit + 1;
   end loop;
 
-  if v_hit = 0 then raise exception 'variant sold check: no order function patched'; end if;
+  if v_hit = 0 then raise exception 'variant sold check: nothing patched'; end if;
+  raise notice 'patched % order function(s)', v_hit;
 end $mig$;
+
+select p.proname,
+       (position('خيار خلص: السلة القديمة' in pg_get_functiondef(p.oid)) > 0) as variant_check_landed,
+       (position('sold_out' in pg_get_functiondef(p.oid)) > 0) as product_check_kept,
+       length(pg_get_functiondef(p.oid)) as body_len
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname in ('order_create','order_create_checked')
+ order by 1;
