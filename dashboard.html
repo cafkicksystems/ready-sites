@@ -779,7 +779,7 @@ function paintSlotBookings(){
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
       <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>esc(i.name)+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · '+esc(b.staff_name):''} · ${Number(b.dur_min||30).toLocaleString('ar-EG-u-nu-latn')} دقيقة${b.notes?'<br>📝 '+esc(b.notes):''}</div>
-      <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>`:''}${acts}
+      <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}${acts}
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
       ${RMOVE===b.id?`<div class="bk-move">
         <div><label>اليوم</label><input type="date" id="mvD" value="${esc(b.b_date)}" min="${todayISO()}"></div>
@@ -910,7 +910,7 @@ function paintBookings(){
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}<bdi dir="ltr">${esc(when)}</bdi></span></div>
       <div class="items">${esc(unitName(b.product_id))}<br>📅 ${fmtDay(b.d_from)} ← ${fmtDay(b.d_to)} · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">
-        ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>`:''}
+        ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}
         ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
         ${acts}
         <div class="spacer"></div><b>${st==='blocked'?'':moneyStat(b.total,SHOP.currency)}</b>
