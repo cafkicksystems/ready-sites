@@ -183,9 +183,13 @@ const payHandle=()=> String((payCfg&&payCfg.handle)||'').trim();
 const payList=()=>{ const out=new Set();
   const m=(payCfg&&Array.isArray(payCfg.methods))?payCfg.methods:[];
   /* اللوحة بتحفظ أسماء عربية (إنستاباي، فودافون كاش، كاش عند الاستلام)، والاسم الإنجليزي وارد كمان */
-  m.forEach(k=>{ const x=String(k||'').toLowerCase(); if(!x) return;
-    if(/كاش|cod|cash|delivery|استلام/.test(x)) out.add('cod');
-    else if(/instapay|wallet|vodafone|bank|تحويل|محفظة|إنستاباي|انستاباي|فودافون|بنكي/.test(x)) out.add('transfer'); });
+  /* "فودافون كاش" كان بيتقري كاش عند الاستلام لمجرد إن فيه كلمة كاش، فالعميل ماكانش
+     بيشوف التحويل ولا رفع الإيصال خالص. الأولوية دلوقتي لعبارة الاستلام نفسها. */
+  m.forEach(k=>{ const x=String(k||'').toLowerCase().trim(); if(!x) return;
+    const isCod=/عند الاستلام|الاستلام|on delivery|delivery|cod/.test(x);
+    const isTransfer=/instapay|wallet|vodafone|bank|تحويل|محفظة|إنستاباي|انستاباي|فودافون|بنكي|كاش|cash/.test(x);
+    if(isCod) out.add('cod');
+    else if(isTransfer) out.add('transfer'); });
   if(codFeeRaw()>0) out.add('cod');
   return out; };
 function payFormHtml(bk){
