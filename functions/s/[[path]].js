@@ -99,6 +99,25 @@ function imageOf(s, products) {
   return '';
 }
 
+/* a link pasted into WhatsApp is the first thing a customer sees: hand out a wide crop,
+   not the square thumbnail the page uses. Pexels resizes on its own, so the wide image is
+   the same photo with a 1200x630 crop; anything else keeps its own URL and no dimensions. */
+function wideOg(u) {
+  if (typeof u !== 'string' || !/^https:\/\//.test(u)) return { url: '', w: 0, h: 0 };
+  try {
+    const p = new URL(u);
+    if (/(^|\.)pexels\.com$/.test(p.hostname)) {
+      p.searchParams.set('auto', 'compress');
+      p.searchParams.set('cs', 'tinysrgb');
+      p.searchParams.set('fit', 'crop');
+      p.searchParams.set('w', '1200');
+      p.searchParams.set('h', '630');
+      return { url: p.toString(), w: 1200, h: 630 };
+    }
+  } catch (e) { /* fall through to the original URL */ }
+  return { url: u, w: 0, h: 0 };
+}
+
 function head(data, handle, origin) {
   const s = data.shop, products = data.products || [];
   const kind = KIND[s.template] || ['متجر', 'Store'];
@@ -106,7 +125,9 @@ function head(data, handle, origin) {
   const kindLabel = en ? (KIND_EN[s.template] || 'Store') : kind[0];
   const name = en ? (s.name_en || s.name || 'Store') : (s.name || 'متجر');
   const url = origin + '/s/' + handle;
-  const img = imageOf(s, products) || origin + '/og-default.png';
+  const wide = wideOg(imageOf(s, products));
+  const img = wide.url || origin + '/og-default.png';
+  const dims = wide.url ? (wide.w ? [wide.w, wide.h] : null) : [1200, 630];
   const tag = (en ? (s.tagline_en || s.tagline || '') : (s.tagline || '')).trim();
   const desc = tag ? name + ' — ' + tag
     : (en
@@ -162,6 +183,8 @@ function head(data, handle, origin) {
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:url" content="' + esc(url) + '">',
     '<meta property="og:image" content="' + esc(img) + '">',
+    dims ? '<meta property="og:image:width" content="' + dims[0] + '">' : '',
+    dims ? '<meta property="og:image:height" content="' + dims[1] + '">' : '',
     '<meta property="og:image:alt" content="' + esc(name) + '">',
     '<meta property="og:locale" content="' + (en ? 'en_US' : 'ar_EG') + '">',
     '<meta name="twitter:card" content="summary_large_image">',
@@ -195,8 +218,9 @@ function productHead(data, handle, pid, origin) {
   const desc = (pdesc || (en ? (name + ' from ' + shopName + ' — ' + kindLabel) : (name + ' من ' + (s.name || '') + ' — ' + kindLabel))) +
     ' — ' + money + (s.address ? ' — ' + s.address : '');
   const title = name + ' — ' + shopName + ' | ' + money;
-  const img = (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image
-    : (imageOf(s, data.products) || origin + '/og-default.png');
+  const pwide = wideOg((typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image : imageOf(s, data.products));
+  const img = pwide.url || origin + '/og-default.png';
+  const dims = pwide.url ? (pwide.w ? [pwide.w, pwide.h] : null) : [1200, 630];
   const ld = {
     '@context': 'https://schema.org', '@type': 'Product',
     name: name, description: desc, image: [img], url: url,
@@ -218,6 +242,8 @@ function productHead(data, handle, pid, origin) {
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:url" content="' + esc(url) + '">',
     '<meta property="og:image" content="' + esc(img) + '">',
+    dims ? '<meta property="og:image:width" content="' + dims[0] + '">' : '',
+    dims ? '<meta property="og:image:height" content="' + dims[1] + '">' : '',
     '<meta property="og:image:alt" content="' + esc(name) + '">',
     '<meta property="og:locale" content="' + (en ? 'en_US' : 'ar_EG') + '">',
     '<meta name="twitter:card" content="summary_large_image">',
