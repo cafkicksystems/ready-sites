@@ -88,7 +88,25 @@
       'geo.unsupported': 'المتصفح مش بيدعم تحديد الموقع، اكتب العنوان', 'geo.locating': 'بنجيب موقعك...',
       'geo.filled': 'اتكتب العنوان من موقعك، عدّله لو محتاج',
       'geo.denied': 'لازم تسمح للمتصفح بالوصول لموقعك، أو اكتب العنوان', 'geo.failed': 'مش عارفين نجيب موقعك، اكتب العنوان',
-      'form.name': 'الاسم', 'form.phone': 'الموبايل', 'form.notes': 'ملاحظات (اختياري)'
+      'form.name': 'الاسم', 'form.phone': 'الموبايل', 'form.notes': 'ملاحظات (اختياري)',
+      /* صفحة استعادة/تغيير الباسورد — صفحة صاحب المحل، عربي وإنجليزي */
+      'rs.docTitle': 'باسورد جديد — ريدِي سايتس', 'rs.title': 'باسورد جديد', 'rs.askTitle': 'استعادة الباسورد',
+      'rs.subSetLink': 'اكتب باسورد جديد لحسابك، وبعدها هتقدر تدخل بيه.',
+      'rs.subSetUser': 'انت داخل بالفعل بحساب {e} — الباسورد اللي هتكتبه هو باسورد الحساب ده.',
+      'rs.emailLbl': 'الإيميل', 'rs.pwLbl': 'الباسورد الجديد', 'rs.pwPh': '8 حروف على الأقل',
+      'rs.go': 'كمّل', 'rs.save': 'احفظ الباسورد', 'rs.send': 'ابعت اللينك', 'rs.busy': '...',
+      'rs.askSub': 'اكتب إيميلك وهنبعتلك لينك تحدده منه.',
+      'rs.sent': 'بعتنالك لينك على {e} — افتحه من الإيميل',
+      'rs.badEmail': 'اكتب إيميل صح', 'rs.shortPw': 'الباسورد لازم 8 حروف على الأقل',
+      'rs.samePw': 'الباسورد الجديد زي القديم — اكتب واحد مختلف',
+      'rs.rateLimited': 'محاولات كتير على نفس الحساب — استنى دقيقة وجرب تاني',
+      'rs.fail': 'مش عارفين نكمل دلوقتي — جرب تاني',
+      'rs.savedAll': 'اتحفظ الباسورد ✓ — طلّعنا كل الأجهزة من الحساب. ادخل بالباسورد الجديد.',
+      'rs.savedSome': 'اتحفظ الباسورد ✓ — بس مش عارفين نطلّع الأجهزة التانية من الحساب دلوقتي. ادخل وغيّره تاني.',
+      'rs.linkBadTitle': 'اللينك مش صالح',
+      'rs.linkBadSub': 'اللينك ده مش صالح أو انتهت صلاحيته. اكتب إيميلك تحت وهنبعتلك لينك جديد.',
+      'rs.linkBadMsg': 'اللينك القديم مش هينفع تاني — اطلب واحد جديد من هنا.',
+      'rs.notYou': 'مش حسابك؟ اطلع من الحساب ده', 'rs.backDash': 'رجوع للداشبورد', 'rs.langAria': 'اللغة'
     },
     en: {
       'cart.titleOrder': "Your order", 'cart.titleBook': "Your booking", 'cart.formOrder': "Order details", 'cart.formBook': "Booking details", 'cart.doneOrder': "Order placed", 'cart.doneBook': "Booked",
@@ -175,7 +193,25 @@
       'geo.unsupported': "This browser can't share your location, type the address", 'geo.locating': 'Getting your location...',
       'geo.filled': 'Address filled from your location, edit it if needed',
       'geo.denied': 'Allow location access in your browser, or type the address', 'geo.failed': "We couldn't get your location, type the address",
-      'form.name': 'Name', 'form.phone': 'Mobile', 'form.notes': 'Notes (optional)'
+      'form.name': 'Name', 'form.phone': 'Mobile', 'form.notes': 'Notes (optional)',
+      /* password reset page */
+      'rs.docTitle': 'New password — Ready Sites', 'rs.title': 'New password', 'rs.askTitle': 'Reset your password',
+      'rs.subSetLink': 'Type a new password for your account, then you can sign in with it.',
+      'rs.subSetUser': 'You are signed in as {e}. The password you type will be the password for this account.',
+      'rs.emailLbl': 'Email', 'rs.pwLbl': 'New password', 'rs.pwPh': 'At least 8 characters',
+      'rs.go': 'Continue', 'rs.save': 'Save the password', 'rs.send': 'Send the link', 'rs.busy': '...',
+      'rs.askSub': 'Type your email and we will send you a link to set a new one.',
+      'rs.sent': 'We sent a link to {e} — open it from your email',
+      'rs.badEmail': 'Type a valid email', 'rs.shortPw': 'The password needs at least 8 characters',
+      'rs.samePw': 'That is the same as the old password — type a different one',
+      'rs.rateLimited': 'Too many tries on this account — wait a minute and try again',
+      'rs.fail': 'We cannot continue right now — try again',
+      'rs.savedAll': 'Password saved ✓ — we signed out every device. Sign in with the new password.',
+      'rs.savedSome': 'Password saved ✓ — but we could not sign out the other devices now. Sign in and change it again.',
+      'rs.linkBadTitle': 'That link is not valid',
+      'rs.linkBadSub': 'This link is not valid or has expired. Type your email below and we will send a new one.',
+      'rs.linkBadMsg': 'The old link will not work again — ask for a new one here.',
+      'rs.notYou': 'Not your account? Sign out of it', 'rs.backDash': 'Back to the dashboard', 'rs.langAria': 'Language'
     }
   };
   var lang = 'ar';
