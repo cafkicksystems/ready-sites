@@ -572,6 +572,7 @@ window.RS_CAT_EN = {
   window.fmtDay = function (iso) {
     if (!iso) return '';
     var d = new Date(String(iso) + 'T00:00:00');
+    if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
     return d.getDate() + ' ' + window.MO_AR[d.getMonth()];
   };
   /* a date written out part by part: day/month/year, no locale marks. The ar-EG short date
