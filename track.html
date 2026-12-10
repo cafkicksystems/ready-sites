@@ -170,9 +170,12 @@ button{font:inherit;cursor:pointer}
       <p class="t-pay-note" id="payMsg"></p>`:''}`;
     box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ PAYMETHOD=b.dataset.m; box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); const g=document.getElementById('payGo'); if(g) g.disabled=!(document.getElementById('payFile').files[0]); });
     const fileIn=document.getElementById('payFile'), go=document.getElementById('payGo'), msg=document.getElementById('payMsg');
-    if(fileIn) fileIn.onchange=()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
+    if(fileIn) fileIn.onchange=async()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
       if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ msg.textContent=t('t.badType'); go.disabled=true; return; }
       if(f.size>5*1024*1024){ msg.textContent=t('t.bigFile'); go.disabled=true; return; }
+      /* اسمه صورة ومش صورة: بنتأكد إنها بتتفتح فعلًا قبل ما نرفعها كإيصال دفع */
+      try{ await createImageBitmap(f); }
+      catch(e){ msg.textContent=t('t.badType'); go.disabled=true; return; }
       msg.textContent=''; go.disabled=!(PAYMETHOD); if(!PAYMETHOD) msg.textContent=t('t.pickFirst');
     };
     if(go) go.onclick=async()=>{
