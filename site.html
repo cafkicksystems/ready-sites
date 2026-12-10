@@ -984,6 +984,7 @@ async function submitBooking(){
       else if(err==='past'){ toast(tx('bk.errPast')); bStep='pick'; renderBookSheet(); }
       else if(err==='far'){ toast(tx('bk.errFar')); bStep='pick'; renderBookSheet(); }
       else if(err==='closed'){ toast(tx('bk.errClosed')); bStep='pick'; renderBookSheet(); }
+      else if(err==='gate'){ toast(tx('gate.off')); }
       else if(err==='hours'||err==='slot'){ toast(tx('bk.errSlot')); bStep='pick'; renderBookSheet(); }
       else { toast(tx('bk.errGen')); }
       btn.disabled=false; btn.textContent=tx('bk.confirm'); return;
@@ -1191,6 +1192,7 @@ async function submitRental(){
       if(err==='booked'){ toast(tx('rt.errBooked')); step='cart'; renderSheet(); paintList(); }
       else if(err==='min_days'){ toast(tx('rt.errMin').replace('{n}',String(r.min_days)).replace('{u}',unitWordN(Number(r.min_days)||1))); }
       else if(err==='past'){ toast(tx('rt.errPast')); }
+      else if(err==='gate'){ toast(tx('gate.off')); }
       else if(err==='wrong_kind'){ toast(tx('rt.errWrongKind')); }
       else { toast(tx('bk.errGen')); }
       btn.disabled=false; btn.textContent=tx('checkout.confirmBook'); return;
@@ -1279,6 +1281,7 @@ async function submitOrder(){
     if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='address'){ toast(tx('addr.detail')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='mode'){ toast(tx('mode.unavail')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r&&r.error==='gate'){ toast(tx('gate.off')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='closed'){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); refreshShop(); return; }
     if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
