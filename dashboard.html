@@ -227,25 +227,41 @@ async function boot(){
     else if(!(await SB.auth.verify())){ await AuthUI.open({note:'الجلسة القديمة بقت مش صالحة — ادخل تاني عشان تفتح داشبورد المحل.'}); }
     if(SLUG&&KEY){ try{ await SB.claim(SLUG,KEY); }catch(e){} }
     if(!SLUG){ return chooser(); }
-    let d = await SB.admin(SLUG);
+    let d = null, pubCache = null;
+    /* محاولة تانية صامتة على أول قراءة، من نفس ميزانية الـ12 ثانية */
+    { const t0=Date.now(), BUDGET=12000; let lastErr=null;
+      for(let i=0;i<2 && !d;i++){
+        const left=BUDGET-(Date.now()-t0); if(left<=0) break;
+        try{ d=await Promise.race([SB.admin(SLUG), new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),left))]); }
+        catch(e){ lastErr=e; if(e&&e.status===401) throw e; }
+      }
+      if(!d && lastErr && lastErr.status===401) throw lastErr;
+    }
     if(!d || !d.shop){
       /* العنوان ممكن يكون اللينك العام للمحل (handle) مش السلاج الداخلي: بنجيب السلاج الأول، وبعدين اللينك، وبنحوّل عليه */
       let pub=null; try{ pub=await SB.getShop(SLUG); }catch(e){}
+      pubCache=pub;
       const real=(pub&&pub.shop&&pub.shop.slug)||'';
       if(real && real!==SLUG){ const d2=await SB.admin(real); if(d2&&d2.shop){ SLUG=real; d=d2; history.replaceState(null,'',location.pathname+'?site='+encodeURIComponent(SLUG)); } }
       if(!d || !d.shop){ return errorScreen((pub&&pub.shop)?'المحل ده مش على حسابك':'مفيش محل باللينك ده'); }
     }
     SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
-    try{ const pub=await SB.getShop(SLUG);
-      if(pub&&pub.shop){
+    /* التلاتة دول مستقلين عن بعض: زمان كل واحد كان بيستنى اللي قبله، وده اللي كان بيخلي
+       أول فتح على نت الموبايل ياخد ثواني طويلة */
+    const [pub,pp,q] = await Promise.all([
+      pubCache ? Promise.resolve(pubCache) : SB.getShop(SLUG).catch(()=>null),
+      SB.shopPay(SLUG).catch(()=>null),
+      SB.payQueue(SLUG).catch(()=>null)
+    ]);
+    try{ if(pub&&pub.shop){
         if(typeof pub.shop.menu_only!=='undefined') SHOP.menu_only=!!pub.shop.menu_only;
         if(typeof pub.shop.menu_forced!=='undefined') SHOP.menu_forced=!!pub.shop.menu_forced;
         if(pub.shop.kind) SHOP.kind=pub.shop.kind;
       } }catch(e){}
     /* the owner's payment instructions and the receipts waiting for a yes/no; both
        are owner-only calls, and the queue merges into ORDERS by id */
-    PAY={}; try{ const pp=await SB.shopPay(SLUG); if(pp&&Array.isArray(pp.methods)) PAY=pp; }catch(e){}
-    PAYQ=[]; try{ const q=await SB.payQueue(SLUG); if(Array.isArray(q)) PAYQ=q; }catch(e){}
+    PAY={}; if(pp&&Array.isArray(pp.methods)) PAY=pp;
+    PAYQ=[]; if(Array.isArray(q)) PAYQ=q;
     PAYQ.forEach(q=>{ const o=ORDERS.find(x=>String(x.id)===String(q.id)); if(o) Object.assign(o,{pay_state:q.pay_state,pay_method:q.pay_method,has_proof:q.has_proof,proof_path:q.proof_path}); });
     if(isRental()){ const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[]; }
     else if(isSlot()){ const r=await SB.bookingAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[]; BSET=(r&&r.settings)||{}; BSERVICES=(r&&r.services)||PRODUCTS; if(!BDAY) BDAY=todayISO(); }
@@ -323,7 +339,8 @@ let _seenNew=null, _pollTimer=null, _titleTimer=null;
 function startPolling(){
   if(_pollTimer) return;
   _pollTimer=setInterval(pollNew, 30000);
-  pollNew();
+  /* boot لسه قاري نفس الداتا، فمفيش داعي نعمل نفس النداءين تاني في نفس اللحظة */
+  setTimeout(pollNew, 8000);
   document.addEventListener('visibilitychange',function(){
     if(!_pollTimer) return;
     if(document.hidden){ clearInterval(_pollTimer); _pollTimer=null; }

@@ -368,7 +368,18 @@ async function refreshShop(){
 
 async function boot(){
   let d;
-  try{ d = await withTimeout(SB.getShop(slug), 12000); }
+  /* محاولة تانية صامتة قبل شاشة الخطأ: اللي جاي من لينك واتساب وبيشوف "مش قادرين نفتح المحل"
+     بيقفل الصفحة ومش بنعرف إنه جه. المحاولة التانية بتاخد من نفس الـ12 ثانية، مش فوقهم. */
+  try{
+    const t0=Date.now(), BUDGET=12000;
+    let lastErr=null;
+    for(let i=0;i<2 && !d;i++){
+      const left=BUDGET-(Date.now()-t0);
+      if(left<=0) break;
+      try{ d = await withTimeout(SB.getShop(slug), left); }catch(e){ lastErr=e; }
+    }
+    if(!d) throw (lastErr||new Error('timeout'));
+  }
   catch(e){ console.error(e); return netFail(); }
   try{
     if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
