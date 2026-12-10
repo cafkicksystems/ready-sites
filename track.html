@@ -173,9 +173,13 @@ button{font:inherit;cursor:pointer}
     if(fileIn) fileIn.onchange=async()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
       if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ msg.textContent=t('t.badType'); go.disabled=true; return; }
       if(f.size>5*1024*1024){ msg.textContent=t('t.bigFile'); go.disabled=true; return; }
-      /* اسمه صورة ومش صورة: بنتأكد إنها بتتفتح فعلًا قبل ما نرفعها كإيصال دفع */
-      try{ await createImageBitmap(f); }
-      catch(e){ msg.textContent=t('t.badType'); go.disabled=true; return; }
+      /* اسمه صورة ومش صورة: بنتأكد إنها بتتفتح فعلًا قبل ما نرفعها كإيصال دفع.
+         محاولتين قبل الرفض — صورة الموبايل ساعات بتتأخر لحظة في القراءة. */
+      let dec=null;
+      for(let i=0;i<2 && !dec;i++){
+        try{ dec=await createImageBitmap(f); }catch(e){ await new Promise(r=>setTimeout(r,400)); }
+      }
+      if(!dec){ msg.textContent=t('t.badType'); go.disabled=true; return; }
       msg.textContent=''; go.disabled=!(PAYMETHOD); if(!PAYMETHOD) msg.textContent=t('t.pickFirst');
     };
     if(go) go.onclick=async()=>{
