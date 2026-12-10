@@ -228,14 +228,15 @@ async function boot(){
     if(SLUG&&KEY){ try{ await SB.claim(SLUG,KEY); }catch(e){} }
     if(!SLUG){ return chooser(); }
     let d = null, pubCache = null;
-    /* محاولة تانية صامتة على أول قراءة، من نفس ميزانية الـ12 ثانية */
+    /* محاولة تانية صامتة، من نفس ميزانية الـ12 ثانية. المحاولة بتتكرر بس لو النداء فشل —
+       لو رجع من غير محل يبقى ده رد سليم (اللينك ممكن يكون handle) ومش بنعيده على الفاضي. */
     { const t0=Date.now(), BUDGET=12000; let lastErr=null;
-      for(let i=0;i<2 && !d;i++){
+      for(let attempt=0; attempt<2; attempt++){
         const left=BUDGET-(Date.now()-t0); if(left<=0) break;
-        try{ d=await Promise.race([SB.admin(SLUG), new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),left))]); }
+        try{ d=await Promise.race([SB.admin(SLUG), new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),left))]); lastErr=null; break; }
         catch(e){ lastErr=e; if(e&&e.status===401) throw e; }
       }
-      if(!d && lastErr && lastErr.status===401) throw lastErr;
+      if(lastErr && !d) console.error(lastErr);
     }
     if(!d || !d.shop){
       /* العنوان ممكن يكون اللينك العام للمحل (handle) مش السلاج الداخلي: بنجيب السلاج الأول، وبعدين اللينك، وبنحوّل عليه */
