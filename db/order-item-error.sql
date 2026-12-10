@@ -1,5 +1,5 @@
--- طلب فيه صنف مش بتاع المحل: بدل ما الدالة ترجع null من غير سبب، بترجع خطأ واضح
--- ومكتوب فيه رقم الصنف. الأصناف بتاعة المحل زي ما هي بالظبط.
+-- طلب فيه صنف مش بتاع المحل، أو كمية مش صالحة: بدل ما الدالة ترجع null من غير سبب،
+-- بترجع خطأ واضح ومكتوب فيه رقم الصنف. الأصناف والكميات السليمة زي ما هي بالظبط.
 
 create or replace function public.order_create(
   p_slug text, p_customer text, p_phone text, p_address text, p_notes text, p_items jsonb,
@@ -17,8 +17,12 @@ begin
 
   select s.slug into v_slug from shops s where s.slug = p_slug or s.handle = p_slug limit 1;
 
-  /* أي صنف في الطلب لازم يكون من أصناف المحل نفسه */
+  if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
+    return jsonb_build_object('ok', false, 'error', 'empty');
+  end if;
+
   if jsonb_typeof(p_items) = 'array' then
+    /* أي صنف في الطلب لازم يكون من أصناف المحل نفسه */
     select coalesce(i.value->>'id', '') into v_bad
     from jsonb_array_elements(p_items) as i(value)
     where coalesce(i.value->>'id', '') !~ '^[0-9]+$'
@@ -28,6 +32,16 @@ begin
     limit 1;
     if v_bad is not null then
       return jsonb_build_object('ok', false, 'error', 'item', 'item', v_bad);
+    end if;
+
+    /* والكمية لازم تكون عدد صحيح واحد أو أكتر: صفر أو سالب أو ناقصة = طلب مالوش معنى */
+    select coalesce(i.value->>'id', '') into v_bad
+    from jsonb_array_elements(p_items) as i(value)
+    where coalesce(i.value->>'qty', '') !~ '^[0-9]+$'
+       or (i.value->>'qty')::bigint < 1
+    limit 1;
+    if v_bad is not null then
+      return jsonb_build_object('ok', false, 'error', 'qty', 'item', v_bad);
     end if;
   end if;
 
