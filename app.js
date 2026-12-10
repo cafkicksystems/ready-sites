@@ -93,17 +93,20 @@
   };
   /* phone photo -> resized jpeg -> storage; returns a public url */
   async function shrinkImage(file) {
-    try {
-      const bmp = await createImageBitmap(file);
-      const max = 1000;
-      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-      const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      c.getContext('2d').drawImage(bmp, 0, 0, w, h);
-      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
-      if (blob) return blob;
-    } catch (e) {}
-    return file;
+    /* ملف اسمه .jpg ومش صورة حقيقية كان بيعدي: createImageBitmap بيرمي، والكود كان بيرجّع
+       الملف زي ما هو فيترفع ويطلع مكان الصورة مربع مكسور. دلوقتي بنرفضه من الأول. */
+    const bad = () => { const e = new Error('decode'); e.code = 'type'; return e; };
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch (e) { throw bad(); }
+    if (!bmp || !bmp.width || !bmp.height) throw bad();
+    const max = 1000;
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+    if (!blob) throw bad();
+    return blob;
   }
   const SB = {
     url: URL_, key: KEY_, auth: AUTH,
