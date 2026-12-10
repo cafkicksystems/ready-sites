@@ -1848,6 +1848,7 @@ function paintGal(){
   box.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{ GAL.splice(Number(b.dataset.gd),1); paintGal(); toast('اتشالت — اضغط حفظ'); });
 }
 
+const rvwArWord=n=> n===1?'تقييم':(n===2?'تقييمان':((n>=3&&n<=10)?'تقييمات':(n>=11?'تقييماً':'تقييم')));
 async function paintReviews(){
   const el=document.getElementById('p-reports'); if(!el) return;
   let box=document.getElementById('rvBox');
@@ -1857,7 +1858,7 @@ async function paintReviews(){
     if(!Array.isArray(list)){ box.innerHTML='<div class="sect"><h2>تقييمات العملاء</h2><p class="tiny muted">مقدرناش نجيب التقييمات دلوقتي.</p></div>'; return; }
     const avg=list.length? (list.reduce((s,r)=>s+(Number(r.rating)||0),0)/list.length) : 0;
     const pub=list.filter(r=>r.approved).length;
-    box.innerHTML=`<div class="sect"><h2>تقييمات العملاء <span class="tiny muted">${list.length?('<bdi>'+avg.toLocaleString('ar-EG-u-nu-latn',{minimumFractionDigits:1,maximumFractionDigits:1})+'</bdi> ★ · <bdi dir="rtl">'+list.length.toLocaleString('ar-EG-u-nu-latn')+' تقييم</bdi> · <bdi dir="rtl">'+pub.toLocaleString('ar-EG-u-nu-latn')+' منشور</bdi>'):''}</span></h2>
+    box.innerHTML=`<div class="sect"><h2>تقييمات العملاء <span class="tiny muted">${list.length?('<bdi>'+avg.toLocaleString('ar-EG-u-nu-latn',{minimumFractionDigits:1,maximumFractionDigits:1})+'</bdi> ★ · <bdi dir="rtl">'+list.length.toLocaleString('ar-EG-u-nu-latn')+' '+rvwArWord(list.length)+'</bdi> · <bdi dir="rtl">'+pub.toLocaleString('ar-EG-u-nu-latn')+' منشور</bdi>'):''}</span></h2>
       <p class="tiny muted">التقييم بيوصل من العميل بعد ما يستلم. اللي تنشره بيظهر على صفحة المحل.</p>
       ${list.length?list.map(r=>`<div style="border:1px solid var(--border);border-radius:12px;padding:.55rem .7rem;margin:.4rem 0;${r.approved?'':'opacity:.65'}">
         <div style="display:flex;align-items:center;gap:.5rem"><b>${esc(r.name||'عميل')}</b><span style="color:#f5b301">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span>
