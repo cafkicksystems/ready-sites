@@ -240,7 +240,7 @@
       const m = String(url || '').match(/\/storage\/v1\/object\/public\/shop-images\/(.+)$/);
       return m ? m[1] : '';
     },
-    admin(slug) { return this.rpc('shop_admin', { p_slug: slug }, true); },
+    admin(slug) { /* TEMP-TRACE */ try{ if(location.search.indexOf('trace=1')>=0){ (window.__AC=window.__AC||[]).push(new Error().stack.split('\n').slice(1,4).map(x=>x.trim().replace(/^at /,'').split(' (')[0]).join(' < ')); } }catch(e){} return this.rpc('shop_admin', { p_slug: slug }, true); },
     mine() { return this.rpc('shop_mine', {}, true); },
     claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },
     /* deleting a shop needs its exact name typed, and only the owner can do it */
