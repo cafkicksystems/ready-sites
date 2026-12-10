@@ -357,8 +357,7 @@ footer a{color:var(--ink-2)}
   /* ---------- خطوة ٥: واتساب ---------- */
   function waText(){
     var f=fontNow();
-    return 'عايز موقع لمحلي\n'
-      +'النشاط: '+(tplNow().label||'—')+'\n'
+    return 'السلام عليكم، عايز أعمل موقع لمحلي ('+(tplNow().label||'—')+').\n'
       +'الشكل: '+structNow().n+'\n'
       +'الثيم: '+(presetNow().name||'—')+'\n'
       +'الخط: '+f.n+'\n'
@@ -377,7 +376,7 @@ footer a{color:var(--ink-2)}
       +'<a class="btn btn-p go" id="wa" href="#" target="_blank" rel="noopener">افتح واتساب وابعت</a>'
       +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p></div>';
     var sum=function(){
-      var rows=[['النشاط',tplNow().label||'—'],['الثيم',presetNow().name||'—'],['الخط',fontNow().n],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
+      var rows=[['النشاط',tplNow().label||'—'],['الشكل',structNow().n],['الثيم',presetNow().name||'—'],['الخط',fontNow().n],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
     };
     sum();
