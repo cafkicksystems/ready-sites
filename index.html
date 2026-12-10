@@ -212,8 +212,10 @@ function renderStack(){
   /* one image, one headline, one button: the tilted collage clipped its own label at the fold */
   const t=TEMPLATES['cafe'];
   document.getElementById('stack').innerHTML = `<div class="c c1 single"><img src="${t.hero.replace(/w=\d+&h=\d+/,'w=680&h=850')}" alt=""><span>${esc(t.label)}</span></div>`;
-  document.getElementById('nT').textContent = Object.keys(TEMPLATES).length.toLocaleString('ar-EG');
-  document.getElementById('nL').textContent = Object.keys(PRESETS).length.toLocaleString(L==='en'?'en-US':'ar-EG');
+  /* الأرقام بتتكتب بلغة الصفحة: عربي-هندي في العربي، لاتيني في الإنجليزي */
+  const num = v => L==='en' ? String(v) : String(v).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  document.getElementById('nT').textContent = num(Object.keys(TEMPLATES).length);
+  document.getElementById('nL').textContent = num(Object.keys(PRESETS).length);
   if(window.__paintT) __paintT();
 }
 function renderTpls(){
@@ -381,7 +383,7 @@ function paintChrome(){
     b.setAttribute('aria-pressed', on?'true':'false');
   });
 }
-function paintAll(){ paintChrome(); paintT(); }
+function paintAll(){ paintChrome(); try{ renderStack(); }catch(e){} paintT(); }
 window.__paintT = paintT;
 function paintResult(){
   if(!RESULT) return;
