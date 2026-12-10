@@ -1292,7 +1292,8 @@ async function submitOrder(){
     if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
     if(!r.code){ throw new Error('no code'); }
     lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
-    cart={}; saveCart(); step='done'; renderSheet();
+    /* cap-reset: الكوبون بيتشال بعد الطلب — الكود المستهلك مايفضلش معروض على الطلب اللي بعده */
+    cart={}; saveCart(); cp=null; cust.coupon=''; step='done'; renderSheet();
     /* وقّظ جهاز صاحب المحل: الدالة على الاستضافة هي اللي بتبعت Web Push، ولو مش مفعّلة بترجع 501 وخلاص */
     try{ SB.notifyOwner(r.code, cust.phone, shop.slug, tx('push.title'), tx('push.body').replace('{x}', r.code)); }catch(e){}
   }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); }
