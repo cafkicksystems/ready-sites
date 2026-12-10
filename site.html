@@ -558,7 +558,10 @@ function blockedLabel(p,st){
 }
 function rtCard(p){
   const st=unitState(p), e=TPL().emoji||'🏠';
-  const btn = st.ok
+  /* بوابة الطلب بتمنع الحجز كمان، مش الطلب بس: المحل اللي لسه على رقم القالب
+     مينفعش يستقبل حجز محدش يقدر يوصله، زي ما بيحصل في الطلب */
+  const btn = orderGated()? ''
+    : st.ok
     ? `<button class="add" data-add="${esc(p.id)}">${tx('rt.book')}</button>`
     : `<button class="add off" disabled>${esc(blockedLabel(p,st))}</button>`;
   return `<article class="p-card${st.ok?'':' rt-off'}">
@@ -779,7 +782,9 @@ function renderPmRental(p,e){
       <p class="tiny muted">${tx('rt.min')} ${esc(unitWordN(min))}</p>
       <div class="rt-state ${st.cls}">${esc(st.label)}</div>
       ${taken?`<div class="rt-taken"><b>${tx('rt.bookedNear')}</b><ul>${taken}</ul></div>`:''}
-      <div class="pm-act"><button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?tx('rt.book')+' '+fmtDay(rFrom)+' - '+fmtDay(rTo):esc(blockedLabel(p,st))}</button></div></div>`;
+      <div class="pm-act">${orderGated()
+        ? `<p class="gate-line" dir="auto">${tx('gate.off')}</p>`
+        : `<button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?tx('rt.book')+' '+fmtDay(rFrom)+' - '+fmtDay(rTo):esc(blockedLabel(p,st))}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   const b=document.getElementById('pmAdd'); if(b) b.onclick=()=>{ closePm(); add(p.id); };
 }
@@ -836,7 +841,7 @@ function bkCard(p){
       ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}</div>
     <div class="body"><div class="nm" dir="auto" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds" dir="auto">${esc(p.descr||'')}</div>
       <div class="bk-meta"><span class="bk-dur">${esc(durLabel(dur))}</span></div>
-      <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span><button class="add" data-add="${esc(p.id)}">${tx('book')}</button></div></div>
+      <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${orderGated()?'':`<button class="add" data-add="${esc(p.id)}">${tx('book')}</button>`}</div></div>
   </article>`;
 }
 function bkSel(){ return bSvcIds.map(x=>byId(x)).filter(Boolean); }
@@ -963,6 +968,7 @@ function readBookForm(){
   cust.name=g('bName'); cust.phone=arDigits(g('bPhone')).replace(/\s+/g,''); cust.notes=g('bNotes');
 }
 async function submitBooking(){
+  if(orderGated()){ toast(tx('gate.off')); return; }
   if(!bSvcIds.length) return;
   readBookForm();
   if(!cust.name){ toast(tx('err.name')); return; }
@@ -1166,6 +1172,7 @@ async function refreshBusy(){
   try{ const r=await SB.rentalPublic(slug); if(r&&r.units) products=r.units; busy=(r&&r.busy)||[]; }catch(e){}
 }
 async function submitRental(){
+  if(orderGated()){ toast(tx('gate.off')); return; }
   const name=(document.getElementById('fName').value||'').trim();
   const phone=(document.getElementById('fPhone').value||'').trim();
   const notes=(document.getElementById('fNotes').value||'').trim();
