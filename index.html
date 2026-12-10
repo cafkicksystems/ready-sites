@@ -7,6 +7,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=126">
 <script src="app.js?v=100"></script>
+<script src="/i18n.js?v=39"></script>
 <script src="qr.js?v=1"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -17,6 +18,9 @@ body{background:#fff}
 .nav b{font-weight:900;font-size:1.05rem}
 .nav .links{margin-inline-start:auto;display:flex;gap:1.2rem;font-weight:700;font-size:.9rem;color:var(--muted)}
 .nav .links a:hover{color:var(--p)}
+.nav .lsw{display:flex;gap:4px;align-items:center}
+.nav .lsw button{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:4px 9px;font:inherit;font-size:.72rem;font-weight:800;line-height:1;cursor:pointer}
+.nav .lsw button.on{background:var(--p);border-color:var(--p);color:#fff}
 @media(max-width:560px){.nav .links a.opt{display:none}}
 .grad{background:linear-gradient(135deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero2{position:relative;overflow:hidden;padding:2.6rem 0 2.2rem;background:
@@ -123,7 +127,7 @@ body{background:#fff}
 <body>
 <nav class="nav"><div class="wrap"><div class="in">
   <div class="lg">ر</div><b>ريدِي سايتس</b>
-  <div class="links"><a class="opt" href="#how">إزاي بيشتغل</a><a class="opt" href="#price">بكام</a><a class="opt" href="dashboard.html">دخول</a><a href="#build">ابدأ الآن</a></div>
+  <div class="links"><a class="opt" href="#how">إزاي بيشتغل</a><a class="opt" href="#price">بكام</a><a class="opt" href="dashboard.html">دخول</a><a href="#build">ابدأ الآن</a><span class="lsw" role="group" id="lsw" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span></div>
 </div></div></nav>
 
 <section class="hero2"><div class="wrap"><div class="cols">
@@ -209,7 +213,8 @@ function renderStack(){
   const t=TEMPLATES['cafe'];
   document.getElementById('stack').innerHTML = `<div class="c c1 single"><img src="${t.hero.replace(/w=\d+&h=\d+/,'w=680&h=850')}" alt=""><span>${esc(t.label)}</span></div>`;
   document.getElementById('nT').textContent = Object.keys(TEMPLATES).length.toLocaleString('ar-EG');
-  document.getElementById('nL').textContent = Object.keys(PRESETS).length.toLocaleString('ar-EG');
+  document.getElementById('nL').textContent = Object.keys(PRESETS).length.toLocaleString(L==='en'?'en-US':'ar-EG');
+  if(window.__paintT) __paintT();
 }
 function renderTpls(){
   tplsEl.innerHTML = Object.keys(TEMPLATES).map(k=>{
@@ -224,6 +229,7 @@ function renderTpls(){
     renderTpls(); renderLooks();
     document.getElementById('shopName').placeholder = TEMPLATES[chosenTpl].defaults.name;
   });
+  if(window.__paintT) __paintT();
 }
 function mini(presetId){
   const p = PRESETS[presetId], t = TEMPLATES[chosenTpl];
@@ -242,6 +248,7 @@ function renderLooks(){
     return `<button class="lk ${k===chosenPreset?'on':''}" data-k="${k}">${mini(k)}<b>${p.name}</b><span class="sw" aria-label="ألوان التصميم"><i style="background:${p.primary}"></i><i style="background:${p.surface}"></i><i style="background:${p.bg}"></i><em>ألوان التصميم</em></span><small>${esc(p.desc||'')}</small></button>`;
   }).join('');
   looksEl.querySelectorAll('.lk').forEach(b=>b.onclick=()=>{ chosenPreset=b.dataset.k; renderLooks(); });
+  if(window.__paintT) __paintT();
 }
 function themeFor(presetId){
   const q = PRESETS[presetId] || PRESETS.modern;
@@ -261,15 +268,15 @@ document.getElementById('create').onclick = async function(){
   const t = TEMPLATES[chosenTpl];
   const nameEl = document.getElementById('shopName');
   const name = (nameEl.value || '').trim();
-  if(name.length < 2){ nameEl.classList.add('bad'); nameEl.focus(); toast('اكتب اسم المحل الأول'); return; }
-  if(name.length > 40){ nameEl.classList.add('bad'); nameEl.focus(); toast('الاسم طويل — خليه ٤٠ حرف أو أقل'); return; }
+  if(name.length < 2){ nameEl.classList.add('bad'); nameEl.focus(); toast(tx('lp.needName','اكتب اسم المحل الأول')); return; }
+  if(name.length > 40){ nameEl.classList.add('bad'); nameEl.focus(); toast(tx('lp.longName','الاسم طويل — خليه ٤٠ حرف أو أقل')); return; }
   nameEl.classList.remove('bad');
   /* الرقم مطلوب من الأول: محل من غير رقم بيفتح للعملاء ومفيش حد يقدر يكلم صاحبه */
   const phoneEl = document.getElementById('shopPhone');
   const phone = (phoneEl.value || '').replace(/\D/g, '');
-  if(phone.length < 8 || phone === '01000000000'){ phoneEl.classList.add('bad'); phoneEl.focus(); toast('اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه'); return; }
+  if(phone.length < 8 || phone === '01000000000'){ phoneEl.classList.add('bad'); phoneEl.focus(); toast(tx('lp.badPhone','اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه')); return; }
   phoneEl.classList.remove('bad');
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنجهز الموقع...';
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
   try{
     const theme = themeFor(chosenPreset);
     /* الجلسة المحفوظة ممكن تكون بتاعة حساب اتشال: بنسأل السيرفر قبل ما نفترض إنه داخل،
@@ -280,10 +287,10 @@ document.getElementById('create').onclick = async function(){
     if(!signed){
       const note = had
         ? 'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'
-        : 'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.';
-      btn.disabled=false; btn.textContent='اعمل الموقع';
+        : tx('lp.noteSignup','أنشئ حساب (أو ادخل) عشان تملك الداشبورد.');
+      btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع');
       try{ await AuthUI.open({mode:'up',cancel:true,note:note,noteKey:had?'au.noteExpired':'au.noteSignup'}); }catch(e){ return; }
-      btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...';
+      btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
     }
     const created = await SB.createShop(chosenTpl, name, theme);
     /* fromTemplate: الصف ده من القالب، مش محتوى المالك — الداشبورد مبيحسبهوش في الجاهزية */
@@ -293,18 +300,8 @@ document.getElementById('create').onclick = async function(){
     const base = new URL('.', location.href).href;
     const siteUrl = base + 's/' + encodeURIComponent(created.handle || created.slug);
     const dashUrl = base + 'dashboard.html?site=' + encodeURIComponent(created.slug);
-    out.innerHTML = `<div class="res">
-      <div class="success"><div class="ok">✓</div><h2>الموقع جاهز</h2>
-      <p class="muted tiny">افتح اللينك من أي جهاز، الداتا على السيرفر.</p></div>
-      <div class="links">
-        <div class="link-box"><span>لينك الموقع</span><div class="u">${esc(siteUrl)}</div>
-          <a class="btn btn-primary btn-sm" href="${siteUrl}" target="_blank" rel="noopener">افتح</a></div>
-        <div class="link-box"><span>لينك الداشبورد</span><div class="u">${esc(dashUrl)}</div>
-          <a class="btn btn-ghost btn-sm" href="${dashUrl}">افتح</a></div>
-      </div>
-      <p class="tiny muted" style="margin-top:.8rem">الداشبورد بيفتح بالايميل والباسورد بتوعك بس: ${esc(SB.auth.email())}</p>
-      <div style="margin-top:.9rem"><canvas id="qrCanvas" width="0" height="0" role="img" aria-label="QR" style="display:block;width:170px;height:170px;image-rendering:pixelated;margin:0 auto;border-radius:12px"></canvas></div>
-    </div>`;
+    RESULT = {siteUrl:siteUrl, dashUrl:dashUrl, email:SB.auth.email()};
+    paintResult();
     out.scrollIntoView({behavior:'smooth', block:'start'});
     try{
       const cv=out.querySelector('#qrCanvas');
@@ -325,13 +322,103 @@ document.getElementById('create').onclick = async function(){
     if(e && e.deadSession){
       try{ await SB.auth.signOut(); }catch(e2){}
       try{ await AuthUI.open({mode:'up',cancel:true,noteKey:'au.noteExpired',note:'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'}); }
-      catch(e3){ btn.disabled=false; btn.textContent='اعمل الموقع'; return; }
-      if(!btn.dataset.retried){ btn.dataset.retried='1'; btn.disabled=false; btn.textContent='اعمل الموقع'; btn.click(); return; }
+      catch(e3){ btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); return; }
+      if(!btn.dataset.retried){ btn.dataset.retried='1'; btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); btn.click(); return; }
     }
-    toast('حصلت مشكلة، جرب تاني');
+    toast(tx('lp.err','حصلت مشكلة، جرب تاني'));
   }
-  btn.disabled = false; btn.textContent = 'اعمل الموقع';
+  btn.disabled = false; btn.textContent = tx('lp.build','اعمل الموقع');
 };
+/* ---------- لغة الصفحة ----------
+   آخر اختيار اتحفظ على الجهاز، وإلا لغة المتصفح لو إنجليزي، وإلا عربي.
+   النصوص العربي هي الأصل في الصفحة، والقاموس بيطابقها وبيبدلها. أي نص مش في
+   القاموس بيفضل زي ما هو، فالصفحة عمرها ما تطلع فاضية. */
+let RESULT = null;
+function pickLang(){
+  let l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
+  if(l==='en'||l==='ar') return l;
+  return String(navigator.language||'').slice(0,2).toLowerCase()==='en' ? 'en' : 'ar';
+}
+let L = pickLang();
+function tx(k,fb){ try{ const v=window.RS_T?RS_T(k):null; return (v==null||v===k)?fb:v; }catch(e){ return fb; } }
+const AR2KEY = (function(){
+  const m={}, d=(window.RS_DICT&&window.RS_DICT.ar)||{};
+  for(const k in d){ if(k.indexOf('lp.')===0 && !(d[k] in m)) m[d[k]]=k; }
+  return m;
+})();
+const SKIPN = {SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1};
+function paintT(){
+  if(!window.RS_DICT || !AR2KEY) return;
+  const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode(n){
+    const p=n.parentNode;
+    if(!p || SKIPN[p.nodeName]) return NodeFilter.FILTER_REJECT;
+    if(p.closest && p.closest('#lsw')) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  let n;
+  while((n=w.nextNode())){
+    if(!n.__k){
+      const raw=n.nodeValue||'', t=raw.trim();
+      if(!t) continue;
+      let k=AR2KEY[t], pre='';
+      if(!k && t.charAt(0)==='·'){ const c=t.replace(/^·\s*/,''); k=AR2KEY[c]; if(k) pre='· '; }
+      if(!k) continue;
+      n.__k=k; n.__pre=pre;
+      n.__lead=(raw.match(/^\s*/)||[''])[0]; n.__trail=(raw.match(/\s*$/)||[''])[0];
+    }
+    const v=n.__pre+RS_T(n.__k);
+    if((n.nodeValue||'').trim()!==v) n.nodeValue=n.__lead+v+n.__trail;
+  }
+  document.title = tx('lp.0', document.title);
+}
+function paintChrome(){
+  if(window.RS_setLang) RS_setLang(L);
+  const sw=document.getElementById('lsw');
+  if(sw) sw.setAttribute('aria-label', tx('lp.lswAria','اللغة'));
+  document.querySelectorAll('#lsw [data-lang]').forEach(b=>{
+    const on=b.dataset.lang===L;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed', on?'true':'false');
+  });
+}
+function paintAll(){ paintChrome(); paintT(); }
+window.__paintT = paintT;
+function paintResult(){
+  if(!RESULT) return;
+  const q=esc;
+  out.innerHTML = `<div class="res">
+      <div class="success"><div class="ok">✓</div><h2>${tx('lp.done','الموقع جاهز')}</h2>
+      <p class="muted tiny">${tx('lp.doneP','افتح اللينك من أي جهاز، الداتا على السيرفر.')}</p></div>
+      <div class="links">
+        <div class="link-box"><span>${tx('lp.siteLink','لينك الموقع')}</span><div class="u">${q(RESULT.siteUrl)}</div>
+          <a class="btn btn-primary btn-sm" href="${q(RESULT.siteUrl)}" target="_blank" rel="noopener">${tx('lp.open','افتح')}</a></div>
+        <div class="link-box"><span>${tx('lp.dashLink','لينك الداشبورد')}</span><div class="u">${q(RESULT.dashUrl)}</div>
+          <a class="btn btn-ghost btn-sm" href="${q(RESULT.dashUrl)}">${tx('lp.open','افتح')}</a></div>
+      </div>
+      <p class="tiny muted" style="margin-top:.8rem">${tx('lp.dashNote','الداشبورد بيفتح بالايميل والباسورد بتوعك بس:')} ${q(RESULT.email||'')}</p>
+      <div style="margin-top:.9rem"><canvas id="qrCanvas" width="0" height="0" role="img" aria-label="QR" style="display:block;width:170px;height:170px;image-rendering:pixelated;margin:0 auto;border-radius:12px"></canvas></div>
+    </div>`;
+  try{
+    const cv=out.querySelector('#qrCanvas');
+    if(cv && window.QR){
+      const m=window.QR.encode(RESULT.siteUrl);
+      const n=m.length, quiet=4, scale=10, total=(n+quiet*2)*scale;
+      cv.width=total; cv.height=total;
+      const ctx=cv.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,total,total);
+      ctx.fillStyle='#0f172a';
+      for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(m[r][c]) ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+    }
+  }catch(e){ console.error(e); }
+}
+document.getElementById('lsw').addEventListener('click', e=>{
+  const b=e.target.closest&&e.target.closest('[data-lang]'); if(!b) return;
+  L = (b.dataset.lang==='en')?'en':'ar';
+  try{ localStorage.setItem('rs_lang',L); }catch(e){}
+  paintAll();
+  if(RESULT) paintResult();
+});
 renderStack(); renderTpls(); renderLooks();
+paintAll();
 document.getElementById('shopName').placeholder = TEMPLATES[chosenTpl].defaults.name;
 </script></body></html>
