@@ -262,6 +262,7 @@
       'lp.c49': "نبيتي غامق وصنف مميز كبير",
       /* الداشبورد */
       'dh.0': "داشبورد | ريدِي سايتس",
+      'dh.docTitle': "داشبورد | ريدِي سايتس",
       'dh.1': "داشبورد",
       'dh.2': "افتح الموقع ↗",
       'dh.3': "بنجهز الداشبورد...",
@@ -548,6 +549,7 @@
       'lp.c49': "Deep burgundy with one big featured item",
       /* dashboard */
       'dh.0': "Dashboard | Ready Sites",
+      'dh.docTitle': "Dashboard | Ready Sites",
       'dh.1': "Dashboard",
       'dh.2': "Open the site ↗",
       'dh.3': "Getting the dashboard ready...",
