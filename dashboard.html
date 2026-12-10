@@ -1557,7 +1557,7 @@ function paintInfo(){
     <div class="opt-row">
       <div><label for="iFb">فيسبوك</label><input id="iFb" dir="ltr" placeholder="https://facebook.com/..." aria-label="فيسبوك" value="${esc((SHOP.social||{}).facebook||'')}"></div>
       <div><label for="iIg">إنستجرام</label><input id="iIg" dir="ltr" placeholder="https://instagram.com/..." aria-label="إنستجرام" value="${esc((SHOP.social||{}).instagram||'')}"></div>
-      <div><label for="iTk">تيك توك</label><input id="iTk" dir="ltr" placeholder="https://tiktok.com/@..." aria-label="تيك توك" value="${esc((SHOP.social||{}).tiktok||'')}"></div>
+      <div style="grid-column:1/-1"><label for="iTk">تيك توك</label><input id="iTk" dir="ltr" placeholder="https://tiktok.com/@..." aria-label="تيك توك" value="${esc((SHOP.social||{}).tiktok||'')}"></div>
     </div>
     <div${isOrderKind()?'':' style="display:none"'}>
     <label>مناطق التوصيل <span class="tiny muted">(كل منطقة ورسومها — لو ضفت مناطق، الرسوم بتتحدد بالمنطقة اللي العميل يختارها)</span></label>
