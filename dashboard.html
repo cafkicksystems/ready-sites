@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=126">
 <script src="app.js?v=100"></script>
-<script src="/i18n.js?v=43"></script>
+<script src="/i18n.js?v=44"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -916,7 +916,7 @@ function paintSlotBookings(){
         <span class="who">${esc(b.customer||'عميل')}</span>
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
-      <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>esc(i.name)+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · '+esc(b.staff_name):''} · ${Number(b.dur_min||30).toLocaleString('ar-EG-u-nu-latn')} دقيقة${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>esc(i.name)+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · '+esc(b.staff_name):''} · ${window.RS_count?RS_count(Number(b.dur_min||30),'minute'):Number(b.dur_min||30)+' دقيقة'}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}${acts}
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
       ${RMOVE===b.id?`<div class="bk-move">
@@ -934,7 +934,7 @@ function paintSlotBookings(){
         <div class="bk-daylbl"><b>${esc(fmtDay(BDAY))}</b><small>${esc(WD_AR[new Date(BDAY+'T00:00:00').getDay()])}</small></div>
         <button class="btn btn-ghost btn-sm" id="dNext">›</button>
         <button class="btn btn-ghost btn-sm" id="dToday">النهاردة</button>
-        <div class="spacer"></div><span class="tiny muted">${day.length.toLocaleString('ar-EG-u-nu-latn')} موعد</span>
+        <div class="spacer"></div><span class="tiny muted">${window.RS_count?RS_count(day.length,'appt'):day.length}</span>
       </div>
       <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
     </div>
@@ -1057,7 +1057,7 @@ function paintBookings(){
       </div></div>`;
   };
   el.innerHTML = `<div class="sect">
-      <h2>${book.length} حجز</h2>
+      <h2>${window.RS_count?RS_count(book.length,'booking'):book.length}</h2>
       <div id="bkList">${book.length?book.map(row).join(''):`<div class="empty tiny">مفيش حجوزات لسه. جرّب تحجز من الموقع وشوفه هنا.</div>`}</div>
     </div>
     <div class="sect">
@@ -2033,6 +2033,21 @@ boot();
         if((n.nodeValue||'').trim()!==v) n.nodeValue=n.__lead+v+n.__trail;
       }
       document.title = RS_T('dh.docTitle');
+      /* الخانات والـaria نص منتج زي أي لابل، فبتتبع لغة الصفحة هي كمان */
+      var els=document.querySelectorAll('[placeholder],[aria-label],[title]'), i, j, A=['placeholder','aria-label','title'];
+      for(i=0;i<els.length;i++){
+        var el=els[i];
+        for(j=0;j<A.length;j++){
+          var a=A[j], v=el.getAttribute(a);
+          if(!v) continue;
+          var t=v.trim(); if(!t) continue;
+          if(!el.__k) el.__k={};
+          var k=el.__k[a];
+          if(!k){ k=AR2KEY[t]; if(!k) continue; el.__k[a]=k; }
+          var nv=RS_T(k);
+          if(v!==nv) el.setAttribute(a,nv);
+        }
+      }
     } finally { painting=false; }
   }
   function chrome(){
@@ -2060,6 +2075,13 @@ boot();
       L=(b.dataset.lang==='en')?'en':'ar';
       try{ localStorage.setItem('rs_lang',L); }catch(e2){}
       paintAll();
+      /* التواريخ والأوقات بتتنسّق بكود مش بترجمة، فلازم اللوحة ترسم تاني بعد التغيير،
+         وإلا الشاشة تفضل نصها بلغة ونصها بلغة. تبويبات البيانات بس — تبويبات الفورم فيها كتابة المالك. */
+      var cur=document.querySelector('.tab.on');
+      if(cur && cur.dataset.t && cur.dataset.t!=='design' && cur.dataset.t!=='info'){
+        try{ cur.click(); }catch(e3){}
+        paintAll();
+      }
     });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
