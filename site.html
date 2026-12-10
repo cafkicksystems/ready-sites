@@ -46,7 +46,14 @@ const staffName=st=>((window.RS_LANG&&RS_LANG()==='en')&&st&&st.name_en)?st.name
 const sname=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.name_en)?shop.name_en:((shop&&shop.name)||'');
 const stag=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.tagline_en)?shop.tagline_en:((shop&&shop.tagline)||'');
 const saddr=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.address_en)?shop.address_en:((shop&&shop.address)||'');
-const shours=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.hours_en)?shop.hours_en:((shop&&shop.hours)||'');
+/* الساعات: الإنجليزي لو صاحب المحل كتبه، وإلا العربي مع تحويل ص/م لـ AM/PM عشان الزائر الإنجليزي يقراها */
+const shours=()=>{
+  const en=(window.RS_LANG&&RS_LANG()==='en');
+  if(en&&shop&&shop.hours_en) return shop.hours_en;
+  let h=(shop&&shop.hours)||'';
+  if(en) h=h.replace(/([0-9\u0660-\u0669])\s*ص(?![\u0600-\u06FF])/g,'$1 AM').replace(/([0-9\u0660-\u0669])\s*م(?![\u0600-\u06FF])/g,'$1 PM');
+  return h;
+};
 /* القسم: الاسم الإنجليزي لو متخزّن على الصنف، وبعده خريطة القوالب، وبعدهم العربي زي ما هو. */
 const catLabel=c=>{if(!(window.RS_LANG&&RS_LANG()==='en'))return c;const f=(typeof products!=='undefined'&&products?products:[]).find(x=>x.category===c&&x.category_en);return f?f.category_en:((window.RS_CAT_EN&&window.RS_CAT_EN[c])||c);};
 
