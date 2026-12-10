@@ -6,6 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=126">
 <script src="app.js?v=100"></script>
+<script src="/i18n.js?v=42"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -48,6 +49,9 @@
     body.tk .tk-bar{display:none !important}
     @page{margin:6mm}
   }
+.lsw{display:flex;gap:4px;align-items:center;margin-inline-end:.35rem}
+.lsw button{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:4px 9px;font:inherit;font-size:.72rem;font-weight:800;line-height:1;cursor:pointer}
+.lsw button.on{background:var(--p);border-color:var(--p);color:#fff}
 .enbar{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:.5rem .7rem;margin:.5rem 0 .6rem;font-size:.85rem;line-height:1.5;color:#6b4a08}
 .enbar.ok{background:#eef8ee;border-color:#cfe6cf;color:#14653f}
 .prod-row.no-en{border-color:#f0d9a8;box-shadow:inset 3px 0 0 #e2b552}
@@ -58,6 +62,7 @@
   <div class="logo" id="dlogo">م</div>
   <div class="brand" id="dname">داشبورد</div>
   <div class="spacer"></div>
+  <span class="lsw" id="lsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span>
   <button class="btn btn-ghost btn-sm" id="bellBtn" aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات"><svg class="vi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9.2a6 6 0 1 0-12 0c0 4.1-1.6 5.3-1.6 5.3h15.2S18 13.3 18 9.2Z"/><path d="M10.3 18.4a1.9 1.9 0 0 0 3.4 0"/></svg></button>
   <a class="btn btn-ghost btn-sm" id="openSite" target="_blank" rel="noopener">افتح الموقع ↗</a>
 </div></div></div>
@@ -1985,4 +1990,79 @@ async function paintCoupons(){
 }
 
 boot();
+
+/* ---------- لغة الداشبورد ----------
+   آخر اختيار على الجهاز، وإلا لغة المتصفح لو إنجليزي، وإلا عربي — نفس قاعدة الصفحة الرئيسية.
+   العربي هو الأصل في الصفحة، والقاموس بيطابق النص ويبدله. أي نص مش في القاموس بيفضل زي ما هو،
+   فمفيش خانة بتطلع فاضية. الداشبورد بيعيد رسم نفسه كتير، فمراقب التغييرات بيعيد الترجمة بعد كل رسم. */
+(function(){
+  var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1};
+  var L='ar', AR2KEY={}, painting=false, timer=null;
+  function pick(){
+    var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
+    if(l==='en'||l==='ar') return l;
+    return String(navigator.language||'').slice(0,2).toLowerCase()==='en' ? 'en' : 'ar';
+  }
+  function buildMap(){
+    AR2KEY={};
+    var d=(window.RS_DICT&&window.RS_DICT.ar)||{};
+    for(var k in d){ if(k.indexOf('dh.')===0 && !(d[k] in AR2KEY)) AR2KEY[d[k]]=k; }
+  }
+  function paintT(){
+    if(!window.RS_DICT) return;
+    painting=true;
+    try{
+      var w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
+        var p=n.parentNode;
+        if(!p || SKIP[p.nodeName]) return NodeFilter.FILTER_REJECT;
+        if(p.closest && (p.closest('#lsw') || p.closest('#iLangSeg'))) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }});
+      var n;
+      while((n=w.nextNode())){
+        if(!n.__k){
+          var raw=n.nodeValue||'', t=raw.trim();
+          if(!t) continue;
+          var k=AR2KEY[t], pre='';
+          if(!k && t.charAt(0)==='·'){ var c=t.replace(/^·\s*/,''); k=AR2KEY[c]; if(k) pre='· '; }
+          if(!k) continue;
+          n.__k=k; n.__pre=pre;
+          n.__lead=(raw.match(/^\s*/)||[''])[0]; n.__trail=(raw.match(/\s*$/)||[''])[0];
+        }
+        var v=n.__pre+RS_T(n.__k);
+        if((n.nodeValue||'').trim()!==v) n.nodeValue=n.__lead+v+n.__trail;
+      }
+      document.title = RS_T('dh.docTitle');
+    } finally { painting=false; }
+  }
+  function chrome(){
+    if(window.RS_setLang) RS_setLang(L);
+    var sw=document.getElementById('lsw');
+    if(sw) sw.setAttribute('aria-label', L==='en'?'Language':'اللغة');
+    var bs=document.querySelectorAll('#lsw [data-lang]');
+    for(var i=0;i<bs.length;i++){
+      var on=bs[i].dataset.lang===L;
+      bs[i].classList.toggle('on',on);
+      bs[i].setAttribute('aria-pressed', on?'true':'false');
+    }
+  }
+  function paintAll(){ chrome(); paintT(); }
+  function schedule(){ if(painting) return; clearTimeout(timer); timer=setTimeout(function(){ paintAll(); }, 40); }
+  function start(){
+    buildMap();
+    L=pick();
+    paintAll();
+    var mo=new MutationObserver(function(){ schedule(); });
+    mo.observe(document.body, {childList:true, subtree:true, characterData:true});
+    var sw=document.getElementById('lsw');
+    if(sw) sw.addEventListener('click', function(e){
+      var b=e.target.closest&&e.target.closest('[data-lang]'); if(!b) return;
+      L=(b.dataset.lang==='en')?'en':'ar';
+      try{ localStorage.setItem('rs_lang',L); }catch(e2){}
+      paintAll();
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.dhRepaint = paintAll;
+})();
 </script></body></html>
