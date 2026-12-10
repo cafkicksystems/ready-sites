@@ -115,7 +115,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=35"></script>
+<script src="/i18n.js?v=36"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -133,6 +133,8 @@ button{font:inherit;cursor:pointer}
   const say=(k,cls)=>{ MSG={k:k||'',cls:cls||''}; const m=$('msg'); m.textContent=MSG.k?t(MSG.k):''; m.className='t-msg '+MSG.cls; };
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
   const SHOP=qs('s');   /* the shop the customer came from: the lookup is counted and matched against it */
+  /* اللينك ممكن يبقى بالـ handle العام بدل السلاج الداخلي: بنحلّه مرة واحدة وبنكمل بيه */
+  let SLOOK=SHOP;
 
   function fmt(ts){ try{ return window.dmyTime(ts); }catch(e){ return ''; } }
 
@@ -375,7 +377,7 @@ button{font:inherit;cursor:pointer}
       if(document.hidden||!PAIR) return;
       const code=PAIR.code, phone=PAIR.phone;
       try{
-        const r=await SB.trackOrder(code, phone, SHOP);
+        const r=await SB.trackOrder(code, phone, SLOOK);
         if(!r || !r.code || !CUR) return;
         if(r.status!==CUR.status || String(r.status_at||'')!==String(CUR.status_at||'')){
           const before=CUR.status;
@@ -390,26 +392,41 @@ button{font:inherit;cursor:pointer}
       }catch(e){}
   }
 
+  /* ترتيب البحث: طلب، بعده حجز، بعده إيجار — مرة واحدة على السلاج اللي معانا */
+  async function lookOnce(code, phone, slug){
+    const r=await SB.trackOrder(code, phone, slug);
+    if(r && r.code) return {k:'order', d:r};
+    const bk=await SB.bookingTrack(code, phone, slug);
+    if(bk && bk.code) return {k:'book', d:bk};
+    if(bk && bk.error==='busy') return {k:'busy'};
+    const rt=await SB.rentalTrack(code, phone, slug);
+    if(rt && rt.code) return {k:'rent', d:rt};
+    if(rt && rt.error==='busy') return {k:'busy'};
+    return null;
+  }
   async function look(){
     const code=arDigits(($('c').value||'').trim()).toUpperCase();
     const phone=arDigits($('ph').value||'').replace(/\D/g,'');
     if(code.length<4){ say('t.needCode','bad'); return; }
     if(phone.length<4){ say('t.needPhone','bad'); return; }
     const b=$('go'); b.disabled=true; const keep=b.textContent; b.textContent=t('t.searching');
+    let badLink=false;
     try{
-      const r=await SB.trackOrder(code, phone, SHOP);
-      if(r && r.code){ say(''); CUR=r; paint(r); showReview(r); startPoll(code, phone); }
-      else {
-        const bk=await SB.bookingTrack(code, phone, SHOP);
-        if(bk && bk.code){ say(''); paintBooking(bk); }
-        else if(bk && bk.error==='busy') say('t.busy','bad');
-        else {
-          const rt=await SB.rentalTrack(code, phone, SHOP);
-          if(rt && rt.code){ say(''); paintRental(rt); }
-          else if(rt && rt.error==='busy') say('t.busy','bad');
-          else say('t.notFound','bad');
-        }
+      let res=await lookOnce(code, phone, SLOOK);
+      /* مفيش نتيجة وانت جاي من لينك: نجيب المحل من اللينك. لو اللينك مش بتاع محل موجود
+         العميل لازم يعرف إن المشكلة في اللينك، مش إن طلبه مش موجود */
+      if(!res && SLOOK){
+        let real=null;
+        try{ const p=await SB.getShop(SLOOK); real=(p&&p.shop&&p.shop.slug)||null; }catch(e){}
+        if(!real) badLink=true;
+        else if(real!==SLOOK){ SLOOK=real; res=await lookOnce(code, phone, SLOOK); }
       }
+      if(badLink) say('t.linkBad','bad');
+      else if(!res) say('t.notFound','bad');
+      else if(res.k==='busy') say('t.busy','bad');
+      else if(res.k==='order'){ say(''); CUR=res.d; paint(CUR); showReview(CUR); startPoll(code, phone); }
+      else if(res.k==='book'){ say(''); paintBooking(res.d); }
+      else { say(''); paintRental(res.d); }
     }catch(e){ console.error(e); say('t.lookupFail','bad'); }
     b.disabled=false; b.textContent=keep;
   }
