@@ -2085,13 +2085,18 @@ boot();
       L=(b.dataset.lang==='en')?'en':'ar';
       try{ localStorage.setItem('rs_lang',L); }catch(e2){}
       paintAll();
-      /* التواريخ والأوقات بتتنسّق بكود مش بترجمة، فلازم اللوحة ترسم تاني بعد التغيير،
+      /* التواريخ والأرقام والعدّ بتتنسّق بكود مش بترجمة، فلازم اللوحة ترسم تاني بعد التغيير،
          وإلا الشاشة تفضل نصها بلغة ونصها بلغة. تبويبات البيانات بس — تبويبات الفورم فيها كتابة المالك. */
-      var cur=document.querySelector('.tab.on');
-      if(cur && cur.dataset.t && cur.dataset.t!=='design' && cur.dataset.t!=='info'){
-        try{ cur.click(); }catch(e3){}
-        paintAll();
-      }
+      var cur=document.querySelector('.tab.on'), t=cur&&cur.dataset.t;
+      try{
+        if(t==='orders' && typeof paintOrders==='function') paintOrders();
+        else if(t==='products' && typeof paintProducts==='function') paintProducts();
+        else if(t==='reports' && typeof paintReports==='function') paintReports();
+        if(typeof paintStats==='function') paintStats();
+        if(typeof paintChecklist==='function') paintChecklist();
+        if(typeof paintClosedBar==='function') paintClosedBar();
+      }catch(e3){}
+      paintAll();
     });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
