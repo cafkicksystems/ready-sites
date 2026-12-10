@@ -1029,7 +1029,7 @@ function renderSheet(){
       <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const wa = waNum();
     const payWait = lastOrder.pay==='transfer';
-    const trackHref = (!bk&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.slug)) : '';
+    const trackHref = ((!bk||lastOrder.from)&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.slug)) : '';
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
       ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+lastOrder.from+' '+tx('msg.to')+' '+lastOrder.to):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
       ${(payWait||trackHref)?`<div style="display:flex;gap:.5rem">
