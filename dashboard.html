@@ -2097,6 +2097,9 @@ boot();
         if(typeof paintClosedBar==='function') paintClosedBar();
       }catch(e3){}
       paintAll();
+      /* على الموبايل شريط التبويبات بيتزحلق أفقي، وتبديل الاتجاه بيسيب الزحلقة مكانها
+         فالتبويب المفتوح يختفي — بنرجّعه لنص الشاشة */
+      if(cur && cur.scrollIntoView){ try{ cur.scrollIntoView({block:'nearest', inline:'center'}); }catch(e4){} }
     });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
