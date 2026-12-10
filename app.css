@@ -1040,3 +1040,6 @@ body[data-structure="a"] .grid .p-card:first-child{grid-column:auto;grid-row:aut
 
 /* وحدة الإيجار اسمها هو اللي بيفرّقها عن التانية: سطرين على الموبايل بدل ما يتقص */
 body[data-kind="rental"] .p-card .nm{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* رسالة أقصى كمية: على سطر الصنف نفسه، مش توست بيطير */
+.qty-note{grid-column:1/-1;font-size:.78rem;color:#b91c1c;margin:.15rem 0 .1rem;text-align:start}

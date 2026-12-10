@@ -43,6 +43,15 @@ begin
     if v_bad is not null then
       return jsonb_build_object('ok', false, 'error', 'qty', 'item', v_bad);
     end if;
+
+    /* سقف ثابت 99 للصنف الواحد: طلب فيه 9,999 ساندوتش مش طلب، ده إصبع زلّ */
+    select coalesce(i.value->>'id', '') into v_bad
+    from jsonb_array_elements(p_items) as i(value)
+    where (i.value->>'qty')::bigint > 99
+    limit 1;
+    if v_bad is not null then
+      return jsonb_build_object('ok', false, 'error', 'qty_max', 'item', v_bad, 'max', 99);
+    end if;
   end if;
 
   return public.order_create_ungated(p_slug, p_customer, p_phone, p_address, p_notes, p_items,
