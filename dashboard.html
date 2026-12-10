@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=118">
-<script src="app.js?v=92"></script>
+<script src="app.js?v=93"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -101,6 +101,7 @@ function saveFailMsg(e){
    ولما كانت جوه تبويب المنتجات، حفظ بيانات المحل كان بيرمي ReferenceError قبل ما يوصل للسيرفر. */
 /* النداءات اللي بترجع boolean أو {ok:...}: لو رجع false يبقى الحفظ اترفض (غالبًا لأن الجلسة مش صاحب
    المحل) والسيرفر مش بيقول ليه. بنرمي هنا عشان الشاشة تقول فشل، بدل ما تقول «اتحفظ» على حاجة مش اتحفظت */
+let _ogNext='', _ogPrev='';
 function needOk(v, what){
   if(v===true || (v && v.ok===true)) return v;
   const e=new Error('write rejected: '+(what||'save'));
@@ -1434,7 +1435,10 @@ function paintDesign(){
     f.onchange=async()=>{
       const file=f.files&&f.files[0]; if(!file) return;
       b.disabled=true; const old=b.textContent; b.textContent='...';
-      try{ const url=await SB.uploadImage(file,SLUG); el.querySelector('#heroUrl').value=url; toast('اترفعت صورة الغلاف'); }
+      try{ const url=await SB.uploadImage(file,SLUG); el.querySelector('#heroUrl').value=url;
+        /* كارت المشاركة بيتعمل من نفس الصورة: قص 1200×630، وبيتحفظ مع التصميم */
+        try{ _ogNext=await SB.uploadOg(file,SLUG); }catch(e2){ console.error('og',e2); _ogNext=''; toast('الصورة اترفعت، وكارت المشاركة لأ — هنعيده'); }
+        toast('اترفعت صورة الغلاف'); }
       catch(e){ console.error(e); toast(e&&e.code==='size'?'الصورة كبيرة — أقصى ٦ ميجا':'مش عارفين نرفع الصورة'); }
       b.disabled=false; b.textContent=old;
     };
@@ -1444,8 +1448,12 @@ function paintDesign(){
     const hero=$('heroUrl').value.trim();
     const btn=$('saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      needOk(await SB.saveShop(SLUG,{theme:theme,hero:hero},{}),'design');
-      SHOP.theme=theme; SHOP.hero=hero; applyTheme(theme);
+      const ogSave=_ogNext||SHOP.og_image||'';
+      needOk(await SB.saveShop(SLUG,{theme:theme,hero:hero,og_image:ogSave},{}),'design');
+      SHOP.theme=theme; SHOP.hero=hero;
+      if(_ogNext){ _ogPrev=SHOP.og_image||''; SHOP.og_image=_ogNext; _ogNext='';
+        if(_ogPrev&&_ogPrev!==SHOP.og_image){ const op=SB.imagePath(_ogPrev); if(op) SB.deleteFiles('shop-images',[op]).catch(function(){}); } }
+      applyTheme(theme);
       /* الأرقام بتتحفظ على المحل؛ لو فشلت بتقول كده بدل ما تسيب اختيار صاحب المحل ضايع */
       if(numStyle!==(SHOP.num_style||'western')){
         const r=await SB.numStyleSet(SLUG,numStyle);

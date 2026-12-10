@@ -125,9 +125,11 @@ function head(data, handle, origin) {
   const kindLabel = en ? (KIND_EN[s.template] || 'Store') : kind[0];
   const name = en ? (s.name_en || s.name || 'Store') : (s.name || 'متجر');
   const url = origin + '/s/' + handle;
+  /* كارت المحل: القص العريض اللي بيتعمل عند رفع الغلاف هو الأدق، وبعده صورة المحل */
+  const ownOg = (typeof s.og_image === 'string' && /^https:\/\//.test(s.og_image)) ? s.og_image : '';
   const wide = wideOg(imageOf(s, products));
-  const img = wide.url || origin + '/og-default.png';
-  const dims = wide.url ? (wide.w ? [wide.w, wide.h] : null) : [1200, 630];
+  const img = ownOg || wide.url || origin + '/og-default.png';
+  const dims = ownOg ? [1200, 630] : (wide.url ? (wide.w ? [wide.w, wide.h] : null) : [1200, 630]);
   const tag = (en ? (s.tagline_en || s.tagline || '') : (s.tagline || '')).trim();
   const desc = tag ? name + ' — ' + tag
     : (en

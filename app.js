@@ -189,6 +189,35 @@
       if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} if (res.status === 401) authExpired(); const e = new Error('upload ' + res.status + ' ' + t); e.status = res.status; throw e; }
       return URL_ + '/storage/v1/object/public/shop-images/' + path;
     },
+    /* كارت المشاركة: من نفس صورة الغلاف بنعمل قص عريض 1200×630 في المتصفح قبل الرفع،
+       عشان واتساب يفتح كارت مرتب بدل ما يقص الصورة بنفسه على مزاجه. */
+    async uploadOg(file, slug) {
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        const u = URL.createObjectURL(file);
+        i.onload = () => { URL.revokeObjectURL(u); res(i); };
+        i.onerror = () => { URL.revokeObjectURL(u); const e = new Error('image'); e.code = 'type'; rej(e); };
+        i.src = u;
+      });
+      const W = 1200, H = 630;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const sc = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const w = img.naturalWidth * sc, h = img.naturalHeight * sc;
+      ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.86));
+      if (!blob) { const e = new Error('canvas'); e.code = 'type'; throw e; }
+      const tok = await AUTH.token();
+      if (!tok) { const e = new Error('login'); e.status = 401; throw e; }
+      const path = String(slug).replace(/[^a-z0-9-]/gi, '') + '/og-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jpg';
+      const res = await fetch(URL_ + '/storage/v1/object/shop-images/' + path, {
+        method: 'POST',
+        headers: { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': 'image/jpeg', 'cache-control': 'public, max-age=31536000' },
+        body: blob
+      });
+      if (!res.ok) { const e = new Error('og ' + res.status); e.status = res.status; throw e; }
+      return URL_ + '/storage/v1/object/public/shop-images/' + path;
+    },
     /* ملفات المحل: الحذف مسموح لصاحب المحل وحده، فالملف لازم يتمسح قبل ما الصف يختفي */
     async deleteFiles(bucket, paths) {
       const list = (paths || []).filter(Boolean);
