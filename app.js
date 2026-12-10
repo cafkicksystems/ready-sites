@@ -301,6 +301,7 @@
     bookingCancel(code, phone, slug) { return this.rpc('booking_cancel', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     /* rentals: units booked by date range */
     rentalPublic(slug) { return this.rpc('rental_public', { p_slug: slug }); },
+    rentalTrack(code, phone, slug) { return this.rpc('rental_track', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     rentalBook(slug, b) {
       return this.rpc('rental_book', { p_slug: slug, p_unit: b.unit, p_from: b.from, p_to: b.to, p_customer: b.customer, p_phone: b.phone, p_notes: b.notes });
     },

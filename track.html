@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=93"></script>
+<script src="/app.js?v=94"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -115,7 +115,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=29"></script>
+<script src="/i18n.js?v=30"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -189,7 +189,7 @@ button{font:inherit;cursor:pointer}
   }
 
   function paint(o){
-    BKCUR=null;
+    BKCUR=null; RTCUR=null;
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
     const s=o.shop||{};
@@ -235,7 +235,7 @@ button{font:inherit;cursor:pointer}
     try{ return new Date(d+'T00:00:00').toLocaleDateString(EN()?'en-GB':'ar-EG-u-nu-latn',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
   }
   function paintBooking(b){
-    BKCUR=b;
+    BKCUR=b; RTCUR=null;
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
     const s=b.shop||{};
@@ -277,7 +277,48 @@ button{font:inherit;cursor:pointer}
     };
   }
 
-  let CUR=null, BKCUR=null, STAR=0;
+  /* ---- rental booking: unit + dates, read-only (no customer-side cancel) ---- */
+  const RTST=()=>({new:[t('t.bNew'),'new'],confirmed:[t('t.bConfirmed'),'ready'],cancelled:[t('t.bCancel'),'cancelled']});
+  function rtUnitWord(){
+    const s=(RTCUR&&RTCUR.shop)||{};
+    const tpl=(window.TEMPLATES||{})[s.template]||{};
+    return tpl.unitWord||'ليلة';
+  }
+  function paintRental(b){
+    RTCUR=b; BKCUR=null; CUR=null;
+    $('ask').classList.add('t-hide');
+    $('res').classList.remove('t-hide');
+    const s=b.shop||{};
+    document.title=t('t.docRental')+' '+b.code+' — '+(s.name||t('t.brand'));
+    /* اسم المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، وإلا الاسم العربي زي ما هو */
+    $('shopName').textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
+    $('code').textContent=b.code;
+    const pill=$('pill'), map=RTST()[b.status]||[b.status,'new'];
+    pill.textContent=map[0]; pill.className='t-pill '+map[1];
+    if($('liveNote')) $('liveNote').classList.add('t-hide');
+    const steps=$('steps'); if(steps) steps.innerHTML='';
+    $('changed').classList.add('t-hide');
+    $('cancelNote').classList.toggle('t-hide', b.status!=='cancelled');
+    const unit=(EN()&&b.unit_name_en)?b.unit_name_en:(b.unit_name||'');
+    const nights=Number(b.nights||0), w=rtUnitWord();
+    const span=bkDay(b.date_from)+(EN()?' → ':' ← ')+bkDay(b.date_to);
+    $('items').innerHTML =
+      `<div class="t-row"><span>${t('t.unit')}</span><span dir="auto">${esc(unit)}</span></div>`
+      + `<div class="t-row"><span>${t('t.dates')}</span><span>${esc(span)}</span></div>`
+      + (nights?`<div class="t-row"><span>${t('t.duration')}</span><span>${esc(window.RS_unitWordN?RS_unitWordN(nights,w):(nights+' '+w))}</span></div>`:'')
+      + (b.notes?`<div class="t-row" style="color:#66756e"><span>${t('t.notes')}</span><span dir="auto">${esc(b.notes)}</span></div>`:'')
+      + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(b.total,s.currency))}</span></div>`;
+    const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
+    const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
+    const tel=realNum(s.phone);
+    $('acts').innerHTML =
+      (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAskB')+' '+b.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
+      + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
+      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
+    const pb=document.getElementById('payBox'); if(pb){ pb.innerHTML=''; pb.classList.add('t-hide'); }
+  }
+
+  let CUR=null, BKCUR=null, RTCUR=null, STAR=0;
   function showReview(o){
     const box=$('rev'); const s=o.shop||{};
     if(o.status!=='done' || !s.slug){ box.classList.add('t-hide'); return; }
@@ -347,14 +388,19 @@ button{font:inherit;cursor:pointer}
         const bk=await SB.bookingTrack(code, phone, SHOP);
         if(bk && bk.code){ say(''); paintBooking(bk); }
         else if(bk && bk.error==='busy') say('t.busy','bad');
-        else say('t.notFound','bad');
+        else {
+          const rt=await SB.rentalTrack(code, phone, SHOP);
+          if(rt && rt.code){ say(''); paintRental(rt); }
+          else if(rt && rt.error==='busy') say('t.busy','bad');
+          else say('t.notFound','bad');
+        }
       }
     }catch(e){ console.error(e); say('t.lookupFail','bad'); }
     b.disabled=false; b.textContent=keep;
   }
   $('go').onclick=look;
   $('ph').onkeydown=e=>{ if(e.key==='Enter') look(); };
-  $('again').onclick=()=>{ stopPoll(); $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title=t('t.docTitle'); };
+  $('again').onclick=()=>{ stopPoll(); RTCUR=null; $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title=t('t.docTitle'); };
   /* ---- اللغة: نفس اختيار العميل في صفحة المحل، وزرار يغيّرها هنا ---- */
   const LANG=()=>(window.RS_LANG?RS_LANG():'ar');
   function paintStatic(){ document.querySelectorAll('[data-t]').forEach(e=>{ e.textContent=t(e.dataset.t); }); }
@@ -369,6 +415,7 @@ button{font:inherit;cursor:pointer}
     document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
     if(CUR){ paint(CUR); showReview(CUR); }
     if(BKCUR){ paintBooking(BKCUR); }
+    if(RTCUR){ paintRental(RTCUR); }
   }
   function setLang(l){ l=(l==='en')?'en':'ar'; try{ if(SHOP) localStorage.setItem('rs_lang_'+SHOP,l); }catch(e){} applyLang(l); }
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lang]'); if(!b) return; e.preventDefault(); setLang(b.dataset.lang); });
