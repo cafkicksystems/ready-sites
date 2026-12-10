@@ -146,7 +146,11 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
       console.error(e);
       const c=e&&e.code;
       /* الحد على المحاولات ليه رسالة تخصه: العميل لازم يعرف إنه يستنى دقيقة، مش إن حاجة باظت */
-      say(c==='same_password' ? 'rs.samePw'
+      /* جلسة انتهت أو حساب مش موجود: مفيش حاجة تتجرب تاني — بنطلّعه ونرجّعه لطلب لينك جديد */
+      if(e&&e.deadSession || (e&&e.status===401)){
+        try{ await SB.auth.signOut(); }catch(e2){}
+        showAsk(); say('rs.sessionDead','bad');
+      } else say(c==='same_password' ? 'rs.samePw'
         : (c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||(e&&e.status===429))
           ? 'rs.rateLimited'
         : 'rs.fail','bad');
@@ -163,7 +167,13 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
       if(await SB.auth.linkOk()){ showSet(true); } else { badLink(); }
       return;
     }
-    if(SB.auth.get()){ showSet(false); return; }
+    /* الجلسة المحفوظة ممكن تكون بتاعة حساب اتشال: بنسأل السيرفر قبل ما نقوله انت داخل بحساب مين */
+    if(SB.auth.get()){
+      let ok=false;
+      try{ ok=await SB.auth.verify(); }catch(e){ ok=false; }
+      if(ok){ showSet(false); return; }
+      showAsk(); say('rs.sessionDead','bad'); return;
+    }
     showAsk();
   })();
 })();

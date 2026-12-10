@@ -103,7 +103,7 @@
       'rs.fail': 'مش عارفين نكمل دلوقتي — جرب تاني',
       'rs.savedAll': 'اتحفظ الباسورد ✓ — طلّعنا كل الأجهزة من الحساب. ادخل بالباسورد الجديد.',
       'rs.savedSome': 'اتحفظ الباسورد ✓ — بس مش عارفين نطلّع الأجهزة التانية من الحساب دلوقتي. ادخل وغيّره تاني.',
-      'rs.linkBadTitle': 'اللينك مش صالح',
+      'rs.sessionDead': 'الجلسة اللي كانت مفتوحة انتهت. اكتب إيميلك تحت وهنبعتلك لينك جديد.', 'rs.linkBadTitle': 'اللينك مش صالح',
       'rs.linkBadSub': 'اللينك ده مش صالح أو انتهت صلاحيته. اكتب إيميلك تحت وهنبعتلك لينك جديد.',
       'rs.linkBadMsg': 'اللينك القديم مش هينفع تاني — اطلب واحد جديد من هنا.',
       'rs.notYou': 'مش حسابك؟ اطلع من الحساب ده', 'rs.backDash': 'رجوع للداشبورد', 'rs.langAria': 'اللغة'
@@ -208,7 +208,7 @@
       'rs.fail': 'We cannot continue right now — try again',
       'rs.savedAll': 'Password saved ✓ — we signed out every device. Sign in with the new password.',
       'rs.savedSome': 'Password saved ✓ — but we could not sign out the other devices now. Sign in and change it again.',
-      'rs.linkBadTitle': 'That link is not valid',
+      'rs.sessionDead': 'That session has ended. Type your email below and we will send you a new link.', 'rs.linkBadTitle': 'That link is not valid',
       'rs.linkBadSub': 'This link is not valid or has expired. Type your email below and we will send a new one.',
       'rs.linkBadMsg': 'The old link will not work again — ask for a new one here.',
       'rs.notYou': 'Not your account? Sign out of it', 'rs.backDash': 'Back to the dashboard', 'rs.langAria': 'Language'
