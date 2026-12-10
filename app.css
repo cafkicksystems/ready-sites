@@ -710,6 +710,8 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 /* phones: the owner works from a phone, so every tab stays visible in two even rows */
 @media (max-width:560px){
   .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;overflow:visible}
+  /* أربع تبويبات بالظبط = صفّين متساويين (٢+٢) بدل ٣+١ */
+  .tabs:has(> .tab:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}
   .tab{flex:0 1 auto;text-align:center;padding:.5rem .3rem;font-size:.82rem}
   /* order card on a phone: the next action takes the full width, the rest sits in an even grid */
   .ord .top{flex-wrap:wrap;gap:.3rem .5rem}
