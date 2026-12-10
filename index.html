@@ -6,7 +6,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=126">
-<script src="app.js?v=99"></script>
+<script src="app.js?v=100"></script>
 <script src="qr.js?v=1"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -282,7 +282,7 @@ document.getElementById('create').onclick = async function(){
         ? 'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'
         : 'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.';
       btn.disabled=false; btn.textContent='اعمل الموقع';
-      try{ await AuthUI.open({mode:'up',cancel:true,note:note}); }catch(e){ return; }
+      try{ await AuthUI.open({mode:'up',cancel:true,note:note,noteKey:had?'au.noteExpired':'au.noteSignup'}); }catch(e){ return; }
       btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...';
     }
     const created = await SB.createShop(chosenTpl, name, theme);
@@ -324,7 +324,7 @@ document.getElementById('create').onclick = async function(){
        برسالة تقول إيه اللي حصل، وبعدها بنكمّل لوحده من غير ما يبدأ من الأول. */
     if(e && e.deadSession){
       try{ await SB.auth.signOut(); }catch(e2){}
-      try{ await AuthUI.open({mode:'up',cancel:true,note:'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'}); }
+      try{ await AuthUI.open({mode:'up',cancel:true,noteKey:'au.noteExpired',note:'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'}); }
       catch(e3){ btn.disabled=false; btn.textContent='اعمل الموقع'; return; }
       if(!btn.dataset.retried){ btn.dataset.retried='1'; btn.disabled=false; btn.textContent='اعمل الموقع'; btn.click(); return; }
     }

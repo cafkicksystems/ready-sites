@@ -340,6 +340,9 @@
     try { window.dispatchEvent(new CustomEvent('rs:auth-expired')); } catch (e) {}
   }
   /* login / signup modal, resolves when the owner is signed in */
+  /* نصوص نافذة الدخول: من القاموس لو الصفحة محمّلة i18n.js، وإلا العربي زي ما هو
+     (الصفحة الرئيسية والداشبورد مش محمّلين القاموس لسه) */
+  const TT = function (k, ar) { try { return (window.RS_T && RS_T(k)) || ar; } catch (e) { return ar; } };
   window.AuthUI = {
     open(opts) {
       opts = opts || {};
@@ -347,55 +350,56 @@
         let mode = opts.mode || 'in';
         const wrap = document.createElement('div');
         wrap.id = 'authModal';
-        wrap.setAttribute('dir', 'rtl');
+        wrap.setAttribute('dir', (window.RS_LANG && RS_LANG() === 'en') ? 'ltr' : 'rtl');
         wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,12,18,.58);backdrop-filter:blur(6px) saturate(.9);padding:16px;font-family:inherit';
         document.body.appendChild(wrap);
         const msgs = {
-          'invalid_credentials': 'الايميل أو الباسورد غلط',
-          'user_already_exists': 'الايميل ده مسجل قبل كده، سجل دخول',
-          'weak_password': 'الباسورد ضعيف، اكتب 8 حروف أو أكتر',
-          'over_request_rate_limit': 'محاولات كتير، استنى شوية وجرب تاني',
-          'over_email_send_rate_limit': 'محاولات كتير، استنى شوية وجرب تاني',
-          'email_address_invalid': 'الايميل مش صحيح',
-          'confirm': 'لازم تأكيد الايميل (غير مفعّل دلوقتي)'
+          'invalid_credentials': TT('au.errCred', 'الايميل أو الباسورد غلط'),
+          'user_already_exists': TT('au.errExists', 'الايميل ده مسجل قبل كده، سجل دخول'),
+          'weak_password': TT('au.errWeak', 'الباسورد ضعيف، اكتب 8 حروف أو أكتر'),
+          'over_request_rate_limit': TT('au.errRate', 'محاولات كتير، استنى شوية وجرب تاني'),
+          'over_email_send_rate_limit': TT('au.errRate', 'محاولات كتير، استنى شوية وجرب تاني'),
+          'email_address_invalid': TT('au.errEmail', 'الايميل مش صحيح'),
+          'confirm': TT('au.errConfirm', 'لازم تأكيد الايميل (غير مفعّل دلوقتي)')
         };
         function paint(err) {
           const up = mode === 'up';
           wrap.innerHTML = '<form id="authForm" style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
-            '<h2 style="margin:0 0 4px;font-size:1.25rem">' + (up ? 'إنشاء حساب صاحب محل' : 'تسجيل دخول صاحب المحل') + '</h2>' +
+            '<h2 style="margin:0 0 4px;font-size:1.25rem">' + (up ? TT('au.upTitle','إنشاء حساب صاحب محل') : TT('au.inTitle','تسجيل دخول صاحب المحل')) + '</h2>' +
             '<p style="margin:0 0 14px;color:#5b6770;font-size:.85rem"><span id="aNote"></span></p>' +
-            '<label style="font-size:.8rem">الايميل</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
-            '<label style="font-size:.8rem">الباسورد</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
+            '<label style="font-size:.8rem">' + TT('au.email','الايميل') + '</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
+            '<label style="font-size:.8rem">' + TT('au.pass','الباسورد') + '</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
             '<div id="aErr" role="alert" style="color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
-            '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:var(--on-p,#fff);font:inherit;font-weight:700;cursor:pointer">' + (up ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-            (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:var(--p);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none">نسيت الباسورد؟</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none">' + (up ? 'عندي حساب، تسجيل دخول' : 'مفيش حساب؟ أنشئ حساب جديد') + '</button>' +
-            (opts.cancel ? '<button id="aX" type="button" style="width:100%;padding:6px;border:0;background:none;color:#94a3b8;font:inherit;cursor:pointer">إلغاء</button>' : '') +
+            '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:var(--on-p,#fff);font:inherit;font-weight:700;cursor:pointer">' + (up ? TT('au.upBtn','إنشاء الحساب') : TT('au.inBtn','دخول')) + '</button>' +
+            (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:var(--p);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none">' + TT('au.forgot','نسيت الباسورد؟') + '</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none">' + (up ? TT('au.toIn','عندي حساب، تسجيل دخول') : TT('au.toUp','مفيش حساب؟ أنشئ حساب جديد')) + '</button>' +
+            (opts.cancel ? '<button id="aX" type="button" style="width:100%;padding:6px;border:0;background:none;color:#94a3b8;font:inherit;cursor:pointer">' + TT('au.cancel','إلغاء') + '</button>' : '') +
             '</form>';
-          wrap.querySelector('#aNote').textContent = opts.note || 'الداشبورد محمي بحسابك، مش بلينك.';
+          /* الصفحة اللي بتفتح النافذة بتبعت مفتاح الرسالة (noteKey) والنص العربي كخطة بديلة */
+          wrap.querySelector('#aNote').textContent = opts.noteKey ? TT(opts.noteKey, opts.note || '') : (opts.note || TT('au.note', 'الداشبورد محمي بحسابك، مش بلينك.'));
           wrap.querySelector('#aErr').textContent = err || '';
           wrap.querySelector('#aSw').onclick = function () { mode = up ? 'in' : 'up'; paint(); };
           const fg = wrap.querySelector('#aFg');
           if (fg) fg.onclick = async function () {
             const email = wrap.querySelector('#aEmail').value.trim();
-            if (!email) return paint('اكتب الإيميل الأول، وبعدين اضغط نسيت الباسورد');
+            if (!email) return paint(TT('au.needEmail','اكتب الإيميل الأول، وبعدين اضغط نسيت الباسورد'));
             fg.disabled = true; fg.textContent = '...';
             try {
               await SB.auth.recover(email);
-              paint('بعتنالك لينك على ' + email + ' — افتحه وحدد باسورد جديد');
+              paint(TT('au.linkSent','بعتنالك لينك على {e} — افتحه وحدد باسورد جديد').replace('{e}', email));
               const e2 = wrap.querySelector('#aErr'); if (e2) e2.style.color = '#15803d';
-            } catch (e) { paint(msgs[e.code] || 'مش عارفين نبعت اللينك دلوقتي — جرب تاني'); }
+            } catch (e) { paint(msgs[e.code] || TT('au.linkFail','مش عارفين نبعت اللينك دلوقتي — جرب تاني')); }
           };
           const x = wrap.querySelector('#aX'); if (x) x.onclick = function () { wrap.remove(); reject(new Error('cancelled')); };
           wrap.querySelector('#authForm').onsubmit = async function (e) {
             e.preventDefault();
             const email = wrap.querySelector('#aEmail').value.trim(), pw = wrap.querySelector('#aPass').value;
-            if (up && pw.length < 8) return paint('الباسورد لازم 8 حروف على الأقل');
+            if (up && pw.length < 8) return paint(TT('au.shortPw','الباسورد لازم 8 حروف على الأقل'));
             const b = wrap.querySelector('#aGo'); b.disabled = true; b.textContent = '...';
             try {
               if (up) await SB.auth.signUp(email, pw); else await SB.auth.signIn(email, pw);
               wrap.remove(); resolve(SB.auth.get());
             } catch (er) {
-              paint(msgs[er.code] || (er.status === 429 ? msgs.over_request_rate_limit : 'حصلت مشكلة، جرب تاني'));
+              paint(msgs[er.code] || (er.status === 429 ? msgs.over_request_rate_limit : TT('au.errGeneric','حصلت مشكلة، جرب تاني')));
               const em = wrap.querySelector('#aEmail'); if (em) em.value = email;
             }
           };
