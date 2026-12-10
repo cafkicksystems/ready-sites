@@ -112,6 +112,7 @@ body[data-layout="list"] .grid{grid-template-columns:1fr}
 .p-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
   display:flex;flex-direction:column;transition:.2s;position:relative}
 .p-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+/* الأصناف كلها بنفس الحجم: أول صنف مبقاش يتكبّر — الصورة بتتقص في مربع الصنف مهما كان مقاسها */
 .p-card .ph{aspect-ratio:var(--ratio,1 / 1);background:linear-gradient(135deg,color-mix(in srgb,var(--p) 18%,var(--surface)),var(--surface));position:relative}
 .p-card .ph img{width:100%;height:100%;object-fit:cover}
 .p-card .body{padding:.6rem .7rem .7rem;display:flex;flex-direction:column;gap:.15rem;flex:1}
@@ -239,9 +240,6 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 .hero .txt h1{text-shadow:0 2px 14px rgba(0,0,0,.55)}
 
 /* ---------- design variants ---------- */
-body[data-layout="magazine"]:not(.menu-mode) .grid .p-card:first-child{grid-column:span 2;grid-row:span 2}
-body[data-layout="magazine"]:not(.menu-mode) .grid .p-card:first-child .nm{font-size:1.15rem}
-body[data-layout="magazine"]:not(.menu-mode) .grid .p-card:first-child .ph{aspect-ratio:auto;flex:1;min-height:200px}
 body[data-card="flat"] .p-card{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
 body[data-card="flat"] .p-card:hover{transform:none;box-shadow:none}
 body[data-card="flat"] .p-card .ph{border-radius:var(--radius);overflow:hidden}
@@ -269,8 +267,6 @@ body[data-layout="list"][data-card="overlay"] .p-card .pr{color:var(--p)}
 .p-card .act-row{margin-top:.5rem;gap:0}
 .p-card .act-row .add{width:100%;justify-content:center;max-width:none}
 body[data-layout="list"][data-card="overlay"] .p-card .ds{color:var(--muted)}
-body[data-layout="magazine"]:not(.menu-mode) .grid .p-card:first-child .body{flex:0 0 auto}
-body[data-layout="magazine"]:not(.menu-mode) .grid .p-card:first-child .ph img{position:absolute;inset:0}
 
 /* ================= polish pass: storefront ================= */
 html{scroll-behavior:smooth}
