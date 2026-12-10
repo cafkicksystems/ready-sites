@@ -97,7 +97,6 @@ export async function onRequestPost({ request, env }) {
   });
 
   let sent = 0;
-  const trace = [];
   for (const s of subs.slice(0, 10)) {
     try {
       const auth = await vapidHeader(s.endpoint, jwk);
@@ -107,16 +106,13 @@ export async function onRequestPost({ request, env }) {
         headers: { Authorization: auth, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' },
         body: data
       });
-      const okk = res.ok || res.status === 201;
-      if (body.debug) { let t = ''; try { t = (await res.text()).slice(0, 400); } catch (e) {} trace.push({ status: res.status, body: t, endpoint: String(s.endpoint).slice(0, 48) }); }
-      await mark(s.endpoint, okk);
-      if (okk) sent++;
+      await mark(s.endpoint, res.ok || res.status === 201);
+      if (res.ok || res.status === 201) sent++;
     } catch (e) {
-      if (body.debug) trace.push({ error: String(e).slice(0, 200) });
       await mark(s.endpoint, false);
     }
   }
-  return json(body.debug ? { ok: true, sent, trace } : { ok: true, sent });
+  return json({ ok: true, sent });
 }
 
 async function mark(endpoint, ok) {
