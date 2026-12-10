@@ -1608,7 +1608,7 @@ function paintInfo(){
     </div>
     <div class="opt-row">
       <div><label>أقل مبلغ للطلب</label><input id="cpMin" type="text" inputmode="decimal" min="0" step="1" value="0" aria-label="أقل مبلغ للطلب"></div>
-      <div><label>أقصى عدد استخدامات</label><input id="cpMax" type="text" inputmode="decimal" min="1" step="1" placeholder="من غير حد" aria-label="أقصى عدد استخدامات"></div>
+      <div><label>أقصى عدد استخدامات</label><input id="cpMax" type="text" inputmode="numeric" placeholder="من غير حد" aria-label="أقصى عدد استخدامات"><div class="tiny muted" style="margin-top:.2rem">سيّبها فاضية لو الكوبون من غير حد، والصفر زي الفاضي.</div></div>
       <div><label>ينتهي في</label><input id="cpExp" type="date" aria-label="تاريخ انتهاء الكوبون"></div>
     </div>
     <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="cpAdd">أضف الكوبون</button></div>
@@ -1690,8 +1690,10 @@ function paintInfo(){
   })();
   const cpAdd=el.querySelector('#cpAdd');
   if(cpAdd) cpAdd.onclick=async()=>{
+    const maxRaw=(el.querySelector('#cpMax').value||'').trim();
+    if(maxRaw && !/^[0-9]+$/.test(maxRaw)){ toast('أقصى عدد استخدامات لازم رقم صحيح — سيبه فاضي لو من غير حد'); el.querySelector('#cpMax').focus(); return; }
     const body={code:el.querySelector('#cpCode').value,kind:el.querySelector('#cpKind').value,value:numOf(el.querySelector('#cpVal').value)||0,
-      min_order:numOf(el.querySelector('#cpMin').value)||0,max_uses:el.querySelector('#cpMax').value||'',expires_at:el.querySelector('#cpExp').value||''};
+      min_order:numOf(el.querySelector('#cpMin').value)||0,max_uses:maxRaw===''?'':String(parseInt(maxRaw,10)),expires_at:el.querySelector('#cpExp').value||''};
     if(!body.code.trim()){ toast('اكتب الكود'); el.querySelector('#cpCode').focus(); return; }
     cpAdd.disabled=true; cpAdd.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
@@ -1700,7 +1702,7 @@ function paintInfo(){
         toast('اتضاف الكوبون');
         ['#cpCode','#cpVal','#cpMax','#cpExp'].forEach(x=>{const e=el.querySelector(x); if(e) e.value='';});
         paintCoupons();
-      } else { const m={code:'الكود لازم من ٢ لـ٢٠ حرف إنجليزي أو رقم',dup:'الكود ده موجود بالفعل عندك'}; toast(m[r&&r.error]||'مش عارفين نحفظ'); }
+      } else { const m={code:'الكود لازم من ٢ لـ٢٠ حرف إنجليزي أو رقم',dup:'الكود ده موجود بالفعل عندك',uses:'أقصى عدد استخدامات لازم رقم صحيح من غير سالب'}; toast(m[r&&r.error]||'مش عارفين نحفظ'); }
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
     cpAdd.disabled=false; cpAdd.textContent='أضف الكوبون';
   };
