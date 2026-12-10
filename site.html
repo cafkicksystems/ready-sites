@@ -1055,7 +1055,7 @@ function renderSheet(){
       ${(lastOrder.pay==='transfer')?payDoneHtml():''}
       ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">${tx('discount')}${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
-      <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)} ← ${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
+      <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)}${(window.RS_LANG&&RS_LANG()==='en')?' → ':' ← '}${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const wa = waNum();
     const payWait = lastOrder.pay==='transfer';
     const trackHref = ((!bk||lastOrder.from)&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.slug)) : '';
@@ -1074,7 +1074,7 @@ function renderSheet(){
     return;
   }
   if(step==='form'){
-    sheetBody.innerHTML = `<div class="sect" style="margin:0">
+    sheetBody.innerHTML = `${isRental()?rentalSummaryHtml():''}<div class="sect" style="margin:0">
       <label for="fName">${tx('form.name')} <span class="req" aria-hidden="true">*</span></label><input id="fName" aria-label="${tx('form.name')}" placeholder="" value="${esc(cust.name)}">
       <label for="fPhone">${tx('form.phone')} <span class="req" aria-hidden="true">*</span></label><input id="fPhone" aria-label="${tx('form.phone')}" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
       <p class="tiny muted" style="margin:.2rem 0 0">${tx('form.required')}</p>
@@ -1181,17 +1181,24 @@ function renderSheet(){
   const clrTop=document.getElementById('clrTop'); if(clrTop) clrTop.onclick=clrGo;
 }
 
-function renderRentalCart(){
+/* ملخص الوحدة والتواريخ: العميل لازم يشوف هو بيأكد إيه، مش الإجمالي بس */
+function rentalSummaryHtml(){
   const p=byId(Object.keys(cart)[0]);
-  if(!p || !rFrom || !rTo){ sheetBody.innerHTML=`<div class="empty">${tx('rt.cartFirst')}</div>`; sheetFoot.innerHTML=''; return; }
+  if(!p||!rFrom||!rTo) return '';
   const st=unitState(p);
-  sheetBody.innerHTML = `<div class="ci">${p.image?`<img src="${esc(p.image)}" alt="" data-ph="${esc(TPL().emoji||'🛍️')}" onerror="var s=document.createElement('span');s.className='ci-ph';s.setAttribute('aria-hidden','true');s.textContent=this.dataset.ph||'🛍️';this.replaceWith(s)">`:`<span class="ci-ph" aria-hidden="true">${TPL().emoji||'🛍️'}</span>`}
+  return `<div class="ci">${p.image?`<img src="${esc(p.image)}" alt="" data-ph="${esc(TPL().emoji||'🛍️')}" onerror="var s=document.createElement('span');s.className='ci-ph';s.setAttribute('aria-hidden','true');s.textContent=this.dataset.ph||'🛍️';this.replaceWith(s)">`:`<span class="ci-ph" aria-hidden="true">${esc(TPL().emoji||'🛍️')}</span>`}
     <div><div class="nm">${esc(pname(p))}</div><div class="tiny muted">${money(p.price,shop.currency)} / ${esc(unitWord())}</div></div></div>
     <div class="rt-sum">
       <div><span>${tx('rt.from')}</span><b>${fmtDay(rFrom)}</b></div>
       <div><span>${tx('rt.to')}</span><b>${fmtDay(rTo)}</b></div>
       <div><span>${tx('rt.dur')}</span><b>${esc(unitWordN(Number(st.nights||0)))}</b></div>
-    </div>
+    </div>`;
+}
+function renderRentalCart(){
+  const p=byId(Object.keys(cart)[0]);
+  if(!p || !rFrom || !rTo){ sheetBody.innerHTML=`<div class="empty">${tx('rt.cartFirst')}</div>`; sheetFoot.innerHTML=''; return; }
+  const st=unitState(p);
+  sheetBody.innerHTML = rentalSummaryHtml()+`
     ${st.ok?'':`<p class="tiny" style="color:#b91c1c;margin-top:.6rem">${esc(st.label)}</p>`}`;
   sheetFoot.innerHTML = `<div class="total"><span>${tx('cart.total')}</span><span>${money(st.total||0,shop.currency)}</span></div>
     <button class="btn btn-primary btn-block" id="next" ${st.ok?'':'disabled'}>${tx('bk.next')}</button>
