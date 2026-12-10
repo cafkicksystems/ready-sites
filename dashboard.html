@@ -70,7 +70,7 @@
 let SLUG = qs('site'); const KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
 /* مفتاح Web Push العام — النص ده مش سر، والنص الخاص بيه في متغير بيئة على الاستضافة */
-const VAPID_PUBLIC='BE8Ocwlb862hECXE2udkkWEv4UJeLMYQMtiCZvda5GWqccQtwjitOjHrZ7Clt36XOfx3GG_hNVcqJ-UjvYZS8Aw';
+const VAPID_PUBLIC='BLnQqu1QzAvJY1zFVp7Iz0v5aV1Dn5iMUkxtYNIn7rTFepNQzDQEe5crEoIfK09UgINMRZI9ug0OVBZsLIr8XzE';
 function urlB64(v){ const s=String(v).replace(/-/g,'+').replace(/_/g,'/'); const bin=atob(s+'='.repeat((4-s.length%4)%4)); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
 let PUSH_OK=false;
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='', PAY={}, PAYQ=[];
@@ -374,7 +374,15 @@ function startPolling(){
     try{
       const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
       await navigator.serviceWorker.ready;
-      const sub=await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:urlB64(VAPID_PUBLIC)});
+      /* اشتراك قديم اتعمل بمفتاح تاني بيرفضه خدمة الدفع: لو المفتاح مش هو الحالي نلغيه ونشترك من جديد */
+      const want=urlB64(VAPID_PUBLIC);
+      let sub=await reg.pushManager.getSubscription();
+      if(sub){
+        const have=(sub.options&&sub.options.applicationServerKey)?new Uint8Array(sub.options.applicationServerKey):null;
+        const same=!!have && have.length===want.length && have.every((v,i)=>v===want[i]);
+        if(!same){ try{ await SB.pushDrop(sub.endpoint); }catch(e){} try{ await sub.unsubscribe(); }catch(e){} sub=null; }
+      }
+      if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:want});
       const j=sub.toJSON();
       const r=await SB.pushSave(SLUG, sub.endpoint, j.keys.p256dh, j.keys.auth, navigator.userAgent);
       toast(r&&r.ok?'التنبيهات شغالة على الجهاز ده — هتوصلك ولو الداشبورد مقفول':'التنبيهات اتفعلت على الجهاز، ومحتاجة تفعيل الإرسال على الاستضافة');
