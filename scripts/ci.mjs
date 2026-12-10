@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
+import { checkI18nKeys } from './check-i18n-keys.mjs';
 
 const root = process.cwd();
 const errors = [];
@@ -105,6 +106,16 @@ if (!mfConst) errors.push('db/shop-menu-orders.sql: shop_menu_forced is not the 
 else if (!mfJsMatch) errors.push('app.js: window.RS_MENU_FORCED not found');
 else if (mfJs === null || mfJs.length) errors.push('app.js: window.RS_MENU_FORCED must be empty, found [' + (mfJs||[]).join(',') + ']');
 else notes.push('no kind forces the menu: shop_menu_forced is constant false and RS_MENU_FORCED is empty');
+
+/* 8. the dictionary itself: a key that appears twice is silently overwritten, so the second value wins
+   and the translation quietly disappears. Every key once, and both languages in step. */
+const i18n = checkI18nKeys(root);
+if (i18n.error) errors.push('i18n.js: ' + i18n.error);
+else {
+  for (const d of i18n.dups) errors.push('i18n.js duplicate key ' + d.key + ' in ' + d.lang + ' (line ' + d.first + ' and line ' + d.again + ') — the later one wins and the earlier one is lost');
+  for (const m of i18n.missingEn) errors.push('i18n.js key ' + m.key + ' has no English entry (line ' + m.line + ')');
+  if (!i18n.dups.length && !i18n.missingEn.length) notes.push('i18n dictionary: ' + i18n.ar + ' keys, no duplicates, both languages in step');
+}
 
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);
