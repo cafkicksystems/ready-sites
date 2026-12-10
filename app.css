@@ -565,7 +565,7 @@ body:not(.has-bar) .wafab{bottom:16px}
 /* three ways to order: each one keeps its own pill inside the row, so a long label wraps inside
    its own box instead of falling out of the control and reading as a caption */
 .seg-3{grid-template-columns:repeat(3,1fr);border-radius:16px}
-.seg-3 .seg-b{border-radius:12px;padding:.45rem .2rem;font-size:.78rem;line-height:1.25;min-width:0;overflow-wrap:break-word}
+.seg-3 .seg-b{border-radius:12px;padding:.45rem .2rem;font-size:.78rem;line-height:1.25;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .req{font-size:.78rem;font-weight:800;color:var(--p);background:none;padding:0;margin-inline-start:.15rem;vertical-align:baseline}
 .addr-tools{display:flex;gap:.4rem;margin-top:.4rem}
 .addr-tools .btn{font-size:.8rem}
