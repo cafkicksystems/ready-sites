@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=96"></script>
+<script src="/app.js?v=97"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -261,7 +261,8 @@ button{font:inherit;cursor:pointer}
     $('changed').classList.add('t-hide');
     $('cancelNote').classList.toggle('t-hide', b.status!=='cancelled');
     const svc=(b.items&&b.items.length? b.items.map(i=>(EN()&&i.name_en)?i.name_en:i.name).join(' + ') : ((EN()&&b.service_name_en)?b.service_name_en:(b.service_name||'')));
-    const when=bkDay(b.date)+' · '+arNum(b.time||'')+(b.dur_min?' · '+num(b.dur_min)+' '+t('t.min'):'');
+    /* الميعاد ١٢ ساعة زي صفحة المحل: العميل شاف 2:30 PM وقت الحجز، مش 14:30 هنا */
+    const when=bkDay(b.date)+' · '+(b.time?(window.fmtTime?window.fmtTime(b.time):arNum(b.time)):'')+(b.dur_min?' · '+num(b.dur_min)+' '+t('t.min'):'');
     $('items').innerHTML =
       `<div class="t-row"><span>${t('t.service')}</span><span dir="auto">${esc(svc)}</span></div>`
       + `<div class="t-row"><span>${t('t.when')}</span><span>${esc(when)}</span></div>`
