@@ -7,7 +7,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=126">
 <script src="app.js?v=100"></script>
-<script src="/i18n.js?v=40"></script>
+<script src="/i18n.js?v=41"></script>
 <script src="qr.js?v=1"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -229,7 +229,7 @@ function renderTpls(){
   tplsEl.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
     chosenTpl = b.dataset.k; chosenPreset = TEMPLATES[chosenTpl].preset;
     renderTpls(); renderLooks();
-    document.getElementById('shopName').placeholder = TEMPLATES[chosenTpl].defaults.name;
+    setPlaceholder();
   });
   if(window.__paintT) __paintT();
 }
@@ -336,6 +336,16 @@ document.getElementById('create').onclick = async function(){
    النصوص العربي هي الأصل في الصفحة، والقاموس بيطابقها وبيبدلها. أي نص مش في
    القاموس بيفضل زي ما هو، فالصفحة عمرها ما تطلع فاضية. */
 let RESULT = null;
+/* اسم المحل في الخانة ده مثال من المنتج مش كلام صاحب المحل، فبيتبع لغة الصفحة */
+const TPL_NAME_EN = {barber:'Elegance Salon', cafe:'Corner Cafe', supermarket:'Al Baraka Market', clothes:'Touch Boutique',
+  elec:'Tech Zone', bakery:'Happy Sweets', flowers:'Jasmine Flowers', pharmacy:'Al Shifa Pharmacy',
+  beauty:'Beauty Touch Centre', gym:'Power Gym', dental:'Dr Ahmed Dental Clinic', carwash:'Elite Car Wash',
+  apt:'Elite Apartments', car:'Elite Car Rental'};
+function setPlaceholder(){
+  const el=document.getElementById('shopName'); if(!el||!TEMPLATES[chosenTpl]) return;
+  const d=TEMPLATES[chosenTpl].defaults;
+  el.placeholder = (L==='en') ? (TPL_NAME_EN[chosenTpl]||d.name) : d.name;
+}
 function pickLang(){
   let l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
   if(l==='en'||l==='ar') return l;
@@ -383,7 +393,7 @@ function paintChrome(){
     b.setAttribute('aria-pressed', on?'true':'false');
   });
 }
-function paintAll(){ paintChrome(); try{ renderStack(); }catch(e){} paintT(); }
+function paintAll(){ paintChrome(); try{ renderStack(); }catch(e){} paintT(); try{ setPlaceholder(); }catch(e){} }
 window.__paintT = paintT;
 function paintResult(){
   if(!RESULT) return;
@@ -422,5 +432,5 @@ document.getElementById('lsw').addEventListener('click', e=>{
 });
 renderStack(); renderTpls(); renderLooks();
 paintAll();
-document.getElementById('shopName').placeholder = TEMPLATES[chosenTpl].defaults.name;
+setPlaceholder();
 </script></body></html>
