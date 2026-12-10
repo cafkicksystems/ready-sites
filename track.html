@@ -115,7 +115,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=30"></script>
+<script src="/i18n.js?v=31"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -190,6 +190,7 @@ button{font:inherit;cursor:pointer}
 
   function paint(o){
     BKCUR=null; RTCUR=null;
+    $('again').textContent=t('t.again');
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
     const s=o.shop||{};
@@ -236,6 +237,7 @@ button{font:inherit;cursor:pointer}
   }
   function paintBooking(b){
     BKCUR=b; RTCUR=null;
+    $('again').textContent=t('t.again');
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
     const s=b.shop||{};
@@ -316,6 +318,8 @@ button{font:inherit;cursor:pointer}
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
     const pb=document.getElementById('payBox'); if(pb){ pb.innerHTML=''; pb.classList.add('t-hide'); }
+    /* الرابط اللي تحت بيقول «طلب» في العادي — على الإيجار بيبقى «حجز» */
+    $('again').textContent=t('t.againBk');
   }
 
   let CUR=null, BKCUR=null, RTCUR=null, STAR=0;
