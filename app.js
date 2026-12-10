@@ -118,7 +118,16 @@
         headers: { apikey: this.key, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
         body: JSON.stringify(body || {})
       });
-      if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} if (authed && res.status === 401) authExpired(); const e = new Error(fn + ' ' + res.status + ' ' + t); e.status = res.status; throw e; }
+      if (!res.ok) {
+        let t = ''; try { t = await res.text(); } catch (e) {}
+        /* جلسة صالحة لحساب مش موجود: السيرفر بيرد 401 أو FK على users.
+           الاتنين مش هينفع معاهم إعادة المحاولة، فلازم نطلّع اللي داخل. */
+        const dead = res.status === 401 || (res.status === 409 && /23503/.test(t) && /users|owner_user/.test(t));
+        if (authed && dead) authExpired();
+        const e = new Error(fn + ' ' + res.status + ' ' + t); e.status = res.status;
+        if (authed && dead) e.deadSession = true;
+        throw e;
+      }
       const txt = await res.text();
       return txt ? JSON.parse(txt) : null;
     },

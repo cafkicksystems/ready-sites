@@ -6,7 +6,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=126">
-<script src="app.js?v=98"></script>
+<script src="app.js?v=99"></script>
 <script src="qr.js?v=1"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -272,7 +272,19 @@ document.getElementById('create').onclick = async function(){
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنجهز الموقع...';
   try{
     const theme = themeFor(chosenPreset);
-    if(!SB.auth.get()){ btn.disabled=false; btn.textContent='اعمل الموقع'; try{ await AuthUI.open({mode:'up',cancel:true,note:'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.'}); }catch(e){ return; } btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...'; }
+    /* الجلسة المحفوظة ممكن تكون بتاعة حساب اتشال: بنسأل السيرفر قبل ما نفترض إنه داخل،
+       وإلا الإنشاء بيفشل بخطأ مالوش حل غير إنه يعمل حساب جديد */
+    const had=SB.auth.get();
+    let signed=false;
+    if(had){ try{ signed=await SB.auth.verify(); }catch(e){ signed=false; } }
+    if(!signed){
+      const note = had
+        ? 'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'
+        : 'أنشئ حساب (أو ادخل) عشان تملك الداشبورد.';
+      btn.disabled=false; btn.textContent='اعمل الموقع';
+      try{ await AuthUI.open({mode:'up',cancel:true,note:note}); }catch(e){ return; }
+      btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنجهز الموقع...';
+    }
     const created = await SB.createShop(chosenTpl, name, theme);
     /* fromTemplate: الصف ده من القالب، مش محتوى المالك — الداشبورد مبيحسبهوش في الجاهزية */
     const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1, fromTemplate:true}));
@@ -308,6 +320,14 @@ document.getElementById('create').onclick = async function(){
     }catch(e){ console.error(e); }
   }catch(e){
     console.error(e);
+    /* جلسة قديمة لحساب مش موجود: مفيش حاجة تتجرب تاني. بنطلّعه، بنفتحله إنشاء حساب
+       برسالة تقول إيه اللي حصل، وبعدها بنكمّل لوحده من غير ما يبدأ من الأول. */
+    if(e && e.deadSession){
+      try{ await SB.auth.signOut(); }catch(e2){}
+      try{ await AuthUI.open({mode:'up',cancel:true,note:'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'}); }
+      catch(e3){ btn.disabled=false; btn.textContent='اعمل الموقع'; return; }
+      if(!btn.dataset.retried){ btn.dataset.retried='1'; btn.disabled=false; btn.textContent='اعمل الموقع'; btn.click(); return; }
+    }
     toast('حصلت مشكلة، جرب تاني');
   }
   btn.disabled = false; btn.textContent = 'اعمل الموقع';
