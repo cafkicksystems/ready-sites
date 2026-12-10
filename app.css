@@ -167,6 +167,8 @@ body[data-layout="list"] .p-card .body{padding:.7rem .8rem}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}
 /* على الموبايل الضيّق الأرقام بتتقسم تحت بعض: تلات كروت جنب بعض بتخلّي العنوان يتقطّع تلات سطور */
 @media(max-width:479px){.stats{grid-template-columns:1fr;gap:.5rem}.stat{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;padding:.7rem .85rem}.stat b{font-size:1.35rem}}
+/* زر حذف الصنف لازم يبقى بحجم إصبع على الموبايل، مش ٣٨ بكسل */
+@media(max-width:479px){.prod-row>button[data-rm]{width:44px;height:44px;min-width:44px;padding:0;align-self:start}}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.8rem}
 .stat b .cur{font-size:.5em;font-weight:800;color:var(--muted);margin-inline-start:.2rem;vertical-align:.15em}
 .cur{font-size:.72em;font-weight:800;color:var(--muted);margin-inline-start:.15rem;unicode-bidi:isolate}
