@@ -450,8 +450,12 @@ function setupSteps(){
 function paintChecklist(){
   const box=document.getElementById('setup'); if(!box) return;
   const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
+  /* العدّاد جملة فيها رقمين، فبيتبني بلغة الصفحة بدل ما يترجم كنص جاهز */
+  const cnt = (window.RS_LANG && RS_LANG()==='en')
+    ? (done + ' of ' + st.length)
+    : (done.toLocaleString('ar-EG-u-nu-latn') + ' من ' + st.length.toLocaleString('ar-EG-u-nu-latn'));
   box.innerHTML = `<div class="setup ${all?'done':''}">
-    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${done.toLocaleString('ar-EG-u-nu-latn')} من ${st.length.toLocaleString('ar-EG-u-nu-latn')}</span></div>
+    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${cnt}</span></div>
     ${all?'':'<div class="bar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'}
     <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc(x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">ظبطها ›</button>`}</li>`).join('')}</ul>
   </div>`;
