@@ -908,7 +908,7 @@ function paintSlotBookings(){
         <div><label>يقفل (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sClose" value="${esc(s.close)}" placeholder="23:00"></div>
         <div><label>كل (دقايق)</label><input type="text" inputmode="decimal" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
         <div><label>عدد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"></div>
-        <div><label>الحجز لحد كام يوم لقدام</label><input type="text" inputmode="decimal" id="sHor" min="1" value="${Number(s.horizon)||21}"></div>
+        <div><label>الحجز لحد كام يوم لقدام</label><input type="text" inputmode="decimal" id="sHor" min="1" value="${Number(s.horizon)||21}"><div class="tiny muted" id="sHorHint" style="margin-top:.2rem">العميل ما يقدرش يحجز أبعد من ${Number(s.horizon)||21} يوم لقدام من النهاردة.</div></div>
       </div>
       <label>الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00، والاسم بالإنجليزي بعده: أحمد | 16:00-22:00 | Ahmed)</label>
       <textarea id="sStaff" rows="3" placeholder="أحمد | 16:00-22:00 | Ahmed&#10;محمود">${esc(staffText)}</textarea>
@@ -977,6 +977,8 @@ function paintSlotBookings(){
     const bf=normTime(el.querySelector('#sBrkFrom').value), bto=normTime(el.querySelector('#sBrkTo').value);
     if((bf&&!bto)||(!bf&&bto)){ toast('الفترة المقفولة محتاجة وقت البداية والنهاية'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
     const breaks=(bf&&bto)?[{from:bf,to:bto}]:[];
+    const horEl=el.querySelector('#sHor');
+    if(horEl && !horEl.dataset.wired){ horEl.dataset.wired='1'; horEl.addEventListener('input',function(){ const h=Math.max(1,Math.min(60,numOf(this.value)||21)); const hint=el.querySelector('#sHorHint'); if(hint) hint.textContent='العميل ما يقدرش يحجز أبعد من '+h+' يوم لقدام من النهاردة.'; }); }
     const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff,closed_days:cd,breaks:breaks,horizon:Math.max(1,Math.min(60,numOf(el.querySelector('#sHor').value)||21))};
     try{
       const r=await SB.bookingSettings(SLUG,patch);
