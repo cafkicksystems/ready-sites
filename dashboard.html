@@ -115,12 +115,7 @@ async function pruneProds(payload){
   const gone=(cur.products||[]).filter(x=>!keepIds.has(String(x.id)))
               .map(x=>SB.imagePath(x.image)).filter(x=>x&&!keepImgs.has(x));
   if(gone.length) await SB.deleteFiles('shop-images', gone);
-  /* كارت المشاركة بتاع الصنف بيتشال مع صورته */
-  const keepOgs=new Set(payload.map(x=>SB.imagePath(x.og_image)).filter(Boolean));
-  const goneOg=(cur.products||[]).filter(x=>!keepIds.has(String(x.id)))
-              .map(x=>SB.imagePath(x.og_image)).filter(x=>x&&!keepOgs.has(x));
-  if(goneOg.length) await SB.deleteFiles('shop-images', goneOg);
-  return gone.length+goneOg.length;
+  return gone.length;
 }
 
 let _imgPick=null;
@@ -136,9 +131,6 @@ function pickImageFor(btn){
       try{ const url=await SB.uploadImage(f,SLUG);
         const pi=r.querySelector('.pi'); if(pi) pi.value=url;
         const im=r.querySelector('img'); if(im){ im.src=url; im.style.opacity=1; }
-        /* كارت المشاركة للصنف: نفس قص الغلاف 1200×630، بيتحفظ مع المنتج */
-        const ogEl=r.querySelector('.pog');
-        if(ogEl){ try{ ogEl.value=await SB.uploadOg(f,SLUG); }catch(e2){ console.error('og',e2); ogEl.value=''; toast('الصورة اترفعت، وكارت مشاركة الصنف لأ — جرّب صورة تانية'); } }
         if(msg) msg.textContent='اترفعت ✓'; toast('اترفعت الصورة — احفظ التعديلات');
       }catch(e){ console.error(e);
         const why=(e&&e.code==='huge')?'الصورة كبيرة أوي — جرّب صورة تانية'
@@ -720,7 +712,6 @@ function paintProducts(){
       if(enOnly && !missEn(p)) return '';
       return `
       <div class="prod-row${p.sold_out?' sold':''}${missEn(p)?' no-en':''}" data-i="${i}">
-        <input type="hidden" class="pog" value="${esc(p.og_image||'')}">
         ${p.image?`<img src="${esc(p.image)}" alt="" onerror="var s=document.createElement('span');s.className='pimg-empty';s.setAttribute('aria-hidden','true');s.textContent='صورة';this.replaceWith(s)">`:`<span class="pimg-empty" aria-hidden="true">صورة</span>`}
         <div class="f">
           ${missEn(p)?'<div class="tiny enbadge">من غير إنجليزي كامل</div>':''}
@@ -778,7 +769,6 @@ function paintProducts(){
       p.category=r.querySelector('.pc').value; const ps=r.querySelector('.ps'); p.sort=ps?(numOf(ps.value)||i):i;
       const du=r.querySelector('.pdur'); if(du) p.dur_min=Math.max(5,numOf(du.value)||30);
       p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
-      const pog=r.querySelector('.pog'); if(pog) p.og_image=pog.value.trim();
       const ne=r.querySelector('.pne'), ce=r.querySelector('.pce'), de=r.querySelector('.pde');
       if(ne) p.name_en=ne.value.trim(); if(ce) p.category_en=ce.value.trim(); if(de) p.descr_en=de.value.trim();
       const so=r.querySelector('.psold'); if(so) p.sold_out=so.checked;
@@ -795,7 +785,7 @@ function paintProducts(){
     if(vNoName>=0){ toast('فيه خيار من غير اسم — اكتب اسمه أو امسحه'); return false; }
     if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...'; }
     try{
-      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',ogImage:p.og_image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.filter(v=>v&&String(v.name||'').trim()).length)?p.variants.filter(v=>v&&String(v.name||'').trim()):null}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.filter(v=>v&&String(v.name||'').trim()).length)?p.variants.filter(v=>v&&String(v.name||'').trim()):null}));
       /* المنتج اللي بيتشال لازم تمسح صورته الأول: بعد الحفظ مفيش حاجة بتشاور عليها */
       try{ await pruneProds(payload); }
       catch(e){
@@ -1123,7 +1113,6 @@ function paintUnits(){
       p.name=r.querySelector('.pn').value; p.price=numOf(r.querySelector('.pp').value)||0;
       p.category=r.querySelector('.pc').value; p.min_days=Math.max(1,numOf(r.querySelector('.pm').value)||1);
       p.image=r.querySelector('.pi').value.trim(); p.descr=r.querySelector('.pd').value;
-      const pog=r.querySelector('.pog'); if(pog) p.og_image=pog.value.trim();
       const ne=r.querySelector('.pne'), ce=r.querySelector('.pce'), de=r.querySelector('.pde');
       if(ne) p.name_en=ne.value.trim(); if(ce) p.category_en=ce.value.trim(); if(de) p.descr_en=de.value.trim();
     });
@@ -1133,7 +1122,7 @@ function paintUnits(){
     if(markNameless(list)){ toast('فيه وحدة من غير اسم — اكتب اسمها الأول'); return; }
     const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
-      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',ogImage:p.og_image||'',descr:p.descr||'',name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
+      const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',descr:p.descr||'',name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
       try{ await pruneProds(payload); }
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
       needOk(await SB.saveShop(SLUG,{},payload),'units');

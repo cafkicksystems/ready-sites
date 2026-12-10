@@ -220,8 +220,7 @@ function productHead(data, handle, pid, origin) {
   const desc = (pdesc || (en ? (name + ' from ' + shopName + ' — ' + kindLabel) : (name + ' من ' + (s.name || '') + ' — ' + kindLabel))) +
     ' — ' + money + (s.address ? ' — ' + s.address : '');
   const title = name + ' — ' + shopName + ' | ' + money;
-  const ownPog = (typeof p.og_image === 'string' && /^https:\/\//.test(p.og_image)) ? p.og_image : '';
-  const pwide = ownPog ? { url: ownPog, w: 1200, h: 630 } : wideOg((typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image : imageOf(s, data.products));
+  const pwide = wideOg((typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image : imageOf(s, data.products));
   const img = pwide.url || origin + '/og-default.png';
   const dims = pwide.url ? (pwide.w ? [pwide.w, pwide.h] : null) : [1200, 630];
   const ld = {
