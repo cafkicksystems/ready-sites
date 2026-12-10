@@ -570,25 +570,12 @@ window.RS_CAT_EN = {
     if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleDateString('en-GB', { dateStyle: 'short' });
     return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
   };
-  /* الوقت ١٢ ساعة مع ص/م أو AM/PM — نفس الشكل في صفحة المحل وصفحة المتابعة والداشبورد.
-     الداشبورد مش بيغيّر اللغة فبيفضل عربي زي ما هو. */
-  window.fmtTime = function (hm) {
-    var n = window.t2m ? window.t2m(hm) : 0;
-    var en = (window.RS_LANG && window.RS_LANG() === 'en');
-    var h = Math.floor(n / 60), m = n % 60, hh = h % 12 || 12;
-    return hh + ':' + String(m).padStart(2, '0') + ' ' + (en ? (h < 12 ? 'AM' : 'PM') : (h < 12 ? 'ص' : 'م'));
-  };
-  function clock12(d) {
-    var en = (window.RS_LANG && window.RS_LANG() === 'en');
-    var h = d.getHours(), hh = h % 12 || 12;
-    return hh + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (en ? (h < 12 ? 'AM' : 'PM') : (h < 12 ? 'ص' : 'م'));
-  }
   window.dmyTime = function (ts) {
     if (!ts) return '';
     var d = new Date(ts);
     if (isNaN(d.getTime())) return '';
-    if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + clock12(d);
-    return window.dmy(ts) + '، ' + clock12(d);
+    if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + window.h12(d.getHours(), d.getMinutes());
+    return window.dmy(ts) + '، ' + window.h12(d.getHours(), d.getMinutes());
   };
   /* ranges are [from, to): the last day is the hand-back day, so one booking can start when another ends */
   window.rangeHit = function (a1, a2, b1, b2) { return a1 < b2 && a2 > b1; };
@@ -625,7 +612,9 @@ window.RS_CAT_EN = {
     var dec = arabic ? '\u066B' : '.';
     return window.rsNum(p[0].replace(/\B(?=(\d{3})+(?!\d))/g, th) + (p[1] ? dec + p[1] : ''));
   };
-  window.h12 = function (h, m) { var ap = h < 12 ? 'ص' : 'م'; var hh = h % 12 || 12; return hh + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+  /* الوقت ١٢ ساعة: ص/م في العربي وAM/PM في الإنجليزي — نفس الشكل في صفحة المحل وصفحة المتابعة.
+     الداشبورد مش بيغيّر اللغة فبيفضل عربي زي ما هو. */
+  window.h12 = function (h, m) { var en = (window.RS_LANG && window.RS_LANG() === 'en'); var ap = en ? (h < 12 ? 'AM' : 'PM') : (h < 12 ? 'ص' : 'م'); var hh = h % 12 || 12; return hh + ':' + String(m).padStart(2, '0') + ' ' + ap; };
   window.fmtTime = function (hm) { var n = t2m(hm); return window.h12(Math.floor(n / 60), n % 60); };
   window.durLabel = function (min) {
     min = Math.max(5, Number(min) || 30);
