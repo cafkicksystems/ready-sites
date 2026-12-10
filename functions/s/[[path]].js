@@ -297,7 +297,7 @@ export async function onRequestGet(ctx) {
     else html = html.replace('</body>', '<script>window.__RS_P=' + JSON.stringify(pid) + ';</script></body>');
   } else { injected = head(data, handle, origin); status = 200; }
 
-  html = html.replace('<title>متجر</title>', injected);
+  html = html.replace('<title></title>', injected);
   if (data && data.shop && String(data.shop.lang || 'ar').toLowerCase() === 'en') {
     html = html.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
   }
