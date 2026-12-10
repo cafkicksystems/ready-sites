@@ -164,7 +164,7 @@
       'msg.from': 'from', 'msg.to': 'to',
             'cart.emptyOrder': 'Your cart is empty', 'cart.emptyBook': 'Nothing in the booking yet', 'cart.pickMenu': 'Pick from the menu',
       'cart.unitPrice': 'Unit price', 'cart.lineTotal': 'Total', 'cart.delivery': 'Delivery',
-      'cart.minOrder': 'Items {c} - {b} to go to reach the {a} minimum',
+      'cart.minOrder': 'Items {c}: {b} more to reach the {a} minimum',
       'qty.minus': 'Decrease quantity', 'qty.plus': 'Increase quantity', 'qty.max': 'The most for one item is {n}',
       'pickup.fromShop': 'Pick up from the shop: ', 'pickup.note': "We'll call you to confirm pickup from the shop.",
       'when.pickup': 'Pickup time', 'when.delivery': 'Delivery time', 'when.aria': 'Order time', 'when.asap': 'As soon as possible',
