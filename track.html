@@ -196,6 +196,7 @@ button{font:inherit;cursor:pointer}
   }
 
   function paint(o){
+    seedLang(o.shop||{});
     BKCUR=null; RTCUR=null;
     $('again').textContent=t('t.again');
     $('ask').classList.add('t-hide');
@@ -243,6 +244,7 @@ button{font:inherit;cursor:pointer}
     try{ return new Date(d+'T00:00:00').toLocaleDateString(EN()?'en-GB':'ar-EG-u-nu-latn',{weekday:'long',day:'2-digit',month:'long'}); }catch(e){ return d||''; }
   }
   function paintBooking(b){
+    seedLang(b.shop||{});
     BKCUR=b; RTCUR=null;
     $('again').textContent=t('t.again');
     $('ask').classList.add('t-hide');
@@ -294,6 +296,7 @@ button{font:inherit;cursor:pointer}
     return tpl.unitWord||'ليلة';
   }
   function paintRental(b){
+    seedLang(b.shop||{});
     RTCUR=b; BKCUR=null; CUR=null;
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
@@ -414,6 +417,16 @@ button{font:inherit;cursor:pointer}
   $('again').onclick=()=>{ stopPoll(); RTCUR=null; $('rev').classList.add('t-hide'); $('res').classList.add('t-hide'); $('ask').classList.remove('t-hide'); say(''); $('c').value=''; $('ph').value=''; document.title=t('t.docTitle'); };
   /* ---- اللغة: نفس اختيار العميل في صفحة المحل، وزرار يغيّرها هنا ---- */
   const LANG=()=>(window.RS_LANG?RS_LANG():'ar');
+  /* لغة الصفحة زي صفحة المحل: اختيار العميل على الجهاز، ولو مفيش يبقى لغة المحل المحفوظة */
+  let LSEED=false;
+  function seedLang(s){
+    if(LSEED) return; LSEED=true;
+    try{
+      if(!SHOP||localStorage.getItem('rs_lang_'+SHOP)) return;
+      const l=((s&&s.lang)==='en')?'en':'ar';
+      if(l!==LANG()) applyLang(l);
+    }catch(e){}
+  }
   function paintStatic(){ document.querySelectorAll('[data-t]').forEach(e=>{ e.textContent=t(e.dataset.t); }); }
   function markLang(){ document.querySelectorAll('[data-lang]').forEach(b=>{ const on=b.dataset.lang===LANG(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); }
   function applyLang(l){
