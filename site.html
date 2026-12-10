@@ -229,7 +229,8 @@ async function shrinkReceipt(file){
 async function uploadProof(file){
   const st=document.getElementById('proofState'), lbl=document.getElementById('proofLbl');
   if(!file) return;
-  if(!/^image\//.test(file.type||'')){ toast(tx('pay.badType')); return; }
+  /* الرسالة بتفضل في الشيت زي صف صورة المنتج — توست ثانيتين بيختفي والعميل لسه بيبص */
+  if(!/^image\//.test(file.type||'')){ if(st){ st.style.color='#b91c1c'; st.textContent=tx('pay.badType'); } toast(tx('pay.badType')); return; }
   if(st){ st.style.color=''; st.textContent=tx('pay.uploading'); }
   if(lbl){ lbl.setAttribute('aria-disabled','true'); }
   try{

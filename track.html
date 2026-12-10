@@ -168,7 +168,7 @@ button{font:inherit;cursor:pointer}
       <label class="t-pay-file">${t('t.receipt')}<input type="file" id="payFile" accept="image/jpeg,image/png,image/webp" hidden></label>
       <button type="button" class="t-btn p" id="payGo" disabled>${t('t.upload')}</button>
       <p class="t-pay-note" id="payMsg"></p>`:''}`;
-    box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ PAYMETHOD=b.dataset.m; box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); const g=document.getElementById('payGo'); if(g) g.disabled=!(document.getElementById('payFile').files[0]); });
+    box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ PAYMETHOD=b.dataset.m; box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); const g=document.getElementById('payGo'); if(g) g.disabled=!(document.getElementById('payFile').files[0]); /* التحذير بيختفي أول ما يختار */ const mg=document.getElementById('payMsg'); if(mg&&mg.textContent===t('t.pickFirst')) mg.textContent=''; });
     const fileIn=document.getElementById('payFile'), go=document.getElementById('payGo'), msg=document.getElementById('payMsg');
     if(fileIn) fileIn.onchange=async()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
       if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ msg.textContent=t('t.badType'); go.disabled=true; return; }
