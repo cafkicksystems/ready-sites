@@ -302,11 +302,21 @@ export async function onRequestGet(ctx) {
     html = html.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
   }
   const claimed = !!(data && data.shop && data.shop.claimed);
+  /* مفيش كاش على الصفحة دي عند الحافة، والهيدر القديم كان بيقول ٣٠٠ ثانية.
+     ده كان كلام مش حقيقي: أي حد يقراه بعد كده يفتكره وعد بكاش مش موجود.
+     المقاسات (اتقاست ١١ ديسمبر ٢٠٢٦ على معاينة tpl، مش من توثيق المنصة):
+     - تغيير اسم محل ظهر على الصفحة العامة بعد ٨ ثواني من الحفظ.
+     - تغيير سعر خدمة من ١٢٠ لـ ١٤٥ ظهر في أول طلب بعد ثانيتين.
+     - سلَج مش موجود رجّع ٤٠٤، وبعد ما اتعمل محل بنفس السلَج رجّع ٢٠٠ بعد ١٦ ثانية.
+     - زمن أول بايت لنفس اللينك خمس مرات ورا بعض: ٠٫٦٣ و ٠٫٥٩ و ٠٫٦١ و ٠٫٦١ و ٠٫٢٦ ثانية،
+       مفيش هبوط زي اللي بيحصل لما الطلب يتخدم من كاش.
+     اللي ده بيقوله: ردود Pages Functions مش بتعدي على كاش الحافة غير لو الدالة عملت كاش لنفسها.
+     عشان كده الهيدر هنا no-store: بيوصف اللي بيحصل فعلًا، ومش بيدّعي كاش. */
   return new Response(html, {
     status: status,
     headers: Object.assign({
       'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=0, s-maxage=300',
+      'cache-control': 'no-store',
       'x-robots-tag': (status === 200 && claimed) ? 'all' : 'noindex'
     }, SEC)
   });
