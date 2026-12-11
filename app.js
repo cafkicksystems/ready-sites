@@ -475,7 +475,7 @@
             if (!email) return paint(TT('au.needEmail','اكتب الإيميل الأول، وبعدين اضغط نسيت الباسورد'));
             fg.disabled = true; fg.textContent = '...';
             try {
-              await SB.auth.recover(email, await CAP.wait(capTok, 12000));
+              await SB.auth.recover(email, await CAP.wait(capTok, 25000));
               paint(TT('au.linkSent','بعتنالك لينك على {e} — افتحه وحدد باسورد جديد').replace('{e}', email));
               const e2 = wrap.querySelector('#aErr'); if (e2) e2.style.color = '#15803d';
             } catch (e) { paint(msgs[e.code] || TT('au.linkFail','مش عارفين نبعت اللينك دلوقتي — جرب تاني')); }
@@ -487,7 +487,7 @@
             if (up && pw.length < 8) return paint(TT('au.shortPw','الباسورد لازم 8 حروف على الأقل'));
             const b = wrap.querySelector('#aGo'); b.disabled = true; b.textContent = '...';
             try {
-              const ct = await CAP.wait(capTok, 12000);
+              const ct = await CAP.wait(capTok, 25000);
               if (!ct) { paint(TT('au.errCaptchaWait', 'استنى ثانية لحد ما التأكيد الأمني يخلص، وبعدين اضغط تاني')); return; }
               if (up) await SB.auth.signUp(email, pw, ct); else await SB.auth.signIn(email, pw, ct);
               wrap.remove(); resolve(SB.auth.get());

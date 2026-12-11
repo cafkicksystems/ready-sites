@@ -212,7 +212,7 @@ footer a{color:var(--ink-2)}
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=90047f90"></script>
+<script src="app.js?v=bc44a878"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -241,10 +241,12 @@ footer a{color:var(--ink-2)}
     $('step').innerHTML='<div class="card"><h2>اعمل حسابك</h2><p class="hint">بالإيميل والباسورد. ده حسابك على الداشبورد بعد كده، ومفيش أي دفع هنا.</p>'
       +'<div class="f"><div><label for="em">الإيميل</label><input id="em" type="email" dir="ltr" autocomplete="email" value="'+esc(S.email||'')+'"><div class="err" id="e-em">الإيميل مش صح</div></div>'
       +'<div><label for="pw">الباسورد</label><input id="pw" type="password" dir="ltr" autocomplete="'+(S.mode==='signup'?'new-password':'current-password')+'"><div class="err" id="e-pw">٦ حروف على الأقل</div></div></div>'
+      +'<p class="hint" id="note1" style="display:none;color:#15803d;font-weight:600"></p>'
       +'<div class="capbox" id="cap1"></div>'
       +'<button class="btn btn-p go" id="next1">'+(S.mode==='signup'?'كمّل':'ادخل وكمّل')+'</button>'
       +'<p class="alt">'+(S.mode==='signup'?'عندك حساب؟ <button type="button" id="sw">ادخل بيه</button>':'حساب جديد؟ <button type="button" id="sw">اعمل حساب</button>')+'</p></div>';
     $('sw').onclick=function(){ S.mode=(S.mode==='signup'?'signin':'signup'); paintAccount(); };
+    var emEl=$('em'); if(emEl) emEl.addEventListener('input',function(){ var n=$('note1'); if(n) n.style.display='none'; });
     var capGet=function(){ return ''; };
     if(window.RS_CAP) RS_CAP.mount($('cap1')).then(function(g){ capGet=g; });
     $('next1').onclick=async function(){
@@ -254,7 +256,7 @@ footer a{color:var(--ink-2)}
       if(!okMail||!okPw) return;
       var b=$('next1'); b.disabled=true; var lbl=b.textContent; b.textContent='لحظة...';
       try{
-        var ct=await RS_CAP.wait(capGet,12000);
+        var ct=await RS_CAP.wait(capGet,25000);
         if(!ct) throw new Error('captcha_wait');
         if(S.mode==='signup'){
           try{ await SB.auth.signUp(em,pw,ct); }
@@ -267,7 +269,11 @@ footer a{color:var(--ink-2)}
         go(back?3:2);
       }catch(e){
         console.error(e);
-        if(/captcha/i.test((e&&(e.code||e.message))||'')) toast('التأكيد الأمني مش مظبوط — علّم الخانة اللي فوق وجرب تاني');
+        if(e&&e.code==='confirm'){
+          var n1=$('note1'); n1.style.display='block';
+          n1.textContent='بعتنالك رسالة تأكيد على '+em+' — افتح اللينك اللي جواها وارجع كمّل من هنا.';
+        }
+        else if(/captcha/i.test((e&&(e.code||e.message))||'')) toast('التأكيد الأمني مش مظبوط — علّم الخانة اللي فوق وجرب تاني');
         else if(e&&e.message==='captcha_wait') toast('استنى ثانية لحد ما التأكيد الأمني يخلص، وبعدين اضغط تاني');
         else toast(/already|exists|registered/i.test(e.message||'')?'الإيميل ده متسجل بباسورد تاني — ادخل بيه':'مش عارف أسجل دلوقتي، جرّب تاني');
         if(window.RS_CAP) RS_CAP.reset($('cap1'));
