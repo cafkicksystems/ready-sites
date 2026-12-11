@@ -4,8 +4,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="/app.css?v=133">
-<script src="/app.js?v=103"></script>
-<script src="/i18n.js?v=69"></script>
+<script src="/app.js?v=104"></script>
+<script src="/i18n.js?v=70"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <div id="app"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i></div></div>
@@ -107,6 +107,15 @@ function paintSvc(){
 const needAddr = ()=> TPL().needAddr===true;
 const isBook = ()=> /^احجز/.test(TPL().cta||'');
 const isRental = ()=> TPL().rental===true;
+/* flats are a stay and cars are a trip: the two date labels are not the same words */
+const stayRental = ()=> isRental() && TPL().datePair==='stay';
+const rtx = (k)=>{
+  if(!stayRental()) return tx(k);
+  const m={'rt.from':'rt.in','rt.to':'rt.out','rt.badRange':'rt.stayBadRange','rt.pickDatesHint':'rt.stayPickDatesHint'};
+  return tx(m[k]||k);
+};
+/* the returns block talks about items; a rental shop agrees booking and cancellation terms instead */
+const retx = (k)=> tx(isRental()? ('ret.rental'+k.slice(3)) : k);
 /* وحدة المدة وعدّها: الدالة في i18n.js عشان صفحة المتابعة تستخدم نفس الصيغ */
 const unitWord = ()=> { const w=TPL().unitWord||'ليلة'; return window.RS_unitWord?window.RS_unitWord(w):w; };
 const unitWordN = (n)=> { const w=TPL().unitWord||'ليلة'; return window.RS_unitWordN?window.RS_unitWordN(n,w):(String(Number(n)||0)+' '+w); };
@@ -523,7 +532,7 @@ function paint(){
       ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(saddr())}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
     ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(shours()))}</span></div></div>`:''}
-    <div class="ret-block"><h3>${tx('ret.title')}</h3><p dir="auto">${esc(tx('ret.body'))}</p>${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(tx('ret.ask'))}">${I.wa}<span>${tx('ret.askLabel')}</span></a>`:''}</div>
+    <div class="ret-block"><h3>${retx('ret.title')}</h3><p dir="auto">${esc(retx('ret.body'))}</p>${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(retx('ret.ask'))}">${I.wa}<span>${retx('ret.askLabel')}</span></a>`:''}</div>
   </div><p class="tiny copy">© ${esc(sname())} · ${tx('builtWith')} ready-sites</p></div></footer>
   ${waNum()?`<a class="wafab" target="_blank" rel="noopener" aria-label="${tx('wa.name')}" href="https://wa.me/${waNum()}">${I.wa}</a>`:''}`;
   /* الشريط اللي فوق الأقسام بيترسم هنا، فلازم نعلّم اللغة المختارة بعد الرسم مش قبله */
@@ -545,15 +554,15 @@ function paint(){
   paintChips(); paintList(); paintCount(); bindDates();
 }
 function rtHint(){
-  if(!rFrom||!rTo) return tx('rt.pickDatesHint');
+  if(!rFrom||!rTo) return rtx('rt.pickDatesHint');
   const n=daysBetween(rFrom,rTo);
-  if(n<=0) return tx('rt.badRange');
+  if(n<=0) return rtx('rt.badRange');
   return unitWordN(n)+' · '+fmtDay(rFrom)+((window.RS_LANG&&RS_LANG()==='en')?' → ':' ← ')+fmtDay(rTo);
 }
 function dateBarHtml(){
   return `<div class="rt-bar">
-    <div class="rt-f"><label for="dFrom">${tx('rt.from')}</label><input type="date" id="dFrom" value="${esc(rFrom)}" min="${todayISO()}"></div>
-    <div class="rt-f"><label for="dTo">${tx('rt.to')}</label><input type="date" id="dTo" value="${esc(rTo)}" min="${todayISO()}"></div>
+    <div class="rt-f"><label for="dFrom">${rtx('rt.from')}</label><input type="date" id="dFrom" value="${esc(rFrom)}" min="${todayISO()}"></div>
+    <div class="rt-f"><label for="dTo">${rtx('rt.to')}</label><input type="date" id="dTo" value="${esc(rTo)}" min="${todayISO()}"></div>
     <div class="rt-hint" id="rtHint">${esc(rtHint())}</div>
   </div>`;
 }
@@ -796,7 +805,7 @@ function renderPm(){
         ? `<p class="gate-line" dir="auto">${tx('gate.off')}</p>`
         : `<div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
         ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}`}</div>
-      ${askHtml(p)}<p class="ret-line" dir="auto">${esc(tx('ret.short'))}</p></div>`;
+      ${askHtml(p)}<p class="ret-line" dir="auto">${esc(retx('ret.short'))}</p></div>`;
   setFabAsk(p);
   document.getElementById('pmX').onclick=closePm;
   const pmMEl=document.getElementById('pmM'); if(pmMEl) pmMEl.onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
@@ -1191,8 +1200,8 @@ function rentalSummaryHtml(){
   return `<div class="ci">${p.image?`<img src="${esc(p.image)}" alt="" data-ph="${esc(TPL().emoji||'🛍️')}" onerror="var s=document.createElement('span');s.className='ci-ph';s.setAttribute('aria-hidden','true');s.textContent=this.dataset.ph||'🛍️';this.replaceWith(s)">`:`<span class="ci-ph" aria-hidden="true">${esc(TPL().emoji||'🛍️')}</span>`}
     <div><div class="nm">${esc(pname(p))}</div><div class="tiny muted">${money(p.price,shop.currency)} / ${esc(unitWord())}</div></div></div>
     <div class="rt-sum">
-      <div><span>${tx('rt.from')}</span><b>${fmtDay(rFrom)}</b></div>
-      <div><span>${tx('rt.to')}</span><b>${fmtDay(rTo)}</b></div>
+      <div><span>${rtx('rt.from')}</span><b>${fmtDay(rFrom)}</b></div>
+      <div><span>${rtx('rt.to')}</span><b>${fmtDay(rTo)}</b></div>
       <div><span>${tx('rt.dur')}</span><b>${esc(unitWordN(Number(st.nights||0)))}</b></div>
     </div>`;
 }

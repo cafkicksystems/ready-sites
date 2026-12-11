@@ -523,7 +523,7 @@ window.RS_CAT_EN = {
     const add = (k, t) => { t.hero = IMG(t.hero); t.products.forEach(p => p.image = IMG(p.image)); T[k] = t; };
     add("apt", {
       label: "شقق وفيلات للإيجار", emoji: "🏠", preset: "royal", accent: "#1b2a4e",
-      cta: "احجز", needAddr: false, rental: true, unitWord: "ليلة", hero: 1643383,
+      cta: "احجز", needAddr: false, rental: true, unitWord: "ليلة", datePair: "stay", hero: 1643383,
       defaults: { name: "شقق النخبة للإيجار", tagline: "شقق وفيلات مفروشة للإيجار اليومي", phone: "01000000000", hours: "9 ص - 11 م", address: "المهندسين، الجيزة" },
       categories: ["شقق", "فيلات", "شاليهات"],
       products: [
