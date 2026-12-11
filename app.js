@@ -838,6 +838,7 @@ window.RS_CAT_EN = {
     if (th.structure) document.body.setAttribute('data-structure', th.structure);
     if (th.layout) document.body.setAttribute('data-layout', th.layout);
     r.setProperty('--ratio', th.ratio || '1 / 1');
+    document.body.setAttribute('data-ratio', th.ratio ? 'theme' : 'default');
     document.body.setAttribute('data-price', th.price || 'plain');
     document.body.setAttribute('data-btn', th.btn || 'round');
     document.body.setAttribute('data-desc', th.showDesc === false ? '0' : '1');

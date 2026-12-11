@@ -1136,3 +1136,6 @@ html[data-display="amiri"] .hero .media::after{background:linear-gradient(to top
 [data-display="amiri"] .p-card .add:hover{background:var(--text);color:var(--bg)}
 [data-display="amiri"] .sec-h h2{font-weight:400;font-size:1.55rem;letter-spacing:.01em}
 [data-display="amiri"] .sec-h{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding-bottom:.5rem}
+
+/* a theme that names its own photo ratio keeps it in the tile grid too */
+body[data-structure="b"][data-ratio="theme"] .p-card .ph{aspect-ratio:var(--ratio,1 / 1)!important}
