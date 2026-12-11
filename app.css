@@ -1198,36 +1198,36 @@ body[data-structure="b"][data-ratio="theme"] .p-card .ph{aspect-ratio:var(--rati
 
 /* ---- signal: أسود صريح ولمسة واحدة ----
    الفكرة إن الصفحة كلها سودا والبطل في النص، والعنوان هو الحاجة الوحيدة الكبيرة. */
-body[data-structure="c"]{--on-p:#0b0b0b}
-body[data-structure="c"] .hero .media{height:clamp(430px,86vh,780px)}
-body[data-structure="c"] .hero .media img{filter:grayscale(1) brightness(.5) contrast(1.06)}
-body[data-structure="c"] .hero .media::after{background:radial-gradient(115% 80% at 50% 10%,rgba(0,0,0,.35),rgba(0,0,0,.9) 72%)}
-body[data-structure="c"] .hero .txt{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.2rem}
-body[data-structure="c"] .hero .txt h1{font-size:clamp(2.3rem,9.5vw,4.6rem);line-height:1.08;font-weight:800;letter-spacing:-.01em;max-width:16ch;text-shadow:0 2px 24px rgba(0,0,0,.6)}
-body[data-structure="c"] .hero .txt h1::after{content:"";display:block;width:56px;height:3px;background:var(--p);margin:1.15rem auto 0}
-body[data-structure="c"] .hero .txt p{max-width:32ch;margin:1rem auto 0;font-size:.95rem;color:rgba(244,242,237,.78)}
-body[data-structure="c"] .hero .acts{justify-content:center;gap:.6rem;margin-top:1.7rem;flex-wrap:wrap}
-body[data-structure="c"] .hero .btn{background:var(--p);color:#0b0b0b;border:0;padding:.85rem 1.9rem;font-weight:800}
-body[data-structure="c"] .hero .btn-w{background:transparent;border:1px solid rgba(244,242,237,.28);color:var(--text);font-weight:600}
-body[data-structure="c"] .btn,body[data-structure="c"] .add,body[data-structure="c"] .cartbar,
-body[data-structure="c"] .chip,body[data-structure="c"] .icon-btn,body[data-structure="c"] .lang-b,
-body[data-structure="c"] .search,body[data-structure="c"] .sort{border-radius:999px!important}
-body[data-structure="c"] .sec-h h2{font-weight:800;font-size:1.35rem}
-body[data-structure="c"] .p-card .add{background:transparent;border:1px solid color-mix(in srgb,var(--text) 26%,transparent);color:var(--text)}
-body[data-structure="c"] .p-card .add:hover{background:var(--p);border-color:var(--p);color:#0b0b0b}
+body[data-structure="e"]{--on-p:#0b0b0b}
+body[data-structure="e"] .hero .media{height:clamp(430px,86vh,780px)}
+body[data-structure="e"] .hero .media img{filter:grayscale(1) brightness(.5) contrast(1.06)}
+body[data-structure="e"] .hero .media::after{background:radial-gradient(115% 80% at 50% 10%,rgba(0,0,0,.35),rgba(0,0,0,.9) 72%)}
+body[data-structure="e"] .hero .txt{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.2rem}
+body[data-structure="e"] .hero .txt h1{font-size:clamp(2.3rem,9.5vw,4.6rem);line-height:1.08;font-weight:800;letter-spacing:-.01em;max-width:16ch;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+body[data-structure="e"] .hero .txt h1::after{content:"";display:block;width:56px;height:3px;background:var(--p);margin:1.15rem auto 0}
+body[data-structure="e"] .hero .txt p{max-width:32ch;margin:1rem auto 0;font-size:.95rem;color:rgba(244,242,237,.78)}
+body[data-structure="e"] .hero .acts{justify-content:center;gap:.6rem;margin-top:1.7rem;flex-wrap:wrap}
+body[data-structure="e"] .hero .btn{background:var(--p);color:#0b0b0b;border:0;padding:.85rem 1.9rem;font-weight:800}
+body[data-structure="e"] .hero .btn-w{background:transparent;border:1px solid rgba(244,242,237,.28);color:var(--text);font-weight:600}
+body[data-structure="e"] .btn,body[data-structure="e"] .add,body[data-structure="e"] .cartbar,
+body[data-structure="e"] .chip,body[data-structure="e"] .icon-btn,body[data-structure="e"] .lang-b,
+body[data-structure="e"] .search,body[data-structure="e"] .sort{border-radius:999px!important}
+body[data-structure="e"] .sec-h h2{font-weight:800;font-size:1.35rem}
+body[data-structure="e"] .p-card .add{background:transparent;border:1px solid color-mix(in srgb,var(--text) 26%,transparent);color:var(--text)}
+body[data-structure="e"] .p-card .add:hover{background:var(--p);border-color:var(--p);color:#0b0b0b}
 
 /* ---- agency: أسود ومعدن ----
    العنوان مش في النص: بيبدأ من طرف الشاشة (بداية السطر، يعني يمين في العربي) وبيكبر لآخر الحد. */
-body[data-structure="d"] .hero .media{height:clamp(450px,90vh,820px)}
-body[data-structure="d"] .hero .media img{filter:grayscale(1) brightness(.42) contrast(1.12)}
-body[data-structure="d"] .hero .media::after{background:linear-gradient(to left,rgba(0,0,0,.94),rgba(0,0,0,.55) 58%,rgba(0,0,0,.18))}
-body[data-structure="d"] .hero .txt{inset:auto 0 0 0;padding:2.2rem 1.3rem 3.2rem;text-align:start;display:block}
-body[data-structure="d"] .hero .txt h1{font-size:clamp(2.6rem,11.5vw,7.6rem);line-height:.95;font-weight:900;letter-spacing:-.035em;max-width:13ch;
+body[data-structure="f"] .hero .media{height:clamp(450px,90vh,820px)}
+body[data-structure="f"] .hero .media img{filter:grayscale(1) brightness(.42) contrast(1.12)}
+body[data-structure="f"] .hero .media::after{background:linear-gradient(to left,rgba(0,0,0,.94),rgba(0,0,0,.55) 58%,rgba(0,0,0,.18))}
+body[data-structure="f"] .hero .txt{inset:auto 0 0 0;padding:2.2rem 1.3rem 3.2rem;text-align:start;display:block}
+body[data-structure="f"] .hero .txt h1{font-size:clamp(2.6rem,11.5vw,7.6rem);line-height:.95;font-weight:900;letter-spacing:-.035em;max-width:13ch;
   background:linear-gradient(178deg,#ffffff 8%,#a8adb5 52%,#eceef1 88%);-webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
-body[data-structure="d"] .hero .txt p{max-width:38ch;margin:1rem 0 0;font-size:.95rem;color:rgba(244,242,237,.72)}
-body[data-structure="d"] .hero .acts{justify-content:flex-start;gap:.55rem;margin-top:1.6rem;flex-wrap:wrap}
-body[data-structure="d"] .hero .btn{background:linear-gradient(180deg,#f4f5f7,#b4b9c1);color:#0a0a0a;border:0;padding:.9rem 2.1rem;font-weight:800}
-body[data-structure="d"] .hero .btn-w{background:transparent;border:1px solid rgba(244,242,237,.3);color:var(--text);font-weight:600}
-body[data-structure="d"] .sec-h h2{font-weight:900;font-size:1.25rem;letter-spacing:-.01em}
-body[data-structure="d"] .p-card .nm{font-weight:800}
+body[data-structure="f"] .hero .txt p{max-width:38ch;margin:1rem 0 0;font-size:.95rem;color:rgba(244,242,237,.72)}
+body[data-structure="f"] .hero .acts{justify-content:flex-start;gap:.55rem;margin-top:1.6rem;flex-wrap:wrap}
+body[data-structure="f"] .hero .btn{background:linear-gradient(180deg,#f4f5f7,#b4b9c1);color:#0a0a0a;border:0;padding:.9rem 2.1rem;font-weight:800}
+body[data-structure="f"] .hero .btn-w{background:transparent;border:1px solid rgba(244,242,237,.3);color:var(--text);font-weight:600}
+body[data-structure="f"] .sec-h h2{font-weight:900;font-size:1.25rem;letter-spacing:-.01em}
+body[data-structure="f"] .p-card .nm{font-weight:800}
