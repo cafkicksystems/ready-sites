@@ -797,6 +797,9 @@ window.RS_GATE_EXEMPT_SLUGS = ['caf-f5ed2', 'shop-165e9'];
 window.RS_ORDER_GATE_OK = function(shop){
   if (!shop) return false;
   if (shop.demo) return true;
+  /* محل مفتوح للناس ومفيش صاحب يستقبل الطلب: ماياخدش طلبات ولا حجوزات.
+     الديمو فوقها بيرجع true عشان التمبلت يفضل قابل للتجربة. */
+  if (shop.claimed === false) return false;
   if (window.RS_GATE_EXEMPT_SLUGS.indexOf(String(shop.slug || '')) >= 0) return true;
   return window.RS_PHONE_REAL(shop);
 };
