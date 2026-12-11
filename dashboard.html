@@ -199,6 +199,14 @@ const isRental = () => tplOf().rental===true;
 const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
 const isSlot = () => isBookTpl() && !isRental();
 const unitWord = () => tplOf().unitWord||'ليلة';
+/* شرح الوحدات بيتكتب بلغة الصفحة وبكلمة القالب نفسه: شقق بتتأجر بالليلة وعربيات باليوم.
+   كان جملة عربي ثابتة، فكانت بتفضل عربي في الوضع الإنجليزي لأي قالب غير الليلة. */
+function unitsHint(){
+  const w=unitWord();
+  if(window.RS_LANG && RS_LANG()==='en'){ const e=window.RS_unitWord?RS_unitWord(w):w; return 'Each unit has its own calendar. The price is per '+e+', and the minimum stay is the fewest '+e+'s per booking.'; }
+  const pl={'ليلة':'ليالٍ','يوم':'أيام','ساعة':'ساعات','أسبوع':'أسابيع','شهر':'أشهر'}[w]||w;
+  return 'كل وحدة ليها تقويمها لوحدها. السعر هو سعر '+w+'، وأقل مدة أقل عدد '+pl+' للحجز.';
+}
 /* العربي مابيقولش «3 يوم»: واحدة، مثنى، جمع ٣-١٠، ومفرد من ١١ — بأرقام عربية زي باقي الداشبورد */
 const unitWordN = (n) => { n=Number(n)||0; const w=tplOf().unitWord||'ليلة';
   /* الإنجليزي مالوش مثنى ولا جمعين: night / nights */
@@ -1144,7 +1152,7 @@ function paintUnits(){
   el.innerHTML = samplesBanner() + `<div class="sect">
     <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem"><h2 style="margin:0">الوحدات</h2>
       <div class="spacer"></div><button class="btn btn-ghost btn-sm" id="addProd">＋ أضف وحدة</button></div>
-    <p class="tiny muted">كل وحدة ليها تقويمها لوحدها. السعر هو سعر ${esc(unitWord())}، وأقل مدة أقل عدد ${esc(unitWord())} للحجز.</p>
+    <p class="tiny muted">${esc(unitsHint())}</p>
     <div id="prodList"></div>
   </div>
   <div class="savebar"><button class="btn btn-primary btn-block" id="saveProds">حفظ الوحدات</button></div>`;
