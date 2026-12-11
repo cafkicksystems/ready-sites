@@ -3,6 +3,48 @@
   const URL_ = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
   const KEY_ = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
   const SKEY = 'rs_session_v1';
+  /* Turnstile: بوابة الحساب. المفتاح العام مش سر — السر في إعدادات Supabase، والتحقق عندهم.
+     الصفحة كلها بتحمّل app.js، فالموديول ده بيخدم نافذة الداشبورد و/start و/reset. */
+  const TS_KEY = '0x4AAAAAAGrBBuiDBNeqSGT8';
+  const CAP = {
+    _load: null, _w: new Map(),
+    load() {
+      if (this._load) return this._load;
+      this._load = new Promise((res, rej) => {
+        if (window.turnstile) return res(window.turnstile);
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async = true; s.defer = true;
+        s.onload = () => (window.turnstile ? res(window.turnstile) : rej(new Error('captcha_script')));
+        s.onerror = () => rej(new Error('captcha_script'));
+        document.head.appendChild(s);
+      });
+      return this._load;
+    },
+    /* بتركّب الودجت جوه العنصر وترجّع وظيفة بتقرا التوكن الحالي */
+    async mount(el) {
+      if (!el) return () => '';
+      try {
+        const ts = await this.load();
+        if (!el.dataset.capId) {
+          el.dataset.capId = ts.render(el, { sitekey: TS_KEY, language: 'ar', theme: 'light' });
+        }
+        return () => { try { return ts.getResponse(el.dataset.capId) || ''; } catch (e) { return ''; } };
+      } catch (e) { return () => ''; }
+    },
+    reset(el) { try { if (el && el.dataset.capId) window.turnstile.reset(el.dataset.capId); } catch (e) {} },
+    /* التوكن بيوصل بعد ثانية أو اتنين من الرسم، فبنستنى بدل ما نبعت طلب ناقص */
+    async wait(getter, ms) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < (ms || 12000)) {
+        const t = getter();
+        if (t) return t;
+        await new Promise(r => setTimeout(r, 250));
+      }
+      return '';
+    }
+  };
+  window.RS_CAP = CAP;
   /* owner login: Supabase Auth (email + password), session kept in this browser only */
   const AUTH = {
     get() { try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; } },
@@ -12,16 +54,17 @@
     },
     clear() { try { localStorage.removeItem(SKEY); } catch (e) {} },
     email() { const s = this.get(); return s ? s.email : ''; },
-    async call(path, body) {
-      const res = await fetch(URL_ + '/auth/v1/' + path, { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    async call(path, body, cap) {
+      const b = cap ? Object.assign({}, body, { captcha_token: cap, gotrue_meta_security: { captcha_token: cap } }) : body;
+      const res = await fetch(URL_ + '/auth/v1/' + path, { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
       let j = {}; try { j = await res.json(); } catch (e) {}
       if (!res.ok) { const err = new Error(j.msg || j.error_description || j.message || ('auth ' + res.status)); err.code = j.error_code || j.code || ''; err.status = res.status; throw err; }
       return j;
     },
-    async signUp(email, password) {
+    async signUp(email, password, cap) {
       /* التأكيد بيتبعت على /welcome: الصفحة دي هي اللي بتقرا اللينك وتحفظ الجلسة،
          عشان صاحب المحل مايتلخبطش بين لينك التأكيد ولينك استرجاع الباسورد */
-      const j = await this.call('signup?redirect_to=' + encodeURIComponent(location.origin + '/confirm'), { email: email, password: password });
+      const j = await this.call('signup?redirect_to=' + encodeURIComponent(location.origin + '/confirm'), { email: email, password: password }, cap);
       if (!j.access_token) { const e = new Error('confirm email'); e.code = 'confirm'; throw e; }
       return this.save(j);
     },
@@ -31,7 +74,7 @@
       if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.message || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
       return true;
     },
-    async signIn(email, password) { return this.save(await this.call('token?grant_type=password', { email: email, password: password })); },
+    async signIn(email, password, cap) { return this.save(await this.call('token?grant_type=password', { email: email, password: password }, cap)); },
     async token() {
       const s = this.get(); if (!s) return null;
       if (s.expires_at - Math.floor(Date.now() / 1000) > 60) return s.access_token;
@@ -48,8 +91,10 @@
         return true;
       } catch (e) { return true; }
     },
-    async recover(email) {
-      const res = await fetch(URL_ + '/auth/v1/recover', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, redirect_to: location.origin + '/reset' }) });
+    async recover(email, cap) {
+      const body = { email: email, redirect_to: location.origin + '/reset' };
+      if (cap) { body.captcha_token = cap; body.gotrue_meta_security = { captcha_token: cap }; }
+      const res = await fetch(URL_ + '/auth/v1/recover', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.error_description || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
       return true;
     },
@@ -373,7 +418,9 @@
           'over_request_rate_limit': TT('au.errRate', 'محاولات كتير، استنى شوية وجرب تاني'),
           'over_email_send_rate_limit': TT('au.errRate', 'محاولات كتير، استنى شوية وجرب تاني'),
           'email_address_invalid': TT('au.errEmail', 'الايميل مش صحيح'),
-          'confirm': TT('au.errConfirm', 'لازم تأكيد الايميل')
+          'confirm': TT('au.errConfirm', 'لازم تأكيد الايميل'),
+          'captcha_failed': TT('au.errCaptcha', 'التأكيد الأمني مش مظبوط — علّم الخانة اللي فوق وجرب تاني'),
+          'captcha_missing': TT('au.errCaptcha', 'التأكيد الأمني مش مظبوط — علّم الخانة اللي فوق وجرب تاني')
         };
         /* شاشة التأكيد: بعد إنشاء الحساب مفيش جلسة، فلازم نقول إن رسالة اتلزم تتبعت،
            ومكانش ينفع نعرضها كخطأ — صاحب المحل كان هيقفل الصفحة ويفتكر الموقع باظ */
@@ -410,6 +457,7 @@
             '<p style="margin:0 0 14px;color:#5b6770;font-size:.85rem"><span id="aNote"></span></p>' +
             '<label style="font-size:.8rem">' + TT('au.email','الايميل') + '</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
             '<label style="font-size:.8rem">' + TT('au.pass','الباسورد') + '</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
+            '<div id="aCap" style="margin:0 0 10px"></div>' +
             '<div id="aErr" role="alert" style="color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
             '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:var(--on-p,#fff);font:inherit;font-weight:700;cursor:pointer">' + (up ? TT('au.upBtn','إنشاء الحساب') : TT('au.inBtn','دخول')) + '</button>' +
             (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:var(--p);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none">' + TT('au.forgot','نسيت الباسورد؟') + '</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none">' + (up ? TT('au.toIn','عندي حساب، تسجيل دخول') : TT('au.toUp','مفيش حساب؟ أنشئ حساب جديد')) + '</button>' +
@@ -418,6 +466,8 @@
           /* الصفحة اللي بتفتح النافذة بتبعت مفتاح الرسالة (noteKey) والنص العربي كخطة بديلة */
           wrap.querySelector('#aNote').textContent = opts.noteKey ? TT(opts.noteKey, opts.note || '') : (opts.note || TT('au.note', 'الداشبورد محمي بحسابك، مش بلينك.'));
           wrap.querySelector('#aErr').textContent = err || '';
+          var capEl = wrap.querySelector('#aCap'), capTok = () => '';
+          if (capEl) CAP.mount(capEl).then(g => { capTok = g; });
           wrap.querySelector('#aSw').onclick = function () { mode = up ? 'in' : 'up'; paint(); };
           const fg = wrap.querySelector('#aFg');
           if (fg) fg.onclick = async function () {
@@ -425,7 +475,7 @@
             if (!email) return paint(TT('au.needEmail','اكتب الإيميل الأول، وبعدين اضغط نسيت الباسورد'));
             fg.disabled = true; fg.textContent = '...';
             try {
-              await SB.auth.recover(email);
+              await SB.auth.recover(email, await CAP.wait(capTok, 12000));
               paint(TT('au.linkSent','بعتنالك لينك على {e} — افتحه وحدد باسورد جديد').replace('{e}', email));
               const e2 = wrap.querySelector('#aErr'); if (e2) e2.style.color = '#15803d';
             } catch (e) { paint(msgs[e.code] || TT('au.linkFail','مش عارفين نبعت اللينك دلوقتي — جرب تاني')); }
@@ -437,7 +487,9 @@
             if (up && pw.length < 8) return paint(TT('au.shortPw','الباسورد لازم 8 حروف على الأقل'));
             const b = wrap.querySelector('#aGo'); b.disabled = true; b.textContent = '...';
             try {
-              if (up) await SB.auth.signUp(email, pw); else await SB.auth.signIn(email, pw);
+              const ct = await CAP.wait(capTok, 12000);
+              if (!ct) { paint(TT('au.errCaptchaWait', 'استنى ثانية لحد ما التأكيد الأمني يخلص، وبعدين اضغط تاني')); return; }
+              if (up) await SB.auth.signUp(email, pw, ct); else await SB.auth.signIn(email, pw, ct);
               wrap.remove(); resolve(SB.auth.get());
             } catch (er) {
               if (up && er.code === 'confirm') { paintConfirm(email); return; }
