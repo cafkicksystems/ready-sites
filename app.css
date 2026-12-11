@@ -1221,8 +1221,10 @@ body[data-structure="e"] .p-card .add:hover{background:var(--p);border-color:var
 body[data-structure="f"] .hero .media{height:clamp(450px,90vh,820px)}
 body[data-structure="f"] .hero .media img{filter:grayscale(1) brightness(.42) contrast(1.12)}
 body[data-structure="f"] .hero .media::after{background:linear-gradient(to left,rgba(0,0,0,.94),rgba(0,0,0,.55) 58%,rgba(0,0,0,.18))}
-body[data-structure="f"] .hero .txt{inset:auto 0 0 0;padding:2.2rem 1.3rem 3.2rem;text-align:start;display:block}
-body[data-structure="f"] .hero .txt h1{font-size:clamp(2.6rem,11.5vw,7.6rem);line-height:.95;font-weight:900;letter-spacing:-.035em;max-width:13ch;
+body[data-structure="f"] .hero .txt{inset:auto 0 0 0;padding:2.2rem clamp(1.4rem,5vw,4.5rem) 3.2rem;text-align:start;display:block}
+/* الهامش الجانبي والحد الأقصى للخط: العنوان العريض كان بيقرب من حرف الشاشة، والاسم
+   العربي الطويل كان بيتقص. بنسيب هامش حقيقي والاسم بيلفّ سطر تاني بدل ما يتقص. */
+body[data-structure="f"] .hero .txt h1{font-size:clamp(2.2rem,9vw,6.2rem);line-height:.98;font-weight:900;letter-spacing:-.02em;max-width:min(13ch,100%);overflow-wrap:break-word;
   background:linear-gradient(178deg,#ffffff 8%,#a8adb5 52%,#eceef1 88%);-webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
 body[data-structure="f"] .hero .txt p{max-width:38ch;margin:1rem 0 0;font-size:.95rem;color:rgba(244,242,237,.72)}
