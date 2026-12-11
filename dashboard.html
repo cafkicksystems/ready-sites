@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=59187558">
-<script src="app.js?v=16cca4e0"></script>
+<link rel="stylesheet" href="app.css?v=a57c4d35">
+<script src="app.js?v=93057d1e"></script>
 <script src="/i18n.js?v=0f13f4a1"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -1548,12 +1548,16 @@ function paintDesign(){
     <div class="sect"><h2>معاينة حية</h2><p class="tiny muted">دي صفحة موقعك الحقيقية بالتصميم اللي اخترته (لسه ما اتحفظش).</p>
       <div class="phone"><iframe id="prev" title="معاينة" loading="lazy"></iframe></div></div>
     <div class="savebar"><button class="btn btn-primary btn-block" id="saveDesign">حفظ التصميم</button></div>`;
-  const fromPreset=(k)=>{const p=PRESETS[k];return {preset:k,primary:p.primary,bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,hero:p.hero,layout:p.layout,card:p.card,font:p.font,radius:p.radius,dark:!!p.dark,ratio:p.ratio||'1 / 1',price:p.price||'plain',btn:p.btn||'round'};};
+  const fromPreset=(k)=>{const p=PRESETS[k];return {preset:k,primary:p.primary,bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,hero:p.hero,layout:p.layout,card:p.card,font:p.font,radius:p.radius,dark:!!p.dark,ratio:p.ratio||'1 / 1',price:p.price||'plain',btn:p.btn||'round',display:p.display||'',structure:p.structure||''};};
   let numStyle = (SHOP.num_style==='arabic')?'arabic':'western';
   let pick = Object.assign(fromPreset(th.preset in PRESETS?th.preset:'modern'),{primary:th.primary,bg:th.bg,surface:th.surface,text:th.text,muted:th.muted,hero:th.hero,layout:th.layout,card:th.card,font:th.font,radius:th.radius,dark:!!th.dark,ratio:th.ratio||'1 / 1',price:th.price||'plain',btn:th.btn||'round',showDesc:th.showDesc!==false,showTag:th.showTag!==false,
     /* الخط على الصفحة كلها: اختيار صاحب المحل، ومش مفعّل افتراضيًا عشان محلات قايمة ما تتغيرش */
     fontPage:th.fontPage===true,
     bandOn:!!(th.band&&th.band.on), bandText:((th.band&&th.band.text)||'')});
+  /* الستايل بيحدد حاجتين زيادة عن اللون: خط العرض (display) وشكل التكوين (structure).
+     من غير السطرين دول كان اختيار «أتيليه» بيحفظ ألوانه وبس، والصفحة تفضل على خط cairo. */
+  pick.display = th.display || (PRESETS[pick.preset]||{}).display || '';
+  pick.structure = th.structure || (PRESETS[pick.preset]||{}).structure || '';
   const $=id=>el.querySelector('#'+id);
   paintKind($('kindBox'));
   const looksEl = $('looks');
@@ -1605,10 +1609,11 @@ function paintDesign(){
   $('cPrimary').addEventListener('input',sw);
   let tmr=null;
   function themeObj(){ return {preset:pick.preset,primary:pick.primary,bg:pick.bg,surface:pick.surface,text:pick.text,muted:pick.muted,radius:pick.radius,hero:pick.hero,font:pick.font,layout:pick.layout,card:pick.card,dark:pick.dark,ratio:pick.ratio,price:pick.price,btn:pick.btn,showDesc:pick.showDesc,showTag:pick.showTag,
+    display:pick.display||'', structure:pick.structure||'',
     fontPage:!!pick.fontPage, band:{on:!!pick.bandOn,text:String(pick.bandText||'').slice(0,240)}}; }
   function preview(now){
     clearTimeout(tmr);
-    tmr=setTimeout(()=>{ const u=new URL('site.html',location.href); u.searchParams.set('site',SLUG); u.searchParams.set('pv',JSON.stringify(Object.assign(themeObj(),{num:numStyle,structure:(SHOP&&SHOP.structure)||'a'}))); $('prev').src=u.href; }, now?0:350);
+    tmr=setTimeout(()=>{ const u=new URL('site.html',location.href); u.searchParams.set('site',SLUG); u.searchParams.set('pv',JSON.stringify(Object.assign(themeObj(),{num:numStyle,structure:(pick.structure||(SHOP&&SHOP.structure)||'a')}))); $('prev').src=u.href; }, now?0:350);
   }
   preview(true);
   (function(){
