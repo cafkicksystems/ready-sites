@@ -288,7 +288,7 @@ async function boot(){
     document.getElementById('dname').innerHTML = esc(SHOP.name)+'<small>داشبورد المحل</small>';
     document.getElementById('dlogo').textContent = (SHOP.name||'م').trim().charAt(0);
     document.getElementById('openSite').href = siteUrl();
-    addLogout();
+    addLogout(); addLogoutBottom();
     shell();
     startPolling();
   }catch(e){
@@ -297,6 +297,21 @@ async function boot(){
     errorScreen('مشكلة في الاتصال');
   }
 }
+/* خروج في آخر صفحة كمان: الهيدر بيفضل فوق وبيتحرك مع الصفحة، فلما تكون واقف تحت
+   في الإعدادات مكنش فيه أي حاجة تقول "اخرج" — دي كانت شكوى حقيقية من صاحب محل. */
+function addLogoutBottom(){
+  if(document.getElementById('logoutBottom')) return;
+  const host=document.getElementById('p-settings')||document.getElementById('p-orders')||document.body;
+  const d=document.createElement('div'); d.id='logoutBottom';
+  d.style.cssText='margin:1.4rem 0 .4rem;padding-top:1rem;border-top:1px solid var(--border)';
+  d.innerHTML='<button class="btn btn-ghost" style="width:100%">تسجيل الخروج من الحساب</button>';
+  d.querySelector('button').onclick=async function(){
+    this.disabled=true; this.textContent='بنخرج...';
+    try{ await SB.auth.signOut(); }catch(e){}
+    location.href='/dashboard';
+  };
+  host.appendChild(d);
+}
 function addLogout(){
   if(document.getElementById('logoutBtn')) return;
   const b=document.createElement('button'); b.id='logoutBtn'; b.className='btn btn-ghost btn-sm'; b.textContent='خروج';
@@ -304,7 +319,7 @@ function addLogout(){
   const o=document.getElementById('openSite'); o.parentNode.insertBefore(b,o.nextSibling);
 }
 async function chooser(){
-  const list=await SB.mine(); addLogout();
+  const list=await SB.mine(); addLogout(); addLogoutBottom();
   main.innerHTML = `<div class="center"><div><h2>محلاتك</h2><p class="muted">${esc(SB.auth.email())}</p>`+
     (list.length?list.map(s=>`<p><a class="btn btn-primary" href="dashboard.html?site=${encodeURIComponent(s.slug)}">${esc(s.name)}</a></p>`).join(''):'<p class="muted">لسه معندكش محل.</p>')+
     `<p><a class="btn btn-ghost" href="index.html">إنشاء محل جديد</a></p></div></div>`;
