@@ -949,21 +949,28 @@ function bkHM(mins){ const m=((mins%1440)+1440)%1440; return String(Math.floor(m
    جهاز متسجل، التذكير مش هيوصل، والمحل لازم يعرف كده بدل ما يفتكر إنه مرتاح. */
 async function paintReminderState(){
   const box=document.getElementById('remState'); if(!box) return;
-  let ready=false;
+  let ready=false, gap=0;
   try{ ready=await SB.rpc('push_ready',{p_slug:SLUG},true); }catch(e){ ready=false; }
+  /* الحجز اللي دخل جوه الساعة اللي فاتت وهو مش متسجل عليه جهاز بياخد علامة إنه اتشاف ومش هيتبعت
+     تاني (عشان مايتعملهوش سبام لو صاحب المحل ظبط الإشعارات بعدين). يعني تفعيل الإشعارات دلوقتي
+     مش بيرجّع الحجز اللي قدامه — لازم يتقال صريح بدل ما يتصور إن الزرار صلّح كل حاجة. */
+  try{ gap=Number(await SB.rpc('reminder_gap',{p_slug:SLUG},true))||0; }catch(e){ gap=0; }
+  const gapLine = gap>0
+    ? `<span>وفي حجوزات في الساعة الجاية مش هيوصلها تذكير: ${gap} — التذكير بيتبعت قبل الميعاد بساعة، فالتفعيل دلوقتي مش هيرجّعها.</span>`
+    : '';
   const perm=('Notification' in window)?Notification.permission:'unsupported';
   if(!PUSH_OK){
     box.className='rem rem-off';
-    box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>التنبيهات مش متظبطة على السيرفر، فمفيش حاجة هتوصل قبل الميعاد. التذكير اليدوي على كل ميعاد شغال.</span>';
+    box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>التنبيهات مش متظبطة على السيرفر، فمفيش حاجة هتوصل قبل الميعاد. التذكير اليدوي على كل ميعاد شغال.</span>'+gapLine;
   } else if(perm!=='granted'){
     box.className='rem rem-off';
-    box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>المتصفح مش سامح بالإشعارات على الجهاز ده — دوس على زرار التنبيهات فوق واختار «سماح».</span>';
+    box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>المتصفح مش سامح بالإشعارات على الجهاز ده — دوس على زرار التنبيهات فوق واختار «سماح».</span>'+gapLine;
   } else if(!ready){
     box.className='rem rem-off';
-    box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>مفيش جهاز متسجل على المحل ده — دوس على زرار التنبيهات فوق عشان تسجّل الجهاز.</span>';
+    box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>مفيش جهاز متسجل على المحل ده — دوس على زرار التنبيهات فوق عشان تسجّل الجهاز.</span>'+gapLine;
   } else {
     box.className='rem rem-on';
-    box.innerHTML='<b>التذكير التلقائي شغال</b><span>إشعار على المتصفح قبل الميعاد بساعة — مش رسالة واتساب.</span>';
+    box.innerHTML='<b>التذكير التلقائي شغال</b><span>إشعار على المتصفح قبل الميعاد بساعة — مش رسالة واتساب.</span>'+gapLine;
   }
 }
 function dayStrip(day,s){
