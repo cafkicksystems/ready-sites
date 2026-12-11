@@ -3,4 +3,4 @@ Allow: /
 Disallow: /dashboard.html
 Disallow: /site.html
 Disallow: /track.html
-Sitemap: https://ready-sites.pages.dev/sitemap.xml
+Sitemap: https://readysites-eg.pages.dev/sitemap.xml

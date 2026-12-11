@@ -26,7 +26,7 @@ const arg = (name, dflt) => {
   const i = args.indexOf('--' + name);
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : dflt;
 };
-const BASE = arg('base', 'https://ready-sites.pages.dev').replace(/\/$/, '');
+const BASE = arg('base', 'https://readysites-eg.pages.dev').replace(/\/$/, '');
 const SHOP = arg('shop', 'hlwyat-alsaada');
 const KEEP = args.includes('--keep');
 const SHOTS = args.includes('--shots');

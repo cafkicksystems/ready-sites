@@ -23,7 +23,7 @@ const arg = (name, dflt) => {
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : dflt;
 };
 const many = name => args.reduce((acc, a, i) => (a === '--' + name && args[i + 1] ? acc.concat(args[i + 1]) : acc), []);
-const BASE = arg('base', 'https://ready-sites.pages.dev').replace(/\/$/, '');
+const BASE = arg('base', 'https://readysites-eg.pages.dev').replace(/\/$/, '');
 const WIDTH = Number(arg('width', 390));
 const SHOTS = args.includes('--shots');
 const SHOPS = many('shop').length ? many('shop') : [

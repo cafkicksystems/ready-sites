@@ -4,7 +4,7 @@ Status: noted for the roadmap, not built. Owner decision pending; nothing here i
 
 ## The situation
 
-Every Cloudflare Pages deployment (production `ready-sites.pages.dev`, the `preview-tpl` branch
+Every Cloudflare Pages deployment (production `readysites-eg.pages.dev`, the `preview-tpl` branch
 preview, and `preview-start`) talks to the same Supabase project. So a test shop created while
 checking a feature, and any migration run while building one, land in the same database the real
 shops live in. That is harmless while the only shops are ownerless demos. It stops being harmless

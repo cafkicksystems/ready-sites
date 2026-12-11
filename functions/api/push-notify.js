@@ -7,7 +7,7 @@
    Without it this endpoint answers 501 and nothing pretends to work. */
 const SB_URL = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
 const SB_KEY = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
-const SUBJECT = 'mailto:hello@ready-sites.pages.dev';
+const SUBJECT = 'mailto:hello@readysites-eg.pages.dev';
 
 const enc = new TextEncoder();
 const b64uDec = s => {

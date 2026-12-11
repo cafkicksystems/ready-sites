@@ -27,7 +27,7 @@ jobs:
     steps:
       - name: The shop front page answers
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://ready-sites.pages.dev/)
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://readysites-eg.pages.dev/)
           echo "home page: $code"
           test "$code" = "200"
       - name: The shop data function answers with JSON

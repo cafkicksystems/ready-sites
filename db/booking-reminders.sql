@@ -45,7 +45,7 @@ begin
   loop
     if public.push_ready(r.slug) then
       perform net.http_post(
-        url := 'https://preview-tpl.ready-sites.pages.dev/api/push-notify',
+        url := 'https://preview-tpl.readysites-eg.pages.dev/api/push-notify',
         body := jsonb_build_object('code', r.code, 'phone', r.phone, 'slug', r.slug,
                  'title', 'تذكير بموعدك', 'text', coalesce(r.service_name,'') || ' — ' || to_char(r.b_time::time,'HH24:MI')),
         headers := '{"Content-Type":"application/json"}'::jsonb
@@ -83,7 +83,7 @@ begin
   loop
     if public.push_ready(r.slug) then
       perform net.http_post(
-        url := 'https://preview-tpl.ready-sites.pages.dev/api/push-notify',
+        url := 'https://preview-tpl.readysites-eg.pages.dev/api/push-notify',
         body := jsonb_build_object('code', r.code, 'phone', r.phone, 'slug', r.slug,
                  'title', 'تذكير بموعدك', 'text', coalesce(r.service_name,'') || ' — ' || to_char(r.b_time::time,'HH24:MI')),
         headers := '{"Content-Type":"application/json"}'::jsonb

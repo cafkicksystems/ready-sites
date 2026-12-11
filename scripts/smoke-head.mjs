@@ -7,7 +7,7 @@
 
    node scripts/smoke-head.mjs [baseUrl]
    exits 0 when every check passes, 1 with the failures listed. */
-const BASE = (process.argv[2] || process.env.SMOKE_BASE || 'https://preview-tpl.ready-sites.pages.dev').replace(/\/$/, '');
+const BASE = (process.argv[2] || process.env.SMOKE_BASE || 'https://preview-tpl.readysites-eg.pages.dev').replace(/\/$/, '');
 const EN_SHOP = process.env.SMOKE_EN_SHOP || 'corner-cafe-en';
 const AR_SHOP = process.env.SMOKE_AR_SHOP || 'bwtyk-lmsa';
 

@@ -6,7 +6,7 @@ codebase. They stay here so they are not lost between builds.
 ## 1. Google Business Profile
 - Create (or claim) the client's Google Business Profile with the shop's real name, category, phone,
   address and hours.
-- Link the shop URL (the `ready-sites.pages.dev/<handle>` page or their own domain once it exists).
+- Link the shop URL (the `readysites-eg.pages.dev/<handle>` page or their own domain once it exists).
 - Add the same photos the shop page uses, so the listing and the page match.
 - Do this **after** the shop is live and indexable; a profile pointing at an unfinished page is worse
   than none.

@@ -75,7 +75,7 @@
 let SLUG = qs('site'); const KEY = qs('key');
 history.replaceState(null,'',location.pathname+(SLUG?'?site='+encodeURIComponent(SLUG):''));
 /* مفتاح Web Push العام — النص ده مش سر، والنص الخاص بيه في متغير بيئة على الاستضافة */
-const VAPID_PUBLIC='BLnQqu1QzAvJY1zFVp7Iz0v5aV1Dn5iMUkxtYNIn7rTFepNQzDQEe5crEoIfK09UgINMRZI9ug0OVBZsLIr8XzE';
+const VAPID_PUBLIC='BFVxdg2-FFjLGbiJYrzaokcnm4qZhfC-30ZfCh4zgIsgiPBLXQGvDDe2XjbllUZs9CpB87YGQASxud0Weom-E4Y';
 function urlB64(v){ const s=String(v).replace(/-/g,'+').replace(/_/g,'/'); const bin=atob(s+'='.repeat((4-s.length%4)%4)); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
 let PUSH_OK=false;
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='', PAY={}, PAYQ=[];
