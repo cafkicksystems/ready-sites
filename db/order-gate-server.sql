@@ -1,4 +1,5 @@
 -- بوابة الطلب على السيرفر: محل لسه على رقم القالب مايستقبلش طلب ولا حجز من عميل.
+-- ومحل مفتوح للناس ومفيش صاحب يستقبل الطلب مايستقبلش طلب ولا حجز كمان. الديمو مستثنى.
 -- القاعدة واحدة في order_gate_open، وكل باب للعميل بينداها قبل أي شغل.
 -- مفيش صف بيتغيّر: الدالة بتقرا shops بس، والـ wrappers مش بتلمس بيانات.
 
@@ -12,6 +13,7 @@ as $$
   select coalesce((
     select case
       when s.is_demo then true
+      when s.owner_user is null then false
       when s.slug in ('caf-f5ed2', 'shop-165e9') then true
       else length(regexp_replace(coalesce(s.phone, ''), '[^0-9]', '', 'g')) >= 8
        and regexp_replace(coalesce(s.phone, ''), '[^0-9]', '', 'g') <> '01000000000'
