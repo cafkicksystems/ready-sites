@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ريدي سايتس — ملصق</title>
+<link rel="stylesheet" href="/fonts.css?v=3">
+<style>
+  :root{--yellow:#ffd23f;--ink:#121212;--paper:#fff8e3;--line:#121212}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--yellow);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(1rem,4vw,2.4rem)}
+
+  .poster{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;
+          padding-block:clamp(1rem,3vw,1.6rem)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+       border-bottom:2px solid var(--line);padding-bottom:.8rem}
+  .top .mark{font-weight:900;font-size:1.05rem;letter-spacing:-.02em}
+  .top .tag{font-size:.78rem;font-weight:700;letter-spacing:.12em}
+  .top a{font-size:.82rem;font-weight:700;border:2px solid var(--line);border-radius:100px;padding:.3rem .9rem}
+  .top a:hover{background:var(--line);color:var(--yellow)}
+
+  .mid{padding-block:clamp(1.6rem,5vw,3rem);position:relative}
+  .mid h1{margin:0;font-weight:900;letter-spacing:-.045em;line-height:.98;
+          font-size:clamp(2.9rem,12vw,7.2rem);max-width:14ch}
+  .mid h1 s{text-decoration:none;background:var(--ink);color:var(--yellow);padding-inline:.1em;display:inline-block}
+  .mid .line{margin:clamp(1rem,3vw,1.6rem) 0 0;max-width:30ch;font-size:clamp(1rem,2.2vw,1.25rem);font-weight:600}
+  .mid .row{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:clamp(1.4rem,4vw,2rem)}
+  .mid .cta{background:var(--ink);color:var(--yellow);font-weight:800;padding:1rem 2.2rem;
+            font-size:1.05rem;border-radius:2px;letter-spacing:-.01em}
+  .mid .cta:hover{background:#000}
+  .mid .live{font-weight:700;font-size:.92rem;border-bottom:2px solid var(--line);padding-bottom:1px}
+
+  .stamp{position:absolute;inset-inline-end:0;top:clamp(.4rem,2vw,1.2rem);
+         width:clamp(84px,17vw,132px);aspect-ratio:1;border:2px solid var(--line);border-radius:50%;
+         display:grid;place-items:center;text-align:center;transform:rotate(-11deg);
+         font-size:clamp(.62rem,1.5vw,.78rem);font-weight:800;line-height:1.25;padding:.5rem;opacity:.9}
+  @media(max-width:640px){.stamp{position:static;margin-bottom:1rem;transform:rotate(-6deg)}}
+
+  .foot{border-top:2px solid var(--line);padding-top:.9rem}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .facts div{padding-inline:0;border-inline-end:2px solid var(--line);padding-inline-end:1rem}
+  .facts div:last-child{border-inline-end:0}
+  .facts b{display:block;font-size:.72rem;letter-spacing:.14em;margin-bottom:.2rem}
+  .facts span{font-weight:700;font-size:.92rem}
+  @media(max-width:640px){.facts{grid-template-columns:1fr;gap:.7rem}
+    .facts div{border-inline-end:0;border-inline-start:2px solid var(--line);padding-inline-start:.7rem;padding-inline-end:0}}
+
+  .after{background:var(--paper);padding-block:clamp(2.2rem,6vw,4rem);border-top:2px solid var(--line)}
+  .after h2{margin:0 0 .8rem;font-weight:900;letter-spacing:-.03em;font-size:clamp(1.5rem,4.4vw,2.3rem)}
+  .after p{margin:0 0 1.6rem;max-width:44ch;font-size:1rem;color:#4a453a}
+  .after .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#e3d9bd;border:1px solid #e3d9bd}
+  .after .grid div{background:var(--paper);padding:clamp(1rem,2.6vw,1.5rem)}
+  .after .grid h3{margin:0 0 .3rem;font-size:1.02rem;font-weight:800}
+  .after .grid p{margin:0;font-size:.9rem;color:#5a5344;line-height:1.6}
+  @media(max-width:640px){.after .grid{grid-template-columns:1fr}}
+  .after img{width:100%;max-width:320px;display:block;margin:clamp(1.6rem,4vw,2.4rem) auto 0;border:2px solid var(--line)}
+  .after .cta2{display:inline-block;margin-top:1.4rem;background:var(--ink);color:var(--yellow);
+               font-weight:800;padding:.85rem 1.9rem;border-radius:2px}
+  footer{padding-block:1.2rem;background:var(--paper);border-top:1px solid #e3d9bd;font-size:.8rem;
+         color:#6a6353;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;justify-content:space-between}
+</style>
+</head>
+<body>
+<section class="wrap poster">
+  <div class="top">
+    <span class="mark">ريدي سايتس</span>
+    <span class="tag">صفحات محلات · مصر</span>
+    <a href="start.html">ابدأ ←</a>
+  </div>
+
+  <div class="mid">
+    <div class="stamp">من غير<br>اشتراك<br>شهري</div>
+    <h1>محلك يستاهل<br><s>لينك</s> يفتح.</h1>
+    <p class="line">صفحة عربية كاملة، منتجات وأسعار وطلبات، جاهزة على الموبايل.</p>
+    <div class="row">
+      <a class="cta" href="start.html">ابدأ محلّك ←</a>
+      <a class="live" href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener">شوف صفحة شغالة</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="facts">
+      <div><b>بالعربي</b><span>من أول حرف</span></div>
+      <div><b>الطلب</b><span>على واتساب</span></div>
+      <div><b>الإدارة</b><span>من الموبايل</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="after">
+  <div class="wrap">
+    <h2>إيه اللي بيحصل بالظبط؟</h2>
+    <p>تحكيلنا عن المحل، بنجهّز الصفحة، وتبعت اللينك للعملاء. الطلب بيوصلك على واتساب وعلى الداشبورد.</p>
+    <div class="grid">
+      <div><h3>الصفحة</h3><p>اسمك، شغلك، منتجاتك بأسعارها، وزر واتساب جانب كل صنف.</p></div>
+      <div><h3>الداشبورد</h3><p>تعدّل سعر، تقفل صنف خلص، وتشوف طلبات النهاردة.</p></div>
+      <div><h3>الحجز</h3><p>لو شغلك بالمواعيد، العميل يختار الوقت اللي يناسبه.</p></div>
+      <div><h3>اللينك</h3><p>واحد بس، بيتبعت على واتساب أو ستوري، ويفتح على طول.</p></div>
+    </div>
+    <img src="shop.png" alt="صفحة صالون الأناقة على الموبايل" loading="lazy">
+    <a class="cta2" href="start.html">ابدأ محلّك ←</a>
+  </div>
+</section>
+
+<div class="wrap"><footer><span>ريدي سايتس</span><span>صفحات محلات للمشاريع الصغيرة في مصر</span></footer></div>
+</body>
+</html>

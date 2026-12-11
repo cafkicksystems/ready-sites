@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ريدي سايتس — وهج</title>
+<link rel="stylesheet" href="/fonts.css?v=3">
+<style>
+  :root{--deep:#070b14;--card:#0e1524;--ink:#eef4f7;--soft:#8fa3b5;--teal:#59e0c0;--edge:#1b2739}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--deep);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.75;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(1.1rem,4vw,2.6rem)}
+
+  /* two blurred blobs, one transform each: the whole "motion" budget */
+  .glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .glow b{position:absolute;display:block;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+  .g1{width:min(60vw,460px);aspect-ratio:1;background:#1f8f7a;top:-8%;inset-inline-end:-6%;animation:drift1 26s ease-in-out infinite alternate}
+  .g2{width:min(52vw,380px);aspect-ratio:1;background:#2b4bd0;bottom:-14%;inset-inline-start:-8%;animation:drift2 32s ease-in-out infinite alternate}
+  .g3{width:min(40vw,300px);aspect-ratio:1;background:#7a2f8f;top:42%;inset-inline-start:38%;opacity:.28;animation:drift3 38s ease-in-out infinite alternate}
+  @keyframes drift1{to{transform:translate3d(-14%,16%,0) scale(1.16)}}
+  @keyframes drift2{to{transform:translate3d(12%,-12%,0) scale(1.1)}}
+  @keyframes drift3{to{transform:translate3d(-18%,-20%,0) scale(1.22)}}
+  @media(prefers-reduced-motion:reduce){.glow b{animation:none}}
+
+  header,main,footer{position:relative;z-index:1}
+  header{padding-block:1.1rem}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .mark{font-weight:800;font-size:1.1rem}
+  .mark i{font-style:normal;color:var(--teal)}
+  .bar .go{font-size:.85rem;border:1px solid var(--edge);border-radius:100px;padding:.42rem 1rem;color:var(--soft)}
+  .bar .go:hover{color:var(--ink);border-color:var(--teal)}
+
+  .hero{padding-block:clamp(2.4rem,8vw,5rem) clamp(2rem,5vw,3rem)}
+  .hero h1{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.16;
+           font-size:clamp(2.1rem,6.6vw,4.2rem);max-width:20ch}
+  .hero h1 u{text-decoration:none;color:var(--teal)}
+  .hero p{margin:1.2rem 0 0;color:var(--soft);max-width:40ch;font-size:clamp(1rem,1.8vw,1.1rem)}
+  .hero .row{display:flex;flex-wrap:wrap;gap:1rem 1.4rem;align-items:center;margin-top:1.9rem}
+  .hero .cta{background:var(--teal);color:#06231c;font-weight:700;padding:.85rem 1.8rem;border-radius:100px}
+  .hero .cta:hover{background:#7ff0d3}
+  .hero .live{color:var(--teal);font-size:.92rem;border-bottom:1px solid currentColor}
+
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+         border:1px solid var(--edge);border-radius:16px;padding:clamp(1.2rem,3.4vw,2rem);
+         backdrop-filter:blur(8px)}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--edge);
+         border:1px solid var(--edge);border-radius:16px;overflow:hidden;margin-bottom:clamp(2rem,5vw,3rem)}
+  .facts div{background:var(--card);padding:clamp(1rem,2.6vw,1.5rem)}
+  .facts b{display:block;color:var(--teal);font-size:.8rem;letter-spacing:.14em;margin-bottom:.35rem}
+  .facts h3{margin:0 0 .3rem;font-size:1rem;font-weight:700}
+  .facts p{margin:0;color:var(--soft);font-size:.88rem;line-height:1.6}
+  @media(max-width:720px){.facts{grid-template-columns:1fr}}
+
+  .proof{padding-block:clamp(1rem,3vw,1.6rem) clamp(2.4rem,6vw,3.6rem)}
+  .proof .head{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline;justify-content:space-between;margin-bottom:1rem}
+  .proof .head b{font-size:1.05rem}
+  .proof .head a{color:var(--teal);font-size:.9rem;border-bottom:1px solid currentColor}
+  .proof img{width:100%;display:block;border-radius:12px;border:1px solid var(--edge)}
+  .end{padding-block:clamp(2rem,5vw,3rem);border-top:1px solid var(--edge)}
+  .end h2{margin:0 0 1.2rem;font-size:clamp(1.4rem,4vw,2rem);font-weight:800;letter-spacing:-.02em}
+  .end a{display:inline-block;background:var(--teal);color:#06231c;font-weight:700;padding:.85rem 1.8rem;border-radius:100px}
+  footer{padding-block:1.4rem;color:var(--soft);font-size:.82rem;display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;justify-content:space-between;border-top:1px solid var(--edge)}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"><b class="g1"></b><b class="g2"></b><b class="g3"></b></div>
+
+<header><div class="wrap bar">
+  <div class="mark">ريدي <i>سايتس</i></div>
+  <a class="go" href="start.html">ابدأ محلّك ←</a>
+</div></header>
+
+<main>
+<section class="wrap hero">
+  <h1>محلك يستاهل يبان <u>حلو</u> على النت، من أول مرة.</h1>
+  <p>صفحة عربية كاملة: منتجات، أسعار، وطلبات على واتساب. تفتح على أي موبايل في ثانية.</p>
+  <div class="row">
+    <a class="cta" href="start.html">ابدأ محلّك ←</a>
+    <a class="live" href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener">شوف صفحة شغالة</a>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="facts">
+    <div><b>بالعربي</b><h3>من أول حرف</h3><p>الاتجاه والخطوط والأرقام عربية. العميل مش هيلاقي كلمة إنجليزي في النص.</p></div>
+    <div><b>على واتساب</b><h3>الطلب يوصلك</h3><p>بالاسم والتفاصيل، على واتساب وعلى الداشبورد، من غير مكالمة.</p></div>
+    <div><b>من الموبايل</b><h3>بتدير بنفسك</h3><p>تعدّل سعر، تقفل صنف خلص، وتشوف طلبات النهاردة من مكانك.</p></div>
+  </div>
+</section>
+
+<section class="wrap proof">
+  <div class="head"><b>محل حقيقي على النظام ده</b>
+    <a href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener">افتح الصفحة ←</a></div>
+  <div class="glass"><img src="shop.png" alt="صفحة صالون الأناقة على الموبايل" loading="lazy"></div>
+</section>
+
+<section class="wrap end">
+  <h2>خلّي محلك يبان زي ما هو على الأرض.</h2>
+  <a href="start.html">ابدأ محلّك ←</a>
+</section>
+</main>
+
+<div class="wrap"><footer><span>ريدي سايتس</span><span>صفحات محلات للمشاريع الصغيرة في مصر</span></footer></div>
+</body>
+</html>

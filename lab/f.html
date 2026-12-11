@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ريدي سايتس — معرض</title>
+<link rel="stylesheet" href="/fonts.css?v=3">
+<style>
+  :root{--paper:#f2f2ef;--ink:#111;--soft:#77776f;--line:#d8d8d2;--blue:#1f4bd8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.65}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1280px;margin:0 auto;padding-inline:clamp(.9rem,3vw,2.2rem)}
+  header{padding-block:1.1rem;border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .mark{font-weight:700;font-size:1rem;letter-spacing:-.01em}
+  .mark i{font-style:normal;color:var(--blue)}
+  .bar a.go{font-size:.85rem;color:var(--blue);border-bottom:1px solid currentColor}
+  .intro{padding-block:clamp(1.8rem,5vw,3.2rem)}
+  .intro h1{margin:0;font-size:clamp(1.9rem,5.6vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.14;max-width:22ch}
+  .intro p{margin:.9rem 0 0;color:var(--soft);max-width:46ch;font-size:1rem}
+  .intro .cta{display:inline-block;margin-top:1.3rem;background:var(--ink);color:var(--paper);
+              padding:.75rem 1.6rem;border-radius:4px;font-weight:600;font-size:.95rem}
+
+  .grid{display:grid;gap:clamp(.7rem,1.6vw,1.1rem);grid-template-columns:repeat(12,1fr);
+        padding-bottom:clamp(2rem,5vw,3.4rem)}
+  .cell{background:#fff;border:1px solid var(--line);border-radius:5px;overflow:hidden;position:relative}
+  .cell .k{position:absolute;top:.55rem;right:.7rem;font-size:.72rem;color:var(--soft);
+           background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:0 .4rem}
+  .shot{grid-column:span 5;grid-row:span 2}
+  .shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .a{grid-column:span 4}.b{grid-column:span 3}.c{grid-column:span 4}.d{grid-column:span 3}
+  .txt{padding:1.1rem 1rem 1.2rem;display:flex;flex-direction:column;justify-content:space-between;min-height:150px}
+  .txt h3{margin:1.4rem 0 .3rem;font-size:1.05rem;font-weight:700}
+  .txt p{margin:0;color:var(--soft);font-size:.9rem;line-height:1.55}
+  .swatch{display:flex;gap:.3rem;margin-top:.9rem}
+  .swatch s{width:16px;height:16px;border-radius:2px;display:block}
+  .strip{padding:1.1rem 1rem;display:flex;align-items:center;gap:.7rem;font-size:.86rem;color:var(--soft)}
+  .strip b{color:var(--ink)}
+  @media(max-width:820px){
+    .grid{grid-template-columns:repeat(6,1fr)}
+    .shot{grid-column:span 6;grid-row:auto}
+    .a,.b,.c,.d{grid-column:span 3}
+    .shot img{height:auto}
+  }
+  @media(max-width:480px){.a,.b,.c,.d{grid-column:span 6}}
+  .end{padding-block:clamp(2rem,5vw,3rem);border-top:1px solid var(--line);display:flex;
+       flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+  .end h2{margin:0;font-size:clamp(1.25rem,3.4vw,1.8rem);font-weight:800;letter-spacing:-.02em}
+  .end a{background:var(--blue);color:#fff;padding:.8rem 1.7rem;border-radius:4px;font-weight:600;font-size:.95rem}
+  footer{padding-block:1.3rem;color:var(--soft);font-size:.82rem;display:flex;gap:1.4rem;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="mark">ريدي <i>سايتس</i></div>
+  <a class="go" href="start.html">ابدأ محلّك ←</a>
+</div></header>
+
+<section class="wrap intro">
+  <h1>محلات كتير، ونظام واحد بيشتغل لكل واحدة.</h1>
+  <p>الصفحة بتتبني على نفس الأساس: عربي، سريعة، وبتشتغل على الموبايل. اللي بيتغيّر هو شغلك: الأسماء، الألوان، والترتيب.</p>
+  <a class="cta" href="start.html">ابدأ محلّك ←</a>
+</section>
+
+<section class="wrap grid">
+  <div class="cell shot"><span class="k">محل حقيقي</span><img src="shop.png" alt="صفحة صالون الأناقة على الموبايل"></div>
+
+  <div class="cell a"><div class="txt"><div><span class="k">٠١</span><h3>عربي من أول حرف</h3><p>الاتجاه، الخطوط، والأرقام كلها عربية. مش ترجمة لصفحة إنجليزية.</p></div>
+    <div class="swatch"><s style="background:#16130f"></s><s style="background:#8a5a2b"></s><s style="background:#f7f3ec"></s></div></div></div>
+
+  <div class="cell b"><div class="txt"><div><span class="k">٠٢</span><h3>منتجات وأسعار</h3><p>كل صنف بسعره ووصفه، والأسعار بتعدّلها بنفسك.</p></div></div></div>
+
+  <div class="cell c"><div class="txt"><div><span class="k">٠٣</span><h3>الطلب يوصلك</h3><p>العميل يبعت الطلب من الصفحة، ويوصلك على واتساب وعلى الداشبورد.</p></div></div></div>
+
+  <div class="cell d"><div class="txt"><div><span class="k">٠٤</span><h3>حجز بالمواعيد</h3><p>لو شغلك بالمواعيد، العميل يختار الوقت اللي يناسبه.</p></div></div></div>
+
+  <div class="cell" style="grid-column:span 12"><div class="strip"><b>والصفحة اللي شغالة دلوقتي:</b>
+    <a href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener" style="color:var(--blue);border-bottom:1px solid currentColor">افتحها ←</a>
+    <span style="margin-inline-start:auto">صالون الأناقة · الهرم</span></div></div>
+</section>
+
+<section class="wrap end">
+  <h2>محلك يستاهل يكون في المعرض ده.</h2>
+  <a href="start.html">ابدأ محلّك ←</a>
+</section>
+<div class="wrap"><footer><span>ريدي سايتس</span><span>صفحات محلات للمشاريع الصغيرة في مصر</span></footer></div>
+</body>
+</html>
