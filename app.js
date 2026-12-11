@@ -375,11 +375,13 @@
         };
         /* شاشة التأكيد: بعد إنشاء الحساب مفيش جلسة، فلازم نقول إن رسالة اتلزم تتبعت،
            ومكانش ينفع نعرضها كخطأ — صاحب المحل كان هيقفل الصفحة ويفتكر الموقع باظ */
-        function paintConfirm(email) {
+        function paintConfirm(email, waiting) {
           wrap.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
-            '<h2 style="margin:0 0 6px;font-size:1.25rem">' + TT('au.confTitle','فعّل حسابك') + '</h2>' +
+            '<h2 style="margin:0 0 6px;font-size:1.25rem">' + (waiting ? TT('au.waitTitle','حسابك مستني تأكيد') : TT('au.confTitle','فعّل حسابك')) + '</h2>' +
             '<p style="margin:0 0 12px;color:#5b6770;font-size:.9rem;line-height:1.6">' +
-              TT('au.confBody','بعتنالك رسالة تأكيد على {e}. افتح اللينك اللي جواها، وبعدها سجّل دخول.').replace('{e}', '<b dir="ltr">' + email + '</b>') + '</p>' +
+              (waiting
+                ? TT('au.waitBody','الحساب موجود بس الإيميل لسه مش متأكد، فمش هينفع تدخل قبل ما تفتح لينك التأكيد. لو الرسالة مش عندك، ابعت واحدة جديدة.').replace('{e}', '<b dir="ltr">' + email + '</b>')
+                : TT('au.confBody','بعتنالك رسالة تأكيد على {e}. افتح اللينك اللي جواها، وبعدها سجّل دخول.').replace('{e}', '<b dir="ltr">' + email + '</b>')) + '</p>' +
             '<p style="margin:0 0 14px;color:#5b6770;font-size:.8rem">' + TT('au.confFrom','الرسالة بتيجي من كاف كيك سيستمز على جيميل — لو مش لاقيها شوف السبام.') + '</p>' +
             '<div id="aErr" role="alert" style="color:#15803d;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
             '<button id="aAgain" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:#fff;font:inherit;font-weight:700;cursor:pointer">' + TT('au.confAgain','ابعت الرسالة تاني') + '</button>' +
@@ -437,6 +439,7 @@
               wrap.remove(); resolve(SB.auth.get());
             } catch (er) {
               if (up && er.code === 'confirm') { paintConfirm(email); return; }
+              if (er.code === 'email_not_confirmed') { paintConfirm(email, true); return; }
               paint(msgs[er.code] || (er.status === 429 ? msgs.over_request_rate_limit : TT('au.errGeneric','حصلت مشكلة، جرب تاني')));
               const em = wrap.querySelector('#aEmail'); if (em) em.value = email;
             }
