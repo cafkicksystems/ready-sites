@@ -1107,25 +1107,25 @@ body[data-structure="a"] .p-card .row{grid-row:1 / span 3}
 /* ---- atelier: تكوين المجلة ----
    الثيم ده مش لون زيادة على نفس الشكل: البطل بياخد الشاشة، العنوان سيريف كبير في النص،
    والزر إطار رفيع مش مليان — نفس اللي بيدي مواقع الأزياء الراقية إحساسها الغالي. */
-body[data-display="amiri"] .hero .media{height:clamp(360px,78vh,620px)}
-body[data-display="amiri"] .hero .media::after{background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.25) 55%,rgba(0,0,0,.45))}
-body[data-display="amiri"] .hero .txt{inset:auto 0 0 0;padding:2.2rem 1.2rem 2.6rem;text-align:center}
-body[data-display="amiri"] .hero .txt h1{font-size:clamp(2.1rem,8.5vw,3.6rem);font-weight:400;line-height:1.15;letter-spacing:.01em;margin:0 0 .5rem}
-body[data-display="amiri"] .hero .txt p{max-width:34ch;margin:0 auto 1.1rem;font-size:.95rem;opacity:.88}
-body[data-display="amiri"] .hero .acts{justify-content:center;gap:.6rem;flex-wrap:wrap}
-body[data-display="amiri"] .hero .btn{border-radius:0;background:transparent;border:1px solid rgba(255,255,255,.75);color:#fff;
+[data-display="amiri"] .hero .media{height:clamp(360px,78vh,620px)}
+[data-display="amiri"] .hero .media::after{background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.25) 55%,rgba(0,0,0,.45))}
+[data-display="amiri"] .hero .txt{inset:auto 0 0 0;padding:2.2rem 1.2rem 2.6rem;text-align:center}
+[data-display="amiri"] .hero .txt h1{font-size:clamp(2.1rem,8.5vw,3.6rem);font-weight:400;line-height:1.15;letter-spacing:.01em;margin:0 0 .5rem}
+[data-display="amiri"] .hero .txt p{max-width:34ch;margin:0 auto 1.1rem;font-size:.95rem;opacity:.88}
+[data-display="amiri"] .hero .acts{justify-content:center;gap:.6rem;flex-wrap:wrap}
+[data-display="amiri"] .hero .btn{border-radius:0;background:transparent;border:1px solid rgba(255,255,255,.75);color:#fff;
   padding:.8rem 1.7rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:none}
-body[data-display="amiri"] .hero .btn:hover{background:#fff;color:#14110d;transform:none}
-body[data-display="amiri"] .sec-h h2{font-weight:400;font-size:1.55rem;letter-spacing:.01em}
-body[data-display="amiri"] .sec-h{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding-bottom:.5rem}
-body[data-display="amiri"] .card .name,body[data-display="amiri"] .card b{letter-spacing:.01em}
+[data-display="amiri"] .hero .btn:hover{background:#fff;color:#14110d;transform:none}
+[data-display="amiri"] .sec-h h2{font-weight:400;font-size:1.55rem;letter-spacing:.01em}
+[data-display="amiri"] .sec-h{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding-bottom:.5rem}
+[data-display="amiri"] .card .name,[data-display="amiri"] .card b{letter-spacing:.01em}
 
 /* atelier: كروت المنتجات بنَفَس مجلة — صورة طويلة، اسم سيريف، وسعر هادي من غير ضجة */
-body[data-display="amiri"] .grid{gap:1.4rem}
-body[data-display="amiri"] .card{border:0;background:transparent;box-shadow:none}
-body[data-display="amiri"] .card img{border-radius:0;filter:saturate(.92)}
-body[data-display="amiri"] .card .name{font-family:var(--font-display);font-size:1.02rem;font-weight:700;letter-spacing:.01em;margin:.55rem 0 .15rem}
-body[data-display="amiri"] .card .descr,body[data-display="amiri"] .card .sub{font-size:.78rem;color:var(--muted)}
-body[data-display="amiri"] .card .price,body[data-display="amiri"] .card b.price{font-weight:400;letter-spacing:.06em}
-body[data-display="amiri"] .card .add{border-radius:0;border:1px solid color-mix(in srgb,var(--text) 30%,transparent);background:transparent;color:var(--text);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
-body[data-display="amiri"] .card .add:hover{background:var(--text);color:var(--bg)}
+[data-display="amiri"] .grid{gap:1.4rem}
+[data-display="amiri"] .card{border:0;background:transparent;box-shadow:none}
+[data-display="amiri"] .card img{border-radius:0;filter:saturate(.92)}
+[data-display="amiri"] .card .name{font-family:var(--font-display);font-size:1.02rem;font-weight:700;letter-spacing:.01em;margin:.55rem 0 .15rem}
+[data-display="amiri"] .card .descr,[data-display="amiri"] .card .sub{font-size:.78rem;color:var(--muted)}
+[data-display="amiri"] .card .price,[data-display="amiri"] .card b.price{font-weight:400;letter-spacing:.06em}
+[data-display="amiri"] .card .add{border-radius:0;border:1px solid color-mix(in srgb,var(--text) 30%,transparent);background:transparent;color:var(--text);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+[data-display="amiri"] .card .add:hover{background:var(--text);color:var(--bg)}
