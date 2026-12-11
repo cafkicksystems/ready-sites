@@ -2122,7 +2122,8 @@ boot();
   function pick(){
     var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
     if(l==='en'||l==='ar') return l;
-    return String(navigator.language||'').slice(0,2).toLowerCase()==='en' ? 'en' : 'ar';
+    /* عربي افتراضيًا: العميل المصري يفتح الموقع عربي، والإنجليزي اختيار صريح بيتحفظ */
+    return 'ar';
   }
   function buildMap(){
     AR2KEY={};

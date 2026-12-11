@@ -58,8 +58,8 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
     let l=null;
     try{ l=localStorage.getItem('rs_lang'); }catch(e){}
     if(l==='en'||l==='ar') return l;
-    const nav=String(navigator.language||'').slice(0,2).toLowerCase();
-    return nav==='en'?'en':'ar';
+    /* عربي افتراضيًا — الإنجليزي اختيار صريح */
+    return 'ar';
   }
   let L=pickLang();
   /* الرسالة بتتحفظ بمفتاحها مش بنصّها، عشان تتكتب تاني بلغة الصفحة لو اتغيرت */

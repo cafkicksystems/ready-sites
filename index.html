@@ -352,7 +352,8 @@ function setPlaceholder(){
 function pickLang(){
   let l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
   if(l==='en'||l==='ar') return l;
-  return String(navigator.language||'').slice(0,2).toLowerCase()==='en' ? 'en' : 'ar';
+  /* عربي افتراضيًا — الإنجليزي اختيار صريح */
+  return 'ar';
 }
 let L = pickLang();
 function tx(k,fb){ try{ const v=window.RS_T?RS_T(k):null; return (v==null||v===k)?fb:v; }catch(e){ return fb; } }
