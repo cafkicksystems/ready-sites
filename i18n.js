@@ -673,6 +673,7 @@
       'dh.mx44': "كل المنتجات عندها صورة — الفيد جاهز للربط.",
       'dh.mx45': "تقييمات العملاء",
       'dh.mx46': "، والطلب بيروح لمحل محدش يقدر يوصله. اكتب رقمك في «الموبايل» تحت واحفظ — الطلبات بترجع في نفس اللحظة.",
+      'dh.mx47': "أقل مدة",
       'rs.linkBadSub': 'اللينك ده مش صالح أو انتهت صلاحيته. اكتب إيميلك تحت وهنبعتلك لينك جديد.',
       'rs.linkBadMsg': 'اللينك القديم مش هينفع تاني — اطلب واحد جديد من هنا.',
       'rs.notYou': 'مش حسابك؟ اطلع من الحساب ده', 'rs.backDash': 'رجوع للداشبورد', 'rs.langAria': 'اللغة'
@@ -1347,6 +1348,7 @@
       'dh.mx44': "Every product has a photo, so the feed is ready to connect.",
       'dh.mx45': "Customer reviews",
       'dh.mx46': ", and the order goes to a shop nobody can reach. Type your number in \"Mobile\" below and save; orders come back the moment you do.",
+      'dh.mx47': "Minimum stay",
       'rs.linkBadSub': 'This link is not valid or has expired. Type your email below and we will send a new one.',
       'rs.linkBadMsg': 'The old link will not work again — ask for a new one here.',
       'rs.notYou': 'Not your account? Sign out of it', 'rs.backDash': 'Back to the dashboard', 'rs.langAria': 'Language'
