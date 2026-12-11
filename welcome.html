@@ -25,7 +25,9 @@ a.go{display:block;text-align:center;padding:.85rem;border-radius:12px;backgroun
 </div>
 <script>
 (function(){
-  var T=function(k,ar){ try{ return (window.RS_T&&RS_T(k))||ar; }catch(e){ return ar; } };
+  /* القاموس بيرجع المفتاح لو مش لاقيه — ساعتها نعرض العربي المكتوب هنا بدل ما
+     صاحب المحل يشوف conf.okTitle على الشاشة */
+  var T=function(k,ar){ try{ var v=(window.RS_T&&RS_T(k)); return (v&&v!==k)?v:ar; }catch(e){ return ar; } };
   var state=null;
   try{ state=window.SB&&SB.auth&&SB.auth.adoptHash?SB.auth.adoptHash():false; }catch(e){ state='expired'; }
   var ico=document.getElementById('ico'), ttl=document.getElementById('ttl'), sub=document.getElementById('sub'), go=document.getElementById('go');
