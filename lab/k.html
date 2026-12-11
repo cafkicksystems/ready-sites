@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="/fonts.css?v=3">
 <style>
   :root{
-    /* أسود صريح. الأبيض المايل للدفء للنص والخطوط الرفيعة بس، مش مساحة ولا تعبئة. */
-    --night:#000000; --night2:#0b0b0b; --cream:#f4f2ed; --dim:#a49a8b; --gold:#d8b26a; --edge:#242424;
+    /* أسود صريح، أبيض مائل للنص والخطوط، وأكسنت واحد برتقالي. مفيش ذهبي ولا بيج ولا بني. */
+    --night:#000000; --night2:#0b0b0b; --cream:#f4f2ed; --dim:#9c9c9c; --gold:#ff5a1f; --edge:#242424;
     --serif:'Amiri',serif; --sans:'Cairo',system-ui,sans-serif;
   }
   *{box-sizing:border-box}
@@ -30,7 +30,7 @@
   .hero h1{font-family:var(--serif);font-weight:400;margin:0;font-size:clamp(2.2rem,5.4vw,4.2rem);line-height:1.22}
   .hero h1 i{font-style:normal;color:var(--gold)}
   .hero .lead{margin:1.3rem 0 0;color:var(--dim);max-width:32ch;font-size:1.02rem}
-  .go{display:inline-flex;align-items:center;gap:.55rem;margin-top:2rem;background:var(--gold);color:#1a1410;
+  .go{display:inline-flex;align-items:center;gap:.55rem;margin-top:2rem;background:var(--gold);color:#fff;
       padding:.95rem 2rem;border-radius:999px;font-weight:700;font-size:1rem;transition:transform .18s}
   .go:hover{transform:translateY(-2px)}
 
@@ -123,6 +123,7 @@
   .track span:before{content:"◆";color:#1a1410;font-size:.66em;opacity:.55}
   .band.alt .track{animation:mv 58s linear infinite reverse}
   .band.alt .track span:before{color:var(--gold);opacity:.9}
+  .band.alt{background:#000}
   @keyframes mv{to{transform:translateX(50%)}}
   @media(prefers-reduced-motion:reduce){.track{animation:none}}
 </style>
