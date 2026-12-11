@@ -494,6 +494,8 @@
    ولو مش موجود بيرجع للعربي زي ما صاحب المحل كتبه — مش لفراغ ومش لترجمة مخترعة. */
 window.RS_CAT_EN = {
   /* the rental templates' own categories: a flat is a stay and a car is a trip */
+  /* the barber, cafe, bakery and supermarket templates' own categories */
+  "قص": "Haircuts", "دقن": "Beard", "عناية": "Care", "منتجات": "Products", "مشروبات": "Drinks", "ساندوتشات": "Sandwiches", "حلويات": "Sweets", "بقالة": "Groceries", "خضار وفاكهة": "Fruit & veg", "ألبان": "Dairy", "منظفات": "Cleaning",
   "شقق": "Apartments", "فيلات": "Villas", "شاليهات": "Chalets", "سيدان": "Sedan", "دفع رباعي": "4x4", "سبورت": "Sports", "SUV": "SUV",
   "أحذية": "Shoes", "أطفال": "Kids", "أظافر": "Nails", "إكسسوار": "Accessories", "اشتراكات": "Memberships", "بسكويت": "Biscuits", "بشرة": "Skin", "بوكيهات": "Bouquets", "تجميل": "Beauty", "تلميع وحماية": "Polish & protection", "تورتات": "Cakes", "حصص": "Classes", "رجال": "Men", "شرقي": "Oriental", "شعر": "Hair", "صوتيات": "Audio", "صيانة": "Maintenance", "عناية بالبشرة": "Skincare", "عناية شخصية": "Personal care", "غسيل": "Wash", "فيتامينات": "Vitamins", "كشف وعلاج": "Checkup & treatment", "كمبيوتر": "Computers", "معجنات": "Pastries", "مكملات": "Supplements", "مكياج": "Makeup", "موبايلات": "Phones", "نباتات": "Plants", "نساء": "Women", "هدايا": "Gifts"};
   window.TEMPLATES = TEMPLATES;
