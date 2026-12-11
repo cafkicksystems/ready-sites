@@ -1071,7 +1071,7 @@ function renderSheet(){
     const payWait = lastOrder.pay==='transfer';
     const trackHref = ((!bk||lastOrder.from)&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.handle||shop.slug)) : '';
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+lastOrder.from+' '+tx('msg.to')+' '+lastOrder.to):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+fmtDay(lastOrder.from)+' '+tx('msg.to')+' '+fmtDay(lastOrder.to)):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
       ${(payWait||trackHref)?`<div style="display:flex;gap:.5rem">
         ${payWait?`<label class="btn btn-ghost" for="proofFile" id="proofLbl" style="flex:1;justify-content:center">${tx('pay.upload')}</label>`:''}
         ${trackHref?`<a class="btn btn-ghost" style="flex:1;justify-content:center" href="${trackHref}">${tx(lastOrder.from?'done.trackBk':'done.track')} ↗</a>`:''}
