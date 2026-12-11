@@ -1139,3 +1139,9 @@ html[data-display="amiri"] .hero .media::after{background:linear-gradient(to top
 
 /* a theme that names its own photo ratio keeps it in the tile grid too */
 body[data-structure="b"][data-ratio="theme"] .p-card .ph{aspect-ratio:var(--ratio,1 / 1)!important}
+
+/* a shop on a wide screen should use the page, not float in a narrow column */
+@media(min-width:1440px){
+  body[data-structure="b"] .wrap{max-width:1320px}
+  body[data-structure="b"] .grid{max-width:none}
+}

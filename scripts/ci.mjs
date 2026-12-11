@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { checkI18nKeys } from './check-i18n-keys.mjs';
+import { checkAssetVersions } from './assets-version.mjs';
 
 const root = process.cwd();
 const errors = [];
@@ -53,6 +54,12 @@ const same = (map, label) => {
 };
 same(jsVersion, 'app.js');
 same(cssVersion, 'app.css');
+
+/* 2b. the ?v= on every shared asset is the hash of that asset's bytes, so a page can never
+   pin a stale URL and quietly serve an old file after a fix is deployed */
+const av = checkAssetVersions(root);
+av.errors.forEach(e => errors.push(e));
+av.notes.forEach(n => notes.push(n));
 
 /* 4. json files must parse */
 const jsonFiles = ['status.json'];
