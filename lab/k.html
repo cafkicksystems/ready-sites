@@ -354,6 +354,11 @@
       if (!d) return;
       var h1 = d.querySelector('.hero .txt h1') || d.querySelector('h1');
       if (h1) h1.textContent = v;
+      /* اسم المحل في الهيدر كمان، وإلا الصفحة تبقى باسمين */
+      var brand = d.querySelector('.topbar .brand span');
+      if (brand) brand.textContent = v;
+      var logo = d.querySelector('.topbar .logo');
+      if (logo) logo.textContent = v.trim().charAt(0) || '';
       if (d.title) d.title = v;
     } catch (e) {}
   }
