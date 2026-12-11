@@ -1135,6 +1135,21 @@ html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child 
   html[data-display="amiri"] body[data-structure="b"] .grid{grid-template-columns:repeat(3,1fr)!important}
   html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child{grid-column:span 2}
   html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child .ph{aspect-ratio:16 / 10!important}
+
+  /* قائمة قصيرة: الصفحة الافتتاحية ما تسيبش فراغ. القاعدة بتتحدد بعدد الأصناف نفسه،
+     مش بفرض إن المحل عنده كتير. المحل اللي عنده ٣ خدمات هو الأغلب مش الاستثناء. */
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(2):last-child){grid-template-columns:1fr 1fr!important}
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(2):last-child) > .p-card:first-child{grid-column:span 1}
+
+  /* ٣ أصناف: الافتتاحية بتاخد عمودين وصفّين، والصنفين التانيين يقفوا جانبها */
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(3):last-child) > .p-card:first-child{grid-column:1 / span 2;grid-row:1 / span 2}
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(3):last-child) > .p-card:nth-child(2){grid-column:3;grid-row:1}
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(3):last-child) > .p-card:nth-child(3){grid-column:3;grid-row:2}
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(3):last-child) > .p-card:first-child .ph{aspect-ratio:16 / 11!important}
+
+  /* ٤ أصناف: الافتتاحية بالعرض كله، والتلاتة تحتها في صف */
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(4):last-child) > .p-card:first-child{grid-column:1 / -1}
+  html[data-display="amiri"] body[data-structure="b"] .grid:has(> .p-card:nth-child(4):last-child) > .p-card:first-child .ph{aspect-ratio:16 / 7!important}
 }
 /* مفتاح اللغة في atelier: يفضل مع الهيدر مش تايه في الحرف التاني من الصفحة.
    في RTL الـflex-end بيحطّه على الشمال، فبنقلبه للبداية ونربطه بخط رفيع. */

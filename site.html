@@ -3,7 +3,7 @@
 <title></title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/app.css?v=ac135928">
+<link rel="stylesheet" href="/app.css?v=9170ef82">
 <script src="/app.js?v=16cca4e0"></script>
 <script src="/i18n.js?v=0f13f4a1"></script>
 </head>
@@ -646,7 +646,7 @@ function markChips(){
 function bandHtml(){
   const cfg = (shop.theme && shop.theme.band) || null;
   if(!cfg || !cfg.on) return '';
-  const items = String(cfg.text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,12);
+  const items = String(cfg.text||'').replace(/\\n/g,'\n').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,12);
   if(!items.length) return '';
   const one = items.map(t=>`<span>${esc(t)}</span>`).join('');
   return `<div class="rs-band" aria-hidden="true"><div class="rs-band-track">${one}${one}</div></div>`;
