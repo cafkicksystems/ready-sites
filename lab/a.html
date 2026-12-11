@@ -41,6 +41,8 @@
     font-size:1rem;font-weight:600;transition:transform .18s ease,background .18s ease;
   }
   .cta:hover{transform:translateY(-1px);background:#2a241d}
+  .live{font-size:.95rem;color:var(--accent);border-bottom:1px solid currentColor;padding-bottom:2px}
+  .live:hover{color:var(--ink)}
   .cta .ar{font-size:1.1rem;line-height:1}
 
   /* numbered label row: ٠١ + small caps + a rule that fills the line */
@@ -84,7 +86,10 @@
 <section class="wrap hero">
   <h1>محلك يستاهل صفحة <em>تليق بيه</em>، مش مجرد لينك.</h1>
   <p>بنعمل صفحة محل كاملة بالعربي: المنتجات، الطلبات، والحجز. تفتح من الموبايل وتشتغل من أول يوم.</p>
-  <a class="cta" href="start.html">ابدأ محلّك <span class="ar">←</span></a>
+  <div style="display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap">
+    <a class="cta" href="start.html">ابدأ محلّك <span class="ar">←</span></a>
+    <a class="live" href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener">افتح محل حقيقي دلوقتي</a>
+  </div>
 </section>
 
 <section class="wrap steps" id="steps">
