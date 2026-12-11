@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="stylesheet" href="app.css?v=133">
 <script src="app.js?v=101"></script>
-<script src="/i18n.js?v=65"></script>
+<script src="/i18n.js?v=66"></script>
 <script src="qr.js?v=1"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -1084,7 +1084,7 @@ function paintBookings(){
       <div class="top"><span class="who">${esc(b.customer||'محجوز لصاحب المحل')}</span>
         <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'محجوز'}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}<bdi dir="ltr">${esc(when)}</bdi></span></div>
-      <div class="items">${esc(unitName(b.product_id))}<br>📅 <span dir="rtl">من <bdi>${fmtDay(b.d_from)}</bdi> إلى <bdi>${fmtDay(b.d_to)}</bdi></span> · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="items">${esc(unitName(b.product_id))}<br>📅 <span dir="${(window.RS_LANG&&RS_LANG()==='en')?'ltr':'rtl'}">${RS_T('dh.s145')} <bdi>${fmtDay(b.d_from)}</bdi> ${RS_T('dh.s140')} <bdi>${fmtDay(b.d_to)}</bdi></span> · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">
         ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}
         ${wa?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}
