@@ -3,7 +3,7 @@
 -- قاعدة البيانات هي المصدر، والملف ده للمراجعة بس: تعديله مش بينشر أي حاجة،
 -- وأي دالة بتتغير لازم تتاخد من جديد بالسكربت اللي جنبه.
 -- اتأخد بـ db/live-functions-dump.sql. اتفحص على مفاتيح أو توكنات أو أسرار: مفيش.
--- آخر تحديث: 2026-12-11 (التفريغ اللي قبله كان ٥٩ دالة وكان لسه فيه مطابقة آخر ٤ أرقام).
+-- آخر تحديث: 2026-12-11 بعد ما اتحولت آخر تلات دوال من مطابقة آخر ٤ أرقام للرقم كامل.
 CREATE OR REPLACE FUNCTION public.booking_admin(p_slug text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -759,13 +759,13 @@ begin
     return jsonb_build_object('ok', false, 'error', 'gate');
   end if;
 
-select s.slug into v_slug from shops s where s.slug = p_slug or s.handle = p_slug limit 1;
+  select s.slug into v_slug from shops s where s.slug = p_slug or s.handle = p_slug limit 1;
 
-if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
+  if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
     return jsonb_build_object('ok', false, 'error', 'empty');
   end if;
 
-if jsonb_typeof(p_items) = 'array' then
+  if jsonb_typeof(p_items) = 'array' then
     /* أي صنف في الطلب لازم يكون من أصناف المحل نفسه */
     select coalesce(i.value->>'id', '') into v_bad
     from jsonb_array_elements(p_items) as i(value)
@@ -778,7 +778,7 @@ if jsonb_typeof(p_items) = 'array' then
       return jsonb_build_object('ok', false, 'error', 'item', 'item', v_bad);
     end if;
 
-/* والكمية لازم تكون عدد صحيح واحد أو أكتر: صفر أو سالب أو ناقصة = طلب مالوش معنى */
+    /* والكمية لازم تكون عدد صحيح واحد أو أكتر: صفر أو سالب أو ناقصة = طلب مالوش معنى */
     select coalesce(i.value->>'id', '') into v_bad
     from jsonb_array_elements(p_items) as i(value)
     where coalesce(i.value->>'qty', '') !~ '^[0-9]+$'
@@ -788,7 +788,7 @@ if jsonb_typeof(p_items) = 'array' then
       return jsonb_build_object('ok', false, 'error', 'qty', 'item', v_bad);
     end if;
 
-/* سقف ثابت 99 للصنف الواحد: طلب فيه 9,999 ساندوتش مش طلب، ده إصبع زلّ */
+    /* سقف ثابت 99 للصنف الواحد: طلب فيه 9,999 ساندوتش مش طلب، ده إصبع زلّ */
     select coalesce(i.value->>'id', '') into v_bad
     from jsonb_array_elements(p_items) as i(value)
     where (i.value->>'qty')::bigint > 99
@@ -798,7 +798,7 @@ if jsonb_typeof(p_items) = 'array' then
     end if;
   end if;
 
-return public.order_create_ungated(p_slug, p_customer, p_phone, p_address, p_notes, p_items,
+  return public.order_create_ungated(p_slug, p_customer, p_phone, p_address, p_notes, p_items,
                                      p_pickup, p_area, p_when, p_coupon, p_pay_method, p_mode, p_table);
 end $function$
 
@@ -820,7 +820,7 @@ begin
     return jsonb_build_object('ok',false,'error','wrong_kind','kind',coalesce(s.kind,'order'));
   end if;
 
-/* mode is checked here, not in the form: a client that skips it cannot zero a delivery fee by
+  /* mode is checked here, not in the form: a client that skips it cannot zero a delivery fee by
      claiming dine-in, and delivery cannot arrive without an address */
   v_mode := lower(trim(coalesce(p_mode, case when coalesce(p_pickup,false) then 'pickup' else 'delivery' end)));
   if v_mode not in ('delivery','pickup','dinein') then return jsonb_build_object('ok',false,'error','mode'); end if;
@@ -1020,6 +1020,15 @@ begin
   return true;
 end $function$
 
+CREATE OR REPLACE FUNCTION public.order_track(p_code text, p_phone text)
+ RETURNS jsonb
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select public.order_track(p_code, p_phone, null);
+$function$
+
 CREATE OR REPLACE FUNCTION public.order_track(p_code text, p_phone text, p_slug text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1035,13 +1044,13 @@ begin
   if v_slug is not null then v_kind := 'order'; v_key := v_slug;
   else v_kind := 'order-phone'; v_key := norm_phone(v_phone); end if;
 
-select * into o from orders
+  select * into o from orders
    where upper(code) = upper(trim(p_code))
      and norm_phone(phone) = norm_phone(v_phone)
      and (v_slug is null or slug = v_slug)
    order by created_at desc limit 1;
 
-if o.id is null then
+  if o.id is null then
     /* counted only when nothing matched: the page polls a real order, and polling is not guessing */
     select count(*) into v_hits from booking_lookup_hits
       where slug = v_key and kind = v_kind and at > now() - interval '1 hour';
@@ -1051,21 +1060,12 @@ if o.id is null then
     return null;
   end if;
 
-select * into s from shops where slug = o.slug;
+  select * into s from shops where slug = o.slug;
   return jsonb_build_object('code',o.code,'status',o.status,'status_at',o.status_at,'status_times',coalesce(o.status_times,'{}'::jsonb),'created_at',o.created_at,
     'total',o.total,'items',o.items,'address',o.address,'fee',o.fee,'area',o.area,'when_text',o.when_text,
     'pay_state',o.pay_state,'pay_method',o.pay_method,'svc_mode',o.svc_mode,'table',o.table_no,'cod_fee',coalesce(o.cod_fee,0),'pay_note',o.pay_note,'has_proof',(o.proof_path <> ''),
     'reviewed',exists(select 1 from reviews r where r.slug=o.slug and r.order_id=o.id),'shop',jsonb_build_object('name',s.name,'name_en',s.name_en,'address_en',s.address_en,'slug',s.slug,'phone',s.phone,'whatsapp',s.whatsapp,'currency',s.currency,'handle',s.handle,'lang',coalesce(s.lang,'ar')));
 end $function$
-
-CREATE OR REPLACE FUNCTION public.order_track(p_code text, p_phone text)
- RETURNS jsonb
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  select public.order_track(p_code, p_phone, null);
-$function$
 
 CREATE OR REPLACE FUNCTION public.push_mark(p_endpoint text, p_ok boolean)
  RETURNS jsonb
@@ -1132,7 +1132,7 @@ AS $function$
   from push_subs p
   join orders o on o.slug = p.slug
   where upper(o.code) = upper(trim(coalesce(p_code,'')))
-    and right(regexp_replace(coalesce(o.phone,''),'[^0-9]','','g'),4) = right(regexp_replace(coalesce(p_phone,''),'[^0-9]','','g'),4)
+    and norm_phone(o.phone) is not distinct from norm_phone(p_phone)
     and o.created_at > now() - interval '1 day';
 $function$
 
@@ -1390,7 +1390,7 @@ begin
   if p_rating is null or p_rating < 1 or p_rating > 5 then return jsonb_build_object('ok',false,'error','rating'); end if;
   select * into b from bookings where slug = p_slug and code = upper(trim(coalesce(p_code,''))) limit 1;
   if b.id is null then return jsonb_build_object('ok',false,'error','order'); end if;
-  if right(regexp_replace(coalesce(b.phone,''),'\D','','g'),4) <> right(v_ph,4) then return jsonb_build_object('ok',false,'error','order'); end if;
+  if norm_phone(b.phone) is distinct from norm_phone(v_ph) then return jsonb_build_object('ok',false,'error','order'); end if;
   if coalesce(b.status,'new') = 'cancelled' then return jsonb_build_object('ok',false,'error','not_done'); end if;
   if (b.b_date + coalesce(nullif(b.b_time,'')::time,'00:00'::time)) > (now() at time zone 'Africa/Cairo')
      then return jsonb_build_object('ok',false,'error','not_done'); end if;
@@ -1411,7 +1411,7 @@ begin
   if p_rating is null or p_rating < 1 or p_rating > 5 then return jsonb_build_object('ok',false,'error','rating'); end if;
   select * into r from rental_bookings where slug = p_slug and code = upper(trim(coalesce(p_code,''))) limit 1;
   if r.id is null then return jsonb_build_object('ok',false,'error','order'); end if;
-  if right(regexp_replace(coalesce(r.phone,''),'\D','','g'),4) <> right(v_ph,4) then return jsonb_build_object('ok',false,'error','order'); end if;
+  if norm_phone(r.phone) is distinct from norm_phone(v_ph) then return jsonb_build_object('ok',false,'error','order'); end if;
   if coalesce(r.status,'new') = 'cancelled' then return jsonb_build_object('ok',false,'error','not_done'); end if;
   if coalesce(r.d_to, r.d_from) >= (now() at time zone 'Africa/Cairo')::date
      then return jsonb_build_object('ok',false,'error','not_done'); end if;
@@ -1792,7 +1792,7 @@ begin
   select * into s from shops where slug = p_slug and owner_user = auth.uid();
   if s.slug is null then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
 
-/* the same list app.js ships as window.TEMPLATES; scripts/ci.mjs compares the two on every push */
+  /* the same list app.js ships as window.TEMPLATES; scripts/ci.mjs compares the two on every push */
   if v_tpl is null or v_tpl not in ('barber','cafe','shop','clothes','elec','bakery','flowers','pharmacy','beauty','gym','dental','carwash','apt','car') then
     return jsonb_build_object('ok', false, 'error', 'template');
   end if;
@@ -1800,13 +1800,13 @@ begin
     return jsonb_build_object('ok', true, 'template', s.template, 'kind', s.kind, 'unchanged', true, 'sample_products', 0);
   end if;
 
-select count(*) filter (where from_template), count(*) filter (where not from_template)
+  select count(*) filter (where from_template), count(*) filter (where not from_template)
     into v_sam, v_own from products where slug = p_slug;
   select count(*) into v_ord from orders where slug = p_slug;
   select count(*) into v_bk from bookings where slug = p_slug;
   select count(*) into v_rn from rental_bookings where slug = p_slug;
 
-if v_ord > 0 or v_bk > 0 or v_rn > 0 or v_own > 0 then
+  if v_ord > 0 or v_bk > 0 or v_rn > 0 or v_own > 0 then
     return jsonb_build_object(
       'ok', false, 'error', 'not_empty',
       'blockers', jsonb_build_object('orders', v_ord, 'bookings', v_bk, 'rentals', v_rn,
@@ -1814,7 +1814,7 @@ if v_ord > 0 or v_bk > 0 or v_rn > 0 or v_own > 0 then
       'from_template', s.template, 'from_kind', s.kind);
   end if;
 
-/* the one rule (public.shop_menu_forced): a switched shop ends up in exactly the state a shop of
+  /* the one rule (public.shop_menu_forced): a switched shop ends up in exactly the state a shop of
      that kind would have been created in, and no other state. CONFIRMED 2026-12-09: a value the old
      template forced does not travel (it was never the owner's choice), a value the owner set does. */
   v_menu_set := public.shop_menu_forced(v_tpl) and not coalesce(s.menu_only, false);
@@ -2026,7 +2026,7 @@ declare
 begin
   if auth.uid() is null or not exists (select 1 from shops where slug = p_slug and owner_user = auth.uid()) then return false; end if;
 
-/* مفاتيح مش معروفة: تتسجل بدل ما تتشال في صمت */
+  /* مفاتيح مش معروفة: تتسجل بدل ما تتشال في صمت */
   if jsonb_typeof(p_shop) = 'object' then
     select coalesce(array_agg(k order by k), '{}') into v_unknown
     from jsonb_object_keys(p_shop) as k
@@ -2038,7 +2038,7 @@ begin
     end if;
   end if;
 
-if jsonb_typeof(p_products) = 'array' then
+  if jsonb_typeof(p_products) = 'array' then
     select coalesce(array_agg(distinct k order by k), '{}') into v_unknown
     from jsonb_array_elements(p_products) as e, jsonb_object_keys(e) as k
     where k not in ('id','name','price','image','category','descr','sort','active','minDays','durMin',
@@ -2049,7 +2049,7 @@ if jsonb_typeof(p_products) = 'array' then
     end if;
   end if;
 
-update shops set
+  update shops set
     name = coalesce(p_shop->>'name', name),
     tagline = coalesce(p_shop->>'tagline', tagline),
     phone = coalesce(p_shop->>'phone', phone),
@@ -2087,7 +2087,7 @@ update shops set
   ) else menu_order end
   where slug = p_slug;
 
-/* p_products = null معناها «مش مبعوت» فنسيب المنتجات زي ما هي.
+  /* p_products = null معناها «مش مبعوت» فنسيب المنتجات زي ما هي.
      p_products = [] معناها «المحل ده مفيش فيه منتجات» فبنمسحهم كلهم.
      قبل كده الشرط كان بيقف عند المصفوفة الفاضية، فصاحب محل يمسح آخر صنف
      ويحفظ يلاقيه رجع تاني. */
@@ -2108,7 +2108,7 @@ update shops set
     from jsonb_array_elements(p_products) with ordinality as t(x, ord)
     where coalesce(x->>'id','') ~ '^[0-9]+$' and p.id = (x->>'id')::bigint and p.slug = p_slug;
 
-insert into products(slug,name,price,image,category,descr,sort,active,min_days,dur_min,sold_out,variants,name_en,descr_en,category_en,from_template,og_image)
+    insert into products(slug,name,price,image,category,descr,sort,active,min_days,dur_min,sold_out,variants,name_en,descr_en,category_en,from_template,og_image)
     select p_slug, coalesce(x->>'name',''), greatest(coalesce((x->>'price')::numeric,0),0), coalesce(x->>'image',''), coalesce(x->>'category',''), coalesce(x->>'descr',''),
       coalesce((x->>'sort')::int, (ord-1)::int), coalesce((x->>'active')::boolean,true),
       greatest(least(case when coalesce(x->>'minDays','') ~ '^[0-9]+$' then (x->>'minDays')::int else 1 end, 365), 1),
@@ -2116,16 +2116,16 @@ insert into products(slug,name,price,image,category,descr,sort,active,min_days,d
       (case when coalesce(x->>'soldOut','') in ('true','false') then (x->>'soldOut')::boolean else false end), nullif(x->>'variants','')::jsonb, nullif(x->>'name_en',''), nullif(x->>'descr_en',''), nullif(x->>'category_en',''), (case when coalesce(x->>'fromTemplate','') in ('true','false') then (x->>'fromTemplate')::boolean else false end), nullif(x->>'ogImage','') from jsonb_array_elements(p_products) with ordinality as t(x, ord)
     where not (coalesce(x->>'id','') ~ '^[0-9]+$' and exists (select 1 from products p2 where p2.id = (x->>'id')::bigint and p2.slug = p_slug));
 
-delete from products where slug = p_slug
+    delete from products where slug = p_slug
       and id not in (select (x->>'id')::bigint from jsonb_array_elements(p_products) x where coalesce(x->>'id','') ~ '^[0-9]+$') and xmin::text <> pg_current_xact_id()::text;
 
-update products p set
+    update products p set
  og_image = case when x ? 'ogImage' then nullif(x->>'ogImage','') else p.og_image end, variants = nullif(x->>'variants','')::jsonb
       from jsonb_array_elements(p_products) x
       where coalesce(x->>'id','') ~ '^[0-9]+$' and p.id = (x->>'id')::bigint and p.slug = p_slug;
   end if;
 
-return true;
+  return true;
 end $function$
 
 CREATE OR REPLACE FUNCTION public.shop_ship_set(p_slug text, p_free_over numeric)
