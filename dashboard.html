@@ -986,7 +986,7 @@ function paintSlotBookings(){
       <label>الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00، والاسم بالإنجليزي بعده: أحمد | 16:00-22:00 | Ahmed)</label>
       <textarea id="sStaff" rows="3" placeholder="أحمد | 16:00-22:00 | Ahmed&#10;محمود">${esc(staffText)}</textarea>
       <label style="margin-top:.6rem">أيام مقفولة</label>
-      <div class="opt-row" id="sClosed" style="flex-wrap:wrap;gap:.35rem">${['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'].map((n,i)=>
+      <div class="opt-row" id="sClosed" style="display:flex;flex-wrap:wrap;gap:.35rem">${['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'].map((n,i)=>
         `<button type="button" class="chip-cd${(s.closed_days||[]).map(Number).includes(i)?' on':''}" data-cd="${i}">${n}</button>`).join('')}</div>
       <label style="margin-top:.6rem">فترة مقفولة في اليوم (اختياري)</label>
       <div class="opt-row">
