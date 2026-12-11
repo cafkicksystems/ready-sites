@@ -499,8 +499,10 @@
             if (up && pw.length < 8) return paint(TT('au.shortPw','الباسورد لازم 8 حروف على الأقل'));
             const b = wrap.querySelector('#aGo'); b.disabled = true; b.textContent = '...';
             try {
-              const ct = await CAP.wait(capTok, 25000);
-              if (!ct) { paint(TT('au.errCaptchaWait', 'استنى ثانية لحد ما التأكيد الأمني يخلص، وبعدين اضغط تاني')); return; }
+              /* التوكن بيتحاول، ومش شرط: طول ما الحماية مقفولة في Supabase مفيش داعي
+                 نمنع صاحب المحل من التسجيل لمجرد إن الودجت اتأخر أو اتخنق. لو الحماية
+                 مفتوحة، السيرفر هو اللي بيرفض ويقول السبب. */
+              const ct = await CAP.wait(capTok, 8000);
               if (up) await SB.auth.signUp(email, pw, ct); else await SB.auth.signIn(email, pw, ct);
               wrap.remove(); resolve(SB.auth.get());
             } catch (er) {

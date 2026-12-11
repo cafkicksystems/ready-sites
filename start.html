@@ -212,7 +212,7 @@ footer a{color:var(--ink-2)}
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=87bb5995"></script>
+<script src="app.js?v=2fd0a0f1"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -256,8 +256,8 @@ footer a{color:var(--ink-2)}
       if(!okMail||!okPw) return;
       var b=$('next1'); b.disabled=true; var lbl=b.textContent; b.textContent='لحظة...';
       try{
-        var ct=await RS_CAP.wait(capGet,25000);
-        if(!ct) throw new Error('captcha_wait');
+        /* التوكن مش شرط: السيرفر بيقرر. لو الحماية مفتوحة بيرفض ويقول السبب */
+        var ct=await RS_CAP.wait(capGet,8000);
         if(S.mode==='signup'){
           try{ await SB.auth.signUp(em,pw,ct); }
           catch(e){ if(/already|exists|registered/i.test(e.message||'')){ await SB.auth.signIn(em,pw,ct); } else throw e; }
