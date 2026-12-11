@@ -523,8 +523,10 @@ body:not(.has-bar) .wafab{bottom:16px}
   font:inherit;font-size:.85rem;color:var(--text);width:100%;box-sizing:border-box}
 .rt-bar .rt-hint{grid-column:1 / -1;font-size:.76rem;font-weight:700;color:var(--muted)}
 @media(min-width:640px){.rt-bar{grid-template-columns:180px 180px 1fr;align-items:end}.rt-bar .rt-hint{grid-column:auto;padding-bottom:.55rem}}
-.rt-badge{position:absolute;inset-block-start:8px;inset-inline-end:8px;font-size:.68rem;font-weight:800;padding:.2rem .5rem;
-  border-radius:999px;background:rgba(15,23,42,.72);color:#fff;max-width:calc(100% - 1rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* شارة الحالة على الوحدة: كانت فوق الصورة (٦٢ بكسل) فالإنجليزي كان بيتقطع لـ"Pick…".
+   بقت سطر في نص الكارت قبل الاسم، فبتاخد عرضها كامل في اللغتين. */
+.rt-badge{display:inline-flex;align-items:center;font-size:.68rem;font-weight:800;padding:.18rem .55rem;
+  border-radius:999px;background:rgba(15,23,42,.72);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:.25rem}
 .rt-badge.yes{background:#15803d}
 .rt-badge.no{background:#b91c1c}
 .rt-badge.min{background:#a16207}
