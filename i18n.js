@@ -360,6 +360,10 @@
       'dh.s133': "تحذف الكوبون؟ العملا اللي استخدموه مش هيتأثروا.",
       'dh.s134': "تحذف المحل \"",
       'dh.s135': "\" نهائي؟ المنتجات والطلبات والمواعيد هتتشال.",
+      'dh.s136': "منشور",
+      'dh.s137': "انشر على الموقع",
+      'dh.s138': "شيل من الموقع",
+      'dh.s139': "مقدرناش نجيب التقييمات دلوقتي.",
       'dh.s50': "دي المواعيد اللي بتظهر للعميل على الموقع: من كام لكام، كل قد إيه، وكام حد في نفس الوقت.",
       'dh.s51': "الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00، والاسم بالإنجليزي بعده: أحمد | 16:00-22:00 | Ahmed)",
       'dh.s52': "الوقت لازم يكون بالشكل 10:00 (٢٤ ساعة)",
@@ -1051,6 +1055,10 @@
       'dh.s133': "Delete this coupon? Customers who already used it are not affected.",
       'dh.s134': "Delete the shop \"",
       'dh.s135': "\" for good? Its products, orders and appointments go with it.",
+      'dh.s136': "published",
+      'dh.s137': "Publish on the site",
+      'dh.s138': "Take it off the site",
+      'dh.s139': "We could not load the reviews right now.",
       'dh.s50': "These are the hours customers see on the site: from when to when, how often, and how many at the same time.",
       'dh.s51': "Staff (one name per line; to set a shift write: Ahmed | 16:00-22:00, and the English name after it: Ahmed | 16:00-22:00 | Ahmed)",
       'dh.s52': "The time must look like 10:00 (24-hour)",
@@ -1404,13 +1412,14 @@
     n = Number(n) || 0;
     if (lang === 'en') {
       var en = { appt: ['appointment','appointments'], booking: ['booking','bookings'], product: ['product','products'],
-                 day: ['day','days'], minute: ['minute','minutes'], order: ['order','orders'] }[kind];
+                 day: ['day','days'], minute: ['minute','minutes'], order: ['order','orders'], review: ['review','reviews'] }[kind];
       if (!en) return n + ' ' + kind;
       return n + ' ' + (n === 1 ? en[0] : en[1]);
     }
     var F = { appt: ['موعد','موعدين','مواعيد','موعد'], booking: ['حجز','حجزين','حجوزات','حجز'],
               product: ['صنف','صنفين','أصناف','صنف'], day: ['يوم','يومين','أيام','يوم'],
-              minute: ['دقيقة','دقيقتين','دقايق','دقيقة'], order: ['طلب','طلبين','طلبات','طلب'] }[kind];
+              minute: ['دقيقة','دقيقتين','دقايق','دقيقة'], order: ['طلب','طلبين','طلبات','طلب'],
+              review: ['تقييم','تقييمان','تقييمات','تقييماً'] }[kind];
     if (!F) return n + ' ' + kind;
     if (n === 1) return n + ' ' + F[0];
     if (n === 2) return F[1];
