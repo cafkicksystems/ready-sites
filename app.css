@@ -1060,3 +1060,8 @@ body[data-structure="a"] .p-card .rt-badge{grid-column:1;grid-row:1;justify-self
 body[data-structure="a"] .p-card .nm{grid-column:1;grid-row:2}
 body[data-structure="a"] .p-card .ds{grid-row:3}
 body[data-structure="a"] .p-card .row{grid-row:1 / span 3}
+/* على الموبايل: كارت الوحدة بيتحوّل لعمود واحد، والشارة والاسم والوصف والسعر تحت بعض */
+@media (max-width:560px){
+  body[data-kind="rental"][data-structure="a"] .p-card .body{grid-template-columns:1fr}
+  body[data-kind="rental"][data-structure="a"] .p-card .row{grid-column:1;grid-row:4;justify-content:flex-start;margin-top:.25rem}
+}
