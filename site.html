@@ -641,6 +641,16 @@ function markChips(){
   el.classList.toggle('more-start', x>2);
   el.classList.toggle('more-end', x<max-2);
 }
+/* الشريط: بيتعاد بنفس النص مرتين عشان الحركة تلف من غير فراغ. في السكوب العام
+   لأن اللي بينده عليه هو بناء الصفحة نفسه، مش كارت المنيو. */
+function bandHtml(){
+  const cfg = (shop.theme && shop.theme.band) || null;
+  if(!cfg || !cfg.on) return '';
+  const items = String(cfg.text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,12);
+  if(!items.length) return '';
+  const one = items.map(t=>`<span>${esc(t)}</span>`).join('');
+  return `<div class="rs-band" aria-hidden="true"><div class="rs-band-track">${one}${one}</div></div>`;
+}
 function menuCard(p){
   const sold=!!p.sold_out;
   /* في الشكل B (شبكة صور) المنيو بيورّي صورة الصنف لو موجودة، عشان الشبكة تبقى شبكة صور فعلًا */
@@ -649,15 +659,6 @@ function menuCard(p){
   /* المنيو مالوش سلة، فالزرار اللي جنب الصنف بيفتح واتساب على الصنف نفسه */
   const waDigits=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
   /* في المحل التجريبي الزرار بيظهر حتى لو مفيش رقم، والضغط عليه بيقول إنه نموذج مش بيفتح شات لحد */
-  /* الشريط: بيتعاد بنفس النص مرتين عشان الحركة تلف من غير فراغ */
-  function bandHtml(){
-    const cfg = (shop.theme && shop.theme.band) || null;
-    if(!cfg || !cfg.on) return '';
-    const items = String(cfg.text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,12);
-    if(!items.length) return '';
-    const one = items.map(t=>`<span>${esc(t)}</span>`).join('');
-    return `<div class="rs-band" aria-hidden="true"><div class="rs-band-track">${one}${one}</div></div>`;
-  }
   const showAct=(waDigits||shop.demo)&&!sold&&!orderGated();
   const act=showAct? `<button type="button" class="add mi" data-mi="${esc(p.id)}"${shop.demo?' data-demo="1"':''}>${(window.RS_LANG&&RS_LANG()==='en')?'Order':'اطلب'}</button>` : '';
   return `<article class="p-card menu-card${sold?' sold':''}">${photo}
