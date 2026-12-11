@@ -115,7 +115,7 @@ const rtx = (k)=>{
   return tx(m[k]||k);
 };
 /* the returns block talks about items; a rental shop agrees booking and cancellation terms instead */
-const retx = (k)=> tx(isRental()? ('ret.rental'+k.slice(3)) : k);
+const retx = (k)=> tx(isRental()? ('ret.rental'+k.slice(4).replace(/^./,c=>c.toUpperCase())) : k);
 /* وحدة المدة وعدّها: الدالة في i18n.js عشان صفحة المتابعة تستخدم نفس الصيغ */
 const unitWord = ()=> { const w=TPL().unitWord||'ليلة'; return window.RS_unitWord?window.RS_unitWord(w):w; };
 const unitWordN = (n)=> { const w=TPL().unitWord||'ليلة'; return window.RS_unitWordN?window.RS_unitWordN(n,w):(String(Number(n)||0)+' '+w); };
