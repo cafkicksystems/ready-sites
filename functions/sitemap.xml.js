@@ -43,5 +43,5 @@ export async function onRequestGet({ request }) {
     '  <url>\n    <loc>' + origin + '/</loc>\n    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n' +
     '  <url>\n    <loc>' + origin + '/start</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.9</priority>\n  </url>\n' +
     urls + (prodUrls ? '\n' + prodUrls : '') + '\n</urlset>\n';
-  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=600' } });
+  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'no-store' } });
 }

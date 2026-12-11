@@ -275,12 +275,12 @@ export async function onRequestGet(ctx) {
   const pid = isProduct ? String(seg[2]) : '';
   const data = (!badTail && /^[a-z0-9-]{1,40}$/.test(handle)) ? await shopData(handle) : null;
   if (isFeed) {
-    if (!data || !data.shop) return new Response('Not found', { status: 404, headers: Object.assign({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=60' }, SEC) });
+    if (!data || !data.shop) return new Response('Not found', { status: 404, headers: Object.assign({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }, SEC) });
     return new Response(feedXml(data, handle, origin), {
       status: 200,
       headers: Object.assign({
         'content-type': 'application/xml; charset=utf-8',
-        'cache-control': 'public, max-age=0, s-maxage=900',
+        'cache-control': 'no-store',
         'x-robots-tag': 'noindex'
       }, SEC)
     });
