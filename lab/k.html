@@ -3,161 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ريدي سايتس — محلك من جوه</title>
-<link rel="preload" href="/fonts/amiri-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<title>ريدي سايتس — الموبايل جوه الصفحة</title>
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css?v=3">
 <style>
-  /* ك — دمج: هيكل مضبوط، وإثبات حقيقي.
-     الألوان دافية مش أبيض وأسود صريح، أكسنت واحد بس، ونَفَس كبير بين الأقسام.
-     الخطوط اللي عندنا: Amiri للعناوين، Almarai للنص، Cairo للlabels. */
   :root{
-    --ground:#14110e; --panel:#1b1713; --cream:#efe7da; --dim:#a2957f;
-    --brass:#c9a15f; --edge:#2b2520; --edge2:#3a322a;
-    --display:'Amiri',Georgia,serif; --body:'Almarai',system-ui,sans-serif; --label:'Cairo',system-ui,sans-serif;
-    --air:clamp(4rem,11vw,12rem);
+    /* أسود صريح. الأبيض المايل للدفء للنص والخطوط الرفيعة بس، مش مساحة ولا تعبئة. */
+    --night:#000000; --night2:#0b0b0b; --cream:#f4f2ed; --dim:#a49a8b; --gold:#d8b26a; --edge:#242424;
+    --serif:'Amiri',serif; --sans:'Cairo',system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--ground);color:var(--cream);font-family:var(--body);
-       line-height:1.85;font-size:1.02rem;overflow-x:hidden}
+  body{margin:0;background:var(--night);color:var(--cream);font-family:var(--sans);line-height:1.75}
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:1180px;margin:0 auto;padding-inline:clamp(1.15rem,4vw,3rem)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1.1rem,4vw,3rem)}
 
-  /* grain: حبيبة خفيفة على كل حاجة، مش صورة */
-  body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.05;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.55'/></svg>")}
+  header{padding:1.2rem 0}
+  .bar{display:flex;align-items:center;justify-content:space-between}
+  .mark{font-family:var(--serif);font-size:1.4rem}
+  .mark i{font-style:normal;color:var(--gold)}
+  .pill{border:1px solid var(--edge);border-radius:999px;padding:.5rem 1.1rem;font-size:.85rem;color:var(--dim)}
+  .pill:hover{color:var(--cream);border-color:var(--gold)}
 
-  header{position:relative;z-index:3;padding:1.35rem 0}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-  .mark{font-family:var(--display);font-size:1.35rem;letter-spacing:.02em}
-  .mark i{font-style:normal;color:var(--brass)}
-  .top-cta{font-family:var(--label);font-size:.78rem;letter-spacing:.12em;color:var(--cream);
-    border:1px solid var(--edge2);padding:.55rem 1.05rem;border-radius:1px}
-  .top-cta:hover{border-color:var(--brass);color:var(--brass)}
+  /* hero: phone on the left, words on the right (RTL) */
+  .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(1.5rem,5vw,4rem);
+        align-items:center;padding:clamp(1.5rem,4vw,3rem) 0 clamp(2.5rem,6vw,4.5rem)}
+  .hero h1{font-family:var(--serif);font-weight:400;margin:0;font-size:clamp(2.2rem,5.4vw,4.2rem);line-height:1.22}
+  .hero h1 i{font-style:normal;color:var(--gold)}
+  .hero .lead{margin:1.3rem 0 0;color:var(--dim);max-width:32ch;font-size:1.02rem}
+  .go{display:inline-flex;align-items:center;gap:.55rem;margin-top:2rem;background:var(--gold);color:#1a1410;
+      padding:.95rem 2rem;border-radius:999px;font-weight:700;font-size:1rem;transition:transform .18s}
+  .go:hover{transform:translateY(-2px)}
 
-  /* label صغير: 11.5px، تباعد حروف واسع، وخط رفيع بياخد باقي السطر */
-  .lbl{display:flex;align-items:center;gap:1rem;margin:0 0 1.9rem;
-    font-family:var(--label);font-size:11.5px;letter-spacing:.18em;color:var(--dim)}
-  .lbl b{font-family:var(--display);font-size:.95rem;color:var(--brass);letter-spacing:0;font-weight:400}
+  /* the phone */
+  .phone{position:relative;width:min(300px,78vw);margin-inline:auto;
+         border:9px solid #241f1b;border-radius:34px;background:#241f1b;
+         box-shadow:0 40px 80px -30px rgba(0,0,0,.9)}
+  .phone:before{content:"";position:absolute;inset-inline:0;top:-9px;height:9px;
+                background:#241f1b;border-radius:34px 34px 0 0}
+  .phone img{display:block;width:100%;height:auto;border-radius:26px}
+
+  .lbl{display:flex;align-items:center;gap:.9rem;color:var(--dim);font-size:.74rem;letter-spacing:.16em;margin:0 0 1.6rem}
+  .lbl b{font-family:var(--serif);font-size:.95rem;color:var(--gold);letter-spacing:0}
   .lbl:after{content:"";flex:1;height:1px;background:var(--edge)}
 
-  .hero{padding-block:clamp(1.4rem,4vw,3rem) var(--air)}
-  .hero-in{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(1.8rem,6vw,5rem);align-items:center}
-  .hero h1{font-family:var(--display);font-weight:400;margin:0;
-    font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.16;letter-spacing:-.005em}
-  .hero h1 em{font-style:normal;color:var(--brass)}
-  .hero .lead{margin:1.5rem 0 0;color:var(--dim);max-width:34ch;font-size:1.02rem}
-  .go{display:inline-flex;align-items:center;gap:.6rem;margin-top:2.2rem;background:var(--brass);color:#191510;
-    padding:.95rem 2.1rem;border-radius:1px;font-family:var(--body);font-weight:700;font-size:.98rem}
-  .go:hover{background:#d6b074}
-  .live-link{display:block;width:max-content;margin-top:1.25rem;font-size:.92rem;color:var(--dim);border-bottom:1px solid var(--edge2)}
-  .live-link:hover{color:var(--brass);border-color:currentColor}
+  /* verticals: three doors */
+  .verts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--edge);
+         border-block:1px solid var(--edge);margin-top:clamp(2rem,5vw,3.4rem)}
+  .vert{background:var(--night);padding:clamp(1.3rem,3vw,2rem)}
+  .vert h3{margin:0 0 .4rem;font-size:1.05rem}
+  .vert p{margin:0;color:var(--dim);font-size:.9rem}
+  @media(max-width:760px){.verts{grid-template-columns:1fr}}
 
-  /* الموبايل: صفحة المحل الحقيقية جواه */
-  .phone{position:relative;width:min(330px,86vw);margin-inline:auto;border:10px solid #221d18;border-radius:36px;
-    background:#221d18;box-shadow:0 50px 90px -40px rgba(0,0,0,.95)}
-  .screen{position:relative;width:100%;aspect-ratio:330/660;overflow:hidden;border-radius:26px;background:#0b0a09}
-  .screen iframe{position:absolute;top:0;left:0;width:360px;height:720px;border:0;
-    transform:scale(.9167);transform-origin:top left;background:#0b0a09}
-  @media(max-width:380px){
-    .phone{width:min(300px,88vw)}
-    .screen{aspect-ratio:300/600}
-    .screen iframe{transform:scale(.8333)}
-  }
-  .phone-cap{text-align:center;color:var(--dim);font-size:.82rem;margin:1rem auto 0;max-width:30ch}
-  .phone-cap b{color:var(--brass);font-weight:700}
+  /* three facts, one line each */
+  .facts{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);
+         display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .fact{padding:clamp(1.4rem,3vw,2.2rem) clamp(.8rem,2vw,1.6rem);border-inline-start:1px solid var(--edge)}
+  .fact:first-child{border-inline-start:0}
+  .fact b{display:block;font-family:var(--serif);font-size:clamp(1.5rem,3vw,2.1rem);color:var(--gold);line-height:1}
+  .fact span{display:block;margin-top:.6rem;color:var(--dim);font-size:.92rem}
+  @media(max-width:760px){.facts{grid-template-columns:1fr}.fact{border-inline-start:0;border-top:1px solid var(--edge)}
+    .fact:first-child{border-top:0}.hero{grid-template-columns:1fr}}
 
-  /* الشريطين */
-  .bands{margin:0}
-  .band{overflow:hidden;border-block:1px solid var(--edge);background:var(--brass);color:#191510}
-  .band.alt{background:transparent;color:var(--cream)}
-  .track{display:flex;width:max-content;gap:2.6rem;padding-block:.9rem;
-    font-family:var(--body);font-size:clamp(.9rem,2vw,1.05rem);animation:mv 52s linear infinite}
-  .track span{display:inline-flex;align-items:center;gap:2.6rem;white-space:nowrap}
-  .track span:before{content:"◆";font-size:.6em;opacity:.5}
-  .band.alt .track{animation:mv 64s linear infinite reverse}
-  .band.alt .track span:before{color:var(--brass);opacity:.9}
-  @keyframes mv{to{transform:translateX(50%)}}
-  @media(prefers-reduced-motion:reduce){.track{animation:none}}
+  /* what the owner sees, quietly */
+  .owner{padding:clamp(2.5rem,7vw,5rem) 0;display:grid;grid-template-columns:.9fr 1.1fr;
+         gap:clamp(1.5rem,5vw,4rem);align-items:center}
+  .owner h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3.4vw,2.6rem);margin:0 0 1rem;line-height:1.3}
+  .owner p{margin:0;color:var(--dim);max-width:38ch}
+  .card{background:var(--night2);border:1px solid var(--edge);border-radius:16px;padding:1.4rem 1.5rem}
+  .card .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+             padding:.75rem 0;border-bottom:1px solid var(--edge);font-size:.95rem}
+  .card .row:last-child{border-bottom:0}
+  .card .row b{color:var(--cream)}
+  .card .row span{color:var(--dim)}
+  @media(max-width:820px){.owner{grid-template-columns:1fr}}
 
-  section.block{padding-block:var(--air)}
-  .statement{max-width:26ch;font-family:var(--display);font-weight:400;
-    font-size:clamp(1.6rem,3.6vw,2.7rem);line-height:1.4;margin:0}
-  .statement em{font-style:normal;color:var(--brass)}
+  .end{text-align:center;padding:clamp(2.5rem,7vw,5rem) 0 clamp(2rem,5vw,3rem);border-top:1px solid var(--edge)}
+  .end h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,4vw,3rem);margin:0 0 1.6rem}
+  footer{padding:1.4rem 0;color:var(--dim);font-size:.85rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 
-  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--edge);
-    border-block:1px solid var(--edge);margin-top:2.6rem}
-  .three div{background:var(--ground);padding:clamp(1.3rem,3vw,2rem)}
-  .three h3{margin:0 0 .45rem;font-family:var(--display);font-weight:400;font-size:1.2rem}
-  .three p{margin:0;color:var(--dim);font-size:.92rem}
-
-  .rows{margin-top:2.4rem;border-top:1px solid var(--edge)}
-  .row{display:grid;grid-template-columns:6rem 1fr;gap:clamp(1rem,3vw,2.4rem);
-    padding-block:clamp(1.4rem,3vw,2rem);border-bottom:1px solid var(--edge)}
-  .row b{font-family:var(--label);font-size:11.5px;letter-spacing:.18em;color:var(--brass);padding-top:.5rem;font-weight:600}
-  .row h3{margin:0 0 .35rem;font-family:var(--display);font-weight:400;font-size:clamp(1.15rem,2.4vw,1.5rem)}
-  .row p{margin:0;color:var(--dim);max-width:52ch;font-size:.96rem}
-
-  .end{padding-block:var(--air);border-top:1px solid var(--edge);text-align:center}
-  .end h2{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,4.4vw,3.1rem);margin:0 0 1.8rem}
-  footer{padding-block:1.6rem;border-top:1px solid var(--edge);color:var(--dim);font-size:.85rem;
-    display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}
-
-  @media(max-width:860px){
-    .hero-in{grid-template-columns:1fr;gap:2rem}
-    /* الموبايل يطلع فوق: العنوان، الموبايل، بعدين الشرح والزر */
-    .hero-in{display:flex;flex-direction:column}
-    .hero .copy{display:contents}
-    .hero h1{order:1}
-    .hero .phone-wrap{order:2}
-    .hero .lead{order:3}
-    .hero .go{order:4;align-self:flex-start}
-    .hero .live-link{order:5}
-    .three{grid-template-columns:1fr}
-    .row{grid-template-columns:1fr;gap:.35rem}
-    .row b{padding-top:0}
-  }
-
-  /* ---- الافتتاحية: شق نور بيتفتح من النص ----
-     مش موجودة في الماركب: السكربت هو اللي بيبنيها. لو السكربت وقع، مفيش حاجة بتغطي الصفحة. */
+  /* ---- الافتتاحية: شق نور من النص ----
+     مش موجودة في الماركب: السكربت هو اللي بيبنيها، فلو وقع مفيش طبقة بتغطي الصفحة. */
   .rs-open{position:fixed;inset:0;z-index:9999;pointer-events:none}
-  .rs-open .panel{position:absolute;top:0;bottom:0;width:50.2%;background:#0d0b09;
+  .rs-open .panel{position:absolute;top:0;bottom:0;width:50.2%;background:#000;
     transition:transform .30s cubic-bezier(.4,0,.2,1)}
   .rs-open .panel.l{left:0}
   .rs-open .panel.r{right:0}
-  .rs-open .seam{position:absolute;top:0;left:50%;width:1px;height:0;background:var(--brass);
+  .rs-open .seam{position:absolute;top:0;left:50%;width:1px;height:0;background:var(--gold);
     transform:translateX(-50%);opacity:.9;transition:height .16s ease-out}
   .rs-open .stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:.9rem;opacity:0;transition:opacity .14s ease-out}
-  /* مكان اللوجو: فاضي بالحجم الصح دلوقتي، واللوجو بيتحط فيه من غير ما يحرك حاجة */
   .rs-open .stamp .slot{width:44px;height:44px;border:0}
-  .rs-open .stamp .wm{font-family:var(--label);font-size:11.5px;letter-spacing:.42em;color:var(--dim);text-transform:uppercase}
+  .rs-open .stamp .wm{font-family:var(--sans);font-size:11.5px;letter-spacing:.42em;color:var(--dim)}
   .rs-open.grow .seam{height:100%}
   .rs-open.show .stamp{opacity:1}
   .rs-open.part .panel.l{transform:translateX(-100%)}
   .rs-open.part .panel.r{transform:translateX(100%)}
   .rs-open.part .stamp{opacity:0}
   .rs-open.done{display:none}
+
+  /* الشاشة جوه الموبايل: صفحة المحل الحقيقية نفسها، مش صورة */
+  .phone{width:min(320px,86vw)}
+  .phone .screen{position:relative;width:100%;aspect-ratio:320/640;overflow:hidden;border-radius:26px;background:#0b0a09}
+  .phone .screen iframe{position:absolute;top:0;left:0;width:360px;height:720px;border:0;
+    transform:scale(.8889);transform-origin:top left;background:#0b0a09}
+  @media(max-width:380px){
+    .phone{width:min(300px,86vw)}
+    .phone .screen iframe{transform:scale(.8333)}
+  }
+  .phone-cap{text-align:center;color:var(--dim);font-size:.82rem;margin:.9rem auto 0;max-width:30ch}
+  .phone-cap b{color:var(--gold);font-weight:600}
+
+  /* الشريطين: نسختين من نفس النص وحركة واحدة، صفر كيلوبايت */
+  .bands{margin:clamp(1.4rem,3vw,2.2rem) 0 0}
+  .band{overflow:hidden;border-block:1px solid var(--edge);background:var(--gold);color:#1a1410}
+  .band.alt{background:transparent;color:var(--cream);border-block:1px solid var(--edge)}
+  .track{display:flex;width:max-content;gap:2.6rem;padding-block:.8rem;
+    font-size:clamp(.95rem,2.1vw,1.15rem);letter-spacing:-.01em;animation:mv 46s linear infinite}
+  .track span{display:inline-flex;align-items:center;gap:2.6rem;white-space:nowrap}
+  .track span:before{content:"◆";color:#1a1410;font-size:.66em;opacity:.55}
+  .band.alt .track{animation:mv 58s linear infinite reverse}
+  .band.alt .track span:before{color:var(--gold);opacity:.9}
+  @keyframes mv{to{transform:translateX(50%)}}
+  @media(prefers-reduced-motion:reduce){.track{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap"><header><div class="bar">
-  <div class="mark">ريدي<i>سايتس</i></div>
-  <a class="top-cta" href="start.html">ابدأ محلّك</a>
+  <div class="mark">ريدي <i>سايتس</i></div>
+  <div style="display:flex;gap:.6rem"><a class="pill" href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener">شوف محل شغّال</a><a class="pill" href="start.html">ابدأ محلّك</a></div>
 </div></header></div>
 
 <div class="wrap"><section class="hero">
-  <div class="hero-in">
-    <div class="copy">
-      <h1>شوف محلك <em>من جوه</em>، قبل ما تدفع.</h1>
-      <p class="lead">الموبايل اللي جنبك مش صورة: ده موقع شغّال على المنصة، بتفتحه وتلف فيه وتسكرول زي عميلك بالظبط.</p>
-      <a class="go" href="start.html">ابدأ محلّك ←</a>
-      <a class="live-link" href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener">أو افتح محل حقيقي وشوفه بنفسك</a>
-    </div>
-    <div class="phone-wrap">
-      <div class="phone"><div class="screen"><iframe id="liveSite" src="/s/shop-e9197" title="صفحة محل حقيقية شغالة جوه الموبايل" loading="eager"></iframe></div></div>
-      <p class="phone-cap">موقع <b>حقيقي شغّال</b> على المنصة، جوه الموبايل ده. جرّب تسكرول فيه.</p>
-    </div>
+  <div>
+    <h1>شوف محلك <i>من جوه</i>، قبل ما تدفع.</h1>
+    <p class="lead">الموبايل اللي جنبك مش صورة: ده موقع شغّال على المنصة، بتفتحه وتلف فيه وتسكرول زي عميلك بالظبط.</p>
+    <a class="go" href="start.html">ابدأ محلّك ←</a>
+    <p style="margin:1.1rem 0 0;font-size:.9rem;color:var(--dim)">أو <a href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener" style="color:var(--gold);border-bottom:1px solid currentColor">افتح محل حقيقي</a> وشوفه بنفسك — من غير تسجيل.</p>
+  </div>
+  <div>
+    <div class="phone"><div class="screen"><iframe id="liveSite" src="/s/shop-e9197" title="صفحة محل حقيقية شغالة جوه الموبايل" loading="lazy"></iframe></div></div>
+    <p class="phone-cap">ده <b>موقع حقيقي شغّال</b> على المنصة، بيتفتح جوه الموبايل ده. جرّب تسكرول فيه.</p>
   </div>
 </section></div>
 
@@ -172,37 +157,46 @@
   </div></div>
 </div>
 
-<div class="wrap"><section class="block">
+<div class="wrap"><section style="padding-top:clamp(2rem,5vw,3.4rem)">
   <p class="lbl"><b>٠١</b> لمين</p>
-  <p class="statement">صفحة واحدة كفاية تقنع عميل <em>ما يعرفكش</em>.</p>
-  <div class="three">
-    <div><h3>صالونات وعيادات</h3><p>خدمات بأسعار ومواعيد، والحجز من غير مكالمة.</p></div>
-    <div><h3>محلات وهدايا</h3><p>منتجات بصور، والطلب يوصل على واتساب على طول.</p></div>
-    <div><h3>كافيهات ومطاعم</h3><p>منيو بالأسعار، والعميل يطلب وهو قاعد.</p></div>
+  <div class="verts" style="margin-top:0">
+    <div class="vert"><h3>صالونات وعيادات</h3><p>خدمات بأسعار ومواعيد، والحجز من غير مكالمة.</p></div>
+    <div class="vert"><h3>محلات وهدايا</h3><p>منتجات بصور، والطلب يوصل على واتساب على طول.</p></div>
+    <div class="vert"><h3>كافيهات ومطاعم</h3><p>منيو بالأسعار، والعميل يطلب وهو قاعد.</p></div>
   </div>
 </section></div>
 
-<div class="wrap"><section class="block" style="padding-top:0">
-  <p class="lbl"><b>٠٢</b> اللي بيحصل</p>
-  <div class="rows">
-    <div class="row"><b>الطريقة</b><div><h3>تحكيلنا عن المحل</h3><p>الاسم والنشاط ورقم الموبايل. دقيقة واحدة، من غير كارت دفع.</p></div></div>
-    <div class="row"><b>النظام</b><div><h3>الصفحة والداشبورد</h3><p>العميل يشوف المنتجات ويبعت طلب؛ أنت تعدّل سعر وتقفل صنف من الموبايل.</p></div></div>
-    <div class="row"><b>النتيجة</b><div><h3>لينك واحد تبعته</h3><p>على واتساب أو ستوري أو كارت المحل. يفتح فورًا، ومن غير تسجيل.</p></div></div>
+<div class="wrap"><section class="facts" style="margin-top:clamp(2rem,5vw,3.4rem)">
+  <div class="fact"><b>دقيقة</b><span>وتكون مسجّل المحل وواقف على رجلك</span></div>
+  <div class="fact"><b>عربي</b><span>الواجهة والطلبات كلها بلغة عميلك</span></div>
+  <div class="fact"><b>واتساب</b><span>الطلب يوصلك على الموبايل على طول</span></div>
+</section></div>
+
+<div class="wrap"><section class="owner" style="padding-top:clamp(2rem,5vw,3.4rem)">
+  <p class="lbl" style="grid-column:1/-1;margin-bottom:0"><b>٠٢</b> اللي بيحصل بعد كده</p>
+  <div>
+    <h2>وأنت بتشوف اللي بيحصل، مش بتخمّن.</h2>
+    <p>كل طلب بيوصل بالاسم والتفاصيل، والحجز بموعده. تفتح الداشبورد من الموبايل وتلاقي يومك متظبط.</p>
+  </div>
+  <div class="card">
+    <div class="row"><span>طلب جديد</span><b>من ٤ دقايق</b></div>
+    <div class="row"><span>الحجز الجاي</span><b>٦:٣٠ م</b></div>
+    <div class="row"><span>المنتجات المعروضة</span><b>١٨</b></div>
   </div>
 </section></div>
 
 <div class="wrap"><section class="end">
-  <p class="lbl" style="justify-content:center;max-width:320px;margin:0 auto 1.6rem"><b>٠٣</b> التكلفة</p>
-  <p style="margin:0 auto 1.6rem;max-width:34ch;color:var(--dim);font-size:.96rem">مفيش اشتراك شهري ومفيش كارت دفع عشان تبدأ. بتدفع لما تحب اسمك يبقى على دومين خاص بيك.</p>
+  <p class="lbl" style="justify-content:center;max-width:340px;margin:0 auto 1.4rem"><b>٠٣</b> التكلفة</p>
+  <p style="margin:0 auto 1.8rem;max-width:34ch;color:var(--dim);font-size:.95rem">مفيش اشتراك شهري ومفيش كارت دفع عشان تبدأ. بتدفع لما تحب اسمك يبقى على دومين خاص بيك.</p>
   <h2>ابدأ بصفحة واحدة، وشوف الفرق بنفسك.</h2>
   <a class="go" href="start.html">ابدأ محلّك ←</a>
 </section></div>
 
 <div class="wrap"><footer><span>ريدي سايتس</span><span>صفحات محلات للمشاريع الصغيرة في مصر</span></footer></div>
-
 <script>
-/* شريط «نموذج تجريبي» بتاع المنصة بيقعد فوق صفحة المحل جوه الموبايل، وفي المكان ده
-   بيقول للزائر إن اللي شايفه لعبة. بنخفيه جوه الإطار بس؛ صفحة المحل نفسها زي ما هي. */
+/* الصفحة دي بيعرض فيها محل حقيقي. شريط «نموذج تجريبي» بتاع المنصة بيقعد فوق الصفحة
+   جوه الموبايل، وفي مكان زي ده بيقول للزائر إن اللي شايفه لعبة — بالظبط عكس الغرض.
+   بنخفيه جوه الإطار بس. صفحة المحل نفسها زي ما هي، والشريط عليها زي ما هو. */
 (function () {
   var f = document.getElementById('liveSite');
   if (!f) return;
@@ -220,11 +214,10 @@
   hide();
   setTimeout(hide, 1200);
 })();
-
-/* الافتتاحية: شق نور من النص.
-   السكربت هو اللي بيبني الطبقة، فلو حصل أي عطل مفيش طبقة أصلاً والصفحة كاملة من أول لحظة.
-   مرة واحدة في الزيارة (sessionStorage)، ولو المستخدم طالب حركة أقل بنتخطاها كلها.
-   السقف الزمني: حوالي ٥٢٠ مللي من أول رسم لآخر فتح. */
+</script>
+<script>
+/* الافتتاحية: شق نور من النص. السكربت هو اللي بيبني الطبقة، فلو حصل أي عطل مفيش طبقة
+   أصلاً والصفحة كاملة من أول لحظة. مرة واحدة في الزيارة، وحركة أقل بتتخطاها كلها. */
 (function () {
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -240,19 +233,19 @@
     '<div class="stamp"><div class="slot"></div><div class="wm">READYSITE</div></div>';
   document.body.appendChild(veil);
 
-  /* لو أي حاجة وقعت، الطبقة بتتشال والصفحة بتبان كاملة */
   var fail = setTimeout(function () { veil.className = 'rs-open done'; }, 900);
   function step(fn, ms) { setTimeout(function () { try { fn(); } catch (e) { veil.className = 'rs-open done'; } }, ms); }
-
   step(function () { veil.classList.add('grow'); }, 30);
   step(function () { veil.classList.add('show'); }, 150);
   step(function () { veil.classList.add('part'); }, 300);
   step(function () { veil.classList.add('done'); clearTimeout(fail); }, 620);
-  /* للاختبار والقياس: تقدر تعيد تشغيلها من الكونسول */
-  window.__rsOpen = function () { veil.className = 'rs-open'; setTimeout(function () { veil.classList.add('grow'); }, 30);
+  window.__rsOpen = function () {
+    veil.className = 'rs-open';
+    setTimeout(function () { veil.classList.add('grow'); }, 30);
     setTimeout(function () { veil.classList.add('show'); }, 150);
     setTimeout(function () { veil.classList.add('part'); }, 300);
-    setTimeout(function () { veil.classList.add('done'); }, 620); };
+    setTimeout(function () { veil.classList.add('done'); }, 620);
+  };
 })();
 </script>
 </body>
