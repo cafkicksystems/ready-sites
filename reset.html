@@ -134,8 +134,8 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
         const em=$('em').value.trim();
         if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){ say('rs.badEmail','bad'); }
         else {
-          const ct = window.RS_CAP ? await RS_CAP.wait(capGet, 25000) : '';
-          if (!ct) throw new Error('captcha_wait');
+          /* التوكن مش شرط: السيرفر بيقرر، ولو الحماية مفتوحة بيرفض ويقول السبب */
+          const ct = window.RS_CAP ? await RS_CAP.wait(capGet, 8000) : '';
           await SB.auth.recover(em, ct); say('rs.sent','ok',em);
         }
       } else {
