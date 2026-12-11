@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=3c0b3b88">
-<script src="app.js?v=2fd0a0f1"></script>
+<link rel="stylesheet" href="app.css?v=9b955e8e">
+<script src="app.js?v=16cca4e0"></script>
 <script src="/i18n.js?v=0f13f4a1"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -1510,6 +1510,16 @@ function paintDesign(){
       </div>
       <div class="swatches" id="swatches"></div>
     </div>
+    <div class="sect"><h2>الخط والشريط</h2>
+      <p class="tiny muted">الخط اللي بتختاره فوق بيمسك نص الصفحة. لو عايزه يمسك العناوين كمان، علّم الخانة دي.</p>
+      <label class="tiny" style="display:flex;gap:.5rem;align-items:center;margin:.5rem 0 .9rem">
+        <input type="checkbox" id="kFontPage" ${th.fontPage===true?'checked':''}> الخط على الصفحة كلها (العناوين كمان)</label>
+      <label class="tiny" style="display:flex;gap:.5rem;align-items:center;margin:.5rem 0 .4rem">
+        <input type="checkbox" id="kBand" ${(th.band&&th.band.on)?'checked':''}> شغّل الشريط اللي بيتحرك</label>
+      <label class="tiny muted">نص الشريط — سطر لكل عبارة، والحد ٢٤٠ حرف</label>
+      <textarea id="bandText" rows="3" maxlength="240" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid var(--border);border-radius:10px" placeholder="صفحة عربية&#10;طلبات على واتساب">${esc((th.band&&th.band.text)||'')}</textarea>
+      <div class="tiny muted" id="bandCount">${((th.band&&th.band.text)||'').length} / 240</div>
+    </div>
     <div class="sect"><h2>التخطيط والتفاصيل</h2>
       <div class="opt-row">
         ${sel('sHero','شكل الاستقبال',[['image','صورة'],['solid','لون'],['gradient','تدرج'],['split','صورة + نص']],th.hero)}
@@ -1540,7 +1550,10 @@ function paintDesign(){
     <div class="savebar"><button class="btn btn-primary btn-block" id="saveDesign">حفظ التصميم</button></div>`;
   const fromPreset=(k)=>{const p=PRESETS[k];return {preset:k,primary:p.primary,bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,hero:p.hero,layout:p.layout,card:p.card,font:p.font,radius:p.radius,dark:!!p.dark,ratio:p.ratio||'1 / 1',price:p.price||'plain',btn:p.btn||'round'};};
   let numStyle = (SHOP.num_style==='arabic')?'arabic':'western';
-  let pick = Object.assign(fromPreset(th.preset in PRESETS?th.preset:'modern'),{primary:th.primary,bg:th.bg,surface:th.surface,text:th.text,muted:th.muted,hero:th.hero,layout:th.layout,card:th.card,font:th.font,radius:th.radius,dark:!!th.dark,ratio:th.ratio||'1 / 1',price:th.price||'plain',btn:th.btn||'round',showDesc:th.showDesc!==false,showTag:th.showTag!==false});
+  let pick = Object.assign(fromPreset(th.preset in PRESETS?th.preset:'modern'),{primary:th.primary,bg:th.bg,surface:th.surface,text:th.text,muted:th.muted,hero:th.hero,layout:th.layout,card:th.card,font:th.font,radius:th.radius,dark:!!th.dark,ratio:th.ratio||'1 / 1',price:th.price||'plain',btn:th.btn||'round',showDesc:th.showDesc!==false,showTag:th.showTag!==false,
+    /* الخط على الصفحة كلها: اختيار صاحب المحل، ومش مفعّل افتراضيًا عشان محلات قايمة ما تتغيرش */
+    fontPage:th.fontPage===true,
+    bandOn:!!(th.band&&th.band.on), bandText:((th.band&&th.band.text)||'')});
   const $=id=>el.querySelector('#'+id);
   paintKind($('kindBox'));
   const looksEl = $('looks');
@@ -1557,7 +1570,7 @@ function paintDesign(){
   renderLooks();
   looksEl.addEventListener('click',ev=>{
     const b=ev.target.closest('.look'); if(!b) return;
-    pick=Object.assign(fromPreset(b.dataset.k),{showDesc:pick.showDesc,showTag:pick.showTag});
+    pick=Object.assign(fromPreset(b.dataset.k),{showDesc:pick.showDesc,showTag:pick.showTag,fontPage:pick.fontPage,bandOn:pick.bandOn,bandText:pick.bandText});
     sync(); renderLooks(); preview(true); sw();
   });
   const SW=['#1f6f5c','#0e9488','#2563eb','#1b2a4e','#7c3aed','#be185d','#e11d48','#c2410c','#d4af37','#3f6212','#111827'];
@@ -1583,11 +1596,16 @@ function paintDesign(){
   paintType();
   $('sFont').addEventListener('change',paintType);
   $('sNum').addEventListener('change',e=>{ numStyle=e.target.value; paintType(); preview(true); });
+  bind('kFontPage','fontPage','change',t=>t.checked);
+  bind('kBand','bandOn','change',t=>t.checked);
+  const bandEl=$('bandText'), bandCnt=$('bandCount');
+  if(bandEl) bandEl.addEventListener('input',e=>{ pick.bandText=e.target.value.slice(0,240); if(bandCnt) bandCnt.textContent=pick.bandText.length+' / 240'; preview(); });
   bind('sDark','dark','change',t=>t.value==='1'); bind('kDesc','showDesc','change',t=>t.checked); bind('kTag','showTag','change',t=>t.checked);
   $('rRadius').oninput=e=>{pick.radius=+e.target.value;$('rVal').textContent=pick.radius;preview();};
   $('cPrimary').addEventListener('input',sw);
   let tmr=null;
-  function themeObj(){ return {preset:pick.preset,primary:pick.primary,bg:pick.bg,surface:pick.surface,text:pick.text,muted:pick.muted,radius:pick.radius,hero:pick.hero,font:pick.font,layout:pick.layout,card:pick.card,dark:pick.dark,ratio:pick.ratio,price:pick.price,btn:pick.btn,showDesc:pick.showDesc,showTag:pick.showTag}; }
+  function themeObj(){ return {preset:pick.preset,primary:pick.primary,bg:pick.bg,surface:pick.surface,text:pick.text,muted:pick.muted,radius:pick.radius,hero:pick.hero,font:pick.font,layout:pick.layout,card:pick.card,dark:pick.dark,ratio:pick.ratio,price:pick.price,btn:pick.btn,showDesc:pick.showDesc,showTag:pick.showTag,
+    fontPage:!!pick.fontPage, band:{on:!!pick.bandOn,text:String(pick.bandText||'').slice(0,240)}}; }
   function preview(now){
     clearTimeout(tmr);
     tmr=setTimeout(()=>{ const u=new URL('site.html',location.href); u.searchParams.set('site',SLUG); u.searchParams.set('pv',JSON.stringify(Object.assign(themeObj(),{num:numStyle,structure:(SHOP&&SHOP.structure)||'a'}))); $('prev').src=u.href; }, now?0:350);

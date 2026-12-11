@@ -897,7 +897,9 @@ window.RS_CAT_EN = {
     r.setProperty('--border', th.dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.09)');
     r.setProperty('--shadow', th.dark ? '0 10px 30px rgba(0,0,0,.45)' : '0 10px 30px rgba(15,23,42,.08)');
     document.documentElement.setAttribute('data-font', th.font || 'cairo');
-    document.documentElement.setAttribute('data-display', th.display || 'cairo');
+    /* fontPage: صاحب المحل طلب إن الخط يمسك الصفحة كلها. من غير الطلب ده، العناوين
+       بتفضل على خط الستايل — يعني المحلات القديمة ما بتتغيرش لوحدها. */
+    document.documentElement.setAttribute('data-display', th.fontPage ? 'font' : (th.display || 'cairo'));
     document.documentElement.setAttribute('data-dark', th.dark ? '1' : '0');
     document.body.setAttribute('data-hero', th.hero || 'image');
     document.body.setAttribute('data-card', th.card || 'soft');

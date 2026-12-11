@@ -21,6 +21,8 @@
 [data-font="system"]{--font:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
 [data-display="amiri"]{--font-display:'Amiri',Georgia,'Times New Roman',serif}
 [data-display="cairo"]{--font-display:var(--font)}
+/* الخط على الصفحة كلها: صاحب المحل اختار إن الخط يمسك العناوين كمان، مش النص بس */
+[data-display="font"]{--font-display:var(--font)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:var(--lh-body)}
@@ -1136,6 +1138,16 @@ html[data-display="amiri"] .hero .media::after{background:linear-gradient(to top
 [data-display="amiri"] .p-card .add:hover{background:var(--text);color:var(--bg)}
 [data-display="amiri"] .sec-h h2{font-weight:400;font-size:1.55rem;letter-spacing:.01em}
 [data-display="amiri"] .sec-h{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding-bottom:.5rem}
+
+/* الشريط المتحرك: نص صاحب المحل، بيتكرر ويمشي. الشريط بيقص اللي بره، فالزائر
+   مهما كتب ما يقدرش يوسّع الصفحة ولا يعمل سكرول أفقي. */
+.rs-band{overflow:hidden;border-block:1px solid var(--border);background:var(--p);color:var(--on-p,#fff)}
+.rs-band-track{display:flex;width:max-content;gap:2.4rem;padding-block:.7rem;font-size:.95rem;
+  white-space:nowrap;animation:rs-mv 48s linear infinite}
+.rs-band-track span{display:inline-flex;align-items:center;gap:2.4rem;white-space:nowrap}
+.rs-band-track span:before{content:"◆";font-size:.6em;opacity:.55}
+@keyframes rs-mv{to{transform:translateX(50%)}}
+@media(prefers-reduced-motion:reduce){.rs-band-track{animation:none}}
 
 /* a theme that names its own photo ratio keeps it in the tile grid too */
 body[data-structure="b"][data-ratio="theme"] .p-card .ph{aspect-ratio:var(--ratio,1 / 1)!important}

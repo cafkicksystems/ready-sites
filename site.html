@@ -3,8 +3,8 @@
 <title></title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/app.css?v=3c0b3b88">
-<script src="/app.js?v=2fd0a0f1"></script>
+<link rel="stylesheet" href="/app.css?v=9b955e8e">
+<script src="/app.js?v=16cca4e0"></script>
 <script src="/i18n.js?v=0f13f4a1"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -511,6 +511,7 @@ function paint(){
     <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
       <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
     </div></div></section>
+  ${bandHtml()}
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
     ${gal().length?`<section class="gal"><h2>${tx('gal.title')}</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
@@ -648,6 +649,15 @@ function menuCard(p){
   /* المنيو مالوش سلة، فالزرار اللي جنب الصنف بيفتح واتساب على الصنف نفسه */
   const waDigits=String(shop.whatsapp||shop.phone||'').replace(/\D/g,'');
   /* في المحل التجريبي الزرار بيظهر حتى لو مفيش رقم، والضغط عليه بيقول إنه نموذج مش بيفتح شات لحد */
+  /* الشريط: بيتعاد بنفس النص مرتين عشان الحركة تلف من غير فراغ */
+  function bandHtml(){
+    const cfg = (shop.theme && shop.theme.band) || null;
+    if(!cfg || !cfg.on) return '';
+    const items = String(cfg.text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,12);
+    if(!items.length) return '';
+    const one = items.map(t=>`<span>${esc(t)}</span>`).join('');
+    return `<div class="rs-band" aria-hidden="true"><div class="rs-band-track">${one}${one}</div></div>`;
+  }
   const showAct=(waDigits||shop.demo)&&!sold&&!orderGated();
   const act=showAct? `<button type="button" class="add mi" data-mi="${esc(p.id)}"${shop.demo?' data-demo="1"':''}>${(window.RS_LANG&&RS_LANG()==='en')?'Order':'اطلب'}</button>` : '';
   return `<article class="p-card menu-card${sold?' sold':''}">${photo}
