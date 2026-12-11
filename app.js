@@ -835,6 +835,7 @@ window.RS_CAT_EN = {
     document.documentElement.setAttribute('data-dark', th.dark ? '1' : '0');
     document.body.setAttribute('data-hero', th.hero || 'image');
     document.body.setAttribute('data-card', th.card || 'soft');
+    if (th.structure) document.body.setAttribute('data-structure', th.structure);
     if (th.layout) document.body.setAttribute('data-layout', th.layout);
     r.setProperty('--ratio', th.ratio || '1 / 1');
     document.body.setAttribute('data-price', th.price || 'plain');

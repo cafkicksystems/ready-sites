@@ -4,7 +4,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=3">
 <link rel="stylesheet" href="/app.css?v=143">
-<script src="/app.js?v=116"></script>
+<script src="/app.js?v=117"></script>
 <script src="/i18n.js?v=75"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -439,7 +439,7 @@ async function boot(){
     if(shop.handle && window.top===window && !deepP){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
     /* شكل المتجر: من العمود shops.structure، والمعاينة تقدر تجيبه في pv */
-    const st=(['b','c'].indexOf(String(th.structure||shop.structure||'a'))>=0)?String(th.structure||shop.structure):'a';
+    const st=([String(th.structure||''),String(shop.structure||''),String(document.body.getAttribute('data-structure')||'')].filter(x=>x==='b'||x==='c')[0])||'a';
     document.body.setAttribute('data-structure', st);
     /* نوع المحل على الصفحة، عشان الستايل يقدر يخصّ الإيجار من غير ما يلمس باقي الأنواع */
     document.body.setAttribute('data-kind', shopKind());
