@@ -1333,6 +1333,8 @@ function downloadOrders(){
   toast('اتنزّل ملف فيه '+r.count.toLocaleString('ar-EG-u-nu-latn')+' طلب');
 }
 
+/* عدد المنتجات الظاهرة في المحل — بيتكتب في التحذير عشان صاحب المحل يعرف الحجم قبل ما يربط */
+function activeCount(){ return (Array.isArray(PRODUCTS)?PRODUCTS:[]).filter(p=>p.active!==false).length; }
 /* كتالوج جوجل: رابط الفيد + المنتجات اللي جوجل هيرفضها لأنها من غير صورة */
 function catalogueCard(){
   const feed=siteUrl()+'/feed.xml';
@@ -1343,8 +1345,8 @@ function catalogueCard(){
       <div id="feedUrl" dir="ltr" data-url="${esc(feed)}" style="width:100%;font-size:.78rem;text-align:left;word-break:break-all;background:#f6f8f7;border:1px solid var(--border);border-radius:10px;padding:.55rem .65rem;font-family:ui-monospace,monospace;line-height:1.5">${esc(feed)}</div>
       <button class="btn btn-ghost btn-sm" id="copyFeed" style="align-self:flex-start">انسخ الرابط</button>
     </div>
-    ${missing.length?`<div class="warnbox">جوجل بترفض أي منتج من غير صورة، والمنتجات دي مش هتظهر: <b>${missing.map(p=>esc(p.name)).join('، ')}</b>. ضيف صورة لكل واحد من تبويب المنتجات قبل ما تربط.</div>`
-      :`<p class="tiny muted" style="margin-top:.5rem">كل المنتجات عندها صورة — الفيد جاهز للربط.</p>`}
+    ${missing.length?`<div class="warnbox">جوجل بترفض أي منتج من غير صورة. عدد المنتجات اللي مش هتظهر: <b>${missing.length.toLocaleString('ar-EG-u-nu-latn')}</b> — ${missing.map(p=>esc(p.name)).join('، ')}. ضيف صورة لكل واحد من تبويب المنتجات قبل ما تربط.</div>`
+      :`<p class="tiny muted" style="margin-top:.5rem">كل المنتجات عندها صورة${activeCount()?` (${activeCount().toLocaleString('ar-EG-u-nu-latn')} منتج)`:''} — الفيد جاهز للربط.</p>`}
   </div>`;
 }
 function wireCatalogue(el){
