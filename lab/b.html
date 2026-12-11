@@ -41,6 +41,18 @@
                 background:#241f1b;border-radius:34px 34px 0 0}
   .phone img{display:block;width:100%;height:auto;border-radius:26px}
 
+  .lbl{display:flex;align-items:center;gap:.9rem;color:var(--dim);font-size:.74rem;letter-spacing:.16em;margin:0 0 1.6rem}
+  .lbl b{font-family:var(--serif);font-size:.95rem;color:var(--gold);letter-spacing:0}
+  .lbl:after{content:"";flex:1;height:1px;background:var(--edge)}
+
+  /* verticals: three doors */
+  .verts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--edge);
+         border-block:1px solid var(--edge);margin-top:clamp(2rem,5vw,3.4rem)}
+  .vert{background:var(--night);padding:clamp(1.3rem,3vw,2rem)}
+  .vert h3{margin:0 0 .4rem;font-size:1.05rem}
+  .vert p{margin:0;color:var(--dim);font-size:.9rem}
+  @media(max-width:760px){.verts{grid-template-columns:1fr}}
+
   /* three facts, one line each */
   .facts{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);
          display:grid;grid-template-columns:repeat(3,1fr);gap:0}
@@ -85,13 +97,23 @@
   <div class="phone"><img src="shop.png" alt="صفحة محل على الموبايل"></div>
 </section></div>
 
-<div class="wrap"><section class="facts">
+<div class="wrap"><section style="padding-top:clamp(2rem,5vw,3.4rem)">
+  <p class="lbl"><b>٠١</b> لمين</p>
+  <div class="verts" style="margin-top:0">
+    <div class="vert"><h3>صالونات وعيادات</h3><p>خدمات بأسعار ومواعيد، والحجز من غير مكالمة.</p></div>
+    <div class="vert"><h3>محلات وهدايا</h3><p>منتجات بصور، والطلب يوصل على واتساب على طول.</p></div>
+    <div class="vert"><h3>كافيهات ومطاعم</h3><p>منيو بالأسعار، والعميل يطلب وهو قاعد.</p></div>
+  </div>
+</section></div>
+
+<div class="wrap"><section class="facts" style="margin-top:clamp(2rem,5vw,3.4rem)">
   <div class="fact"><b>دقيقة</b><span>وتكون مسجّل المحل وواقف على رجلك</span></div>
   <div class="fact"><b>عربي</b><span>الواجهة والطلبات كلها بلغة عميلك</span></div>
   <div class="fact"><b>واتساب</b><span>الطلب يوصلك على الموبايل على طول</span></div>
 </section></div>
 
-<div class="wrap"><section class="owner">
+<div class="wrap"><section class="owner" style="padding-top:clamp(2rem,5vw,3.4rem)">
+  <p class="lbl" style="grid-column:1/-1;margin-bottom:0"><b>٠٢</b> اللي بيحصل بعد كده</p>
   <div>
     <h2>وأنت بتشوف اللي بيحصل، مش بتخمّن.</h2>
     <p>كل طلب بيوصل بالاسم والتفاصيل، والحجز بموعده. تفتح الداشبورد من الموبايل وتلاقي يومك متظبط.</p>
@@ -104,6 +126,8 @@
 </section></div>
 
 <div class="wrap"><section class="end">
+  <p class="lbl" style="justify-content:center;max-width:340px;margin:0 auto 1.4rem"><b>٠٣</b> التكلفة</p>
+  <p style="margin:0 auto 1.8rem;max-width:34ch;color:var(--dim);font-size:.95rem">مفيش اشتراك شهري ومفيش كارت دفع عشان تبدأ. بتدفع لما تحب اسمك يبقى على دومين خاص بيك.</p>
   <h2>ابدأ بصفحة واحدة، وشوف الفرق بنفسك.</h2>
   <a class="go" href="start.html">ابدأ محلّك ←</a>
 </section></div>
