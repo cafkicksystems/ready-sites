@@ -120,7 +120,7 @@
     <p style="margin:1.1rem 0 0;font-size:.9rem;color:var(--dim)">أو <a href="https://readysites-eg.pages.dev/s/shop-e9197" target="_blank" rel="noopener" style="color:var(--gold);border-bottom:1px solid currentColor">افتح محل حقيقي</a> وشوفه بنفسك — من غير تسجيل.</p>
   </div>
   <div>
-    <div class="phone"><div class="screen"><iframe src="/s/shop-e9197" title="صفحة محل حقيقية شغالة جوه الموبايل" loading="lazy"></iframe></div></div>
+    <div class="phone"><div class="screen"><iframe id="liveSite" src="/s/shop-e9197" title="صفحة محل حقيقية شغالة جوه الموبايل" loading="lazy"></iframe></div></div>
     <p class="phone-cap">ده <b>موقع حقيقي شغّال</b> على المنصة، بيتفتح جوه الموبايل ده. جرّب تسكرول فيه.</p>
   </div>
 </section></div>
@@ -172,5 +172,27 @@
 </section></div>
 
 <div class="wrap"><footer><span>ريدي سايتس</span><span>صفحات محلات للمشاريع الصغيرة في مصر</span></footer></div>
+<script>
+/* الصفحة دي بيعرض فيها محل حقيقي. شريط «نموذج تجريبي» بتاع المنصة بيقعد فوق الصفحة
+   جوه الموبايل، وفي مكان زي ده بيقول للزائر إن اللي شايفه لعبة — بالظبط عكس الغرض.
+   بنخفيه جوه الإطار بس. صفحة المحل نفسها زي ما هي، والشريط عليها زي ما هو. */
+(function () {
+  var f = document.getElementById('liveSite');
+  if (!f) return;
+  function hide() {
+    try {
+      var d = f.contentDocument;
+      if (!d || d.getElementById('rsFrameHide')) return;
+      var st = d.createElement('style');
+      st.id = 'rsFrameHide';
+      st.textContent = '.demo-bar{display:none!important}';
+      d.head.appendChild(st);
+    } catch (e) {}
+  }
+  f.addEventListener('load', hide);
+  hide();
+  setTimeout(hide, 1200);
+})();
+</script>
 </body>
 </html>
