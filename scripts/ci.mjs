@@ -68,7 +68,13 @@ for (const f of new Set(jsonFiles)) {
 }
 
 /* 5. nothing that looks like a secret, and no local addresses, in shipped files */
-const shipped = [...pages, 'app.js', 'app.css', 'qr.js', 'fonts.css', 'robots.txt', '_headers', 'functions/sitemap.xml.js', 'functions/s/[handle].js'];
+/* كل ملف بيتقدّم للزائر: الصفحات + الأصول + كل دوال الـ Functions.
+   القايمة كانت قديمة: فيها functions/s/[handle].js اللي اتحوّل لـ [[path]].js، ومفيهاش
+   functions/confirm.js ولا welcome.html ولا sw.js — يعني الفحص كان بيعدّي على ملفات
+   مش متفحوصة من غير ما حد ياخد باله. */
+const shipped = [...pages, 'app.js', 'app.css', 'qr.js', 'fonts.css', 'robots.txt', '_headers', 'sw.js',
+  'functions/sitemap.xml.js', 'functions/s/[[path]].js', 'functions/confirm.js', 'functions/api/push-notify.js',
+  'functions/site.js'];
 const secrets = [
   [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/service_role/, 'a service_role reference'],
