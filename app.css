@@ -1124,6 +1124,25 @@ html[data-display="amiri"] .hero .media::after{background:linear-gradient(to top
 /* atelier: كروت المنتجات بنَفَس مجلة — صورة طويلة، اسم سيريف، وسعر هادي من غير ضجة.
    الكلاس الحقيقي هو .p-card مش .card، والقاعدة القديمة كانت بتضرب في الهوا. */
 [data-display="amiri"] .grid{gap:1.5rem 1.1rem}
+/* تكوين المجلة: أول صنف بياخد العرض كله كصفحة افتتاحية، والباقي شبكة تحته.
+   محتاج !important لأن قواعد body[data-structure="b"] بتقفل الأعمدة بـ!important. */
+html[data-display="amiri"] body[data-structure="b"] .grid{grid-template-columns:1fr 1fr!important;gap:1.7rem 1.2rem!important}
+html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child{grid-column:1 / -1}
+html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child .ph{aspect-ratio:16 / 9!important}
+html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child .nm{font-size:clamp(1.35rem,3.2vw,1.9rem)}
+html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child .pr{font-size:1.05rem}
+@media(min-width:1024px){
+  html[data-display="amiri"] body[data-structure="b"] .grid{grid-template-columns:repeat(3,1fr)!important}
+  html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child{grid-column:span 2}
+  html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child .ph{aspect-ratio:16 / 10!important}
+}
+/* مفتاح اللغة في atelier: يفضل مع الهيدر مش تايه في الحرف التاني من الصفحة.
+   في RTL الـflex-end بيحطّه على الشمال، فبنقلبه للبداية ونربطه بخط رفيع. */
+html[data-display="amiri"] .langbar{justify-content:flex-start;margin:.1rem 0 1.3rem;padding-top:.65rem;
+  border-top:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
+html[data-display="amiri"] .lang-b{border-radius:0;background:transparent;color:var(--text);
+  border:1px solid color-mix(in srgb,var(--text) 26%,transparent);font-size:.68rem;letter-spacing:.12em;padding:.35rem .6rem}
+html[data-display="amiri"] .lang-b.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 [data-display="amiri"] .p-card{background:transparent;border:0;border-radius:0;box-shadow:none}
 [data-display="amiri"] .p-card:hover{transform:none;box-shadow:none}
 [data-display="amiri"] .p-card .ph{background:var(--surface)}
