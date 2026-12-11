@@ -620,6 +620,10 @@
       'dh.if90': "نزّل الصورة",
       'dh.if91': "نسخ",
       'dh.if92': "ينتهي في",
+      'dh.if93': "مقفول",
+      'dh.if94': "صور المحل",
+      'dh.if95': "لينك الموقع",
+      'dh.if96': "مواعيد العمل",
       'rs.linkBadSub': 'اللينك ده مش صالح أو انتهت صلاحيته. اكتب إيميلك تحت وهنبعتلك لينك جديد.',
       'rs.linkBadMsg': 'اللينك القديم مش هينفع تاني — اطلب واحد جديد من هنا.',
       'rs.notYou': 'مش حسابك؟ اطلع من الحساب ده', 'rs.backDash': 'رجوع للداشبورد', 'rs.langAria': 'اللغة'
@@ -1241,6 +1245,10 @@
       'dh.if90': "Download the image",
       'dh.if91': "Copy",
       'dh.if92': "Ends on",
+      'dh.if93': "Closed",
+      'dh.if94': "Shop photos",
+      'dh.if95': "Site link",
+      'dh.if96': "Working hours",
       'rs.linkBadSub': 'This link is not valid or has expired. Type your email below and we will send a new one.',
       'rs.linkBadMsg': 'The old link will not work again — ask for a new one here.',
       'rs.notYou': 'Not your account? Sign out of it', 'rs.backDash': 'Back to the dashboard', 'rs.langAria': 'Language'
