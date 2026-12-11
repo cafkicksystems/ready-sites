@@ -14,3 +14,10 @@
 @font-face{font-family:'Almarai';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/almarai-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+2000-206F;}
 @font-face{font-family:'Almarai';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/almarai-700-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;}
 @font-face{font-family:'Almarai';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/almarai-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+2000-206F;}
+
+/* Amiri — Arabic serif, OFL 1.1, see fonts/LICENSE-Amiri.txt. Used only as a display face
+   (hero and section titles) by themes that name it, so body text keeps its sans. */
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/amiri-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/amiri-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+2000-206F;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/amiri-700-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/amiri-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+2000-206F;}

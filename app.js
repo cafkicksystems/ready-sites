@@ -473,6 +473,9 @@
     royal:   P({ name: 'ملكي',    desc: 'كحلي غامق وورق دافي',               primary: '#22335c', bg: '#faf9f5', surface: '#ffffff', text: '#131a2b', muted: '#636b7d', hero: 'image', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false, price: 'tag' }),
     rose:    P({ name: 'وردي',    desc: 'توتي هادي، مناسب للهدايا والتجميل',  primary: '#a81f52', bg: '#fdf6f8', surface: '#ffffff', text: '#2a0f19', muted: '#7a5a65', hero: 'solid', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false, ratio: '1 / 1' }),
     earth:   P({ name: 'ترابي',   desc: 'زيتوني وألوان طبيعية',              primary: '#46551f', bg: '#f7f5ee', surface: '#ffffff', text: '#1c2110', muted: '#6a6f57', hero: 'image', font: 'tajawal', layout: 'grid',     card: 'flat', dark: false }),
+    /* atelier: الجو الهادي الغالي — أرضية غامقة دافية، نص كريمي، وعناوين سيريف (Amiri).
+       الفكرة من مواقع الأزياء الراقية: سطر واحد كبير، زر محدّد بإطار مش مليان، ومساحات واسعة. */
+    atelier: P({ name: 'أتيليه', desc: 'غامق دافي وسيريف هادي، للأزياء والهدايا الغالية', primary: '#d9cbb3', bg: '#12100e', surface: '#1a1714', text: '#f4efe7', muted: '#a89f92', hero: 'image', font: 'cairo', display: 'amiri', layout: 'grid', card: 'flat', dark: true, ratio: '4 / 5', price: 'plain' }),
     carbon:  P({ name: 'فحمي',    desc: 'أسود فاخر مع ليموني باهت',           primary: '#b6cf74', bg: '#0b0b0b', surface: '#151514', text: '#f7f7f2', muted: '#9d9d97', hero: 'image', font: 'cairo',   layout: 'grid',     card: 'flat', dark: true,  ratio: '1 / 1', price: 'tag' }),
     slate:   P({ name: 'رصاصي',   desc: 'رمادي محايد، بيسيب الصور تتكلم',     primary: '#3a3f42', bg: '#f4f4f2', surface: '#ffffff', text: '#1a1c1d', muted: '#6c6f70', hero: 'solid', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false }),
     navy:    P({ name: 'كحلي',    desc: 'كحلي هادي وورق أبيض',              primary: '#1b3a6b', bg: '#f6f8fc', surface: '#ffffff', text: '#0f1826', muted: '#58647a', hero: 'image', font: 'cairo',   layout: 'grid',     card: 'flat', dark: false }),
@@ -825,6 +828,7 @@ window.RS_CAT_EN = {
     r.setProperty('--border', th.dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.09)');
     r.setProperty('--shadow', th.dark ? '0 10px 30px rgba(0,0,0,.45)' : '0 10px 30px rgba(15,23,42,.08)');
     document.documentElement.setAttribute('data-font', th.font || 'cairo');
+    document.documentElement.setAttribute('data-display', th.display || 'cairo');
     document.documentElement.setAttribute('data-dark', th.dark ? '1' : '0');
     document.body.setAttribute('data-hero', th.hero || 'image');
     document.body.setAttribute('data-card', th.card || 'soft');
