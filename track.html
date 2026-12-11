@@ -50,6 +50,10 @@ button{font:inherit;cursor:pointer}
 .t-acts{display:grid;gap:.5rem;margin-top:16px}
 .t-btn{display:block;text-align:center;text-decoration:none;padding:.8rem;border-radius:12px;font-weight:800;font-size:.9rem;border:1px solid rgba(15,29,24,.12);color:#0f1d18;background:#fff}
 .t-btn.p{background:linear-gradient(135deg,#2f9c7e,#1f6f5c);color:#fff;border:0}
+.t-cf{border:1px solid #fecaca;background:#fff5f5;border-radius:12px;padding:.8rem;margin-bottom:.5rem}
+.t-cf p{margin:0 0 .6rem;font-weight:800;font-size:.9rem;color:#7f1d1d;text-align:center}
+.t-cf .t-btn{margin-top:.4rem}
+.t-cf p.t-cf-err{color:#991b1b;font-weight:700}
 .t-again{display:block;width:100%;margin-top:10px;background:none;border:0;color:#66756e;font-size:.8rem;font-weight:700;padding:.5rem}
 .t-changed{background:#e8f7f1;color:#0f7a4f;border-radius:10px;padding:.5rem .7rem;font-size:.85rem;font-weight:800;margin:0 0 10px}
 .t-live{display:flex;align-items:center;gap:.35rem;font-size:.76rem;color:#66756e;margin:0 0 10px}
@@ -115,7 +119,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=73"></script>
+<script src="/i18n.js?v=74"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -281,14 +285,27 @@ button{font:inherit;cursor:pointer}
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
     const cb=$('bkCancel');
-    if(cb) cb.onclick=async()=>{
-      if(!confirm(t('t.cancelConfirm'))) return;
-      cb.disabled=true; cb.textContent=t('t.cancelling');
-      try{
-        const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '', ((b.shop&&b.shop.slug)||SHOP));
-        if(r && r.ok){ b.status='cancelled'; b.cancellable=false; paintBooking(b); }
-        else { cb.disabled=false; cb.textContent=t('t.cancelBk'); alert(r&&r.error==='past'?t('t.pastTime'):t('t.cancelFail')); }
-      }catch(e){ cb.disabled=false; cb.textContent=t('t.cancelBk'); alert(t('t.cancelFail')); }
+    if(cb) cb.onclick=()=>{
+      /* التأكيد في الصفحة نفسها، مش نافذة confirm بتاعة المتصفح: نافذة المتصفح بتتوقف في
+         متصفحات ومواقع كتير، والعميل بيدوس إلغاء ومايحصلش أي حاجة فيفتكر الزرار بايظ. */
+      const acts=$('acts');
+      acts.innerHTML = `<div class="t-cf"><p id="cfMsg">${esc(t('t.cancelConfirm'))}</p>
+        <button class="t-btn" id="cfYes" style="color:#991b1b;border-color:#fecaca;background:#fff5f5">${esc(t('t.cancelYes'))}</button>
+        <button class="t-btn" id="cfNo">${esc(t('t.cancelNo'))}</button></div>`;
+      $('cfNo').onclick=()=>paintBooking(b);
+      $('cfYes').onclick=async()=>{
+        const yes=$('cfYes'), no=$('cfNo');
+        yes.disabled=true; no.disabled=true; yes.textContent=t('t.cancelling');
+        try{
+          const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '', ((b.shop&&b.shop.slug)||SHOP));
+          if(r && r.ok){ b.status='cancelled'; b.cancellable=false; paintBooking(b); return; }
+          const m=$('cfMsg'); if(m){ m.textContent=(r&&r.error==='past')?t('t.pastTime'):t('t.cancelFail'); m.className='t-cf-err'; }
+          yes.disabled=false; no.disabled=false; yes.textContent=t('t.cancelYes');
+        }catch(e){
+          const m=$('cfMsg'); if(m){ m.textContent=t('t.cancelFail'); m.className='t-cf-err'; }
+          yes.disabled=false; no.disabled=false; yes.textContent=t('t.cancelYes');
+        }
+      };
     };
     showReview(b,'book');
   }
