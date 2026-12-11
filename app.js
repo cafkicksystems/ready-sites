@@ -353,7 +353,9 @@
   /* login / signup modal, resolves when the owner is signed in */
   /* نصوص نافذة الدخول: من القاموس لو الصفحة محمّلة i18n.js، وإلا العربي زي ما هو
      (الصفحة الرئيسية والداشبورد مش محمّلين القاموس لسه) */
-  const TT = function (k, ar) { try { return (window.RS_T && RS_T(k)) || ar; } catch (e) { return ar; } };
+  /* القاموس بيرجع المفتاح نفسه لو مش لاقيه — لو حصل كده بنعرض العربي المكتوب جنبه
+     بدل ما المستخدم يشوف au.waitTitle على الشاشة */
+  const TT = function (k, ar) { try { const v = window.RS_T && RS_T(k); return (v && v !== k) ? v : ar; } catch (e) { return ar; } };
   window.AuthUI = {
     open(opts) {
       opts = opts || {};
