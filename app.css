@@ -1119,3 +1119,13 @@ body[data-display="amiri"] .hero .btn:hover{background:#fff;color:#14110d;transf
 body[data-display="amiri"] .sec-h h2{font-weight:400;font-size:1.55rem;letter-spacing:.01em}
 body[data-display="amiri"] .sec-h{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding-bottom:.5rem}
 body[data-display="amiri"] .card .name,body[data-display="amiri"] .card b{letter-spacing:.01em}
+
+/* atelier: كروت المنتجات بنَفَس مجلة — صورة طويلة، اسم سيريف، وسعر هادي من غير ضجة */
+body[data-display="amiri"] .grid{gap:1.4rem}
+body[data-display="amiri"] .card{border:0;background:transparent;box-shadow:none}
+body[data-display="amiri"] .card img{border-radius:0;filter:saturate(.92)}
+body[data-display="amiri"] .card .name{font-family:var(--font-display);font-size:1.02rem;font-weight:700;letter-spacing:.01em;margin:.55rem 0 .15rem}
+body[data-display="amiri"] .card .descr,body[data-display="amiri"] .card .sub{font-size:.78rem;color:var(--muted)}
+body[data-display="amiri"] .card .price,body[data-display="amiri"] .card b.price{font-weight:400;letter-spacing:.06em}
+body[data-display="amiri"] .card .add{border-radius:0;border:1px solid color-mix(in srgb,var(--text) 30%,transparent);background:transparent;color:var(--text);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+body[data-display="amiri"] .card .add:hover{background:var(--text);color:var(--bg)}
