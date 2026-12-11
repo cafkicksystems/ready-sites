@@ -625,6 +625,8 @@
       'dh.if95': "لينك الموقع",
       'dh.if96': "مواعيد العمل",
       'dh.if97': "الدفع",
+      'dh.if98': "نسبة %",
+      'dh.if99': "مبلغ ثابت",
       'rs.linkBadSub': 'اللينك ده مش صالح أو انتهت صلاحيته. اكتب إيميلك تحت وهنبعتلك لينك جديد.',
       'rs.linkBadMsg': 'اللينك القديم مش هينفع تاني — اطلب واحد جديد من هنا.',
       'rs.notYou': 'مش حسابك؟ اطلع من الحساب ده', 'rs.backDash': 'رجوع للداشبورد', 'rs.langAria': 'اللغة'
@@ -1251,6 +1253,8 @@
       'dh.if95': "Site link",
       'dh.if96': "Working hours",
       'dh.if97': "Payment",
+      'dh.if98': "Percentage %",
+      'dh.if99': "Fixed amount",
       'rs.linkBadSub': 'This link is not valid or has expired. Type your email below and we will send a new one.',
       'rs.linkBadMsg': 'The old link will not work again — ask for a new one here.',
       'rs.notYou': 'Not your account? Sign out of it', 'rs.backDash': 'Back to the dashboard', 'rs.langAria': 'Language'
