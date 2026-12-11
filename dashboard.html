@@ -948,7 +948,7 @@ function paintSlotBookings(){
         <span class="who">${esc(b.customer||'عميل')}</span>
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
-      <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>esc(i.name)+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · '+esc(b.staff_name):''} · ${window.RS_count?RS_count(Number(b.dur_min||30),'minute'):Number(b.dur_min||30)+' دقيقة'}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
+      <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>`<bdi dir="auto">${esc(i.name)}</bdi>`+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · <bdi dir="auto">'+esc(b.staff_name)+'</bdi>':''} · <bdi>${window.RS_count?RS_count(Number(b.dur_min||30),'minute'):Number(b.dur_min||30)+' دقيقة'}</bdi>${b.notes?'<br>📝 <bdi dir="auto">'+esc(b.notes)+'</bdi>':''}</div>
       <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}${acts}
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
       ${RMOVE===b.id?`<div class="bk-move">
