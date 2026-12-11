@@ -1118,14 +1118,21 @@ html[data-display="amiri"] .hero .media::after{background:linear-gradient(to top
 [data-display="amiri"] .hero .btn:hover{background:#fff;color:#14110d;transform:none}
 [data-display="amiri"] .sec-h h2{font-weight:400;font-size:1.55rem;letter-spacing:.01em}
 [data-display="amiri"] .sec-h{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding-bottom:.5rem}
-[data-display="amiri"] .card .name,[data-display="amiri"] .card b{letter-spacing:.01em}
 
-/* atelier: كروت المنتجات بنَفَس مجلة — صورة طويلة، اسم سيريف، وسعر هادي من غير ضجة */
-[data-display="amiri"] .grid{gap:1.4rem}
-[data-display="amiri"] .card{border:0;background:transparent;box-shadow:none}
-[data-display="amiri"] .card img{border-radius:0;filter:saturate(.92)}
-[data-display="amiri"] .card .name{font-family:var(--font-display);font-size:1.02rem;font-weight:700;letter-spacing:.01em;margin:.55rem 0 .15rem}
-[data-display="amiri"] .card .descr,[data-display="amiri"] .card .sub{font-size:.78rem;color:var(--muted)}
-[data-display="amiri"] .card .price,[data-display="amiri"] .card b.price{font-weight:400;letter-spacing:.06em}
-[data-display="amiri"] .card .add{border-radius:0;border:1px solid color-mix(in srgb,var(--text) 30%,transparent);background:transparent;color:var(--text);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
-[data-display="amiri"] .card .add:hover{background:var(--text);color:var(--bg)}
+/* atelier: كروت المنتجات بنَفَس مجلة — صورة طويلة، اسم سيريف، وسعر هادي من غير ضجة.
+   الكلاس الحقيقي هو .p-card مش .card، والقاعدة القديمة كانت بتضرب في الهوا. */
+[data-display="amiri"] .grid{gap:1.5rem 1.1rem}
+[data-display="amiri"] .p-card{background:transparent;border:0;border-radius:0;box-shadow:none}
+[data-display="amiri"] .p-card:hover{transform:none;box-shadow:none}
+[data-display="amiri"] .p-card .ph{background:var(--surface)}
+[data-display="amiri"] .p-card .ph img{filter:saturate(.92)}
+[data-display="amiri"] .p-card .tag{border-radius:0;background:rgba(0,0,0,.45);letter-spacing:.08em;font-size:.62rem}
+[data-display="amiri"] .p-card .body{padding:.7rem 0 0}
+[data-display="amiri"] .p-card .nm{font-family:var(--font-display);font-size:1.05rem;font-weight:700;letter-spacing:.01em}
+[data-display="amiri"] .p-card .ds{font-size:.76rem;color:var(--muted);line-height:1.5}
+[data-display="amiri"] .p-card .pr{font-weight:400;letter-spacing:.08em;color:var(--text)}
+[data-display="amiri"] .p-card .add{width:auto;height:auto;padding:.45rem .9rem;border-radius:0;background:transparent;
+  border:1px solid color-mix(in srgb,var(--text) 32%,transparent);color:var(--text);font-size:.7rem;letter-spacing:.12em}
+[data-display="amiri"] .p-card .add:hover{background:var(--text);color:var(--bg)}
+[data-display="amiri"] .sec-h h2{font-weight:400;font-size:1.55rem;letter-spacing:.01em}
+[data-display="amiri"] .sec-h{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding-bottom:.5rem}
