@@ -362,6 +362,16 @@
       if (d.title) d.title = v;
     } catch (e) {}
   }
+  /* الاسم لازم يوصل للمحرر كمان، مش يفضل في المعاينة بس: اللينك بياخده معاه */
+  var go = document.getElementById('goBuild');
+  function carry() {
+    if (!go) return;
+    var v = (input.value || '').trim();
+    go.href = v ? '/index.html?name=' + encodeURIComponent(v) + '#build' : '/index.html#build';
+  }
+  input.addEventListener('input', carry);
+  input.addEventListener('change', carry);
+  carry();
   input.addEventListener('input', paint);
   frame.addEventListener('load', function () { shown = ''; paint(); });
 })();

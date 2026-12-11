@@ -269,6 +269,18 @@ function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.
   clearTimeout(toastT);
   toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},2600); }
 
+/* الاسم اللي اتكتب في صفحة البداية بيوصل هنا مع اللينك، عشان ما يكتبهوش تاني */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var n = (q.get('name') || '').trim().slice(0, 40);
+    if (!n) return;
+    var el = document.getElementById('shopName');
+    if (!el || el.value) return;
+    el.value = n;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  } catch (e) {}
+})();
 document.getElementById('create').onclick = async function(){
   const btn = this;
   const t = TEMPLATES[chosenTpl];
