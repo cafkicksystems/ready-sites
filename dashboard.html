@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<link rel="stylesheet" href="app.css?v=135">
+<link rel="stylesheet" href="app.css?v=136">
 <script src="app.js?v=111"></script>
 <script src="/i18n.js?v=72"></script>
 <script src="qr.js?v=1"></script>
@@ -776,6 +776,10 @@ function paintProducts(){
   let enOnly=false;
   const missEn=p=>!(p.name_en&&p.descr_en&&p.category_en)||(Array.isArray(p.variants)&&p.variants.some(v=>v&&v.name&&!v.name_en));
   const rows=()=>{
+    /* الأمثلة في الخانات من نوع المحل: محل حجز بيشوف خدمة، ومحل منتجات بيشوف صنف */
+    const PH = isSlot()
+      ? {name:'مثال: قص شعر', cat:'مثال: قص', desc:'مثال: قص وتصفيف مع تشطيب', en:'Haircut', enCat:'Cuts', enDesc:'Cut and finish'}
+      : {name:'مثال: كابتشينو', cat:'مثال: مشروبات', desc:'مثال: حار وبدون سكر', en:'Iced Latte', enCat:'Drinks', enDesc:'Cold milk, double shot'};
     const missing=PRODUCTS.filter(missEn).length;
     const box=el.querySelector('#enBox');
     if(box){
@@ -798,22 +802,24 @@ function paintProducts(){
         <div class="f">
           ${missEn(p)?'<div class="tiny enbadge">من غير إنجليزي كامل</div>':''}
           <div class="two two-price">
-            <label class="pf"><span>الاسم</span><input class="pn" value="${esc(p.name||'')}" placeholder="مثال: كابتشينو"></label>
+            <label class="pf"><span>الاسم</span><input class="pn" value="${esc(p.name||'')}" placeholder="${esc(PH.name)}"></label>
             <label class="pf"><span>السعر</span><input class="pp" type="text" inputmode="decimal" value="${arN(Number(p.price)||0)}" placeholder="0"></label>
           </div>
           <div class="two">
-            <label class="pf"><span>القسم</span><input class="pc" value="${esc(p.category||'')}" placeholder="مثال: مشروبات"></label>
+            <label class="pf"><span>القسم</span><input class="pc" value="${esc(p.category||'')}" placeholder="${esc(PH.cat)}"></label>
             ${isSlot()?`<label class="pf"><span>المدة</span><input class="pdur" type="text" inputmode="decimal" min="5" step="5" value="${arN(Number(p.dur_min)||30)}" placeholder="30"></label>`:`<label class="pf"><span>الترتيب</span><input class="ps" type="text" inputmode="decimal" value="${arN(i)}" placeholder="1"></label>`}
           </div>
-          <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="مثال: حار وبدون سكر"></label>
+          <label class="pf"><span>الوصف</span><input class="pd" value="${esc(p.descr||'')}" placeholder="${esc(PH.desc)}"></label>
           <details class="pen"><summary class="tiny muted">إنجليزي (اختياري) — بيظهر للزائر اللي بيفتح المتجر بالإنجليزي</summary>
             <div class="two">
-              <label class="pf"><span>الاسم</span><input class="pne" dir="ltr" value="${esc(p.name_en||'')}" placeholder="Iced Latte"></label>
-              <label class="pf"><span>القسم</span><input class="pce" dir="ltr" value="${esc(p.category_en||'')}" placeholder="Drinks"></label>
+              <label class="pf"><span>الاسم</span><input class="pne" dir="ltr" value="${esc(p.name_en||'')}" placeholder="${esc(PH.en)}"></label>
+              <label class="pf"><span>القسم</span><input class="pce" dir="ltr" value="${esc(p.category_en||'')}" placeholder="${esc(PH.enCat)}"></label>
             </div>
-            <label class="pf"><span>الوصف</span><input class="pde" dir="ltr" value="${esc(p.descr_en||'')}" placeholder="Cold milk, double shot"></label>
+            <label class="pf"><span>الوصف</span><input class="pde" dir="ltr" value="${esc(p.descr_en||'')}" placeholder="${esc(PH.enDesc)}"></label>
           </details>
-          <label class="pf"><span>الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
+          <details class="purl"><summary class="tiny muted">أو الصق لينك صورة بدل ما ترفعها</summary>
+            <label class="pf"><span>لينك الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
+          </details>
           ${(!isSlot()&&!isRental())?`<div class="pvars">
             <div class="pv-h"><span class="tiny muted">خيارات (اختياري) — لو ضفتهم، العميل يختار واحد والسعر بيجي من الخيار</span><button class="btn btn-ghost btn-sm" type="button" data-vadd="${i}">＋ خيار</button></div>
             ${(Array.isArray(p.variants)?p.variants:[]).map((v,j)=>`<div class="pv-r">
@@ -880,7 +886,7 @@ function paintProducts(){
         return false;
       }
       needOk(await SB.saveShop(SLUG,{},payload),'products');
-      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); refreshSamplesBanner(); toast(okMsg||'اتحفظت المنتجات'); paintChecklist();
+      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
       return true;
     }catch(e){ toast(saveFailMsg(e)); return false; }
     finally{ if(btn){ btn.disabled=false; btn.textContent='حفظ المنتجات'; } }
@@ -935,6 +941,23 @@ function bkSet(){
   x.staff=Array.isArray(x.staff)?x.staff:[];
   return x;
 }
+/* شريط اليوم: صاحب المحل بيشوف اليوم كله مرة واحدة — كل شريحة بوقتها وعدد الحجوزات فيها من السعة.
+   الصف اللي تحت بيفضل تفاصيل الحجوزات نفسها. */
+function bkMinutes(t){ const p=String(t||'').split(':'); const h=parseInt(p[0],10), m=parseInt(p[1],10); return (isFinite(h)?h:0)*60+(isFinite(m)?m:0); }
+function bkHM(mins){ const m=((mins%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function dayStrip(day,s){
+  const open=bkMinutes(s.open), closeRaw=bkMinutes(s.close);
+  const close=closeRaw<=open?closeRaw+1440:closeRaw;
+  const step=Math.max(5,Number(s.step)||30), cap=Math.max(1,Number(s.capacity)||1);
+  const live=(day||[]).filter(b=>b.status!=='cancelled'&&b.status!=='blocked');
+  let cells='';
+  for(let t=open;t<close;t+=step){
+    const n=live.filter(b=>{ const bs=bkMinutes(b.b_time), be=bs+Math.max(5,Number(b.dur_min)||step); return bs<t+step && be>t; }).length;
+    const cls=n>=cap?'full':(n>0?'part':'free');
+    cells+=`<div class="ds ${cls}"><b>${bkHM(t)}</b><span>${n}/${cap}</span></div>`;
+  }
+  return `<div class="dayslots" role="list" aria-label="مواعيد اليوم">${cells}</div>`;
+}
 function paintSlotBookings(){
   const el=document.getElementById('p-orders'); if(!el) return;
   const s=bkSet();
@@ -983,6 +1006,8 @@ function paintSlotBookings(){
         <button class="btn btn-ghost btn-sm" id="dToday">النهاردة</button>
         <div class="spacer"></div><span class="tiny muted">${window.RS_count?RS_count(day.length,'appt'):day.length}</span>
       </div>
+      <div class="tiny muted" style="margin:.2rem 0 .35rem">اليوم كله مرة واحدة — الوقت وتحته عدد الحجوزات من السعة</div>
+      ${dayStrip(day,s)}
       <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
     </div>
     <div class="sect"><h2>المواعيد الجاية</h2>
@@ -1180,7 +1205,9 @@ function paintUnits(){
             </div>
             <label class="pf"><span>الوصف</span><input class="pde" dir="ltr" value="${esc(p.descr_en||'')}" placeholder="Third floor, balcony"></label>
           </details>
-          <label class="pf"><span>الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
+          <details class="purl"><summary class="tiny muted">أو الصق لينك صورة بدل ما ترفعها</summary>
+            <label class="pf"><span>لينك الصورة</span><input class="pi" value="${esc(p.image||'')}" placeholder="https://..."></label>
+          </details>
           <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem">
             <button class="btn btn-ghost btn-sm" type="button" data-up="${i}">${viIcon('camera')} صورة من الموبايل</button>
             <span class="tiny muted" data-upmsg="${i}"></span>
