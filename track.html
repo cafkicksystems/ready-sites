@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=2">
-<script src="/app.js?v=108"></script>
+<script src="/app.js?v=109"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -290,6 +290,7 @@ button{font:inherit;cursor:pointer}
         else { cb.disabled=false; cb.textContent=t('t.cancelBk'); alert(r&&r.error==='past'?t('t.pastTime'):t('t.cancelFail')); }
       }catch(e){ cb.disabled=false; cb.textContent=t('t.cancelBk'); alert(t('t.cancelFail')); }
     };
+    showReview(b,'book');
   }
 
   /* ---- rental booking: unit + dates, read-only (no customer-side cancel) ---- */
@@ -334,12 +335,30 @@ button{font:inherit;cursor:pointer}
     const pb=document.getElementById('payBox'); if(pb){ pb.innerHTML=''; pb.classList.add('t-hide'); }
     /* الرابط اللي تحت بيقول «طلب» في العادي — على الإيجار بيبقى «حجز» */
     $('again').textContent=t('t.againBk');
+    showReview(b,'rent');
   }
 
   let CUR=null, BKCUR=null, RTCUR=null, STAR=0;
-  function showReview(o){
+  /* التقييم بيتفتح بعد ما الحاجة تحصل فعلًا: الطلب لما يتسلم،
+     الموعد لما وقته يعدّي، والإيجار لما تاريخ الرجوع يعدّي. */
+  function reviewOpen(kind,o){
+    if(!o || !(o.shop&&o.shop.slug)) return false;
+    if(kind==='book'){
+      if(o.status==='cancelled' || !o.date) return false;
+      const w=new Date(o.date+'T'+((o.time||'00:00')+':00'));
+      return !isNaN(w.getTime()) && w.getTime() <= Date.now();
+    }
+    if(kind==='rent'){
+      if(o.status==='cancelled' || !o.date_to) return false;
+      const e=new Date(o.date_to+'T23:59:59');
+      return !isNaN(e.getTime()) && e.getTime() < Date.now();
+    }
+    return o.status==='done';
+  }
+  function showReview(o, kind){
     const box=$('rev'); const s=o.shop||{};
-    if(o.status!=='done' || !s.slug){ box.classList.add('t-hide'); return; }
+    kind=kind||'order';
+    if(!reviewOpen(kind,o)){ box.classList.add('t-hide'); box.innerHTML=''; return; }
     STAR=0;
     box.className='t-card t-rev';
     box.innerHTML = `<h2>${t('t.revTitle')}</h2>
@@ -354,7 +373,9 @@ button{font:inherit;cursor:pointer}
       if(!STAR) return;
       const b=$('revGo'); b.disabled=true; b.textContent=t('t.revSending');
       try{
-        const r=await SB.reviewCreate(s.slug,{code:o.code,phone:arDigits($('ph').value||'').replace(/\D/g,''),rating:STAR,text:($('revText').value||'').trim()});
+        const body={code:o.code,phone:arDigits($('ph').value||'').replace(/\D/g,''),rating:STAR,text:($('revText').value||'').trim()};
+        const fn = kind==='book' ? SB.reviewCreateBooking : (kind==='rent' ? SB.reviewCreateRental : SB.reviewCreate);
+        const r=await fn.call(SB, s.slug, body);
         if(r&&r.ok){ box.innerHTML='<p class="t-thanks">'+t('t.revThanks')+'</p>'; return; }
         const m={order:t('t.revNoOrder'),not_done:t('t.revNotDone'),exists:t('t.revExists'),rating:t('t.revPick'),busy:t('t.busy')};
         $('revMsg').textContent=m[r&&r.error]||t('t.revFail'); $('revMsg').className='t-msg bad';
@@ -457,8 +478,8 @@ button{font:inherit;cursor:pointer}
     if($('go') && $('go').disabled) $('go').textContent=t('t.searching');
     document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
     if(CUR){ paint(CUR); showReview(CUR); }
-    if(BKCUR){ paintBooking(BKCUR); }
-    if(RTCUR){ paintRental(RTCUR); }
+    if(BKCUR){ paintBooking(BKCUR); showReview(BKCUR,'book'); }
+    if(RTCUR){ paintRental(RTCUR); showReview(RTCUR,'rent'); }
   }
   function setLang(l){ l=(l==='en')?'en':'ar'; try{ if(SHOP) localStorage.setItem('rs_lang_'+SHOP,l); }catch(e){} applyLang(l); }
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lang]'); if(!b) return; e.preventDefault(); setLang(b.dataset.lang); });

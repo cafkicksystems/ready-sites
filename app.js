@@ -302,6 +302,9 @@
     /* reviews: the customer rates a delivered order, the owner decides what is published */
     dineInSet(slug, on) { return this.rpc('shop_dine_in_set', { p_slug: slug, p_on: !!on }, true); },
     reviewCreate(slug, r) { return this.rpc('review_create', { p_slug: slug, p_code: r.code, p_phone: r.phone, p_rating: r.rating, p_text: r.text || '', p_name: r.name || '' }); },
+    /* نفس التقييم بس للمواعيد والإيجار: بيتفتح بعد ما الحاجة تحصل، والمالك هو اللي بينشر */
+    reviewCreateBooking(slug, r) { return this.rpc('review_create_booking', { p_slug: slug, p_code: r.code, p_phone: r.phone, p_rating: r.rating, p_text: r.text || '' }); },
+    reviewCreateRental(slug, r) { return this.rpc('review_create_rental', { p_slug: slug, p_code: r.code, p_phone: r.phone, p_rating: r.rating, p_text: r.text || '' }); },
     reviewList(slug) { return this.rpc('review_list', { p_slug: slug }, true); },
     reviewSet(slug, id, approved) { return this.rpc('review_set', { p_slug: slug, p_id: id, p_approved: !!approved }, true); },
     reviewDelete(slug, id) { return this.rpc('review_delete', { p_slug: slug, p_id: id }, true); },
