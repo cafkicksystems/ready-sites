@@ -583,8 +583,8 @@ window.RS_CAT_EN = {
     if (!ts) return '';
     var d = new Date(ts);
     if (isNaN(d.getTime())) return '';
-    if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleDateString('en-GB', { dateStyle: 'short' });
-    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+    if (window.RS_LANG && window.RS_LANG() === 'en') return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    return d.getDate() + ' ' + window.MO_AR[d.getMonth()] + ' ' + d.getFullYear();
   };
   window.dmyTime = function (ts) {
     if (!ts) return '';
