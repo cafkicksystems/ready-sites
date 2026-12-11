@@ -1066,3 +1066,13 @@ body[data-structure="a"] .p-card .row{grid-row:1 / span 3}
   body[data-kind="rental"][data-structure="a"] .p-card .body{grid-template-columns:1fr}
   body[data-kind="rental"][data-structure="a"] .p-card .row{grid-column:1;grid-row:4;justify-content:flex-start;margin-top:.25rem}
 }
+
+/* صف العميل في التقارير على الموبايل: الاسم والموبايل سطر، والأرقام والأزرار سطر تحته.
+   قبل كده كان أربع أعمدة في ٣٩٠ بكسل فالاسم بيتقص والرقم بيتقطع. */
+@media (max-width:520px){
+  .cust{flex-wrap:wrap;row-gap:.4rem}
+  .cust-n{flex:1 1 100%}
+  .cust-n b{white-space:normal;overflow:visible;text-overflow:clip}
+  .cust-v{flex:1 1 30%;text-align:start;min-width:0}
+  .cust-a{flex:0 0 auto;margin-inline-start:auto}
+}
