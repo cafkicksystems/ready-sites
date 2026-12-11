@@ -292,21 +292,26 @@
    جوه الموبايل، وفي مكان زي ده بيقول للزائر إن اللي شايفه لعبة — بالظبط عكس الغرض.
    بنخفيه جوه الإطار بس. صفحة المحل نفسها زي ما هي، والشريط عليها زي ما هو. */
 (function () {
-  var f = document.getElementById('liveSite');
-  if (!f) return;
-  function hide() {
+  /* كل إطار في الصفحة، مش واحد بس: شريط «نموذج تجريبي» بتاع المنصة بيقعد فوق صفحة
+     المحل جوه الموبايل، وفي مكان زي ده بيقول للزائر إن اللي شايفه لعبة — عكس الغرض. */
+  function hideOne(f) {
     try {
       var d = f.contentDocument;
-      if (!d || d.getElementById('rsFrameHide')) return;
+      if (!d || !d.head || d.getElementById('rsFrameHide')) return;
       var st = d.createElement('style');
       st.id = 'rsFrameHide';
       st.textContent = '.demo-bar{display:none!important}';
       d.head.appendChild(st);
     } catch (e) {}
   }
-  f.addEventListener('load', hide);
-  hide();
-  setTimeout(hide, 1200);
+  function hideAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('iframe'), hideOne);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('iframe'), function (f) {
+    f.addEventListener('load', function () { hideOne(f); });
+  });
+  hideAll();
+  setTimeout(hideAll, 1200);
 })();
 </script>
 <script>
