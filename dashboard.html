@@ -63,7 +63,7 @@
   <div class="brand" id="dname">داشبورد</div>
   <div class="spacer"></div>
   <span class="lsw" id="lsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span>
-  <button class="btn btn-ghost btn-sm" id="bellBtn" aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات"><svg class="vi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9.2a6 6 0 1 0-12 0c0 4.1-1.6 5.3-1.6 5.3h15.2S18 13.3 18 9.2Z"/><path d="M10.3 18.4a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+  <button class="btn btn-ghost btn-sm" id="bellBtn" hidden aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات"><svg class="vi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9.2a6 6 0 1 0-12 0c0 4.1-1.6 5.3-1.6 5.3h15.2S18 13.3 18 9.2Z"/><path d="M10.3 18.4a1.9 1.9 0 0 0 3.4 0"/></svg></button>
   <a class="btn btn-ghost btn-sm" id="openSite" target="_blank" rel="noopener">افتح الموقع ↗</a>
 </div></div></div>
 
@@ -355,6 +355,9 @@ function startPolling(){
     else { _pollTimer=setInterval(pollNew, 30000); pollNew(); }
   });
   const bell=document.getElementById('bellBtn');
+  /* الزرار بيظهر بس في داشبورد محل متوصّل بالتنبيهات. في صفحة المحلات مالوش معنى،
+     وكان بيبان شكله شغال وهو مش موصّل بأي حاجة. */
+  if(bell) bell.hidden=false;
   /* التنبيه على الموبايل محتاج إرسال من السيرفر. لو مش متظبط، الزرار بيقولها صريحة
      بدل ما يوعد بحاجة مش هتوصله. */
   if(bell) bell.classList.add('bell-off');
