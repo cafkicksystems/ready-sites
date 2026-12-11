@@ -579,6 +579,14 @@ window.RS_CAT_EN = {
   };
   /* a date written out part by part: day/month/year, no locale marks. The ar-EG short date
      carries RLM between the parts and renders year-first inside an Arabic paragraph. */
+  /* اليوم في شاشة المواعيد: من غير سنة وهو في نفس السنة، لأن اسم اليوم جنبه بيقول اليوم،
+     واللي في سنة تانية بياخد سنته — يعني الغياب ده قرار مش سهو. */
+  window.bkDay = function (iso) {
+    if (!iso) return '';
+    var y = String(iso).slice(0, 4);
+    var now = String(new Date().getFullYear());
+    return window.fmtDay(iso) + (y && y !== now ? ' ' + y : '');
+  };
   window.dmy = function (ts) {
     if (!ts) return '';
     var d = new Date(ts);
