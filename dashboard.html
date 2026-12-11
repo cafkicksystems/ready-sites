@@ -1010,6 +1010,8 @@ function paintSlotBookings(){
     catch(e){ toast('مش عارفين نحذف'); }
   });
   el.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{ RMOVE=+b.dataset.move; paintSlotBookings(); });
+  /* أيام مقفولة: الشرائح دي كانت بتترسم من غير أي معالج، فكانت بتتحفظ فاضية مهما دوست */
+  el.querySelectorAll('.chip-cd').forEach(b=>b.onclick=()=>{ b.classList.toggle('on'); });
   const mvx=el.querySelector('#mvX'); if(mvx) mvx.onclick=()=>{ RMOVE=null; paintSlotBookings(); };
   const mvg=el.querySelector('#mvGo');
   if(mvg) mvg.onclick=async()=>{
