@@ -607,7 +607,13 @@ window.RS_CAT_EN = {
   /* أرقام وحروف زمنية من عندنا بدل Intl: نفس المخرجات على كل متصفح، وداتا اللغة في المتصفح مش مضمونة */
   var CUR_AR = { 'EGP': 'ج.م', 'SAR': 'ر.س', 'AED': 'د.إ', 'KWD': 'د.ك', 'QAR': 'ر.ق', 'JOD': 'د.أ', 'OMR': 'ر.ع', 'BHD': 'د.ب', 'USD': '$', 'EUR': '€', 'GBP': '£', 'ILS': '₪', 'TRY': '₺' };
   window.curCode = function (c) { var v = String(c == null ? '' : c).trim(), up = v.toUpperCase(); if (/^[A-Z]{3}$/.test(up)) return up; for (var k in CUR_AR) { if (CUR_AR[k] === v) return k; } return 'EGP'; };
-  window.curLabel = function (c) { return CUR_AR[window.curCode(c)] || 'ج.م'; };
+  /* العملة بتتكتب بلغة الصفحة: الإنجليزي بيكتب كود العملة (EGP) والعربي بيرجع للرمز (ج.م)،
+     نفس اللي صفحة المحل بتعمله، عشان رقمين لنفس المحل ما يختلفوش بين اللوحة والموقع. */
+  window.curLabel = function (c) {
+    var code = window.curCode(c);
+    if (window.RS_LANG && RS_LANG() === 'en') return code;
+    return CUR_AR[code] || 'ج.م';
+  };
   /* الأرقام: صاحب المحل بيختار ١٢٣ أو 123. القاعدة: الإنجليزي بيظهر 123 دايمًا، والعربي بيظهر اختياره.
      RS_NUM_STYLE بتتحدد من صفحة المتجر بس، عشان أرقام لوحة التحكم تفضل في شكل واحد ومقروءة. */
   window.RS_NUM_STYLE = 'western';
