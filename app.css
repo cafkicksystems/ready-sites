@@ -1093,3 +1093,9 @@ body[data-structure="a"] .p-card .row{grid-row:1 / span 3}
 .ds.part span{color:var(--text)}
 .ds.full{background:var(--p);border-color:var(--p);color:var(--on-p,#fff)}
 .ds.full span{color:var(--on-p,#fff);opacity:.9}
+/* حالة التذكير التلقائي في تبويب المواعيد */
+.rem{display:flex;gap:.45rem;flex-wrap:wrap;align-items:baseline;border-radius:12px;padding:.55rem .7rem;margin:.2rem 0 .55rem;font-size:.85rem;line-height:1.5}
+.rem b{font-weight:800}
+.rem span{opacity:.95}
+.rem-off{background:#fff5f5;border:1px solid #fecaca;color:#7f1d1d}
+.rem-on{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
