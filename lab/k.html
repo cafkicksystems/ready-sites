@@ -126,6 +126,63 @@
   .band.alt{background:#000}
   @keyframes mv{to{transform:translateX(50%)}}
   @media(prefers-reduced-motion:reduce){.track{animation:none}}
+
+  /* ---- ٠١ العمل: المحلات كمجموعة أبواب، والموبايل بيفتح المحل الحقيقي ----
+     كل باب بيحمّل صفحة المحل نفسها في الإطار، مش صورة. */
+  .work{padding:clamp(2.2rem,5vw,3.6rem) 0 0}
+  .work-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.5rem,4vw,3.4rem);align-items:start}
+  @media(max-width:860px){.work-grid{grid-template-columns:1fr}.work-phone{order:-1}}
+  .doors{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--edge);border:1px solid var(--edge)}
+  @media(max-width:520px){.doors{grid-template-columns:1fr}}
+  .door{display:block;width:100%;text-align:start;background:var(--night);border:0;color:inherit;
+        font-family:inherit;padding:clamp(1rem,2.4vw,1.5rem);cursor:pointer;position:relative;transition:background .18s}
+  .door:hover{background:var(--night2)}
+  .door .d-k{display:block;font-size:.72rem;letter-spacing:.16em;color:var(--dim);margin-bottom:.55rem}
+  .door b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.25}
+  .door em{display:block;margin-top:.35rem;color:var(--dim);font-size:.86rem;font-style:normal}
+  .door .d-go{display:inline-block;margin-top:.8rem;font-size:.78rem;color:var(--dim);border-bottom:1px solid transparent}
+  .door:hover .d-go,.door.on .d-go{color:var(--gold);border-bottom-color:currentColor}
+  .door.on{background:var(--night2)}
+  .door.on:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:2px;background:var(--gold)}
+  .work-phone .phone-cap{margin-top:1rem}
+
+  /* ---- ٠٢ ابدأ محلك: الاسم بيتكتب والموبايل بيتغيّر معاه ----
+     المعاينة صفحة حقيقية من المنصة، والاسم بس هو اللي بيتغيّر فيها. */
+  .begin{padding:clamp(2.6rem,6vw,4.4rem) 0 0}
+  .begin-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.5rem,4vw,3.4rem);align-items:center}
+  @media(max-width:860px){.begin-grid{grid-template-columns:1fr}}
+  .begin h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.8vw,2.9rem);line-height:1.25;margin:0 0 .9rem}
+  .begin p{color:var(--dim);margin:0 0 1.4rem;max-width:36ch}
+  .fld{display:block;border-bottom:1px solid var(--edge);padding-bottom:.5rem;transition:border-color .2s}
+  .fld:focus-within{border-color:var(--gold)}
+  .fld span{display:block;font-size:.72rem;letter-spacing:.16em;color:var(--dim);margin-bottom:.35rem}
+  .fld input{width:100%;background:transparent;border:0;color:var(--cream);font-family:var(--serif);
+             font-size:clamp(1.25rem,3vw,1.8rem);padding:.2rem 0;caret-color:var(--gold)}
+  .fld input::placeholder{color:#4a4a4a}
+  .fld input:focus{outline:none}
+  .begin .tiny{margin:1rem 0 0;color:var(--dim);font-size:.8rem;max-width:34ch}
+
+  /* ---- ٠٣ التكلفة / ٠٤ أسئلة / ٠٥ واتساب ---- */
+  .price{padding:clamp(2.6rem,6vw,4.4rem) 0 0}
+  .price h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3.6vw,2.6rem);margin:0 0 1rem;line-height:1.3;max-width:24ch}
+  .price p.lead2{color:var(--dim);max-width:46ch;margin:0 0 1.8rem}
+  .rows{border-top:1px solid var(--edge)}
+  .rows div{display:grid;grid-template-columns:.55fr 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--edge)}
+  .rows b{font-weight:700}
+  .rows span{color:var(--dim);font-size:.94rem}
+  @media(max-width:560px){.rows div{grid-template-columns:1fr;gap:.25rem}}
+  .price .tiny{margin:1.2rem 0 0;color:var(--dim);font-size:.82rem;max-width:44ch}
+  .faq{padding:clamp(2.6rem,6vw,4.4rem) 0 0}
+  .qa2{border-top:1px solid var(--edge)}
+  .qa2 details{border-bottom:1px solid var(--edge)}
+  .qa2 summary{cursor:pointer;list-style:none;padding:1.05rem 0;font-weight:700;display:flex;justify-content:space-between;gap:1rem}
+  .qa2 summary::-webkit-details-marker{display:none}
+  .qa2 summary:after{content:"+";color:var(--gold);font-weight:400;font-size:1.1rem;line-height:1}
+  .qa2 details[open] summary:after{content:"–"}
+  .qa2 p{margin:0 0 1.1rem;color:var(--dim);max-width:60ch;font-size:.94rem}
+  .wa{padding:clamp(2.8rem,7vw,5rem) 0 clamp(2rem,5vw,3rem);text-align:center;border-top:1px solid var(--edge);margin-top:clamp(2.6rem,6vw,4.4rem)}
+  .wa h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,4vw,2.9rem);margin:0 0 1rem;line-height:1.3}
+  .wa p{color:var(--dim);margin:0 auto 1.6rem;max-width:34ch}
 </style>
 </head>
 <body>
@@ -158,39 +215,75 @@
   </div></div>
 </div>
 
-<div class="wrap"><section style="padding-top:clamp(2rem,5vw,3.4rem)">
-  <p class="lbl"><b>٠١</b> لمين</p>
-  <div class="verts" style="margin-top:0">
-    <div class="vert"><h3>صالونات وعيادات</h3><p>خدمات بأسعار ومواعيد، والحجز من غير مكالمة.</p></div>
-    <div class="vert"><h3>محلات وهدايا</h3><p>منتجات بصور، والطلب يوصل على واتساب على طول.</p></div>
-    <div class="vert"><h3>كافيهات ومطاعم</h3><p>منيو بالأسعار، والعميل يطلب وهو قاعد.</p></div>
+<div class="wrap"><section class="work" id="work">
+  <p class="lbl"><b>٠١</b> العمل</p>
+  <div class="work-grid">
+    <div class="doors" id="doors">
+      <button type="button" class="door on" data-src="/s/shop-e9197" data-name="صالون الأناقة">
+        <span class="d-k">حلاق / صالون</span><b>صالون الأناقة</b><em>خدمات وأسعار وحجز</em><i class="d-go">افتحه في الموبايل ←</i>
+      </button>
+      <button type="button" class="door" data-src="/s/bwtyk-lmsa" data-name="بوتيك لمسة">
+        <span class="d-k">متجر ملابس</span><b>بوتيك لمسة</b><em>منتجات بصور وسلة</em><i class="d-go">افتحه في الموبايل ←</i>
+      </button>
+      <button type="button" class="door" data-src="/s/hlwyat-alsaada" data-name="حلويات السعادة">
+        <span class="d-k">حلويات ومخبوزات</span><b>حلويات السعادة</b><em>منيو وطلبات</em><i class="d-go">افتحه في الموبايل ←</i>
+      </button>
+      <button type="button" class="door" data-src="/s/corner-cafe-en" data-name="Corner Cafe">
+        <span class="d-k">كافيه / مطعم</span><b>Corner Cafe</b><em>منيو إنجليزي لعميل أجنبي</em><i class="d-go">افتحه في الموبايل ←</i>
+      </button>
+    </div>
+    <div class="work-phone">
+      <div class="phone"><div class="screen"><iframe id="workSite" src="/s/shop-e9197" title="صفحة محل حقيقية شغالة جوه الموبايل" loading="lazy"></iframe></div></div>
+      <p class="phone-cap">دي <b id="workName">صالون الأناقة</b> — صفحة حقيقية على المنصة. دوس على نشاط تاني وشوفه.</p>
+    </div>
   </div>
 </section></div>
 
-<div class="wrap"><section class="facts" style="margin-top:clamp(2rem,5vw,3.4rem)">
-  <div class="fact"><b>دقيقة</b><span>وتكون مسجّل المحل وواقف على رجلك</span></div>
-  <div class="fact"><b>عربي</b><span>الواجهة والطلبات كلها بلغة عميلك</span></div>
-  <div class="fact"><b>واتساب</b><span>الطلب يوصلك على الموبايل على طول</span></div>
+<div class="wrap"><section class="begin" id="begin">
+  <p class="lbl"><b>٠٢</b> ابدأ محلك</p>
+  <div class="begin-grid">
+    <div>
+      <h2>اكتب اسم محلك، وشوفه على طول.</h2>
+      <p>الصفحة اللي جنبك مش صورة: دي صفحة حقيقية من المنصة، والاسم بيتغيّر فيها في نفس اللحظة اللي بتكتب فيها.</p>
+      <label class="fld" for="shopName"><span>اسم المحل</span>
+        <input id="shopName" placeholder="مثال: صالون الأناقة" autocomplete="off" maxlength="40" aria-label="اسم المحل"></label>
+      <p style="margin:1.5rem 0 0"><a class="go" id="goBuild" href="/index.html#build">كمّل واعمل المحل ←</a></p>
+      <p class="tiny">المحل نفسه بيتعمل لما تكمل. الكتابة هنا بتغيّر الاسم في المعاينة بس.</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen"><iframe id="nameSite" src="/s/shop-e9197" title="معاينة صفحة محلك بالاسم اللي كتبته" loading="lazy"></iframe></div></div>
+      <p class="phone-cap">نفس الصفحة، بالاسم اللي كتبته.</p>
+    </div>
+  </div>
 </section></div>
 
-<div class="wrap"><section class="owner" style="padding-top:clamp(2rem,5vw,3.4rem)">
-  <p class="lbl" style="grid-column:1/-1;margin-bottom:0"><b>٠٢</b> اللي بيحصل بعد كده</p>
-  <div>
-    <h2>وأنت بتشوف اللي بيحصل، مش بتخمّن.</h2>
-    <p>كل طلب بيوصل بالاسم والتفاصيل، والحجز بموعده. تفتح الداشبورد من الموبايل وتلاقي يومك متظبط.</p>
+<div class="wrap"><section class="price" id="price">
+  <p class="lbl"><b>٠٣</b> التكلفة</p>
+  <h2>صفحة واحدة، ومفيش نسبة على طلباتك.</h2>
+  <p class="lead2">مفيش اشتراك شهري ومفيش كارت دفع عشان تبدأ. بتدفع لما تحب اسمك يبقى على دومين خاص بيك.</p>
+  <div class="rows">
+    <div><b>الموقع واللينك</b><span>صفحة محلك بلينك خاص، صور وأسعار، والطلب بيوصلك على طول.</span></div>
+    <div><b>الداشبورد</b><span>تعدّل المنتجات والأسعار والصور من الموبايل، وتتابع الطلبات.</span></div>
+    <div><b>الدعم</b><span>تسأل أي وقت على واتساب، ونساعدك تجهّز أول منتجاتك وصورك.</span></div>
   </div>
-  <div class="card">
-    <div class="row"><span>طلب جديد</span><b>من ٤ دقايق</b></div>
-    <div class="row"><span>الحجز الجاي</span><b>٦:٣٠ م</b></div>
-    <div class="row"><span>المنتجات المعروضة</span><b>١٨</b></div>
+  <p class="tiny">السعر بيتأكد معاك قبل أي دفع. مفيش كارت بيتسحب من غير موافقتك.</p>
+</section></div>
+
+<div class="wrap"><section class="faq" id="faq">
+  <p class="lbl"><b>٠٤</b> أسئلة</p>
+  <div class="qa2">
+    <details><summary>محتاج دومين؟</summary><p>لأ. محلك بيطلع بلينك جاهز، وتقدر توصله بدومين خاص بعدين لو حبيت.</p></details>
+    <details><summary>الطلبات بتوصلني إزاي؟</summary><p>العميل بيكمل الطلب من صفحة محلك، والطلب بيظهر في الداشبورد على طول، وتقدر تكلمه أو تبعته واتساب بضغطة.</p></details>
+    <details><summary>أقدر أغيّر التصميم بعدين؟</summary><p>أي وقت، من تاب التصميم، والمعاينة بتتغير قبل ما تحفظ.</p></details>
+    <details><summary>ومش فاضي أجهّز المنتجات؟</summary><p>تلزق قايمة منتجاتك مرة واحدة وتشوف معاينة قبل الإضافة، وإحنا نساعدك على واتساب لو حبيت.</p></details>
   </div>
 </section></div>
 
-<div class="wrap"><section class="end">
-  <p class="lbl" style="justify-content:center;max-width:340px;margin:0 auto 1.4rem"><b>٠٣</b> التكلفة</p>
-  <p style="margin:0 auto 1.8rem;max-width:34ch;color:var(--dim);font-size:.95rem">مفيش اشتراك شهري ومفيش كارت دفع عشان تبدأ. بتدفع لما تحب اسمك يبقى على دومين خاص بيك.</p>
-  <h2>ابدأ بصفحة واحدة، وشوف الفرق بنفسك.</h2>
-  <a class="go" href="start.html">ابدأ محلّك ←</a>
+<div class="wrap"><section class="wa" id="wa">
+  <p class="lbl" style="justify-content:center;max-width:320px;margin:0 auto 1.4rem"><b>٠٥</b> كلمنا</p>
+  <h2>سؤال واحد على واتساب، وبنرد عليك.</h2>
+  <p>مش لازم تسجّل عشان تسأل. ابعتلنا نشاطك وإحنا نقولك إيه اللي ممكن يطلع منه.</p>
+  <a class="go" href="https://wa.me/201501015999" target="_blank" rel="noopener">افتح واتساب ←</a>
 </section></div>
 
 <div class="wrap"><footer><span>ريدي سايتس</span><span>صفحات محلات للمشاريع الصغيرة في مصر</span></footer></div>
@@ -214,6 +307,50 @@
   f.addEventListener('load', hide);
   hide();
   setTimeout(hide, 1200);
+})();
+</script>
+<script>
+/* الأبواب: كل واحد بيحمّل صفحة المحل الحقيقية في نفس الإطار.
+   الصفحة بتتحمّل مرة واحدة لكل باب، وبعد كده بنستخدم نفس الإطار. */
+(function () {
+  var doors = document.getElementById('doors');
+  var frame = document.getElementById('workSite');
+  var nameEl = document.getElementById('workName');
+  if (!doors || !frame) return;
+  doors.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.door');
+    if (!b) return;
+    var src = b.getAttribute('data-src');
+    if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    if (nameEl) nameEl.textContent = b.getAttribute('data-name') || '';
+    Array.prototype.forEach.call(doors.querySelectorAll('.door'), function (d) {
+      d.classList.toggle('on', d === b);
+    });
+  });
+})();
+</script>
+<script>
+/* الاسم: بيتكتب هنا، وبيتغيّر في الصفحة الحقيقية جوه الموبايل.
+   بنعدّل النص في الصفحة نفسها بعد ما تحمّل، مش بنبني صفحة وهمية. */
+(function () {
+  var input = document.getElementById('shopName');
+  var frame = document.getElementById('nameSite');
+  if (!input || !frame) return;
+  var shown = '';
+  function paint() {
+    var v = (input.value || '').trim();
+    if (!v || v === shown) return;
+    shown = v;
+    try {
+      var d = frame.contentDocument;
+      if (!d) return;
+      var h1 = d.querySelector('.hero .txt h1') || d.querySelector('h1');
+      if (h1) h1.textContent = v;
+      if (d.title) d.title = v;
+    } catch (e) {}
+  }
+  input.addEventListener('input', paint);
+  frame.addEventListener('load', function () { shown = ''; paint(); });
 })();
 </script>
 <script>
