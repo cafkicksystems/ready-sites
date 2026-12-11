@@ -13,6 +13,9 @@
   X-Robots-Tag: noindex, nofollow
 /dashboard.html
   X-Robots-Tag: noindex, nofollow
+/confirm
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 /welcome
   X-Robots-Tag: noindex, nofollow
 /welcome.html
