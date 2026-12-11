@@ -842,7 +842,8 @@ window.RS_SETUP_STEPS = function(shop, products, tpl){
     {k:'addr',  ok:!!(shop.address && String(shop.address).trim()) && !addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', tab:'info'},
     {k:'hours', ok:!!(shop.hours && String(shop.hours).trim()) && !hoursIsTpl,  t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', tab:'info'},
     {k:'handle',ok:!!shop.handle,                                              t:'لينك المحل باسمه',                tab:'info'},
-    /* صورة المحل بتتحط في بيانات المحل، والبند ده بيتكلم عنها، فالإصلاح يودّي هناك مش على المنتجات. */
-    {k:'photo', ok:hasPhoto,                                                   t:(heroIsTpl && !hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'info'}
+    /* صورة الغلاف بتتحط في تبويب التصميم (#heroUrl + زرار الرفع + حفظ التصميم)،
+       والبند ده بيتكلم عنها، فالإصلاح لازم يودّي على التصميم. */
+    {k:'photo', ok:hasPhoto,                                                   t:(heroIsTpl && !hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'design'}
   ];
 };
