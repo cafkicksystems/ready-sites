@@ -932,6 +932,13 @@ body[data-structure] .info .ico,body[data-structure] .info .ico svg{border-radiu
 body[data-structure="c"] .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.5rem}
 body[data-structure="c"] .info > *{border:1px solid var(--border)}
 body[data-structure="c"] .info > *:last-child{border-bottom:1px solid var(--border)}
+
+/* على الموبايل صناديق بيانات المحل بتتراص تحت بعض بعرض واحد. في التصميمات اللي فيها data-structure
+   كانت flex-wrap، فالصندوق التالت (العنوان) كان بينزل لوحده بعرض مختلف عن الصف اللي فوقه والصف يبان مكسور. */
+@media(max-width:639px){
+  body[data-structure] .info,body[data-structure="c"] .info{display:grid;grid-template-columns:1fr;gap:.5rem}
+  body[data-structure] .info > *{flex:1 1 auto;width:100%;min-width:0}
+}
 body[data-structure] .tools{max-width:620px}
 body[data-structure] .search{flex:1 1 auto}
 
