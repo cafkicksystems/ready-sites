@@ -13,6 +13,10 @@
   X-Robots-Tag: noindex, nofollow
 /dashboard.html
   X-Robots-Tag: noindex, nofollow
+/welcome
+  X-Robots-Tag: noindex, nofollow
+/welcome.html
+  X-Robots-Tag: noindex, nofollow
 /site
   X-Robots-Tag: noindex, nofollow
 /site.html

@@ -19,9 +19,17 @@
       return j;
     },
     async signUp(email, password) {
-      const j = await this.call('signup', { email: email, password: password });
+      /* التأكيد بيتبعت على /welcome: الصفحة دي هي اللي بتقرا اللينك وتحفظ الجلسة،
+         عشان صاحب المحل مايتلخبطش بين لينك التأكيد ولينك استرجاع الباسورد */
+      const j = await this.call('signup?redirect_to=' + encodeURIComponent(location.origin + '/welcome'), { email: email, password: password });
       if (!j.access_token) { const e = new Error('confirm email'); e.code = 'confirm'; throw e; }
       return this.save(j);
+    },
+    async resend(email) {
+      const res = await fetch(URL_ + '/auth/v1/resend', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'signup', email: email, redirect_to: location.origin + '/welcome' }) });
+      if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.message || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
+      return true;
     },
     async signIn(email, password) { return this.save(await this.call('token?grant_type=password', { email: email, password: password })); },
     async token() {
@@ -363,8 +371,34 @@
           'over_request_rate_limit': TT('au.errRate', 'محاولات كتير، استنى شوية وجرب تاني'),
           'over_email_send_rate_limit': TT('au.errRate', 'محاولات كتير، استنى شوية وجرب تاني'),
           'email_address_invalid': TT('au.errEmail', 'الايميل مش صحيح'),
-          'confirm': TT('au.errConfirm', 'لازم تأكيد الايميل (غير مفعّل دلوقتي)')
+          'confirm': TT('au.errConfirm', 'لازم تأكيد الايميل')
         };
+        /* شاشة التأكيد: بعد إنشاء الحساب مفيش جلسة، فلازم نقول إن رسالة اتلزم تتبعت،
+           ومكانش ينفع نعرضها كخطأ — صاحب المحل كان هيقفل الصفحة ويفتكر الموقع باظ */
+        function paintConfirm(email) {
+          wrap.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
+            '<h2 style="margin:0 0 6px;font-size:1.25rem">' + TT('au.confTitle','فعّل حسابك') + '</h2>' +
+            '<p style="margin:0 0 12px;color:#5b6770;font-size:.9rem;line-height:1.6">' +
+              TT('au.confBody','بعتنالك رسالة تأكيد على {e}. افتح اللينك اللي جواها، وبعدها سجّل دخول.').replace('{e}', '<b dir="ltr">' + email + '</b>') + '</p>' +
+            '<p style="margin:0 0 14px;color:#5b6770;font-size:.8rem">' + TT('au.confFrom','الرسالة بتيجي من كاف كيك سيستمز على جيميل — لو مش لاقيها شوف السبام.') + '</p>' +
+            '<div id="aErr" role="alert" style="color:#15803d;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
+            '<button id="aAgain" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:#fff;font:inherit;font-weight:700;cursor:pointer">' + TT('au.confAgain','ابعت الرسالة تاني') + '</button>' +
+            '<button id="aToIn" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer">' + TT('au.toIn','عندي حساب، تسجيل دخول') + '</button>' +
+            '</div>';
+          wrap.querySelector('#aToIn').onclick = function () { mode = 'in'; paint(); const em = wrap.querySelector('#aEmail'); if (em) em.value = email; };
+          wrap.querySelector('#aAgain').onclick = async function () {
+            const b = wrap.querySelector('#aAgain'); b.disabled = true; b.textContent = '...';
+            try {
+              await SB.auth.resend(email);
+              const e2 = wrap.querySelector('#aErr'); e2.style.color = '#15803d';
+              e2.textContent = TT('au.confSent','بعتنالك الرسالة تاني على {e}').replace('{e}', email);
+            } catch (e) {
+              const e2 = wrap.querySelector('#aErr'); e2.style.color = '#b91c1c';
+              e2.textContent = (e.status === 429) ? TT('au.errRate','محاولات كتير، استنى شوية وجرب تاني') : TT('au.confFail','مش قادرين نبعت دلوقتي — جرب تاني بعد شوية');
+            }
+            b.disabled = false; b.textContent = TT('au.confAgain','ابعت الرسالة تاني');
+          };
+        }
         function paint(err) {
           const up = mode === 'up';
           wrap.innerHTML = '<form id="authForm" style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
@@ -402,6 +436,7 @@
               if (up) await SB.auth.signUp(email, pw); else await SB.auth.signIn(email, pw);
               wrap.remove(); resolve(SB.auth.get());
             } catch (er) {
+              if (up && er.code === 'confirm') { paintConfirm(email); return; }
               paint(msgs[er.code] || (er.status === 429 ? msgs.over_request_rate_limit : TT('au.errGeneric','حصلت مشكلة، جرب تاني')));
               const em = wrap.querySelector('#aEmail'); if (em) em.value = email;
             }
