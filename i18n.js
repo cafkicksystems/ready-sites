@@ -16,7 +16,7 @@
       'rt.badRange': 'تاريخ التسليم لازم يكون بعد الاستلام',
       'rt.from': 'الاستلام', 'rt.to': 'التسليم', 'rt.pick': 'اختار التواريخ', 'rt.badDate': 'تاريخ غلط',
       'rt.min': 'أقل مدة', 'rt.bookedOn': 'محجوز', 'rt.avail': 'متاح', 'rt.book': 'احجز', 'rt.booked': 'محجوز',
-      'rt.unavail': 'مش متاح', 'rt.pickAvail': 'اختار تواريخ متاحة', 'rt.minPick': 'اخترت {u} والحد الأدنى {m}', 'rt.pickDates': 'اختار التواريخ', 'rt.bookedNear': 'محجوز قريب:',
+      'rt.unavail': 'مش متاح', 'rt.pickAvail': 'اختار تواريخ متاحة', 'rt.minPick': 'اخترت {u} والحد الأدنى {m}', 'rt.pickDates': 'اختار التواريخ', 'rt.pickDatesHint': 'اختار تاريخ الاستلام والتسليم عشان تشوف المتاح', 'rt.bookedNear': 'محجوز قريب:',
 
       'demo.b': 'نموذج تجريبي', 'demo.t': 'ده محل للعرض، الطلبات هنا للتجربة ومش بتوصل لحد',
       'svc.q': 'هتطلب إزاي؟', 'svc.take': 'تيك أواي', 'svc.in': 'في المحل', 'svc.table': 'رقم الترابيزة', 'svc.opt': 'اختياري',
@@ -437,7 +437,7 @@
       'rt.badRange': 'Return date must be after pickup',
       'rt.from': 'Pickup', 'rt.to': 'Return', 'rt.pick': 'Pick dates', 'rt.badDate': 'Wrong date',
       'rt.min': 'Minimum', 'rt.bookedOn': 'Booked', 'rt.avail': 'Available', 'rt.book': 'Book', 'rt.booked': 'Booked',
-      'rt.unavail': 'Unavailable', 'rt.pickAvail': 'Pick available dates', 'rt.minPick': '{u} chosen, minimum {m}', 'rt.pickDates': 'Pick your dates', 'rt.bookedNear': 'Booked nearby:',
+      'rt.unavail': 'Unavailable', 'rt.pickAvail': 'Pick available dates', 'rt.minPick': '{u} chosen, minimum {m}', 'rt.pickDates': 'Pick your dates', 'rt.pickDatesHint': 'Pick pickup and return dates to see availability', 'rt.bookedNear': 'Booked nearby:',
 
       'demo.b': 'Demo shop', 'demo.t': 'A sample store, orders here are for testing and reach no one',
       'svc.q': 'How are you ordering?', 'svc.take': 'Takeaway', 'svc.in': 'Dine in', 'svc.table': 'Table number', 'svc.opt': 'optional',
