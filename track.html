@@ -359,6 +359,8 @@ button{font:inherit;cursor:pointer}
     const box=$('rev'); const s=o.shop||{};
     kind=kind||'order';
     if(!reviewOpen(kind,o)){ box.classList.add('t-hide'); box.innerHTML=''; return; }
+    /* اللي قيّم قبل كده بيشوف الشكر على طول، مش الفورم وبعدين «موجود بالفعل» */
+    if(o.reviewed){ box.className='t-card t-rev'; box.innerHTML='<p class="t-thanks">'+t('t.revThanks')+'</p>'; return; }
     STAR=0;
     box.className='t-card t-rev';
     box.innerHTML = `<h2>${t('t.revTitle')}</h2>
