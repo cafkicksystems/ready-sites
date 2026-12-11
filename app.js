@@ -184,7 +184,7 @@
       if (!res.ok) { const e = new Error('receipt ' + res.status); e.status = res.status; throw e; }
       return await res.blob();
     },
-    leadCreate(p) { return this.rpc('lead_create', { p: p }); },
+    leadCreate(p) { return this.rpc('lead_create', { p: p, p_hp: HP() }); },
     /* آخر حالة لاختيارات صاحب المحل على حسابه (صف واحد لكل مستخدم)، مش سجل بيطول */
     leadUpsert(p) { return this.rpc('lead_upsert', { p: p }, true); },
     /* قراءة الاختيارات المحفوظة على الحساب — الصفحة بتحتاجها عشان ترجّع الزائر لاختياراته */
@@ -300,7 +300,7 @@
     /* كم محاولة طلب اتقفلت بسقف الحماية في آخر 24 ساعة (للمالك بس) */
     blockedCount(slug) { return this.rpc('shop_blocked_count', { p_slug: slug }, true); },
     createOrder(slug, o) {
-      return this.rpc('order_create_checked', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null, p_pay_method: o.pay_method || 'cash', p_mode: o.mode || null, p_table: o.table || null });
+      return this.rpc('order_create_checked', { p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null, p_pay_method: o.pay_method || 'cash', p_mode: o.mode || null, p_table: o.table || null, p_hp: HP() });
     },
     /* discount codes: the browser only sends the code, the server prices the discount */
     couponCheck(slug, code, sub) { return this.rpc('coupon_check', { p_slug: slug, p_code: code, p_sub: sub }); },
@@ -334,8 +334,8 @@
     rentalBlock(slug, b) { return this.rpc('rental_block', { p_slug: slug, p_unit: b.unit, p_from: b.from, p_to: b.to, p_note: b.note }, true); },
     /* booking verticals: appointments with a time, a duration and a staff member */
     bookingPublic(slug) { return this.rpc('booking_public', { p_slug: slug }); },
-    bookingCreate(slug, b) { return this.rpc('booking_create', { p_slug: slug, p_service: b.service, p_date: b.date, p_time: b.time, p_staff: b.staff || '', p_customer: b.customer, p_phone: b.phone, p_notes: b.notes || '' }); },
-    bookingCreateMulti(slug, b) { return this.rpc('booking_create_multi', { p_slug: slug, p_services: b.services, p_date: b.date, p_time: b.time, p_staff: b.staff || '', p_customer: b.customer, p_phone: b.phone, p_notes: b.notes || '' }); },
+    bookingCreate(slug, b) { return this.rpc('booking_create', { p_slug: slug, p_service: b.service, p_date: b.date, p_time: b.time, p_staff: b.staff || '', p_customer: b.customer, p_phone: b.phone, p_notes: b.notes || '', p_hp: HP() }); },
+    bookingCreateMulti(slug, b) { return this.rpc('booking_create_multi', { p_slug: slug, p_services: b.services, p_date: b.date, p_time: b.time, p_staff: b.staff || '', p_customer: b.customer, p_phone: b.phone, p_notes: b.notes || '', p_hp: HP() }); },
     bookingAdmin(slug) { return this.rpc('booking_admin', { p_slug: slug }, true); },
     bookingStatus(slug, id, status) { return this.rpc('booking_status', { p_slug: slug, p_id: id, p_status: status }, true); },
     bookingMove(slug, id, date, time, staff) { return this.rpc('booking_reschedule', { p_slug: slug, p_id: id, p_date: date, p_time: time, p_staff: staff || '' }, true); },
@@ -453,6 +453,9 @@
   };
 
 
+  /* مصيدة الروبوت: خانة مخفية في الفورم. البشر مش بيشوفوها، والسكربتات اللي بتملا كل حاجة بتملاها.
+     القيمة بتتبعت للسيرفر والدالة بترفضها هناك — الرفض مش في الصفحة بس. */
+  const HP = function () { try { const el = document.getElementById('hp'); return el && el.value ? el.value : null; } catch (e) { return null; } };
   const px = (id) => 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop';
   window.px = px;
 
