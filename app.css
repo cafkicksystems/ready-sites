@@ -1054,3 +1054,9 @@ body[data-kind="rental"] .p-card .nm{white-space:normal;overflow:hidden;display:
 
 /* رسالة أقصى كمية: على سطر الصنف نفسه، مش توست بيطير */
 .qty-note{grid-column:1/-1;font-size:.78rem;color:#b91c1c;margin:.15rem 0 .1rem;text-align:start}
+
+/* شارة حالة الوحدة في بنية الصفوف (A): سطر لوحدها فوق الاسم، والاسم تحتها، والسعر في العمود التاني */
+body[data-structure="a"] .p-card .rt-badge{grid-column:1;grid-row:1;justify-self:start;margin-bottom:0}
+body[data-structure="a"] .p-card .nm{grid-column:1;grid-row:2}
+body[data-structure="a"] .p-card .ds{grid-row:3}
+body[data-structure="a"] .p-card .row{grid-row:1 / span 3}
