@@ -525,7 +525,7 @@ body:not(.has-bar) .wafab{bottom:16px}
 @media(min-width:640px){.rt-bar{grid-template-columns:180px 180px 1fr;align-items:end}.rt-bar .rt-hint{grid-column:auto;padding-bottom:.55rem}}
 /* شارة الحالة على الوحدة: كانت فوق الصورة (٦٢ بكسل) فالإنجليزي كان بيتقطع لـ"Pick…".
    بقت سطر في نص الكارت قبل الاسم، فبتاخد عرضها كامل في اللغتين. */
-.rt-badge{display:inline-flex;align-items:center;font-size:.68rem;font-weight:800;padding:.18rem .55rem;
+.rt-badge{display:inline-block;width:fit-content;font-size:.68rem;font-weight:800;padding:.18rem .55rem;
   border-radius:999px;background:rgba(15,23,42,.72);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:.25rem}
 .rt-badge.yes{background:#15803d}
 .rt-badge.no{background:#b91c1c}
