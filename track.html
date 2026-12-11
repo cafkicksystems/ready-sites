@@ -115,7 +115,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=72"></script>
+<script src="/i18n.js?v=73"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -363,8 +363,10 @@ button{font:inherit;cursor:pointer}
     if(o.reviewed){ box.className='t-card t-rev'; box.innerHTML='<p class="t-thanks">'+t('t.revThanks')+'</p>'; return; }
     STAR=0;
     box.className='t-card t-rev';
-    box.innerHTML = `<h2>${t('t.revTitle')}</h2>
-      <p>${t('t.revSub')}</p>
+    const ttl = kind==='order' ? 't.revTitle' : 't.revTitleB';
+    const sub = kind==='order' ? 't.revSub' : 't.revSubB';
+    box.innerHTML = `<h2>${t(ttl)}</h2>
+      <p>${t(sub)}</p>
       <div class="t-stars" id="stars">${[1,2,3,4,5].map(i=>`<button class="t-star" data-s="${i}" aria-label="${i} ${t('t.starAria')}">★</button>`).join('')}</div>
       <textarea id="revText" maxlength="600" placeholder="${t('t.revPh')}"></textarea>
       <button class="t-go" id="revGo" disabled>${t('t.revSend')}</button>
@@ -379,7 +381,7 @@ button{font:inherit;cursor:pointer}
         const fn = kind==='book' ? SB.reviewCreateBooking : (kind==='rent' ? SB.reviewCreateRental : SB.reviewCreate);
         const r=await fn.call(SB, s.slug, body);
         if(r&&r.ok){ box.innerHTML='<p class="t-thanks">'+t('t.revThanks')+'</p>'; return; }
-        const m={order:t('t.revNoOrder'),not_done:t('t.revNotDone'),exists:t('t.revExists'),rating:t('t.revPick'),busy:t('t.busy')};
+        const m={order:t('t.revNoOrder'),not_done:t(kind==='order'?'t.revNotDone':'t.revNotDoneB'),exists:t(kind==='order'?'t.revExists':'t.revExistsB'),rating:t('t.revPick'),busy:t('t.busy')};
         $('revMsg').textContent=m[r&&r.error]||t('t.revFail'); $('revMsg').className='t-msg bad';
       }catch(e){ console.error(e); $('revMsg').textContent=t('t.revFail'); $('revMsg').className='t-msg bad'; }
       b.disabled=false; b.textContent=t('t.revSend');
