@@ -1333,12 +1333,15 @@ function downloadOrders(){
   toast('اتنزّل ملف فيه '+r.count.toLocaleString('ar-EG-u-nu-latn')+' طلب');
 }
 
-/* عدد المنتجات الظاهرة في المحل — بيتكتب في التحذير عشان صاحب المحل يعرف الحجم قبل ما يربط */
-function activeCount(){ return (Array.isArray(PRODUCTS)?PRODUCTS:[]).filter(p=>p.active!==false).length; }
+/* نفس فلتر الفيد بالظبط: المنتج اللي بيوصل جوجل هو اللي ليه اسم، مش مباع، ومش متشال.
+   صورة الفيد لازم تكون https، فأي لينك مش https جوجل مش هيقبله — والتحذير لازم يقول نفس الكلام. */
+function feedProducts(){ return (Array.isArray(PRODUCTS)?PRODUCTS:[]).filter(p=>p&&p.name&&!p.sold_out&&p.active!==false); }
+function feedImage(p){ return (p&&typeof p.image==='string'&&/^https:\/\//.test(p.image))?p.image:''; }
+function activeCount(){ return feedProducts().length; }
 /* كتالوج جوجل: رابط الفيد + المنتجات اللي جوجل هيرفضها لأنها من غير صورة */
 function catalogueCard(){
   const feed=siteUrl()+'/feed.xml';
-  const missing=(Array.isArray(PRODUCTS)?PRODUCTS:[]).filter(p=>p.active!==false && !SB.imagePath(p.image));
+  const missing=feedProducts().filter(p=>!feedImage(p));
   return `<div class="sect" style="margin-top:1rem"><h2>اربط كتالوج جوجل</h2>
     <p class="tiny muted">ده رابط منتجات محلك اللي جوجل ميرشانت سنتر بيقرا منه. في ميرشانت سنتر: المنتجات ← خلاصات ← إضافة خلاصة برابط ← الصق الرابط.</p>
     <div style="display:flex;flex-direction:column;gap:.45rem;margin-top:.5rem">
