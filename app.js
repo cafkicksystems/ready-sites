@@ -21,13 +21,13 @@
     async signUp(email, password) {
       /* التأكيد بيتبعت على /welcome: الصفحة دي هي اللي بتقرا اللينك وتحفظ الجلسة،
          عشان صاحب المحل مايتلخبطش بين لينك التأكيد ولينك استرجاع الباسورد */
-      const j = await this.call('signup?redirect_to=' + encodeURIComponent(location.origin + '/welcome'), { email: email, password: password });
+      const j = await this.call('signup?redirect_to=' + encodeURIComponent(location.origin + '/confirm'), { email: email, password: password });
       if (!j.access_token) { const e = new Error('confirm email'); e.code = 'confirm'; throw e; }
       return this.save(j);
     },
     async resend(email) {
       const res = await fetch(URL_ + '/auth/v1/resend', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'signup', email: email, redirect_to: location.origin + '/welcome' }) });
+        body: JSON.stringify({ type: 'signup', email: email, redirect_to: location.origin + '/confirm' }) });
       if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const err = new Error(j.msg || j.message || ('auth ' + res.status)); err.code = j.error_code || ''; err.status = res.status; throw err; }
       return true;
     },
