@@ -24,12 +24,24 @@
     /* بتركّب الودجت جوه العنصر وترجّع وظيفة بتقرا التوكن الحالي */
     async mount(el) {
       if (!el) return () => '';
+      /* الصفحة بتعيد رسم الفورم، فالعنصر بيتغير. لو اتركب قبل كده على نفس العنصر
+         مبنركبش تاني، وإلا بيبقى فيه ودجتين فوق بعض والتوكن بيتقرا من واحد مش التاني. */
+      if (el.dataset.capMount) return el.__capGet || (() => '');
+      el.dataset.capMount = '1';
       try {
         const ts = await this.load();
         if (!el.dataset.capId) {
           el.dataset.capId = ts.render(el, { sitekey: TS_KEY, language: 'ar', theme: 'light' });
         }
-        return () => { try { return ts.getResponse(el.dataset.capId) || ''; } catch (e) { return ''; } };
+        /* التوكن اللي بيتبعت فعلاً هو اللي في الخانة المخفية، فبنقراه من هناك الأول */
+        el.__capGet = () => {
+          try {
+            const i = el.querySelector('input[name="cf-turnstile-response"]');
+            if (i && i.value) return i.value;
+            return ts.getResponse(el.dataset.capId) || '';
+          } catch (e) { return ''; }
+        };
+        return el.__capGet;
       } catch (e) { return () => ''; }
     },
     reset(el) { try { if (el && el.dataset.capId) window.turnstile.reset(el.dataset.capId); } catch (e) {} },
