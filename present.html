@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موقع</title>
+<meta name="description" content="">
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css?v=45119eed">
+<style>
+  :root{--night:#12100e;--night2:#1a1714;--cream:#f4efe7;--dim:#a89f92;--gold:#d9cbb3;--edge:#2a2622;
+        --serif:'Amiri',serif;--sans:'Cairo',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--night);color:var(--cream);font-family:var(--sans);line-height:1.75}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,2.4rem)}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem 0;border-bottom:1px solid var(--edge)}
+  .brand{font-family:var(--serif);font-size:1.5rem}
+  .top a.call{border:1px solid var(--edge);border-radius:999px;padding:.5rem 1.1rem;font-size:.9rem;color:var(--dim)}
+  .top a.call:hover{color:var(--cream);border-color:var(--gold)}
+  .hero{display:grid;gap:clamp(1.2rem,4vw,3rem);grid-template-columns:1.1fr .9fr;align-items:center;padding:clamp(2rem,6vw,4rem) 0}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.25;margin:0 0 1rem}
+  .hero p{margin:0 0 1.6rem;color:var(--dim);max-width:40ch}
+  .hero img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block;background:var(--night2)}
+  .btn{display:inline-block;background:var(--gold);color:#1a1410;border-radius:999px;padding:.8rem 1.5rem;font-weight:600}
+  .btn.ghost{background:transparent;color:var(--cream);border:1px solid var(--edge);margin-inline-start:.6rem}
+  h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,3vw,2.2rem);margin:0 0 1.4rem}
+  section{padding:clamp(2rem,5vw,3.4rem) 0;border-top:1px solid var(--edge)}
+  .svc{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+  .svc div{background:var(--night2);padding:1.1rem 1.2rem;display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+  .svc b{font-weight:600}
+  .svc span{color:var(--dim);font-size:.9rem}
+  .svc em{color:var(--gold);font-style:normal;white-space:nowrap}
+  .gal{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+  .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--night2);display:block}
+  .info{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+  .info div{background:var(--night2);border:1px solid var(--edge);border-radius:14px;padding:1.1rem 1.2rem}
+  .info b{display:block;color:var(--dim);font-size:.8rem;margin-bottom:.35rem;font-weight:400}
+  form{display:grid;gap:.9rem;max-width:560px}
+  label{display:grid;gap:.35rem;font-size:.9rem;color:var(--dim)}
+  input,select,textarea{font:inherit;background:var(--night2);color:var(--cream);border:1px solid var(--edge);border-radius:10px;padding:.7rem .9rem}
+  textarea{min-height:96px;resize:vertical}
+  .msg{margin-top:.8rem;font-size:.92rem}
+  footer{border-top:1px solid var(--edge);padding:1.6rem 0;color:var(--dim);font-size:.85rem;display:flex;justify-content:space-between;gap:1rem}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}.hero img{order:-1;aspect-ratio:16/10}
+    .gal{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand" id="brand">…</div><a class="call" id="call" href="#">اتصل</a></header>
+  <section class="hero" style="border-top:0">
+    <div><h1 id="h1">…</h1><p id="tag"></p>
+      <a class="btn" href="#book">احجز أو اسأل</a>
+      <a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener">واتساب</a></div>
+    <img id="hero" alt="">
+  </section>
+  <section><h2>الخدمات</h2><div class="svc" id="svc"></div></section>
+  <section><h2>شغلنا</h2><div class="gal" id="gal"></div></section>
+  <section><h2>المواعيد والعنوان</h2><div class="info" id="info"></div></section>
+  <section id="book"><h2>احجز أو اسأل</h2>
+    <form id="f">
+      <label>الاسم<input name="name" autocomplete="name"></label>
+      <label>الموبايل<input name="phone" inputmode="tel" required placeholder="01xxxxxxxxx"></label>
+      <label>الخدمة<select name="service" id="svcSel"></select></label>
+      <label>اليوم اللي يناسبك<input name="preferred" placeholder="مثال: الخميس بعد الضهر"></label>
+      <label>رسالة<textarea name="message" placeholder="أي تفاصيل تحب تقولها"></textarea></label>
+      <div><button class="btn" type="submit">ابعت الطلب</button></div>
+      <div class="msg" id="msg"></div>
+    </form>
+  </section>
+  <footer><span id="fbrand"></span><span>موقع من ريدي سايتس</span></footer>
+</div>
+<script>
+const SB='https://qsowtwpnpgbvfhdpeeox.supabase.co', KEY='sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
+const $=id=>document.getElementById(id);
+const ar=v=>String(v==null?'':v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=(new URLSearchParams(location.search).get('h'))||(location.pathname.match(/^\/p\/([^\/]+)/)||[])[1]||'';
+async function rpc(fn,body){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(await r.text()); return r.json();
+}
+(async()=>{
+  if(!slug){document.body.innerHTML='<p style="padding:2rem">الرابط ناقص.</p>';return;}
+  let d;
+  try{ d=await rpc('shop_public',{p_slug:slug}); }catch(e){ d=null; }
+  if(!d||!d.shop){document.body.innerHTML='<p style="padding:2rem">الصفحة مش موجودة.</p>';return;}
+  const s=d.shop, ps=d.products||[];
+  const name=s.name||'';
+  document.title=name+(s.tagline?' — '+s.tagline:'');
+  $('brand').textContent=name; $('fbrand').textContent=name;
+  $('h1').textContent=name; $('tag').textContent=s.tagline||'';
+  const heroImg=s.hero_image||(ps[0]&&ps[0].image)||'';
+  if(heroImg) $('hero').src=heroImg;
+  const phone=(s.phone||'').replace(/\D/g,'');
+  if(phone){ $('call').href='tel:'+phone; $('call').textContent='اتصل '+ar(s.phone); $('wa').href='https://wa.me/'+(phone.startsWith('0')?'2'+phone:phone); }
+  else { $('call').style.display='none'; $('wa').style.display='none'; }
+  $('svc').innerHTML=ps.map(p=>`<div><span><b>${esc(p.name)}</b>${p.descr?' — '+esc(p.descr):''}</span>${p.price>0?`<em>من ${ar(p.price)} ${esc(s.currency||'ج.م')}</em>`:''}</div>`).join('')||'<div><span>الخدمات هتظهر هنا</span></div>';
+  $('gal').innerHTML=ps.filter(p=>p.image).slice(0,8).map(p=>`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`).join('');
+  $('svcSel').innerHTML='<option value="">اختار خدمة</option>'+ps.map(p=>`<option>${esc(p.name)}</option>`).join('');
+  $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${ar(s.phone||'—')}</div>`;
+  $('f').addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const fd=new FormData(ev.target);
+    $('msg').textContent='بنبعت…';
+    try{
+      const res=await rpc('site_request_create',{p_slug:slug,p_kind:'booking',p_name:fd.get('name')||null,p_phone:fd.get('phone'),p_service:fd.get('service')||null,p_preferred:fd.get('preferred')||null,p_message:fd.get('message')||null});
+      if(res&&res.ok){ $('msg').textContent='وصلنا طلبك، هنكلمك على '+ar(fd.get('phone')); ev.target.reset(); }
+      else $('msg').textContent = res&&res.error==='phone' ? 'رقم الموبايل مش مظبوط' : 'مقدرناش نبعت دلوقتي، جرب تاني';
+    }catch(e){ $('msg').textContent='مقدرناش نبعت دلوقتي، جرب تاني'; }
+  });
+})();
+</script>
+</body>
+</html>
