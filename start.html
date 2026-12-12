@@ -386,17 +386,20 @@ footer a{color:var(--ink-2)}
   }
 
   /* ---------- خطوة ٥: واتساب ---------- */
+  /* الرسالة بتتكتب بلغة الصفحة: الزائر هو اللي هيبعتها باسمه، فلازم يقدر يقراها
+     قبل ما يدوس إرسال. أسماء النشاط والشكل والثيم والخط بتتترجم بنفس قاموس الواجهة. */
   function waText(){
-    var f=fontNow();
-    return 'السلام عليكم، عايز أعمل موقع لمحلي ('+(tplNow().label||'—')+').\n'
-      +'الشكل: '+structNow().n+'\n'
-      +'الثيم: '+(presetNow().name||'—')+'\n'
-      +'الخط: '+f.n+'\n'
-      +'الأرقام: '+(S.num==='arabic'?'١٢٣':'123')+'\n'
-      +'اسم المحل: '+(S.name||'—')+'\n'
-      +'اسم صاحب المحل: '+(S.owner||'—')+'\n'
-      +'الموبايل: '+(S.phone||'—')+'\n'
-      +'الإيميل: '+(S.email||'—');
+    var f=fontNow(), en=(window.__rsL==='en');
+    var T=function(v){ if(!en||!v) return v; try{ return (window.__rsTr&&window.__rsTr(v))||v; }catch(e){ return v; } };
+    var nums=(S.num==='arabic'?'١٢٣':'123');
+    var rows = en
+      ? [['Look',T(structNow().n)],['Theme',T(presetNow().name||'—')],['Font',T(f.n)],['Numbers',nums],
+         ['Shop name',S.name||'—'],['Owner name',S.owner||'—'],['Mobile',S.phone||'—'],['Email',S.email||'—']]
+      : [['الشكل',structNow().n],['الثيم',(presetNow().name||'—')],['الخط',f.n],['الأرقام',nums],
+         ['اسم المحل',S.name||'—'],['اسم صاحب المحل',S.owner||'—'],['الموبايل',S.phone||'—'],['الإيميل',S.email||'—']];
+    var head = en ? 'Hello, I want to build a site for my shop ('+T(tplNow().label||'—')+').'
+                  : 'السلام عليكم، عايز أعمل موقع لمحلي ('+(tplNow().label||'—')+').';
+    return head+'\n'+rows.map(function(r){ return r[0]+': '+r[1]; }).join('\n');
   }
   function paintHandoff(){
     $('step').innerHTML='<div class="card"><h2>ابعت الاختيارات على واتساب</h2><p class="hint">الرسالة بتوصل جاهزة باللي اخترته. مفيش أي دفع على الصفحة دي، والسعر بنتفق عليه في المحادثة.</p>'
@@ -613,6 +616,7 @@ footer a{color:var(--ink-2)}
     'خمري':'Wine'
   };
   var BARW = {'حسابك':'Account','نشاطك':'Trade','الشكل':'Look','المعاينة':'Preview','واتساب':'WhatsApp'};
+  window.__rsTr=tr;
   var RULES = [
     [/^بعتنالك رسالة تأكيد على (.+) — افتح اللينك اللي جواها وارجع كمّل من هنا\.$/, 'We sent a confirmation email to $1. Open the link inside it and come back here to continue.'],
     [/^ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي (.+)\. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك\.$/, 'This is your shop in your colour, font and numbers, with items from your trade. The real shop is built once we agree, and its content comes from you.'],
