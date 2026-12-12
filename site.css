@@ -253,6 +253,8 @@ footer a:hover{color:var(--cream)}
 
 /* Home is a single introduction; the real storefront preview lives on Begin. */
 .about{padding-block:clamp(68px,11vw,154px) clamp(66px,10vw,145px)}
+/* the intro sits in the middle of the space between header and footer, not under the header */
+body.home>main.about{flex:1 1 auto;display:grid;align-content:center;padding-block:clamp(24px,3vw,48px)}
 .about section{max-width:720px;margin-inline:auto}
 .about .lead{max-width:53ch;line-height:1.85;color:#b9b4ac}
 .about .lbl{margin:0 0 12px}
@@ -287,6 +289,7 @@ body.home{position:relative;isolation:isolate}
 }
 @media(max-width:760px){
  .about{padding-block:55px 70px}
+ body.home>main.about{padding-block:20px 26px}
  .preview-grid{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:25px 48px}
  .preview-intro .lead2{margin-bottom:15px}
  .preview-controls{gap:9px}
