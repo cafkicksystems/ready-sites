@@ -2,7 +2,7 @@
    بيشتغل على نصوص الصفحة نفسها (مش على بيانات المحلات)، وبيحفظ الأصل عشان الرجوع لـ AR. */
 (function(){
   var D = {
-    'لكل نشاط لوحده: كافيهات ومطاعم، عيادات وأسنان، صيدليات، سوبر ماركت، صالونات، جيمات، مغاسل':'Built for each trade: cafés and restaurants, clinics and dental, pharmacies, supermarkets, salons, gyms, laundries',
+    'لكل نشاط لوحده: كافيهات ومطاعم، سوبر ماركت، صيدليات، عيادات ومراكز طبية، أسنان، معامل تحاليل، مدارس وحضانات، فنادق، مخازن وتوزيع، مصانع، مقاولات وعقارات، نقل وشحن، ورش سيارات، صالونات وجيمات، مغاسل':'Built for each trade: cafés and restaurants, supermarkets, pharmacies, clinics and medical centres, dental, labs, schools and nurseries, hotels, warehousing and distribution, factories, contracting and real estate, transport and shipping, auto workshops, salons and gyms, laundries',
     'بنبني كل حاجة شغلك محتاجها، من أول الموقع لحد النظام اللي بيمسك الشغل.':'We build everything a business needs to run, from the site people see to the system that keeps the work moving.',
     'مواقع شخصية':'Personal websites',
     'متاجر أونلاين':'Online stores',
