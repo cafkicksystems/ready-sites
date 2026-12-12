@@ -7,6 +7,9 @@
     'شغلنا — ريدِي سايتس':'Work — Ready Sites',
     'ابدأ محلك — ريدِي سايتس':'Start your shop — Ready Sites',
     'كلمنا — ريدِي سايتس':'Contact — Ready Sites',
+    'صفحة عربية':'Arabic page','طلبات على واتساب':'Orders on WhatsApp','حجز مواعيد':'Booking','أسعار بتعدّلها بنفسك':'Prices you edit yourself',
+    'من غير كود':'No code','بتفتح في ثانية':'Opens in a second','داشبورد على الموبايل':'Dashboard on your phone','لينك واحد تبعته':'One link to send',
+    '١':'1','٢':'2','٣':'3',
     'صالون الأناقة':'Elegance Salon','حلويات السعادة':'Sweet Happiness','مغسلة النخبة':'Elite Laundry',
     'شغّال جوه الموبايل. اسكرول فيه بإيدك، أو ':' is running inside the phone. Scroll it yourself, or ',
     'شوفه في تاب لوحده':'open it in its own tab',
@@ -67,14 +70,15 @@
     'ابدأ محلك من هنا ←':'Start your shop here ←'
   };
   var ATTR = {'placeholder':'','aria-label':''};
+  var DK={}; for(var kk in D) DK[kk.trim()]=D[kk];
   var lang='ar';
   try{ lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('rs_lang') || 'ar'); }catch(e){}
   lang = (lang==='en') ? 'en' : 'ar';
   function tr(s){
     if(lang!=='en') return s;
     var k=s.trim(); if(!k) return s;
-    if(!/[ء-ي٠-٩]/.test(k)) return s;
-    var v=D[k]; if(v===undefined) return s;
+    if(!/[\u0600-\u06FF]/.test(k)) return s;
+    var v=DK[k]; if(v===undefined) return s;
     return s.replace(k, v);
   }
   var orig=new WeakMap(), oattr=new WeakMap();
