@@ -10,11 +10,19 @@
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:image" content="https://readysites-eg.pages.dev/og-readysite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ريدِي سايتس">
 </head>
 <body>
 <div class="wrap">
 <header><div class="bar">
-  <a class="mark" href="index.html">ريدِي <i>سايتس</i></a>
+  <a class="mark" href="index.html" aria-label="ريدِي سايتس" style="display:flex;align-items:center"><img src="readysite-lockup.svg" alt="ريدِي سايتس" height="64" style="display:block"></a>
   <nav class="nav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
   <div class="head-r">
     <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
