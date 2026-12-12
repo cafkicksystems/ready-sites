@@ -346,7 +346,7 @@ document.getElementById('create').onclick = async function(){
     }
     await SB.saveShop(created.slug, shop, products);
     const base = new URL('.', location.href).href;
-    const siteUrl = base + 's/' + encodeURIComponent(created.handle || created.slug);
+    const siteUrl = base + (isPresent(chosenTpl)?'p/':'s/') + encodeURIComponent(created.handle || created.slug);
     const dashUrl = base + 'dashboard.html?site=' + encodeURIComponent(created.slug);
     RESULT = {siteUrl:siteUrl, dashUrl:dashUrl, email:SB.auth.email()};
     paintResult();
@@ -391,7 +391,7 @@ async function lookUpOwner(){
   const first=list[0];
   if(!first || !first.slug) return false;
   let publicShop; try{ publicShop=(await SB.getShop(first.slug))?.shop; }catch(e){}
-  RESULT={siteUrl:new URL('/s/'+encodeURIComponent(publicShop?.handle||first.slug),location.href).href,
+  RESULT={siteUrl:new URL((isPresent(first.template)?'/p/':'/s/')+encodeURIComponent(publicShop?.handle||first.slug),location.href).href,
           dashUrl:new URL('/dashboard.html?site='+encodeURIComponent(first.slug),location.href).href,
           email:SB.auth.email(),existing:true};
   paintResult();

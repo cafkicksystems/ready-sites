@@ -328,6 +328,9 @@ export async function onRequestGet(ctx) {
   const badTail = seg.length > 1 && !isProduct && !isFeed;
   const pid = isProduct ? String(seg[2]) : '';
   const data = (!badTail && /^[a-z0-9-]{1,40}$/.test(handle)) ? await shopData(handle) : null;
+  if (data?.shop?.template === 'studio' && seg.length === 1) {
+    return new Response(null,{status:302,headers:Object.assign({'location':origin+'/p/'+encodeURIComponent(data.shop.handle || handle),'cache-control':'no-store'},SEC)});
+  }
   if (isFeed) {
     if (!data || !data.shop) return new Response('Not found', { status: 404, headers: Object.assign({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }, SEC) });
     return new Response(feedXml(data, handle, origin), {

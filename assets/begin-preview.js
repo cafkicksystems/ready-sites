@@ -10,13 +10,15 @@
     trade.replaceChildren(...Object.entries(TEMPLATES).map(([key,t])=>new Option(language()==='en'?(enLabels.get(t.label)||t.label):t.label,key)));
     trade.value=selected;
   }
+  let ready=false, studio=false;
   function sync(){
     const value=name.value.trim();
     const p=new URLSearchParams({trade:trade.value}); if(value) p.set('name',value);
     go.href='build.html?'+p+'#build';
+    const useStudio=TEMPLATES[trade.value]?.siteType==='present';
+    if(useStudio!==studio){studio=useStudio; ready=false; frame.src='/site?starter=1'+(studio?'&trade=studio':''); return;}
     frame.contentWindow?.postMessage({type:'rs:starter:update',name:value,trade:trade.value,lang:language()},location.origin);
   }
-  let ready=false;
   window.addEventListener('message',e=>{
     if(e.source!==frame.contentWindow || e.origin!==location.origin || e.data?.type!=='rs:starter:ready') return;
     ready=true; error.hidden=true; sync();

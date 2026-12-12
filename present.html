@@ -73,6 +73,7 @@
   @media(max-width:820px){.hero{grid-template-columns:1fr}.hero img{order:-1;aspect-ratio:16/10}.bookgrid{grid-template-columns:1fr}
     .gal{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}}
 </style>
+<script src="/app.js?v=fd18848f"></script>
 </head>
 <body>
 <div class="wrap">
@@ -114,7 +115,7 @@
   <footer><span id="fbrand"></span><span>موقع من ريدي سايتس</span></footer>
 </div>
 <script>
-const SB='https://qsowtwpnpgbvfhdpeeox.supabase.co', KEY='sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
+const SB_URL='https://qsowtwpnpgbvfhdpeeox.supabase.co', KEY='sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 const $=id=>document.getElementById(id);
 const ar=v=>String(v==null?'':v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ltr=v=>'<bdi dir="ltr">'+String(v==null?'':v)+'</bdi>';
@@ -122,20 +123,22 @@ const LRI='\u2066', PDI='\u2069';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=(new URLSearchParams(location.search).get('h'))||(location.pathname.match(/^\/p\/([^\/]+)/)||[])[1]||'';
 async function rpc(fn,body){
-  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok) throw new Error(await r.text()); return r.json();
 }
-(async()=>{
-  if(!slug){document.body.innerHTML='<p style="padding:2rem">الرابط ناقص.</p>';return;}
-  let d;
-  try{ d=await rpc('shop_public',{p_slug:slug}); }catch(e){ d=null; }
-  if(!d||!d.shop){document.body.innerHTML='<p style="padding:2rem">الصفحة مش موجودة.</p>';return;}
+const preview=location.pathname==='/site' && new URLSearchParams(location.search).get('starter')==='1';
+let renderStarted=false, previewName='';
+function paintName(name){
+  document.title=name;
+  for(const id of ['brand','fbrand','h1','biName']) $(id).textContent=name;
+}
+async function render(d){
   const s=d.shop, ps=d.products||[];
   const name=s.name||'';
   document.title=name+(s.tagline?' — '+s.tagline:'');
   $('brand').textContent=name; $('fbrand').textContent=name;
   $('h1').textContent=name; $('tag').textContent=s.tagline||'';
-  const heroImg=s.hero_image||(ps[0]&&ps[0].image)||'';
+  const heroImg=s.hero||s.hero_image||(ps[0]&&ps[0].image)||'';
   if(heroImg) $('hero').src=heroImg;
   /* رقم المحل ممكن يطلع مخفي في الصفحة العامة (٠١٠·······)، فمبنكتبش dots في الزرار */
   const rawPhone=String(s.phone||''), phone=rawPhone.replace(/\D/g,'');
@@ -150,7 +153,7 @@ async function rpc(fn,body){
   $('biName').textContent=name;
   $('biHours').textContent=s.hours||'—';
   $('biAddr').textContent=s.address||'—';
-  $('biPhone').textContent=cleanPhone?rawPhone:'اتصل من الزرار فوق';
+  $('biPhone').textContent=cleanPhone?rawPhone:'غير مضاف';
 
   /* ---------- الميعاد: يوم وساعة وموظف من مواعيد المحل نفسه ----------
      نفس إعدادات الحجز بتاعة المتجر (فتح/قفل/خطوة/سعة/موظفين/أيام قفل/استراحات)،
@@ -230,7 +233,7 @@ async function rpc(fn,body){
     box.innerHTML='<dl>'+rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')+'</dl>';
   }
   try{
-    const b=await rpc('booking_public',{p_slug:(s&&s.slug)||slug});
+    const b=preview?{settings:{open:'11:00',close:'21:00',step:30},services:ps}:await rpc('booking_public',{p_slug:(s&&s.slug)||slug});
     if(b&&b.settings){
       bset=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[],closed_days:[],breaks:[],horizon:21},b.settings);
       bset.staff=Array.isArray(bset.staff)?bset.staff:[];
@@ -241,7 +244,7 @@ async function rpc(fn,body){
     }
   }catch(e){ bset=null; document.body.dataset.bkerr=String(e&&e.message||e).slice(0,140); }
   try{
-    const bb=await rpc('site_requests_busy',{p_slug:(s&&s.slug)||slug});
+    const bb=preview?[]:await rpc('site_requests_busy',{p_slug:(s&&s.slug)||slug});
     if(Array.isArray(bb)) busy=busy.concat(bb.map(x=>({d:x.d,t:x.t,s:x.s||'',m:30})));
   }catch(e){}
   document.body.dataset.bk = bset?'on':'off';
@@ -256,6 +259,7 @@ async function rpc(fn,body){
   }
   $('f').addEventListener('submit',async ev=>{
     ev.preventDefault();
+    if(preview){ $('msg').textContent='دي معاينة بس. مفيش طلب هيتبعت.'; return; }
     const fd=new FormData(ev.target);
     if(bset&&!selTime){ $('msg').textContent='اختار اليوم والساعة الأول.'; return; }
     $('msg').textContent='بنبعت…';
@@ -270,6 +274,23 @@ async function rpc(fn,body){
       else $('msg').textContent = res&&res.error==='phone' ? 'رقم الموبايل مش مظبوط' : 'مقدرناش نبعت دلوقتي، جرب تاني';
     }catch(e){ $('msg').textContent='مقدرناش نبعت دلوقتي، جرب تاني'; }
   });
+}
+if(preview){
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin || e.source!==window.parent || e.data?.type!=='rs:starter:update' || e.data.trade!=='studio') return;
+    previewName=(typeof e.data.name==='string' && e.data.name.trim().slice(0,40)) || (e.data.lang==='en'?'Your studio':'الاستوديو بتاعك');
+    if(renderStarted){ paintName(previewName); return; }
+    renderStarted=true;
+    const d=RS_templateContent('studio',previewName,{},'');
+    render(d);
+  });
+  if(window.parent!==window) window.parent.postMessage({type:'rs:starter:ready'},location.origin);
+  else location.replace('/begin');
+}else (async()=>{
+  if(!slug){document.body.innerHTML='<p style="padding:2rem">الرابط ناقص.</p>';return;}
+  let d; try{ d=await rpc('shop_public',{p_slug:slug}); }catch(e){ d=null; }
+  if(!d||!d.shop){document.body.innerHTML='<p style="padding:2rem">الصفحة مش موجودة.</p>';return;}
+  await render(d);
 })();
 </script>
 </body>

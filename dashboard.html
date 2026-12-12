@@ -181,7 +181,7 @@ function pickImageFor(btn){
   }
   _imgPick._row=row; _imgPick.value=''; _imgPick.click();
 }
-const siteUrl = () => location.origin + '/s/' + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
+const siteUrl = () => location.origin + (SHOP?.template==='studio'?'/p/':'/s/') + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
 /* مينيو-بس: القاعدة في مكان واحد (public.shop_menu_forced) وبتوصل هنا مع المحل كـ menu_forced،
    ودي نفس القاعدة اللي المتجر بيعرض بيها السلة، فالخانة والموقع مبيقدروش يختلفوا */

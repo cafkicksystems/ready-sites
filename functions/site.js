@@ -4,7 +4,8 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   if (url.searchParams.get('starter') === '1') {
-    const asset = await context.env.ASSETS.fetch(new URL('/site.html', url));
+    const previewAsset = url.searchParams.get('trade') === 'studio' ? '/present.html' : '/site.html';
+    const asset = await context.env.ASSETS.fetch(new URL(previewAsset, url));
     if (!asset.ok) return new Response('Preview unavailable', {status:503});
     return new Response(asset.body, {headers:{
       'content-type':'text/html; charset=utf-8', 'cache-control':'no-store',
