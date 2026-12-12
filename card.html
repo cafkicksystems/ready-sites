@@ -48,26 +48,28 @@
     try{ const d=await SB.getShop(slug); shop=(d&&d.shop)||null; }catch(e){ console.error(e); }
     if(!shop||!shop.name){ fail('مش لاقيين المحل ده.'); return; }
     const url=location.origin+'/s/'+encodeURIComponent(shop.handle||shop.slug||slug);
-    let canvasHtml='<div class="qr"><div class="err" style="margin:0">الكود مش اتولد — جرّب تحديث الصفحة</div></div>';
+    /* الكانفس لازم يتضاف كعنصر، مش يتكتب HTML: outerHTML بيرسم كانفس فاضي بدون البكسلات */
+    let cv=null;
     try{
       const m=window.QR.encode(url);
       const n=m.length, pad=4, size=(n+pad*2)*4;
-      const cv=document.createElement('canvas'); cv.width=cv.height=size;
+      cv=document.createElement('canvas'); cv.width=cv.height=size;
+      cv.setAttribute('role','img'); cv.setAttribute('aria-label','QR '+url);
       const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,size,size); g.fillStyle='#000';
       for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(m[y][x]) g.fillRect((x+pad)*4,(y+pad)*4,4,4);
-      canvasHtml='<div class="qr">'+cv.outerHTML+'</div>';
-    }catch(e){ console.error('qr',e); }
+    }catch(e){ console.error('qr',e); cv=null; }
     /* رقم القالب (01000000000) مش رقم حقيقي — ماينطبعش على بطاقة حد */
     const rawPhone=String(shop.phone||'').replace(/\D/g,'');
     const phone=(rawPhone && !/0{6,}$/.test(rawPhone))?rawPhone:'';
     out.innerHTML=`<div class="card">
       <h1 class="nm">${esc(shop.name)}</h1>
       ${shop.tagline?`<p class="tg">${esc(shop.tagline)}</p>`:''}
-      ${canvasHtml}
+      <div class="qr">${cv?'':'<div class="err" style="margin:0">الكود مش اتولد — جرّب تحديث الصفحة</div>'}</div>
       <p class="cta">امسح الكود واطلب من الموبايل</p>
       <p class="link">${esc(url.replace(/^https?:\/\//,''))}</p>
       ${phone?`<p class="ph">${esc(phone)}</p>`:''}
     </div>`;
+    if(cv){ const box=out.querySelector('.qr'); if(box) box.appendChild(cv); }
   })();
 })();
 </script>
