@@ -172,6 +172,7 @@ body{background:#fff}
         <p class="tiny muted" style="margin:.35rem 0 0">موقع تعريفي: العميل بيشوف الخدمات والصور، وبيبعت حجز أو سؤال.</p>
       </div>
       <div style="margin-top:.9rem"><button class="btn btn-primary btn-block btn-lg" id="create">اعمل الموقع</button></div>
+      <p id="buildErr" class="tiny" role="alert" hidden style="color:#e5484d;margin:.6rem 0 0"></p>
       <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر، فاللينك بيفتح من أي جهاز.</p>
     </div>
     <div id="out"></div>
@@ -270,6 +271,14 @@ function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.
     el.dispatchEvent(new Event('input', { bubbles: true }));
   } catch (e) {}
 })();
+/* رسالة الخطأ بتفضل على الشاشة لحد ما يتصلح الحقل: التوست بيمشي في ٢.٦ ثانية
+   واللي بيبص بعيد بيفتكره زرار ميّت. */
+function showErr(m){ const e=document.getElementById('buildErr'); if(!e) return; e.textContent=m; e.hidden=false; }
+function clearErr(){ const e=document.getElementById('buildErr'); if(e){ e.hidden=true; e.textContent=''; } }
+['shopName','shopPhone'].forEach(function(id){
+  const el=document.getElementById(id); if(!el) return;
+  el.addEventListener('input', function(){ el.classList.remove('bad'); clearErr(); });
+});
 document.getElementById('create').onclick = async function(){
   const btn = this;
   /* ضغطة تانية بعد ما الموقع اتعمل كانت بتعمل محل تاني بنفس الاسم: مفيش حاجة كانت
@@ -278,14 +287,15 @@ document.getElementById('create').onclick = async function(){
   const t = TEMPLATES[chosenTpl];
   const nameEl = document.getElementById('shopName');
   const name = (nameEl.value || '').trim();
-  if(name.length < 2){ nameEl.classList.add('bad'); nameEl.focus(); toast(tx('lp.needName','اكتب اسم المحل الأول')); return; }
-  if(name.length > 40){ nameEl.classList.add('bad'); nameEl.focus(); toast(tx('lp.longName','الاسم طويل — خليه ٤٠ حرف أو أقل')); return; }
+  if(name.length < 2){ nameEl.classList.add('bad'); nameEl.focus(); showErr(tx('lp.needName','اكتب اسم المحل الأول')); toast(tx('lp.needName','اكتب اسم المحل الأول')); return; }
+  if(name.length > 40){ nameEl.classList.add('bad'); nameEl.focus(); showErr(tx('lp.longName','الاسم طويل — خليه ٤٠ حرف أو أقل')); toast(tx('lp.longName','الاسم طويل — خليه ٤٠ حرف أو أقل')); return; }
   nameEl.classList.remove('bad');
   /* الرقم مطلوب من الأول: محل من غير رقم بيفتح للعملاء ومفيش حد يقدر يكلم صاحبه */
   const phoneEl = document.getElementById('shopPhone');
   const phone = (phoneEl.value || '').replace(/\D/g, '');
-  if(phone.length < 8 || phone === '01000000000'){ phoneEl.classList.add('bad'); phoneEl.focus(); toast(tx('lp.badPhone','اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه')); return; }
+  if(phone.length < 8 || phone === '01000000000'){ phoneEl.classList.add('bad'); phoneEl.focus(); showErr(tx('lp.badPhone','اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه')); toast(tx('lp.badPhone','اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه')); return; }
   phoneEl.classList.remove('bad');
+  clearErr();
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
   try{
     const theme = themeFor(chosenPreset);
@@ -354,6 +364,7 @@ document.getElementById('create').onclick = async function(){
       catch(e3){ btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); return; }
       if(!btn.dataset.retried){ btn.dataset.retried='1'; btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); btn.click(); return; }
     }
+    showErr(tx('lp.err','حصلت مشكلة، جرب تاني'));
     toast(tx('lp.err','حصلت مشكلة، جرب تاني'));
   }
   btn.disabled = false; btn.textContent = tx('lp.build','اعمل الموقع');
@@ -363,6 +374,27 @@ document.getElementById('create').onclick = async function(){
    النصوص العربي هي الأصل في الصفحة، والقاموس بيطابقها وبيبدلها. أي نص مش في
    القاموس بيفضل زي ما هو، فالصفحة عمرها ما تطلع فاضية. */
 let RESULT = null;
+/* صاحب محل راجع: الصفحة كانت بتفتحله الباني من الأول وكأنه لسه ماعملش حاجة،
+   ويلف الخطوات كلها عشان يعرف إن محله موجود. بنسأل السيرفر أول ما الصفحة تفتح. */
+(async function(){
+  try{
+    if(!window.SB || !SB.auth || !SB.auth.get()) return;
+    let ok=false; try{ ok = await SB.auth.verify(); }catch(e){ ok=false; }
+    if(!ok) return;
+    const list = await SB.mine();
+    if(!list || !list.length) return;
+    const first = list[0];
+    let shop = null; try{ shop = await SB.getShop(first.slug); }catch(e){ shop=null; }
+    const base = new URL('.', location.href).href;
+    const h = (shop && (shop.handle || (shop.shop && shop.shop.handle))) || first.slug;
+    RESULT = {siteUrl: base + 's/' + encodeURIComponent(h),
+              dashUrl: base + 'dashboard.html?site=' + encodeURIComponent(first.slug),
+              email: SB.auth.email(), existing: true};
+    paintResult();
+    const box = document.querySelector('.nm-box'); if(box) box.hidden = true;
+    const err = document.getElementById('buildErr'); if(err) err.hidden = true;
+  }catch(e){}
+})();
 /* اسم المحل في الخانة ده مثال من المنتج مش كلام صاحب المحل، فبيتبع لغة الصفحة */
 const TPL_NAME_EN = {barber:'Elegance Salon', cafe:'Corner Cafe', supermarket:'Al Baraka Market', clothes:'Touch Boutique',
   elec:'Tech Zone', bakery:'Happy Sweets', flowers:'Jasmine Flowers', pharmacy:'Al Shifa Pharmacy',
