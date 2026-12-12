@@ -364,7 +364,8 @@ function paintAreaPick(){
       +'<input class="ap-q" id="apQ" type="search" value="'+esc(_pickQ)+'" placeholder="دوّر على منطقتك" aria-label="دوّر على منطقتك">'
       +'<div class="ap-chips">'+shown.map(a=>'<button type="button" class="ap-chip'+(cur===a.name?' on':'')+'" data-area="'+esc(a.name)+'" aria-pressed="'+(cur===a.name)+'">'+esc(a.name)+'</button>').join('')+'</div>'
       +'</div>'):'')
-    +line+extra;
+    /* مطوية ومن غير منطقة: السطر بس. مفيش داعي ناخد مساحة من المنتجات بحكاية فاضية */
+    +((cur||_pickOpen)?line:'')+extra;
   const head=box.querySelector('#apHead');
   if(head) head.onclick=()=>{ _pickOpen=!_pickOpen; if(!_pickOpen){ _pickQ=''; _pickNoMatch=false; } paintAreaPick(); const n=document.getElementById('apQ'); if(n) n.focus(); };
   const qi=box.querySelector('#apQ');
