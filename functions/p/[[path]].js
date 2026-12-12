@@ -30,18 +30,27 @@ export async function onRequest(context) {
   const handle = decodeURIComponent(url.pathname.replace(/^\/p\/?/, '').split('/')[0] || '').trim();
   if (!handle) return notFound();
 
-  let shop = null;
+  /* النوع من دالة صغيرة مستقلة: shop_public بترجّع بيانات المحل اللي بيبيع ومش بتحمل site_type */
+  let kind = null, shop = null;
   try {
-    const r = await fetch(SB_URL + '/rest/v1/rpc/shop_public', {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/shop_site_kind', {
       method: 'POST',
       headers: { apikey: SB_KEY, 'content-type': 'application/json' },
       body: JSON.stringify({ p_slug: handle })
     });
-    if (r.ok) { const d = await r.json(); shop = (d && d.shop) || null; }
-  } catch (e) { shop = null; }
+    if (r.ok) kind = await r.json();
+  } catch (e) { kind = null; }
+  if (String(kind || '') !== 'present') return notFound();
 
-  /* نوع الموقع هو اللي بيسمح: مش موجود، أو بيبيع، يبقى 404 */
-  if (!shop || String(shop.site_type || 'shop') !== 'present') return notFound();
+  try {
+    const r2 = await fetch(SB_URL + '/rest/v1/rpc/shop_public', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_slug: handle })
+    });
+    if (r2.ok) { const d = await r2.json(); shop = (d && d.shop) || null; }
+  } catch (e) { shop = null; }
+  if (!shop) return notFound();
 
   const assetUrl = new URL('/present.html', url);
   const res = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: 'GET' }));
