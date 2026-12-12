@@ -37,7 +37,7 @@
   .info{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
   .info div{background:var(--night2);border:1px solid var(--edge);border-radius:14px;padding:1.1rem 1.2rem}
   .info b{display:block;color:var(--dim);font-size:.8rem;margin-bottom:.35rem;font-weight:400}
-  form{display:grid;gap:.9rem;max-width:560px}
+  form{display:grid;gap:.9rem;max-width:100%}
   label{display:grid;gap:.35rem;font-size:.9rem;color:var(--dim)}
   input,select,textarea{font:inherit;background:var(--night2);color:var(--cream);border:1px solid var(--edge);border-radius:10px;padding:.7rem .9rem}
   textarea{min-height:96px;resize:vertical}
@@ -46,7 +46,17 @@
   /* اختيار الميعاد: يوم وساعة وموظف من مواعيد المحل نفسه بدل خانة فاضية */
   .pick{display:grid;gap:.45rem}
   .plabel{font-size:.9rem;color:var(--dim)}
-  .bk-days{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.35rem;scrollbar-width:thin}
+  .bk-days{display:flex;flex-wrap:wrap;gap:.5rem}
+  /* على اللابتوب الفورم لوحده بيسيب نص الشاشة فاضي، فبنجانبه كارت فيه المحل واللي اتختار */
+  .bookgrid{display:grid;gap:clamp(1.2rem,3vw,2.6rem);grid-template-columns:1.05fr .95fr;align-items:start}
+  .bookinfo{background:var(--night2);border:1px solid var(--edge);border-radius:16px;padding:1.2rem 1.3rem;display:grid;gap:.9rem}
+  .bookinfo h3{font-family:var(--serif);font-weight:400;font-size:1.15rem;margin:0;color:var(--cream)}
+  .bookinfo dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.45rem .9rem;font-size:.92rem}
+  .bookinfo dt{color:var(--dim);white-space:nowrap}
+  .bookinfo dd{margin:0;color:var(--cream)}
+  .bookinfo .sum{border-top:1px solid var(--edge);padding-top:.9rem}
+  .bookinfo .sum b{color:var(--gold);font-weight:600}
+  .bookinfo .empty-line{color:var(--dim);font-size:.9rem}
   .bk-day{flex:0 0 auto;display:grid;gap:.15rem;place-items:center;min-width:3.6rem;padding:.5rem .6rem;border-radius:12px;
           background:var(--night2);border:1px solid var(--edge);color:var(--cream);font:inherit;cursor:pointer}
   .bk-day span{font-size:.7rem;color:var(--dim)}
@@ -60,7 +70,7 @@
   .bk-slot.on,.bk-chip.on{border-color:var(--gold);background:#241f19;color:var(--gold)}
   .bk-slot:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
   .bk-note{font-size:.8rem;color:var(--dim)}
-  @media(max-width:820px){.hero{grid-template-columns:1fr}.hero img{order:-1;aspect-ratio:16/10}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}.hero img{order:-1;aspect-ratio:16/10}.bookgrid{grid-template-columns:1fr}
     .gal{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}}
 </style>
 </head>
@@ -77,6 +87,7 @@
   <section><h2>شغلنا</h2><div class="gal" id="gal"></div></section>
   <section><h2>المواعيد والعنوان</h2><div class="info" id="info"></div></section>
   <section id="book"><h2>احجز أو اسأل</h2>
+   <div class="bookgrid">
     <form id="f">
       <label>الاسم<input name="name" autocomplete="name"></label>
       <label>الموبايل<input name="phone" inputmode="tel" required placeholder="01xxxxxxxxx"></label>
@@ -89,6 +100,16 @@
       <div><button class="btn" type="submit">ابعت الطلب</button></div>
       <div class="msg" id="msg"></div>
     </form>
+    <aside class="bookinfo" id="bookInfo">
+      <h3 id="biName">…</h3>
+      <dl>
+        <dt>المواعيد</dt><dd id="biHours">—</dd>
+        <dt>العنوان</dt><dd id="biAddr">—</dd>
+        <dt>الموبايل</dt><dd id="biPhone">—</dd>
+      </dl>
+      <div class="sum" id="biSum"><span class="empty-line">اختار الخدمة والميعاد وهتلاقيهم هنا.</span></div>
+    </aside>
+   </div>
   </section>
   <footer><span id="fbrand"></span><span>موقع من ريدي سايتس</span></footer>
 </div>
@@ -126,6 +147,10 @@ async function rpc(fn,body){
   $('gal').innerHTML=ps.filter(p=>p.image).slice(0,8).map(p=>`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`).join('');
   $('svcSel').innerHTML='<option value="">اختار خدمة</option>'+ps.map(p=>`<option>${esc(p.name)}</option>`).join('');
   $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${/[·•\u2026*]/.test(String(s.phone||''))?'اتصل من الزرار فوق':ltr(ar(s.phone||'—'))}</div>`;
+  $('biName').textContent=name;
+  $('biHours').textContent=s.hours||'—';
+  $('biAddr').textContent=s.address||'—';
+  $('biPhone').textContent=cleanPhone?rawPhone:'اتصل من الزرار فوق';
 
   /* ---------- الميعاد: يوم وساعة وموظف من مواعيد المحل نفسه ----------
      نفس إعدادات الحجز بتاعة المتجر (فتح/قفل/خطوة/سعة/موظفين/أيام قفل/استراحات)،
@@ -133,6 +158,7 @@ async function rpc(fn,body){
      لخانة اليوم المكتوبة بإيد — مش بنقفل الطريق على الزائر. */
   let bset=null, busy=[], bservices=[], selDay='', selTime='', selStaff='', durMin=30;
   const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const t2m=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(v||''));return m?(+m[1])*60+(+m[2]):-1;};
   const m2t=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const pad2=n=>String(n).padStart(2,'0');
@@ -187,6 +213,21 @@ async function rpc(fn,body){
     $('slots').innerHTML=h;
     $('slotNote').textContent=any?'':'مفيش مواعيد فاضية في اليوم ده — جرب يوم تاني.';
     $('slots').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ selTime=b.dataset.t; renderSlots(); });
+    renderSum();
+  }
+  /* الملخص جنب الفورم: اللي اختاره الزائر بالسعر، عشان الشاشة الكبيرة ما تبقاش فاضية ولزّار يعرف هو بيحجز إيه */
+  function renderSum(){
+    const box=$('biSum'); if(!box) return;
+    const nm=$('svcSel')?$('svcSel').value:'';
+    if(!nm&&!selDay){ box.innerHTML='<span class="empty-line">اختار الخدمة والميعاد وهتلاقيهم هنا.</span>'; return; }
+    const svc=(bservices||[]).find(x=>String(x.name)===String(nm))||ps.find(x=>String(x.name)===String(nm));
+    const rows=[];
+    if(nm) rows.push(['الخدمة',esc(nm)]);
+    if(svc&&Number(svc.price)>0) rows.push(['السعر',ltr(ar(svc.price))+' '+esc(s.currency||'ج.م')]);
+    if(selDay) rows.push(['اليوم',esc(WD[wdOf(selDay)])+' '+esc(ar(Number(selDay.slice(8,10))))+' '+esc(MON[Number(selDay.slice(5,7))-1])]);
+    if(selTime) rows.push(['الساعة',ltr(ar(selTime))]);
+    if(selStaff&&bset){ const st=(bset.staff||[]).find(x=>String(x.id)===String(selStaff)); if(st) rows.push(['مع مين',esc(st.name||'')]); }
+    box.innerHTML='<dl>'+rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')+'</dl>';
   }
   try{
     const b=await rpc('booking_public',{p_slug:(s&&s.slug)||slug});
@@ -210,7 +251,7 @@ async function rpc(fn,body){
     renderDays(); renderStaff(); renderSlots();
     $('svcSel').addEventListener('change',()=>{
       const nm=$('svcSel').value, svc=bservices.find(x=>String(x.name)===String(nm))||ps.find(x=>String(x.name)===String(nm));
-      durMin=Math.max(5,Number(svc&&svc.dur_min)||30); selTime=''; renderSlots();
+      durMin=Math.max(5,Number(svc&&svc.dur_min)||30); selTime=''; renderSlots(); renderSum();
     });
   }
   $('f').addEventListener('submit',async ev=>{
