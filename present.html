@@ -144,6 +144,8 @@ async function rpc(fn,body){
   const breakHit=(st,dur)=>(bset.breaks||[]).some(b=>{const f=t2m(b&&b.from),e=t2m(b&&b.to);return f>=0&&e>f&&st<e&&st+dur>f;});
   const covers=(st,start,dur)=>{const f=t2m(st&&st.from),e=t2m(st&&st.to);if(f<0||e<=f)return true;return start>=f&&start+dur<=e;};
   const over=(b,start,dur)=>{const bs=t2m(b.t),bd=Number(b.m)||30;return bs<start+dur&&bs+bd>start;};
+  /* طلب الموقع بيحفظ اسم الموظف المعروض، والحجز بيحفظ الـ id — الاتنين بيتقارنوا */
+  const takenBy=(b,st)=>String(b.s)===String(st.id)||(st.name&&String(b.s)===String(st.name));
   const dayBusy=()=>busy.filter(b=>String(b.d)===String(selDay));
   function freeAt(m){
     const staff=(bset.staff||[]);
@@ -151,8 +153,8 @@ async function rpc(fn,body){
     if(selDay===todayISO()&&m<nowMin()+30) return false;
     const hit=dayBusy().filter(b=>over(b,m,durMin));
     if(staff.length){
-      if(selStaff){ const st=staff.find(x=>String(x.id)===String(selStaff)); if(st&&!covers(st,m,durMin)) return false; return !hit.some(b=>String(b.s)===String(selStaff)); }
-      return staff.some(st=>covers(st,m,durMin)&&!hit.some(b=>String(b.s)===String(st.id)));
+      if(selStaff){ const st=staff.find(x=>String(x.id)===String(selStaff)); if(st&&!covers(st,m,durMin)) return false; return !hit.some(b=>takenBy(b,st||{id:selStaff})); }
+      return staff.some(st=>covers(st,m,durMin)&&!hit.some(b=>takenBy(b,st)));
     }
     return hit.length<(Number(bset.capacity)||1);
   }
