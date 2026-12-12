@@ -93,13 +93,16 @@ async function rpc(fn,body){
   $('h1').textContent=name; $('tag').textContent=s.tagline||'';
   const heroImg=s.hero_image||(ps[0]&&ps[0].image)||'';
   if(heroImg) $('hero').src=heroImg;
-  const phone=(s.phone||'').replace(/\D/g,'');
-  if(phone){ $('call').href='tel:'+phone; $('call').textContent='اتصل '+ar(s.phone); $('wa').href='https://wa.me/'+(phone.startsWith('0')?'2'+phone:phone); }
+  /* رقم المحل ممكن يطلع مخفي في الصفحة العامة (٠١٠·······)، فمبنكتبش dots في الزرار */
+  const rawPhone=String(s.phone||''), phone=rawPhone.replace(/\D/g,'');
+  const cleanPhone=/^\d{8,}$/.test(phone) && !/[·•\u2026*]/.test(rawPhone);
+  if(cleanPhone){ $('call').href='tel:'+phone; $('call').textContent='اتصل '+ar(rawPhone); $('wa').href='https://wa.me/'+(phone.startsWith('0')?'2'+phone:phone); }
+  else if(phone.length>=8){ $('call').href='tel:'+phone; $('call').textContent='اتصل'; $('wa').href='https://wa.me/'+(phone.startsWith('0')?'2'+phone:phone); }
   else { $('call').style.display='none'; $('wa').style.display='none'; }
   $('svc').innerHTML=ps.map(p=>`<div><span><b>${esc(p.name)}</b>${p.descr?' — '+esc(p.descr):''}</span>${p.price>0?`<em>من ${ar(p.price)} ${esc(s.currency||'ج.م')}</em>`:''}</div>`).join('')||'<div><span>الخدمات هتظهر هنا</span></div>';
   $('gal').innerHTML=ps.filter(p=>p.image).slice(0,8).map(p=>`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`).join('');
   $('svcSel').innerHTML='<option value="">اختار خدمة</option>'+ps.map(p=>`<option>${esc(p.name)}</option>`).join('');
-  $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${ar(s.phone||'—')}</div>`;
+  $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${/[·•\u2026*]/.test(String(s.phone||''))?'اتصل من الزرار فوق':ar(s.phone||'—')}</div>`;
   $('f').addEventListener('submit',async ev=>{
     ev.preventDefault();
     const fd=new FormData(ev.target);
