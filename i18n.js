@@ -282,6 +282,10 @@
       'lp.c47': "ذهبي رملي وورق كريمي",
       'lp.c48': "خمري",
       'lp.c49': "نبيتي غامق وصنف مميز كبير",
+      'lp.c50': "استوديو تصوير", 'lp.c51': "مغسلة ودراي كلين", 'lp.c52': "خياط وتفصيل",
+      'lp.c53': "أتيليه", 'lp.c54': "غامق دافي وسيريف هادي، للأزياء والهدايا الغالية",
+      'lp.c55': "إشارة", 'lp.c56': "أسود صريح ولمسة برتقالي واحدة، بطل في النص",
+      'lp.c57': "وكالة", 'lp.c58': "أسود ومعدن، عنوان عريض من طرف الشاشة",
       /* الداشبورد */
       'dh.0': "داشبورد | ريدِي سايتس",
       'dh.docTitle': "داشبورد | ريدِي سايتس",
@@ -1008,6 +1012,10 @@
       'lp.c47': "Sandy gold with cream paper",
       'lp.c48': "Wine",
       'lp.c49': "Deep burgundy with one big featured item",
+      'lp.c50': "Photography studio", 'lp.c51': "Laundry and dry cleaning", 'lp.c52': "Tailoring",
+      'lp.c53': "Atelier", 'lp.c54': "Warm dark with a quiet serif, for fashion and pricey gifts",
+      'lp.c55': "Signal", 'lp.c56': "Flat black with one orange touch, the headline leads",
+      'lp.c57': "Agency", 'lp.c58': "Black and metal, a wide headline across the screen",
       /* dashboard */
       'dh.0': "Dashboard | Ready Sites",
       'dh.docTitle': "Dashboard | Ready Sites",
