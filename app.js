@@ -641,6 +641,40 @@ window.RS_CAT_EN = {
   add("carwash", {"label": "مغسلة وخدمات سيارات", "emoji": "🚗", "preset": "bold", "accent": "#1d4ed8", "cta": "احجز خدمة", "needAddr": false, "hero": 29504457, "defaults": {"name": "مغسلة النخبة", "tagline": "غسيل وتلميع وصيانة سريعة", "phone": "01000000000", "hours": "9 ص - 11 م", "address": "الشيخ زايد، الجيزة"}, "categories": ["غسيل", "تلميع وحماية", "صيانة"], "products": [{"name": "غسيل خارجي", "price": 120, "category": "غسيل", "image": 6873121, "descr": "رغوة وتجفيف"}, {"name": "تنظيف داخلي", "price": 250, "category": "غسيل", "image": 5233285, "descr": "شفط وتنظيف المقاعد"}, {"name": "تلميع الجسم", "price": 600, "category": "تلميع وحماية", "image": 20042050, "descr": "تلميع وإزالة الخدوش"}, {"name": "غسيل موتور", "price": 150, "category": "غسيل", "image": 18180571, "descr": "غسيل وتلميع الموتور"}, {"name": "تغيير زيت", "price": 500, "category": "صيانة", "image": 10490621, "descr": "زيت وفلتر"}, {"name": "تغيير كاوتش", "price": 300, "category": "صيانة", "image": 17600886, "descr": "فك وتركيب وترصيص"}, {"name": "حماية سيراميك", "price": 3500, "category": "تلميع وحماية", "image": 10463764, "descr": "طبقة حماية طويلة المدى"}, {"name": "ديتيلينج كامل", "price": 1800, "category": "تلميع وحماية", "image": 37809558, "descr": "داخلي وخارجي بالتفصيل"}]});
 })();
 
+/* مغسلة وخياط: نوعين جديدين، الأول بياخد طلبات باستلام من البيت، والتاني بيحجز ميعاد قياس.
+   مفيش قالب بيتضاف قبل ما يكون ليه فلوس حقيقية في السوق المصري وقائمة خدمات واضحة. */
+(function(){
+  const T = window.TEMPLATES;
+  const IMG = (id) => window.px(id);
+  const add = (k, t) => { t.hero = IMG(t.hero); t.products.forEach(p => p.image = IMG(p.image)); T[k] = t; };
+  add("laundry", {"label": "مغسلة ودراي كلين", "emoji": "🧺", "preset": "fresh", "accent": "#0e7490", "cta": "اطلب استلام", "needAddr": true, "hero": 4210863,
+    "defaults": {"name": "مغسلة النور", "tagline": "غسيل وكوي واستلام من البيت", "phone": "01000000000", "hours": "9 ص - 10 م", "address": "فيصل، الجيزة"},
+    "categories": ["غسيل وكوي", "دراي كلين", "مفروشات"],
+    "products": [
+      {"name": "قميص مكوي", "price": 25, "category": "غسيل وكوي", "image": 4440576, "descr": "غسيل وكوي على الاستاند"},
+      {"name": "بنطلون", "price": 30, "category": "غسيل وكوي", "image": 4210863, "descr": "غسيل وكوي"},
+      {"name": "بدلة دراي كلين", "price": 120, "category": "دراي كلين", "image": 14902769, "descr": "تنظيف جاف وكوي"},
+      {"name": "جاكيت", "price": 80, "category": "دراي كلين", "image": 37704850, "descr": "دراي كلين"},
+      {"name": "بطانية", "price": 90, "category": "مفروشات", "image": 27100523, "descr": "غسيل وتجفيف"},
+      {"name": "كوفرتة", "price": 110, "category": "مفروشات", "image": 34735727, "descr": "غسيل وتعطير"},
+      {"name": "غسيل 5 كيلو", "price": 70, "category": "غسيل وكوي", "image": 19895978, "descr": "غسيل عادي، استلام وتسليم"},
+      {"name": "سجادة", "price": 150, "category": "مفروشات", "image": 1461048, "descr": "تنظيف جاف للسجاد"}
+    ]});
+  add("tailor", {"label": "خياط وتفصيل", "emoji": "🧵", "preset": "classic", "accent": "#7c2d12", "cta": "احجز قياس", "needAddr": false, "hero": 14902769,
+    "defaults": {"name": "خياط الأناقة", "tagline": "تفصيل على المقاس بموعد مسبق", "phone": "01000000000", "hours": "11 ص - 9 م", "address": "المهندسين، الجيزة"},
+    "categories": ["تفصيل", "تعديل", "أقمشة"],
+    "products": [
+      {"name": "تفصيل بدلة", "price": 1800, "category": "تفصيل", "image": 14902769, "descr": "قياسين وتجربة"},
+      {"name": "تفصيل قميص", "price": 450, "category": "تفصيل", "image": 4440576, "descr": "قماش على اختيارك"},
+      {"name": "تفصيل فستان", "price": 1200, "category": "تفصيل", "image": 19895978, "descr": "قياس وتجربة"},
+      {"name": "تفصيل عباية", "price": 900, "category": "تفصيل", "image": 34735727, "descr": "قص واسع ومريح"},
+      {"name": "تعديل بنطلون", "price": 80, "category": "تعديل", "image": 4210863, "descr": "تقصير أو تضييق"},
+      {"name": "تضييق قميص", "price": 60, "category": "تعديل", "image": 37704850, "descr": "تعديل من الجناب"},
+      {"name": "متر قماش قطني", "price": 120, "category": "أقمشة", "image": 27100523, "descr": "عرض 150 سم"},
+      {"name": "تركيب سحاب", "price": 50, "category": "تعديل", "image": 1461048, "descr": "سحاب مخفي أو عادي"}
+    ]});
+})();
+
   /* rentals: one fixed unit per product, rented from one date to another */
   (function () {
     const T = window.TEMPLATES;

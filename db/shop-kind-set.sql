@@ -36,7 +36,7 @@ begin
   if s.slug is null then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
 
   /* the same list app.js ships as window.TEMPLATES; scripts/ci.mjs compares the two on every push */
-  if v_tpl is null or v_tpl not in ('barber','cafe','shop','clothes','elec','bakery','flowers','pharmacy','beauty','gym','dental','carwash','apt','car') then
+  if v_tpl is null or v_tpl not in ('barber','cafe','shop','clothes','elec','bakery','flowers','pharmacy','beauty','gym','dental','carwash','apt','car','laundry','tailor') then
     return jsonb_build_object('ok', false, 'error', 'template');
   end if;
   if v_tpl = s.template then

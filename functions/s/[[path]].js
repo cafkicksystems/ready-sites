@@ -25,6 +25,7 @@ const KIND = {
   carwash: ['مغسلة سيارات', 'AutoWash'], elec: ['إلكترونيات', 'ElectronicsStore'],
   clothes: ['متجر ملابس', 'ClothingStore'], pharmacy: ['صيدلية', 'Pharmacy'],
   flowers: ['ورد وهدايا', 'Florist'], gym: ['جيم ولياقة', 'HealthClub'],
+  laundry: ['مغسلة ودراي كلين', 'DryCleaningOrLaundry'], tailor: ['خياط وتفصيل', 'ClothingStore'],
   rental: ['وحدات للإيجار', 'LodgingBusiness'], restaurant: ['مطعم', 'Restaurant']
 };
 const SEC = {
