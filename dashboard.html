@@ -1445,7 +1445,7 @@ function weeklyReport(){
       + line('المبيعات', grp(sum)+' '+cur)
       + line('متوسط الطلب', grp(avg)+' '+cur)
       + line('أكتر حاجة اتطلبت', esc(topLabel))
-      + line('عملاء راجعين', repeat===0?'مفيش لسه':(repeat===1?'عميل واحد':grp(repeat)))
+      + line('عملاء راجعين', repeat===0?'لسه مفيش':(repeat===1?'عميل واحد':grp(repeat)))
       + cancelLine;
   }
   return `<div class="sect wk"><h2>تقرير الأسبوع</h2>${body}</div>`;
