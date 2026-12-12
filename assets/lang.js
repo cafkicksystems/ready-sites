@@ -100,6 +100,10 @@
         var v=m[a]; if(lang==='en'&&D[v.trim()]!==undefined) el.setAttribute(a,D[v.trim()]); else el.setAttribute(a,v);
       });
     }
+    var lnk=document.querySelectorAll('[data-en-href]');
+    for(var q=0;q<lnk.length;q++){ var a=lnk[q];
+      if(!a.dataset.arHref) a.dataset.arHref=a.getAttribute('href');
+      a.setAttribute('href', lang==='en' ? a.dataset.enHref : a.dataset.arHref); }
     document.documentElement.lang = (lang==='en'?'en':'ar');
     document.documentElement.dir  = (lang==='en'?'ltr':'rtl');
     document.title = tr(document.title);
