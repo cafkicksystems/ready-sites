@@ -45,7 +45,8 @@ a{color:var(--accent)}
 
 /* إطار التليفون */
 .phone{width:100%;max-width:280px;margin:0 auto;border:1px solid var(--line);border-radius:28px;background:var(--surface);padding:6px}
-.phone .scr{border-radius:22px;overflow:hidden;background:#fff;aspect-ratio:390/788}
+.phone .scr{border-radius:22px;overflow:hidden;background:#fff;aspect-ratio:390/788;position:relative}
+.phone .scr iframe{position:absolute;inset:0;border:0;background:#fff;transform-origin:top left}
 .phone .scr img{width:100%;display:block}
 .hero .phone{margin-top:var(--s5)}
 
@@ -622,7 +623,47 @@ footer a{color:var(--ink-2)}
     root.lang=(L==='en')?'en':'ar';
     root.dir=(L==='en')?'ltr':'rtl';
     document.title=(L==='en')?'Your shop site — Ready Sites':'موقع محلك — ريدِي سايتس';
-    paintText(); paintAttrs(); syncSwitch();
+    paintText(); paintAttrs(); syncSwitch(); swapPhone();
+  }
+
+  /* الإنجليزي بياخد محل إنجليزي حقيقي في الموبايل، زي العربي بالظبط:
+     نفس صفحة المحل، على عرض ٣٩٠، متحجّمة على قد الشاشة، ووضع المعاينة شغّال. */
+  var PHONE_SHOP='/s/corner-cafe-en';
+  function fitPhone(){
+    var scr=document.querySelector('.hero .phone .scr'); if(!scr) return;
+    var fr=scr.querySelector('iframe'); if(!fr) return;
+    var s=scr.clientWidth/390;
+    fr.style.width='390px';
+    fr.style.transform='scale('+s+')';
+    fr.style.height=(scr.clientHeight/s)+'px';
+  }
+  function swapPhone(){
+    var scr=document.querySelector('.hero .phone .scr'); if(!scr) return;
+    var img=scr.querySelector('img'), fr=scr.querySelector('iframe');
+    if(L==='en'){
+      if(!fr){
+        fr=document.createElement('iframe');
+        fr.setAttribute('title','A real shop page running on the platform');
+        fr.setAttribute('scrolling','yes');
+        fr.setAttribute('src',PHONE_SHOP+'?preview=1');
+        fr.addEventListener('load',function(){
+          try{ var d=fr.contentDocument;
+            if(d&&d.head&&!d.getElementById('rsFrameHide')){
+              var st=d.createElement('style'); st.id='rsFrameHide';
+              st.textContent='.demo-bar{display:none!important}';
+              d.head.appendChild(st);
+            }
+          }catch(e){}
+        });
+        scr.appendChild(fr);
+        window.addEventListener('resize',fitPhone);
+      }
+      if(img) img.style.display='none';
+      fitPhone();
+    } else {
+      if(fr) fr.parentNode.removeChild(fr);
+      if(img) img.style.display='';
+    }
   }
   var busy=false;
   var mo=new MutationObserver(function(){
