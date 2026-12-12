@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ابدأ محلك — ريدِي سايتس</title>
+<meta name="description" content="اكتب اسم محلك وشوفه على صفحة حقيقية في نفس اللحظة.">
+<link rel="canonical" href="https://readysites-eg.pages.dev/begin.html">
+<script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
+/* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap">
+<header><div class="bar">
+  <a class="mark" href="index.html">ريدِي <i>سايتس</i></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+  <div class="head-r">
+    <div class="lang"><b>AR</b><span>EN</span></div>
+    <a class="btn" href="begin.html">ابدأ محلك</a>
+  </div>
+</div>
+<nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+</header>
+</div>
+<div class="wrap"><div class="page">
+  <p class="lbl"><b>٠١</b> ابدأ محلك</p>
+  <h2 class="page-h">اكتب اسم محلك، <i>وشوفه على طول.</i></h2>
+  <p class="lead2">الصفحة اللي جنبك مش صورة. دي صفحة حقيقية من المنصة، والاسم بيتغيّر فيها في نفس اللحظة اللي بتكتب فيها.</p>
+  <div class="begin" style="padding:0">
+    <div>
+      <label class="fld" for="shopName"><span>اسم المحل</span><input id="shopName" value="حلويات السعادة" aria-label="اسم المحل"></label>
+      <p class="tiny">المحل نفسه بيتعمل لما تكمّل. الكتابة هنا بتغيّر الاسم في المعاينة بس.</p>
+      <div class="cta-row" style="margin-top:22px"><a class="btn" id="goBuild" href="build.html#build">كمّل واعمل المحل</a></div>
+    </div>
+    <div>
+      <div class="shopcard">
+        <div class="sc-top">
+          <div class="sc-logo" id="scLogo">ح</div>
+          <div class="sc-id"><b id="scName">حلويات السعادة</b><em id="scKind">صفحة محلك على ريدِي سايتس</em></div>
+          <span class="sc-badge">شغّالة</span>
+        </div>
+        <div class="sc-rows">
+          <div><span>العنوان</span><b id="scAddr">فرع حلويات السعادة · المهندسين، الجيزة</b></div>
+          <div><span>المواعيد</span><b>من ٩ ص لـ ١٢ م</b></div>
+          <div><span>الطلب</span><b id="scOrder">اطلب من حلويات السعادة أو على واتساب</b></div>
+        </div>
+        <p class="sc-note">الاسم اللي كتبته هو اللي بيظهر في اللوجو والعنوان وسطر الطلب. غيّره فوق وشوفه بيتغيّر هنا.</p>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="wrap foot">
+<footer>
+  <span>ريدِي سايتس · مواقع جاهزة للمشاريع الصغيرة في مصر</span>
+  <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
+<span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
+</div>
+<script>
+var inp=document.getElementById('shopName');
+if(inp){inp.addEventListener('input',function(){var v=inp.value.trim()||'محلك';
+  document.getElementById('scName').textContent=v;
+  document.getElementById('scLogo').textContent=v.slice(0,1);
+  document.getElementById('scAddr').textContent='فرع '+v+' · المهندسين، الجيزة';
+  document.getElementById('scOrder').textContent='اطلب من '+v+' أو على واتساب';
+  /* الاسم بيمشي مع اللينك للمحرر الحقيقي، مش يفضل في المعاينة بس */
+  var go=document.getElementById('goBuild');
+  if(go){ var carry=function(){ var v=(inp.value||'').trim();
+    go.href = v ? 'build.html?name='+encodeURIComponent(v)+'#build' : 'build.html#build'; };
+    inp.addEventListener('input',carry); inp.addEventListener('change',carry); carry(); }}
+</script>
+</body></html>

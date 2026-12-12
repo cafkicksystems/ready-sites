@@ -1,503 +1,107 @@
-<!doctype html><html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>/* لينك التأكيد في الإيميل بييجي على الصفحة الرئيسية بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
-/* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
-<title>ريدِي سايتس — موقع متجر جاهز لمشروعك</title>
-<meta name="description" content="اختار نشاطك والشكل اللي يعجبك، وخد موقع متجر كامل بلينك وداشبورد للطلبات.">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ريدِي سايتس — موقع محلك جاهز</title>
+<meta name="description" content="صفحة محل جاهزة بلينك خاص، تعدّلها من الموبايل، والطلبات توصلك على واتساب.">
 <link rel="canonical" href="https://readysites-eg.pages.dev/">
-
-<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=68a9f7a8">
-<script src="app.js?v=460b3ed9"></script>
-<script src="/i18n.js?v=1814645c"></script>
-<script src="qr.js?v=e5ded8eb"></script>
-<style>
-:root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
-body{background:#fff}
-.nav{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--border)}
-.nav .in{display:flex;align-items:center;gap:.7rem;padding:.7rem 0}
-.nav .lg{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-weight:900}
-.nav b{font-weight:900;font-size:1.05rem}
-.nav .links{margin-inline-start:auto;display:flex;gap:1.2rem;font-weight:700;font-size:.9rem;color:var(--muted)}
-.nav .links a:hover{color:var(--p)}
-.nav .lsw{display:flex;gap:4px;align-items:center}
-.nav .lsw button{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:4px 9px;font:inherit;font-size:.72rem;font-weight:800;line-height:1;cursor:pointer}
-.nav .lsw button.on{background:var(--p);border-color:var(--p);color:#fff}
-@media(max-width:560px){.nav .links a.opt{display:none}}
-.grad{background:linear-gradient(135deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero2{position:relative;overflow:hidden;padding:2.6rem 0 2.2rem;background:
-  radial-gradient(900px 400px at 85% -10%,rgba(31,111,92,.16),transparent 60%),
-  radial-gradient(700px 380px at 5% 10%,rgba(6,182,212,.15),transparent 60%),#fff}
-.hero2 .cols{display:grid;gap:2rem;align-items:center}
-@media(min-width:860px){.hero2 .cols{grid-template-columns:1.05fr .95fr}.hero2{padding:4rem 0 3.4rem}}
-.hero2 .tag{display:inline-flex;gap:.4rem;align-items:center;background:#eaf4f1;color:var(--p);font-weight:800;font-size:.8rem;padding:.35rem .8rem;border-radius:99px;margin-bottom:.9rem}
-.hero2 h1{font-size:clamp(2rem,7vw,3.4rem);font-weight:900;line-height:1.15;margin-bottom:.8rem}
-.hero2 p.lead{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 0 1.3rem;text-align:right;text-wrap:pretty}
-.hero2 .cta{display:flex;gap:.6rem;flex-wrap:wrap}
-.btn-lg{padding:.9rem 1.5rem;font-size:1rem}
-.hero2 .btn-primary{background:linear-gradient(135deg,var(--p),#2f9c8a);box-shadow:0 10px 28px rgba(31,111,92,.35)}
-.stats{display:flex;gap:1.6rem;margin-top:1.6rem;flex-wrap:wrap}
-.stats div{font-size:.8rem;color:var(--muted)}
-.stats b{display:block;font-size:1.5rem;font-weight:900;color:var(--text)}
-.stack{position:relative;height:auto;max-width:420px;margin:0 auto;width:100%}
-.stack .c{position:absolute;width:62%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px rgba(15,23,42,.22);border:4px solid #fff;background:#e5e7eb}
-.stack .c img{width:100%;height:100%;object-fit:cover}
-.stack .c span{position:absolute;inset:auto 0 0 0;padding:1.6rem .7rem .6rem;color:#fff;font-weight:800;font-size:.85rem;background:linear-gradient(to top,rgba(0,0,0,.75),transparent)}
-.stack .c.single{position:relative;inset:auto;width:100%;max-width:340px;margin:0 auto;aspect-ratio:4/5;transform:none;border-radius:26px}
-.stack .c1{inset-inline-start:0;top:26px;transform:rotate(-6deg)}
-.stack .c2{inset-inline-end:0;top:0;transform:rotate(5deg);z-index:2}
-.stack .c3{inset-inline-start:19%;top:70px;z-index:3;transform:rotate(-1deg)}
-.how{padding:2.4rem 0 .6rem}
-.how h2,.sec h2{font-size:clamp(1.4rem,4vw,1.9rem);font-weight:900;text-align:center;margin-bottom:.3rem}
-.how .sub,.sec .sub{text-align:center;color:var(--muted);margin:0 0 1.4rem}
-.steps{display:grid;gap:.8rem}
-@media(min-width:720px){.steps{grid-template-columns:repeat(3,1fr)}}
-.stepc{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.2rem}
-.stepc i{font-style:normal;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-weight:900;margin-bottom:.6rem}
-.stepc b{display:block;margin-bottom:.15rem}
-.stepc span{color:var(--muted);font-size:.88rem}
-.faq{display:grid;gap:.8rem;margin-top:.4rem}
-@media(min-width:720px){.faq{grid-template-columns:1fr 1fr}}
-.qa{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.1rem 1.2rem}
-.qa b{display:block;margin-bottom:.3rem}
-.qa span{color:var(--muted);font-size:.88rem;line-height:1.75}
-.sec{padding:2.2rem 0 .4rem}
-.tpls{display:grid;gap:.85rem;grid-template-columns:repeat(2,1fr)}
-@media(min-width:760px){.tpls{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:1000px){.tpls{grid-template-columns:repeat(4,1fr)}}
-.tpl{border:2px solid var(--border);border-radius:20px;overflow:hidden;background:#fff;text-align:right;transition:.2s;padding:0;font:inherit;color:inherit;cursor:pointer;display:block;width:100%}
-.tpl:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,23,42,.12)}
-.tpl.on{border-color:var(--p);box-shadow:0 0 0 4px rgba(31,111,92,.14)}
-.tpl .im{height:130px;position:relative;background:linear-gradient(135deg,#e7f2ef,#f1fbf8);overflow:hidden}
-.tpl .im img{width:100%;height:100%;object-fit:cover;display:block;transition:.4s}
-.tpl:hover .im img{transform:scale(1.06)}
-.tpl .kind{position:absolute;top:8px;inset-inline-start:8px;background:rgba(15,23,42,.72);color:#fff;font-size:.7rem;padding:.15rem .55rem;border-radius:99px;font-weight:700}
-.tpl .tx{padding:.7rem .8rem}
-.tpl b{font-size:.95rem;font-weight:800}
-.tpl span.s{display:block;font-size:.76rem;color:var(--muted)}
-.looks2{display:grid;gap:.8rem;grid-template-columns:repeat(2,1fr)}
-@media(min-width:760px){.looks2{grid-template-columns:repeat(4,1fr)}}
-.lk{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;border:2px solid var(--border);border-radius:18px;background:#fff;padding:.5rem;text-align:center;transition:.18s;font:inherit;color:inherit;cursor:pointer}
-.lk:hover{transform:translateY(-2px)}
-.lk.on{border-color:var(--p);box-shadow:0 0 0 4px rgba(31,111,92,.14)}
-.num{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:.7em;vertical-align:middle;margin-inline-start:.4em}
-.lk b{display:block;font-size:.8rem;font-weight:600;color:var(--text);margin-top:.45rem}
-.lk .sw{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:.3rem}
-.lk .sw i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(15,23,42,.14)}
-.lk .sw em{font-style:normal;font-size:.62rem;color:var(--muted);margin-inline-start:.2rem}
-.lk small{display:block;color:var(--muted);font-size:.72rem;min-height:2em}
-/* mini storefront preview */
-.mini{border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);border:1px solid var(--border);font-family:var(--font);pointer-events:none;text-align:right}
-.mini .mb{display:flex;align-items:center;gap:4px;padding:5px 6px;font-size:8px;font-weight:800;background:var(--bg);border-bottom:1px solid var(--border)}
-.mini .mb i{width:10px;height:10px;border-radius:3px;background:var(--p)}
-.mini .mh{height:86px;position:relative;background:var(--p);color:#fff;display:flex;align-items:flex-end;padding:5px 6px;font-size:9px;font-weight:800;overflow:hidden}
-.mini .mh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mini .mh::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),transparent)}
-.mini .mh span{position:relative;z-index:2;font-size:11px;line-height:1.2}
-.mini[data-hero=solid] .mh{background:var(--p);height:38px}.mini[data-hero=solid] .mh img,.mini[data-hero=solid] .mh::after{display:none}
-.mini[data-hero=gradient] .mh{background:linear-gradient(135deg,var(--p),#2f9c8a);height:44px}.mini[data-hero=gradient] .mh img,.mini[data-hero=gradient] .mh::after{display:none}
-.mini[data-hero=split] .mh{background:var(--surface);color:var(--text);height:62px;padding:0}
-.mini[data-hero=split] .mh img{position:static;width:50%;height:100%}.mini[data-hero=split] .mh::after{display:none}
-.mini[data-hero=split] .mh span{padding:6px;align-self:center}
-.mini .mg{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:6px}
-.mini .mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative;font-size:9px;font-weight:700}
-.mini .mc .mi{aspect-ratio:1/1;background:var(--border)}.mini .mc img{width:100%;height:100%;object-fit:cover;display:block}
-.mini .mc .mt{padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
-.mini .mc .mt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini .mc .mt em{font-style:normal;color:var(--p);font-weight:800}
-.mini[data-card=flat] .mc{background:transparent;border:0;border-radius:0}
-.mini[data-card=flat] .mc .mi{border-radius:var(--radius);overflow:hidden}
-.mini[data-card=overlay] .mc .mi{aspect-ratio:4/5}
-.mini[data-card=overlay] .mc .mt{position:absolute;inset:auto 0 0 0;color:#fff;padding:12px 4px 3px;background:linear-gradient(to top,rgba(0,0,0,.82),transparent)}
-.mini[data-card=overlay] .mc .mt em{color:#fff}
-.mini[data-layout=list] .mg{grid-template-columns:1fr}
-.mini[data-layout=list] .mc{display:flex}.mini[data-layout=list] .mc .mi{width:34%;aspect-ratio:auto;height:34px;flex:none}
-.mini[data-layout=list] .mc .mt{flex:1;align-items:center}
-.mini[data-layout=magazine] .mc:first-child{grid-column:span 2}.mini[data-layout=magazine] .mc:first-child .mi{aspect-ratio:2/1}
-.nm-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:1.2rem}
-.nm-box input{background:#fff}
-.nm-box .btn-primary{background:linear-gradient(135deg,var(--p),#2f9c8a)}
-.res{text-align:center;padding:1.4rem 1rem;margin-top:1rem;background:#fff;border:1px solid var(--border);border-radius:22px;box-shadow:0 16px 40px rgba(15,23,42,.08)}
-.res .links{display:grid;gap:.5rem;margin-top:.8rem;min-width:0}
-.res .links>*{min-width:0}
-.link-box{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.5rem .7rem;text-align:right;min-width:0}
-.link-box .u{flex:1;min-width:0;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
-.link-box .btn{flex:0 0 auto}
-.foot2{margin-top:3rem;background:#0f172a;color:#cbd5e1;padding:2rem 0;font-size:.85rem}
-.foot2 .row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
-.foot2 b{color:#fff}
-#shopName.bad,#shopPhone.bad{border-color:#dc2626;background:#fff7f7;box-shadow:0 0 0 2px rgba(220,38,38,.12)}
-</style></head>
+<script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
+/* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
 <body>
-<input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
-<nav class="nav"><div class="wrap"><div class="in">
-  <div class="lg">ر</div><b>ريدِي سايتس</b>
-  <div class="links"><a class="opt" href="#how">إزاي بيشتغل</a><a class="opt" href="#price">بكام</a><a class="opt" href="dashboard.html">دخول</a><a href="#build">ابدأ الآن</a><span class="lsw" role="group" id="lsw" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span></div>
-</div></div></nav>
-
-<section class="hero2"><div class="wrap"><div class="cols">
-  <div>
-    <span class="tag">متجر جاهز في دقيقة</span>
-    <h1>موقع لمشروعك<br><span class="grad">بشكل يخليه يتباع</span></h1>
-    <p class="lead">اختار نشاطك واختار التصميم اللي يعجبك من أكتر من شكل، واكتب اسم المحل. هتطلعلك صفحة متجر بصور وسلة وطلبات، وداشبورد خاص بيك تستقبل منه الأوردرات.</p>
-    <div class="cta"><a class="btn btn-primary btn-lg" href="#build">ابدأ اعمل موقعك</a><a class="btn btn-ghost btn-lg" href="#how">إزاي بيشتغل</a></div>
-    <div class="stats"><div><b id="nT">١٤</b>مجال جاهز</div><div><b id="nL">٨</b>تصميم لكل مجال</div><div><b>صفر</b>برمجة أو استضافة</div></div>
+<div class="wrap">
+<header><div class="bar">
+  <a class="mark" href="index.html">ريدِي <i>سايتس</i></a>
+  <nav class="nav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+  <div class="head-r">
+    <div class="lang"><b>AR</b><span>EN</span></div>
+    <a class="btn" href="begin.html">ابدأ محلك</a>
   </div>
-  <div class="stack" id="stack"></div>
-</div></div></section>
-
-<section class="phoneprev" id="phonePrev" hidden><div class="wrap pp-in">
-  <div class="pp-txt"><h2>شوف المحل على الموبايل</h2>
-    <p class="tiny muted">محل حقيقي على المنصة، شغّال جوّه شاشة موبايل بعرض ٣٩٠ بكسل. حرّك بإيدك جوه الشاشة.</p>
-    <a class="btn btn-w btn-lg" href="/s/bwtyk-lmsa" target="_blank" rel="noopener">افتح المحل في تاب لوحده</a>
-    <p class="tiny pp-hint" style="display:none;color:#b9b4ab;margin:.7rem 0 0">اسحب جوه الشاشة اللي تحت عشان تتفرج على المحل كله</p></div>
-  <div class="pp-phone" aria-hidden="true">
-    <span class="pp-btn pp-btn-r"></span><span class="pp-btn pp-btn-l1"></span><span class="pp-btn pp-btn-l2"></span>
-    <div class="pp-screen"><div class="pp-island"></div>
-      <iframe id="ppFrame" title="معاينة محل على الموبايل" loading="lazy" scrolling="yes" data-src="/s/bwtyk-lmsa?preview=1"></iframe>
-      <div class="pp-bar"></div>
-    </div>
+</div>
+<nav class="mnav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+</header>
+</div>
+<div class="wrap">
+<section class="hero">
+  <div class="hero-h">
+    <span class="eyebrow"><b></b>موقع متجر جاهز، من غير برمجة ولا استضافة</span>
+    <h1>شوف محلك <i>من جوه</i>،<br>قبل ما تقرر.</h1>
   </div>
-</div></section>
-
-<main class="wrap">
-  <section class="how" id="how">
-    <h2>تلات خطوات وخلاص</h2><p class="sub">من غير برمجة ولا استضافة</p>
-    <div class="steps">
-      <div class="stepc"><i>١</i><b>اختار النشاط</b><span>حلاق، كافيه، ملابس، صيدلية، جيم وغيرهم، كل واحد جاي بمنتجاته وصوره.</span></div>
-      <div class="stepc"><i>٢</i><b>اختار التصميم</b><span>شوف المعاينة الحية لكل شكل واختار الألوان والترتيب اللي يناسبك.</span></div>
-      <div class="stepc"><i>٣</i><b>خد لينكك</b><span>لينك للزباين، ولينك داشبورد سري بتستقبل منه الطلبات وتعدل المنتجات.</span></div>
-    </div>
-  </section>
-
-  <section class="how" id="price">
-    <h2>بكام؟</h2><p class="sub">اشتراك شهري واحد، من غير نسبة على طلباتك</p>
-    <div class="steps">
-      <div class="stepc"><i>١</i><b>موقعك ولينكك</b><span>صفحة محلك بلينك خاص، صور وأسعار وسلة، والطلب بيوصلك على الداشبورد.</span></div>
-      <div class="stepc"><i>٢</i><b>الداشبورد</b><span>تعدل المنتجات والأسعار والصور، تتابع الطلبات، وتنزّل أوردرات أي فترة ملف إكسل.</span></div>
-      <div class="stepc"><i>٣</i><b>الدعم</b><span>تسأل أي وقت على واتساب، ونساعدك تجهّز أول منتجاتك وصورك.</span></div>
-    </div>
-    <p class="sub" style="margin-top:1rem">السعر بيتأكد معاك قبل أي دفع. مفيش كارت بيتسحب من غير موافقتك، ومفيش نسبة على طلباتك.</p>
-    <div class="cta" style="justify-content:center;margin-top:.6rem"><a class="btn btn-primary btn-lg" href="#build">ابدأ اعمل موقعك</a></div>
-  </section>
-
-  <section class="how" id="faq">
-    <h2>أسئلة بتتكرر</h2><p class="sub">اللي بيسأل عنه كل صاحب محل قبل ما يبدأ</p>
-    <div class="faq">
-      <div class="qa"><b>محتاج دومين؟</b><span>لأ. محلك بيطلع بلينك جاهز على ريدِي سايتس، وتقدر توصله بدومين خاص بعدين لو حبيت.</span></div>
-      <div class="qa"><b>الطلبات بتوصلني إزاي؟</b><span>العميل بيكمل الطلب من صفحة محلك، والطلب بيظهر في الداشبورد على طول، وتقدر تكلمه أو تبعته واتساب بضغطة.</span></div>
-      <div class="qa"><b>أقدر أغيّر التصميم بعدين؟</b><span>أي وقت، من تاب التصميم، والمعاينة بتتغير قبل ما تحفظ.</span></div>
-      <div class="qa"><b>ومش فاضي أجهّز المنتجات؟</b><span>تلزق قايمة منتجاتك من إكسل مرة واحدة وتشوف معاينة قبل الإضافة، وإحنا نساعدك على واتساب لو حبيت.</span></div>
-    </div>
-  </section>
-
-  <section class="sec" id="build">
-    <h2><span class="num">١</span>اختار نوع النشاط</h2><p class="sub">كل نشاط ليه منتجات وصور جاهزة تقدر تعدلها</p>
-    <div class="tpls" id="tpls"></div>
-  </section>
-  <section class="sec">
-    <h2><span class="num">٢</span>اختار التصميم</h2><p class="sub">معاينة حية على نشاطك، وتقدر تغيره بعدين من الداشبورد</p>
-    <div class="looks2" id="looks"></div>
-  </section>
-  <section class="sec">
-    <h2><span class="num">٣</span>اسم المحل</h2>
-    <div class="nm-box">
-      <label for="shopName">اسم المحل</label>
-      <input id="shopName" placeholder="مثال: صالون الأناقة">
-      <label for="shopPhone" style="display:block;margin-top:.9rem">الموبايل / واتساب</label>
-      <input id="shopPhone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx">
-      <p class="tiny muted" style="margin:.35rem 0 0">الرقم ده اللي العملاء هيكلموك عليه من الموقع. تقدر تغيّره بعدين من الداشبورد.</p>
-      <div id="presentFields" hidden>
-        <label for="shopAddr" style="display:block;margin-top:.9rem">العنوان</label>
-        <input id="shopAddr" maxlength="70" placeholder="مثال: المهندسين، الجيزة">
-        <label for="shopHours" style="display:block;margin-top:.9rem">المواعيد</label>
-        <input id="shopHours" maxlength="40" placeholder="مثال: ١١ ص - ٩ م">
-        <p class="tiny muted" style="margin:.35rem 0 0">موقع تعريفي: العميل بيشوف الخدمات والصور، وبيبعت حجز أو سؤال.</p>
+  <div class="hero-sw">
+    <p class="sw-lbl"><i></i><b>اختار نشاطك</b> والموبايل بيفتح على محل شغّال</p>
+    <div class="sw">
+      <div class="sw-g" id="tabs">
+        <button class="tab" data-live="/s/shop-e9197" data-name="صالون الأناقة" data-link="work.html"><img src="assets/salon2-thumb.webp" alt=""><span><span class="nm">صالون الأناقة</span><span class="kd">حلاق وصالون</span></span><i class="dotm"></i></button>
+        <button class="tab" data-live="/s/hlwyat-alsaada" data-name="حلويات السعادة" data-link="work.html"><img src="assets/bakery-thumb.webp" alt=""><span><span class="nm">حلويات السعادة</span><span class="kd">حلويات ومخبوزات</span></span><i class="dotm"></i></button>
+        <button class="tab" data-live="/s/corner-cafe-en" data-name="Cafe" data-link="work.html"><img src="assets/cafe-thumb.webp" alt=""><span><span class="nm">Cafe</span><span class="kd">كافيه ومطعم</span></span><i class="dotm"></i></button>
+        <button class="tab" data-live="/s/mgsla-alnkba" data-name="مغسلة النخبة" data-link="work.html"><img src="assets/salon-thumb.webp" alt=""><span><span class="nm">مغسلة النخبة</span><span class="kd">مغسلة</span></span><i class="dotm"></i></button>
       </div>
-      <div style="margin-top:.9rem"><button class="btn btn-primary btn-block btn-lg" id="create">اعمل الموقع</button></div>
-      <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر، فاللينك بيفتح من أي جهاز.</p>
     </div>
-    <div id="out"></div>
-  </section>
-</main>
-
-<footer class="foot2"><div class="wrap"><div class="row">
-  <span><b>ريدِي سايتس</b> · مواقع جاهزة للمشاريع الصغيرة</span>
-  <span><a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a> · <a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="https://wa.me/201501015999" target="_blank" rel="noopener">واتساب 0150 101 5999</a> · الصور من Pexels (مجانية الاستخدام)</span>
-</div></div></footer>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <div class="hero-cta">
+    <p class="lead">الموبايل اللي جنبك مش صورة. اختار نشاطك، والموبايل بيفتح على محل حقيقي شغّال على المنصة، تلف فيه وتسكرول زي عميلك بالظبط.</p>
+    <div class="cta-row">
+      <a class="btn" href="begin.html">ابدأ محلك</a>
+      <a class="alt" href="work.html">شوف الشغل كله ←</a>
+    </div>
+  </div>
+  <div class="hero-phone">
+    <div class="phone" id="phone">
+      <div class="screen" id="heroScreen">
+        <iframe id="heroFrame" title="صفحة محل حقيقي شغّال على المنصة" scrolling="yes" src="about:blank"></iframe>
+        <div class="lock" id="lock">
+          <span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          <b>الموبايل مقفول</b>
+          <span>اختار نشاطك من تحت، والموبايل بيفتح على محل شغّال من المنصة.</span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </div>
+    <p class="phone-cap" id="cap">مش صورة ولا فيديو. أول ما تختار نشاط، الموبايل بيفتح على محل حقيقي من المنصة، وتسكرول فيه بإيدك.</p>
+  </div>
+</section>
+</div><div class="bands" aria-hidden="true">
+  <div class="band"><div class="track"><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span></div></div>
+  <div class="band alt"><div class="track"><span>من غير كود</span><span>بتفتح في ثانية</span><span>داشبورد على الموبايل</span><span>لينك واحد تبعته</span><span>من غير كود</span><span>بتفتح في ثانية</span><span>داشبورد على الموبايل</span><span>لينك واحد تبعته</span><span>من غير كود</span><span>بتفتح في ثانية</span><span>داشبورد على الموبايل</span><span>لينك واحد تبعته</span><span>من غير كود</span><span>بتفتح في ثانية</span><span>داشبورد على الموبايل</span><span>لينك واحد تبعته</span></div></div>
+</div><div class="wrap"><section class="sec" id="how">
+  <p class="lbl"><b>٠١</b> إزاي بيشتغل</p>
+  <h2>تلات خطوات، ومش محتاج تفتح برنامج.</h2>
+  <div class="steps" style="margin-top:34px">
+    <div class="step"><b>١</b><h3>اختار نشاطك</h3><p>حلاق، كافيه، ملابس، صيدلية، جيم وغيرهم. كل نشاط جاي بمنتجاته وصوره.</p></div>
+    <div class="step"><b>٢</b><h3>اختار الشكل</h3><p>شوف المعاينة الحية لكل تصميم، وغيّر الألوان والترتيب قبل ما تحفظ.</p></div>
+    <div class="step"><b>٣</b><h3>خد لينكك</h3><p>لينك للزباين، ولينك داشبورد سري تستقبل منه الطلبات وتعدّل المنتجات.</p></div>
+  </div>
+</section><section class="sec">
+  <p class="lbl"><b>٠٢</b> المجالات</p>
+  <h2>١٤ مجال، ولكل واحد أكتر من تصميم.</h2>
+  <p class="sub">اختار اللي يشبه محلك، والباقي بيتظبط في الداشبورد بعدين.</p>
+  <div class="niches">
+    <span class="on">حلاق</span><span class="on">كافيه ومطعم</span><span>سوبرماركت</span><span>ملابس</span><span>إلكترونيات</span><span>حلويات ومخبوزات</span><span>زهور وهدايا</span><span>صيدلية</span><span>مركز تجميل</span><span>جيم</span><span>عيادة أسنان</span><span>مغسلة سيارات</span><span>شقق للإيجار</span><span>عربيات للإيجار</span>
+  </div>
+</section><section class="end"><h2>محلك يستاهل صفحة تليق بيه.</h2><p>اكتب اسم محلك وشوفه شغّال قبل ما تقرر. لو عجبك، بنكمّل في نفس اليوم.</p><a class="btn" href="begin.html">ابدأ محلك</a></section></div>
+<div class="wrap foot">
+<footer>
+  <span>ريدِي سايتس · مواقع جاهزة للمشاريع الصغيرة في مصر</span>
+  <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
+<span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
+</div>
 <script>
-let chosenTpl = 'barber', chosenPreset = 'modern';
-const tplsEl = document.getElementById('tpls'), looksEl = document.getElementById('looks'), out = document.getElementById('out');
-const small = u => String(u).replace(/w=\d+&h=\d+/, 'w=260&h=260');
-const isStore = t => t.cta !== 'احجز موعد' && /^اطلب/.test(t.cta || '');
-/* النوع بيتحدد من القالب، زي ما الداتابيز بتعمله في shop_site_type */
-const isPresent = k => !!(TEMPLATES[k] && TEMPLATES[k].siteType === 'present');
-function syncPresentFields(){
-  const box = document.getElementById('presentFields');
-  if(!box) return;
-  box.hidden = !isPresent(chosenTpl);
-  const a = document.getElementById('shopAddr'), h = document.getElementById('shopHours');
-  if(a) a.placeholder = tx('lp.pAddrPh','مثال: المهندسين، الجيزة');
-  if(h) h.placeholder = tx('lp.pHoursPh','مثال: ١١ ص - ٩ م');
-}
-
-function renderStack(){
-  const ks = ['clothes','cafe','flowers'];
-  /* one image, one headline, one button: the tilted collage clipped its own label at the fold */
-  const t=TEMPLATES['cafe'];
-  document.getElementById('stack').innerHTML = `<div class="c c1 single"><img src="${t.hero.replace(/w=\d+&h=\d+/,'w=680&h=850')}" alt=""><span>${esc(t.label)}</span></div>`;
-  /* الأرقام بتتكتب بلغة الصفحة: عربي-هندي في العربي، لاتيني في الإنجليزي */
-  const num = v => L==='en' ? String(v) : String(v).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-  document.getElementById('nT').textContent = num(Object.keys(TEMPLATES).length);
-  document.getElementById('nL').textContent = num(Object.keys(PRESETS).length);
-  if(window.__paintT) __paintT();
-}
-function renderTpls(){
-  tplsEl.innerHTML = Object.keys(TEMPLATES).map(k=>{
-    const t = TEMPLATES[k];
-    return `<button class="tpl ${k===chosenTpl?'on':''}" data-k="${k}">
-      <div class="im"><img src="${small(t.hero).replace('w=260&h=260','w=420&h=300')}" alt="${esc(t.label)}" onerror="this.remove()"><span class="kind">${t.rental?'إيجار':(isStore(t)?'متجر':'حجز')}</span></div>
-      <div class="tx"><b>${esc(t.label)}</b><span class="s">${t.rental?'وحدات للإيجار':(isStore(t)?'منتجات وأسعار جاهزة':'خدمات بمواعيد')}</span></div>
-    </button>`;
-  }).join('');
-  tplsEl.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
-    chosenTpl = b.dataset.k; chosenPreset = TEMPLATES[chosenTpl].preset;
-    renderTpls(); renderLooks();
-    setPlaceholder(); syncPresentFields();
-  });
-  if(window.__paintT) __paintT();
-}
-function mini(presetId){
-  const p = PRESETS[presetId], t = TEMPLATES[chosenTpl];
-  const prim = (presetId===t.preset && t.accent) ? t.accent : p.primary;
-  const st = `--p:${prim};--bg:${p.bg};--surface:${p.surface};--text:${p.text};--border:${p.dark?'rgba(255,255,255,.12)':'rgba(15,23,42,.1)'};--radius:${Math.max(0,Math.round(p.radius/3))}px;--font:${p.font==='system'?'system-ui':p.font==='tajawal'?'Tajawal':'Cairo'},sans-serif`;
-  const ar = v => String(v==null?'':v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-  const cards = t.products.slice(0,2).map(x=>`<div class="mc"><div class="mi"><img src="${small(x.image)}" alt=""></div><div class="mt"><span>${esc(x.name)}</span><em>${ar(x.price)}</em></div></div>`).join('');
-  return `<div class="mini" data-hero="${p.hero}" data-card="${p.card}" data-layout="${p.layout}" style="${st}">
-    <div class="mb">${esc(t.defaults.name)}</div>
-    <div class="mh"><img src="${small(t.hero).replace('w=260&h=260','w=420&h=240')}" alt=""><span>${esc(t.defaults.name)}</span></div>
-    <div class="mg">${cards}</div></div>`;
-}
-function renderLooks(){
-  looksEl.innerHTML = Object.keys(PRESETS).map(k=>{
-    const p = PRESETS[k];
-    return `<button class="lk ${k===chosenPreset?'on':''}" data-k="${k}">${mini(k)}<b>${p.name}</b><span class="sw" aria-label="ألوان التصميم"><i style="background:${p.primary}"></i><i style="background:${p.surface}"></i><i style="background:${p.bg}"></i><em>ألوان التصميم</em></span><small>${esc(p.desc||'')}</small></button>`;
-  }).join('');
-  looksEl.querySelectorAll('.lk').forEach(b=>b.onclick=()=>{ chosenPreset=b.dataset.k; renderLooks(); });
-  if(window.__paintT) __paintT();
-}
-function themeFor(presetId){
-  const q = PRESETS[presetId] || PRESETS.modern;
-  const p = PRESETS[presetId] || PRESETS.modern;
-  const tt = TEMPLATES[chosenTpl] || {};
-  const prim = (presetId===tt.preset && tt.accent) ? tt.accent : p.primary;
-  return {preset:presetId, primary:prim, bg:p.bg, surface:p.surface, text:p.text, muted:p.muted,
-          radius:p.radius, hero:p.hero, font:p.font, layout:p.layout, card:p.card, dark:p.dark, ratio:p.ratio, price:p.price, btn:p.btn};
-}
-let toastT=0;
-function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on');
-  clearTimeout(toastT);
-  toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},2600); }
-
-/* الاسم اللي اتكتب في صفحة البداية بيوصل هنا مع اللينك، عشان ما يكتبهوش تاني */
-(function () {
-  try {
-    var q = new URLSearchParams(location.search);
-    var n = (q.get('name') || '').trim().slice(0, 40);
-    if (!n) return;
-    var el = document.getElementById('shopName');
-    if (!el || el.value) return;
-    el.value = n;
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  } catch (e) {}
-})();
-document.getElementById('create').onclick = async function(){
-  const btn = this;
-  const t = TEMPLATES[chosenTpl];
-  const nameEl = document.getElementById('shopName');
-  const name = (nameEl.value || '').trim();
-  if(name.length < 2){ nameEl.classList.add('bad'); nameEl.focus(); toast(tx('lp.needName','اكتب اسم المحل الأول')); return; }
-  if(name.length > 40){ nameEl.classList.add('bad'); nameEl.focus(); toast(tx('lp.longName','الاسم طويل — خليه ٤٠ حرف أو أقل')); return; }
-  nameEl.classList.remove('bad');
-  /* الرقم مطلوب من الأول: محل من غير رقم بيفتح للعملاء ومفيش حد يقدر يكلم صاحبه */
-  const phoneEl = document.getElementById('shopPhone');
-  const phone = (phoneEl.value || '').replace(/\D/g, '');
-  if(phone.length < 8 || phone === '01000000000'){ phoneEl.classList.add('bad'); phoneEl.focus(); toast(tx('lp.badPhone','اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه')); return; }
-  phoneEl.classList.remove('bad');
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
-  try{
-    const theme = themeFor(chosenPreset);
-    /* الجلسة المحفوظة ممكن تكون بتاعة حساب اتشال: بنسأل السيرفر قبل ما نفترض إنه داخل،
-       وإلا الإنشاء بيفشل بخطأ مالوش حل غير إنه يعمل حساب جديد */
-    const had=SB.auth.get();
-    let signed=false;
-    if(had){ try{ signed=await SB.auth.verify(); }catch(e){ signed=false; } }
-    if(!signed){
-      const note = had
-        ? 'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'
-        : tx('lp.noteSignup','أنشئ حساب (أو ادخل) عشان تملك الداشبورد.');
-      btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع');
-      try{ await AuthUI.open({mode:'up',cancel:true,note:note,noteKey:had?'au.noteExpired':'au.noteSignup'}); }catch(e){ return; }
-      btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
-    }
-    const created = await SB.createShop(chosenTpl, name, theme);
-    /* fromTemplate: الصف ده من القالب، مش محتوى المالك — الداشبورد مبيحسبهوش في الجاهزية */
-    const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1, fromTemplate:true}));
-    const shop = Object.assign({}, t.defaults, {name:name, phone:phone, whatsapp:phone, theme:theme, hero:t.hero, currency:'ج.م'});
-    /* النوع التعريفي بياخد العنوان والمواعيد من الخطوة التالتة بدل عنوان القالب */
-    if(isPresent(chosenTpl)){
-      const aEl=document.getElementById('shopAddr'), hEl=document.getElementById('shopHours');
-      const aV=aEl?(aEl.value||'').trim().slice(0,70):'', hV=hEl?(hEl.value||'').trim().slice(0,40):'';
-      if(aV) shop.address=aV;
-      if(hV) shop.hours=hV;
-    }
-    await SB.saveShop(created.slug, shop, products);
-    const base = new URL('.', location.href).href;
-    const siteUrl = base + 's/' + encodeURIComponent(created.handle || created.slug);
-    const dashUrl = base + 'dashboard.html?site=' + encodeURIComponent(created.slug);
-    RESULT = {siteUrl:siteUrl, dashUrl:dashUrl, email:SB.auth.email()};
-    paintResult();
-    out.scrollIntoView({behavior:'smooth', block:'start'});
-    try{
-      const cv=out.querySelector('#qrCanvas');
-      if(cv && window.QR){
-        const m=window.QR.encode(siteUrl);
-        const n=m.length, quiet=4, scale=10, total=(n+quiet*2)*scale;
-        cv.width=total; cv.height=total;
-        const ctx=cv.getContext('2d');
-        ctx.fillStyle='#fff'; ctx.fillRect(0,0,total,total);
-        ctx.fillStyle='#0f172a';
-        for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(m[r][c]) ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
-      }
-    }catch(e){ console.error(e); }
-  }catch(e){
-    console.error(e);
-    /* جلسة قديمة لحساب مش موجود: مفيش حاجة تتجرب تاني. بنطلّعه، بنفتحله إنشاء حساب
-       برسالة تقول إيه اللي حصل، وبعدها بنكمّل لوحده من غير ما يبدأ من الأول. */
-    if(e && e.deadSession){
-      try{ await SB.auth.signOut(); }catch(e2){}
-      try{ await AuthUI.open({mode:'up',cancel:true,noteKey:'au.noteExpired',note:'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'}); }
-      catch(e3){ btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); return; }
-      if(!btn.dataset.retried){ btn.dataset.retried='1'; btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); btn.click(); return; }
-    }
-    toast(tx('lp.err','حصلت مشكلة، جرب تاني'));
-  }
-  btn.disabled = false; btn.textContent = tx('lp.build','اعمل الموقع');
-};
-/* ---------- لغة الصفحة ----------
-   آخر اختيار اتحفظ على الجهاز، وإلا لغة المتصفح لو إنجليزي، وإلا عربي.
-   النصوص العربي هي الأصل في الصفحة، والقاموس بيطابقها وبيبدلها. أي نص مش في
-   القاموس بيفضل زي ما هو، فالصفحة عمرها ما تطلع فاضية. */
-let RESULT = null;
-/* اسم المحل في الخانة ده مثال من المنتج مش كلام صاحب المحل، فبيتبع لغة الصفحة */
-const TPL_NAME_EN = {barber:'Elegance Salon', cafe:'Corner Cafe', supermarket:'Al Baraka Market', clothes:'Touch Boutique',
-  elec:'Tech Zone', bakery:'Happy Sweets', flowers:'Jasmine Flowers', pharmacy:'Al Shifa Pharmacy',
-  beauty:'Beauty Touch Centre', gym:'Power Gym', dental:'Dr Ahmed Dental Clinic', carwash:'Elite Car Wash',
-  apt:'Elite Apartments', car:'Elite Car Rental'};
-function setPlaceholder(){
-  const el=document.getElementById('shopName'); if(!el||!TEMPLATES[chosenTpl]) return;
-  const d=TEMPLATES[chosenTpl].defaults;
-  el.placeholder = (L==='en') ? (TPL_NAME_EN[chosenTpl]||d.name) : d.name;
-}
-function pickLang(){
-  let l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
-  if(l==='en'||l==='ar') return l;
-  /* عربي افتراضيًا — الإنجليزي اختيار صريح */
-  return 'ar';
-}
-let L = pickLang();
-function tx(k,fb){ try{ const v=window.RS_T?RS_T(k):null; return (v==null||v===k)?fb:v; }catch(e){ return fb; } }
-const AR2KEY = (function(){
-  const m={}, d=(window.RS_DICT&&window.RS_DICT.ar)||{};
-  for(const k in d){ if(k.indexOf('lp.')===0 && !(d[k] in m)) m[d[k]]=k; }
-  return m;
-})();
-const SKIPN = {SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1};
-function paintT(){
-  if(!window.RS_DICT || !AR2KEY) return;
-  const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode(n){
-    const p=n.parentNode;
-    if(!p || SKIPN[p.nodeName]) return NodeFilter.FILTER_REJECT;
-    if(p.closest && p.closest('#lsw')) return NodeFilter.FILTER_REJECT;
-    return NodeFilter.FILTER_ACCEPT;
-  }});
-  let n;
-  while((n=w.nextNode())){
-    if(!n.__k){
-      const raw=n.nodeValue||'', t=raw.trim();
-      if(!t) continue;
-      let k=AR2KEY[t], pre='';
-      if(!k && t.charAt(0)==='·'){ const c=t.replace(/^·\s*/,''); k=AR2KEY[c]; if(k) pre='· '; }
-      if(!k) continue;
-      n.__k=k; n.__pre=pre;
-      n.__lead=(raw.match(/^\s*/)||[''])[0]; n.__trail=(raw.match(/\s*$/)||[''])[0];
-    }
-    const v=n.__pre+RS_T(n.__k);
-    if((n.nodeValue||'').trim()!==v) n.nodeValue=n.__lead+v+n.__trail;
-  }
-  document.title = tx('lp.0', document.title);
-}
-function paintChrome(){
-  if(window.RS_setLang) RS_setLang(L);
-  const sw=document.getElementById('lsw');
-  if(sw) sw.setAttribute('aria-label', tx('lp.lswAria','اللغة'));
-  document.querySelectorAll('#lsw [data-lang]').forEach(b=>{
-    const on=b.dataset.lang===L;
-    b.classList.toggle('on',on);
-    b.setAttribute('aria-pressed', on?'true':'false');
-  });
-}
-function paintAll(){ paintChrome(); try{ renderStack(); }catch(e){} paintT(); try{ setPlaceholder(); }catch(e){} try{ syncPresentFields(); }catch(e){} }
-window.__paintT = paintT;
-function paintResult(){
-  if(!RESULT) return;
-  const q=esc;
-  out.innerHTML = `<div class="res">
-      <div class="success"><div class="ok">✓</div><h2>${tx('lp.done','الموقع جاهز')}</h2>
-      <p class="muted tiny">${tx('lp.doneP','افتح اللينك من أي جهاز، الداتا على السيرفر.')}</p></div>
-      <div class="links">
-        <div class="link-box"><span>${tx('lp.siteLink','لينك الموقع')}</span><div class="u">${q(RESULT.siteUrl)}</div>
-          <a class="btn btn-primary btn-sm" href="${q(RESULT.siteUrl)}" target="_blank" rel="noopener">${tx('lp.open','افتح')}</a></div>
-        <div class="link-box"><span>${tx('lp.dashLink','لينك الداشبورد')}</span><div class="u">${q(RESULT.dashUrl)}</div>
-          <a class="btn btn-ghost btn-sm" href="${q(RESULT.dashUrl)}">${tx('lp.open','افتح')}</a></div>
-      </div>
-      <p class="tiny muted" style="margin-top:.8rem">${tx('lp.dashNote','الداشبورد بيفتح بالايميل والباسورد بتوعك بس:')} ${q(RESULT.email||'')}</p>
-      <div style="margin-top:.9rem"><canvas id="qrCanvas" width="0" height="0" role="img" aria-label="QR" style="display:block;width:170px;height:170px;image-rendering:pixelated;margin:0 auto;border-radius:12px"></canvas></div>
-    </div>`;
-  try{
-    const cv=out.querySelector('#qrCanvas');
-    if(cv && window.QR){
-      const m=window.QR.encode(RESULT.siteUrl);
-      const n=m.length, quiet=4, scale=10, total=(n+quiet*2)*scale;
-      cv.width=total; cv.height=total;
-      const ctx=cv.getContext('2d');
-      ctx.fillStyle='#fff'; ctx.fillRect(0,0,total,total);
-      ctx.fillStyle='#0f172a';
-      for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(m[r][c]) ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
-    }
-  }catch(e){ console.error(e); }
-}
-document.getElementById('lsw').addEventListener('click', e=>{
-  const b=e.target.closest&&e.target.closest('[data-lang]'); if(!b) return;
-  L = (b.dataset.lang==='en')?'en':'ar';
-  try{ localStorage.setItem('rs_lang',L); }catch(e){}
-  paintAll();
-  if(RESULT) paintResult();
-});
-renderStack(); renderTpls(); renderLooks();
-paintAll();
-setPlaceholder();
-</script><script>
-(function phonePreview(){
-  var sec=document.getElementById('phonePrev'); if(!sec) return;
-  sec.hidden=false;
-  var fr=document.getElementById('ppFrame'); if(!fr) return;
-  var load=function(){ var src=fr.getAttribute('data-src'); if(src && !fr.getAttribute('src')) fr.setAttribute('src',src); };
-  if(!('IntersectionObserver' in window)){ load(); return; }
-  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ load(); io.disconnect(); } }); },{rootMargin:'300px'});
-  io.observe(sec);
-})();
+var tabs=document.getElementById('tabs'),phone=document.getElementById('phone'),frame=document.getElementById('heroFrame'),
+    scr=document.getElementById('heroScreen'),cap=document.getElementById('cap');
+/* المحل بيتحمّل جوه الموبايل على عرض ٣٩٠ حقيقي ومتحجّم على قد الشاشة، زي ما عميلك
+   هيشوفه على تليفونه بالظبط. وضع المعاينة (?preview=1) بيمنع إن صفحة المحل تحطّ
+   فريم موبايل بتاعها جوه الفريم بتاعنا. */
+function fit(){ if(!frame||!scr) return; var s=scr.clientWidth/390;
+  frame.style.width='390px'; frame.style.transform='scale('+s+')';
+  frame.style.height=(scr.clientHeight/s)+'px'; }
+if(frame){ window.addEventListener('resize',fit); fit(); }
+if(tabs&&phone){tabs.addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;
+  [].forEach.call(tabs.children,function(x){x.classList.toggle('on',x===b)});
+  var live=b.dataset.live; if(live&&frame&&frame.getAttribute('src')!==live+'?preview=1'){frame.setAttribute('src',live+'?preview=1');}
+  phone.classList.add('on'); fit();
+  cap.innerHTML='<b>'+b.dataset.name+'</b> شغّال جوه الموبايل. اسكرول فيه بإيدك، أو <a href="work.html" style="color:#f4f2ed;border-bottom:1px solid #ff5a1f">شوفه في تاب لوحده</a>.';});}
 </script>
 </body></html>
