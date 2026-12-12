@@ -2,6 +2,8 @@
    بيشتغل على نصوص الصفحة نفسها (مش على بيانات المحلات)، وبيحفظ الأصل عشان الرجوع لـ AR. */
 (function(){
   var D = {
+    'إحنا بنبني كل حاجة ليها علاقة بالبيزنس.':'We build everything that has to do with business.',
+    'مواقع شخصية، مواقع بيع، تطبيقات، وأنظمة ERP بتخصصاتها.':'Personal websites, e-commerce sites, apps, and specialized ERP systems.',
     'موقع يليق':'A website that fits', 'بمحلك.':'your shop.',
     'ريدِي سايتس بتعمل مواقع جاهزة للمشاريع الصغيرة في مصر. زباينك يشوفوا منتجاتك أو يحجزوا من لينك واحد، وإنت تعدّل الأسعار والمواعيد من موبايلك.':'Ready Sites builds websites for small businesses in Egypt. Customers can browse or book from one link, and you can update prices and hours from your phone.',
     'اختار نشاطك واكتب الاسم. هتشوف القالب الحقيقي بمنتجات وأسعار مبدئية تقدر تغيّرها بعدين.':'Choose your business and type its name. You’ll see the actual template, with starter products and prices you can change later.',
