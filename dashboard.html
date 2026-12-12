@@ -640,7 +640,7 @@ function paintNewBadge(){
     el.textContent = n>0 ? (n.toLocaleString('ar-EG-u-nu-latn')+' جديدة') : '';
     el.style.display = n>0 ? '' : 'none';
   }
-  const base = (SHOP&&SHOP.name) ? ('داشبورد · ' + SHOP.name) : 'داشبورد';
+  const base = (typeof RS_T === 'function' && RS_T('dh.docTitle')) || ((SHOP&&SHOP.name) ? ('داشبورد · ' + SHOP.name) : 'داشبورد');
   document.title = (n>0 ? ('(' + n + ') ') : '') + base;
 }
 /* anything the owner reads as a count or a price: Arabic-Indic digits. Identifiers, codes and phone numbers stay as typed. */
@@ -2420,6 +2420,7 @@ boot();
         if((n.nodeValue||'').trim()!==v) n.nodeValue=n.__lead+v+n.__trail;
       }
       document.title = RS_T('dh.docTitle');
+      if(typeof paintNewBadge === 'function') paintNewBadge();
       /* الخانات والـaria نص منتج زي أي لابل، فبتتبع لغة الصفحة هي كمان */
       var els=document.querySelectorAll('[placeholder],[aria-label],[title]'), i, j, A=['placeholder','aria-label','title'];
       for(i=0;i<els.length;i++){
