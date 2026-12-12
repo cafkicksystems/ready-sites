@@ -137,3 +137,13 @@ body{background:#0b0a09!important}
 .foot2{background:#0b0a09!important;color:#9c9c9c!important;border-top:1px solid #242220;box-shadow:none}
 .foot2 b,.foot2 a{color:#f4f2ed!important}
 .foot2 a:hover{color:#ff5a1f!important}
+
+/* ---------- خطوات /start: البطاقات والأزرار جوه الصفحة السودا ---------- */
+.pick,.st3>button,.sw>button,.fw>button{background:#141312!important;color:#f4f2ed!important;border:1px solid #2b2a28!important}
+.pick b,.st3>button b,.fw>button b{color:#f4f2ed!important}
+.pick small,.st3>button small,.fw>button small{color:#9c9c9c!important}
+.pick:hover,.st3>button:hover,.sw>button:hover,.fw>button:hover{border-color:#3a3835!important}
+.pick.on,.st3>button.on,.sw>button.on,.fw>button.on{border-color:#ff5a1f!important;box-shadow:inset 0 0 0 1px #ff5a1f!important}
+.sw>button i{outline:1px solid rgba(255,255,255,.18)}
+.st3 .mini i{background:#2b2a28}
+.st3>button.on .mini i{background:#3a3835}
