@@ -146,6 +146,19 @@ body{background:#fff}
   <div class="stack" id="stack"></div>
 </div></div></section>
 
+<section class="phoneprev" id="phonePrev" hidden><div class="wrap pp-in">
+  <div class="pp-txt"><h2>شوف المحل على الموبايل</h2>
+    <p class="tiny muted">محل حقيقي على المنصة، شغّال جوّه شاشة موبايل بعرض ٣٩٠ بكسل. حرّك بإيدك جوه الشاشة.</p>
+    <a class="btn btn-w btn-lg" href="/s/bwtyk-lmsa" target="_blank" rel="noopener">افتح المحل في تاب لوحده</a></div>
+  <div class="pp-phone" aria-hidden="true">
+    <span class="pp-btn pp-btn-r"></span><span class="pp-btn pp-btn-l1"></span><span class="pp-btn pp-btn-l2"></span>
+    <div class="pp-screen"><div class="pp-island"></div>
+      <iframe id="ppFrame" title="معاينة محل على الموبايل" loading="lazy" scrolling="yes" data-src="/s/bwtyk-lmsa?preview=1"></iframe>
+      <div class="pp-bar"></div>
+    </div>
+  </div>
+</div></section>
+
 <main class="wrap">
   <section class="how" id="how">
     <h2>تلات خطوات وخلاص</h2><p class="sub">من غير برمجة ولا استضافة</p>
@@ -475,4 +488,15 @@ document.getElementById('lsw').addEventListener('click', e=>{
 renderStack(); renderTpls(); renderLooks();
 paintAll();
 setPlaceholder();
-</script></body></html>
+</script><script>
+(function phonePreview(){
+  var sec=document.getElementById('phonePrev'); if(!sec) return;
+  sec.hidden=false;
+  var fr=document.getElementById('ppFrame'); if(!fr) return;
+  var load=function(){ var src=fr.getAttribute('data-src'); if(src && !fr.getAttribute('src')) fr.setAttribute('src',src); };
+  if(!('IntersectionObserver' in window)){ load(); return; }
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ load(); io.disconnect(); } }); },{rootMargin:'300px'});
+  io.observe(sec);
+})();
+</script>
+</body></html>

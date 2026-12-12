@@ -338,6 +338,18 @@ const areaPending=()=> mode==='delivery' && areas().length>0 && !cust.area;
 /* سعر التوصيل لمنطقتك من غير تسجيل: المنطقة بس. العنوان بيتكتب في الشيت زي ما هو،
    والمحل اللي ماعندهوش مناطق مابيشوفش الخانة دي خالص — بيفضل على الرسم الثابت */
 let _pickQ='', _pickFee=null, _pickNote='', _pickOpen=false, _pickNoMatch=false, _pickTimer=null;
+/* معاينة الموبايل: الفريم بيتحمّل لما يقرب من الشاشة، ومابيتحمّلش جوه نفسه
+   (الصفحة اللي جوّه الفريم بتفتح بـpreview=1 فمابتـعملش فريم تاني) */
+(function phonePreview(){
+  const sec=document.getElementById('phonePrev'); if(!sec) return;
+  if(new URLSearchParams(location.search).has('preview')){ sec.remove(); return; }
+  sec.hidden=false;
+  const fr=document.getElementById('ppFrame'); if(!fr) return;
+  const load=()=>{ const src=fr.getAttribute('data-src'); if(src && !fr.getAttribute('src')) fr.setAttribute('src',src); };
+  if(!('IntersectionObserver' in window)){ load(); return; }
+  const io=new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ load(); io.disconnect(); } }); },{rootMargin:'300px'});
+  io.observe(sec);
+})();
 function paintAreaPick(){
   const box=document.getElementById('areaPick'); if(!box) return;
   const list=areas();
@@ -635,6 +647,17 @@ function paint(){
       <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
     </div></div></section>
   ${bandHtml()}
+  ${shop.demo?`<section class="phoneprev" id="phonePrev" hidden><div class="wrap pp-in">
+    <div class="pp-txt"><h2>شوف الموقع على الموبايل</h2>
+      <p class="tiny muted">نفس المحل على شاشة موبايل بعرض ٣٩٠ بكسل. حرّك بإيدك جوه الشاشة، كل حاجة شغالة زي ما هي.</p></div>
+    <div class="pp-phone" aria-hidden="true">
+      <span class="pp-btn pp-btn-r"></span><span class="pp-btn pp-btn-l1"></span><span class="pp-btn pp-btn-l2"></span>
+      <div class="pp-screen"><div class="pp-island"></div>
+        <iframe id="ppFrame" title="معاينة المحل على الموبايل" loading="lazy" scrolling="yes" data-src="/s/${esc(shop.handle||slug)}?preview=1"></iframe>
+        <div class="pp-bar"></div>
+      </div>
+    </div>
+  </div></section>`:''}
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
     ${gal().length?`<section class="gal"><h2>${tx('gal.title')}</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
