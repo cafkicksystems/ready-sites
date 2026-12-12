@@ -119,6 +119,38 @@ function wideOg(u) {
   return { url: u, w: 0, h: 0 };
 }
 
+/* ساعات العمل المكتوبة بالعربي على المحلات القديمة: بنحوّلها لوقت مفهوم للماكينة
+   وقت العرض بس، من غير أي كتابة في صفوف المحل. الحالة الواضحة بس، ولو فيها لبس منسيبها فاضية. */
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const arPad = n => String(n).padStart(2, '0');
+function arHours(raw) {
+  const t = String(raw || '')
+    .replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (/^24\s*(ساعة|ساعات|hour|hours)/i.test(t) || /^24\s*\/\s*7$/.test(t)) return 'Su-Sa 00:00-23:59';
+  const MER = '(صباح|الصبح|بعد الظهر|بعد الضهر|بالليل|مساء|الليل|صبح|ص|م)(?=\\s|-|$)';
+  const NUMM = '(\\d{1,2})(?::(\\d{2}))?\\s*(?:' + MER + ')?';
+  const SEP = '\\s*(?:-|لـ|ل|الى|إلى|حتى|to)\\s*';
+  const m = t.match(new RegExp('^(?:من\\s*)?' + NUMM + SEP + NUMM + '$'));
+  if (!m) return '';
+  const a = { h: Number(m[1]), mm: m[2] || '00', mer: m[3] || '' };
+  const b = { h: Number(m[4]), mm: m[5] || '00', mer: m[6] || '' };
+  for (const x of [a, b]) if (x.h > 24 || Number(x.mm) > 59) return '';
+  const isAM = v => /^(ص|صباح|الصبح|صبح)$/.test(v);
+  if (!a.mer && !b.mer) {
+    if (a.h <= 12 && b.h <= 12) return '';
+    if (a.h > 23 || b.h > 23 || b.h <= a.h) return '';
+    return 'Su-Sa ' + arPad(a.h) + ':' + a.mm + '-' + arPad(b.h) + ':' + b.mm;
+  }
+  if (!a.mer || !b.mer) return '';
+  const conv = x => (isAM(x.mer) ? (x.h === 12 ? 0 : x.h) : (x.h === 12 ? 24 : (x.h < 12 ? x.h + 12 : x.h)));
+  const o = conv(a), c = conv(b);
+  if (c <= o) return '';
+  return 'Su-Sa ' + arPad(o) + ':' + a.mm + '-' + (c === 24 ? '24:00' : arPad(c) + ':' + b.mm);
+}
+
 function head(data, handle, origin) {
   const s = data.shop, products = data.products || [];
   const kind = KIND[s.template] || ['متجر', 'Store'];
@@ -155,6 +187,11 @@ function head(data, handle, origin) {
     .filter(r => r && !r.x && /^\d{2}:\d{2}$/.test(String(r.o || '')) && /^\d{2}:\d{2}$/.test(String(r.c || '')))
     .map(r => DAY_CODE[Number(r.d)] + ' ' + String(r.o) + '-' + String(r.c))
     .filter(x => /^(Su|Mo|Tu|We|Th|Fr|Sa) /.test(x));
+  /* لو مفيش ساعات لكل يوم، بنقرا السطر العربي اللي صاحب المحل كتبه بنفسه */
+  if (!oh.length) {
+    const fromAr = arHours(s.hours);
+    if (fromAr) oh.push(fromAr);
+  }
   if (oh.length) ld.openingHours = oh;
   if (s.currency) ld.currenciesAccepted = isoCur(s.currency);
   /* the products themselves, as an ItemList of offers: the shop page is the only URL a
