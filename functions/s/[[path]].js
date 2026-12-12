@@ -14,7 +14,8 @@ const KIND_EN = {
   barber: 'Barber / Salon', cafe: 'Cafe / Restaurant', shop: 'Grocery Store', bakery: 'Bakery & Sweets',
   beauty: 'Beauty Center', dental: 'Dental Clinic', carwash: 'Car Wash', elec: 'Electronics',
   clothes: 'Clothing Store', pharmacy: 'Pharmacy', flowers: 'Flowers & Gifts', gym: 'Gym & Fitness',
-  rental: 'Places for rent', restaurant: 'Restaurant'
+  rental: 'Places for rent', restaurant: 'Restaurant',
+  apt: 'Apartments & villas for rent', car: 'Cars for rent', studio: 'Photo studio'
 };
 const ISO_CUR = { 'ج.م': 'EGP', 'ج.م.': 'EGP', 'ر.س': 'SAR', 'د.إ': 'AED', 'د.ك': 'KWD', '$': 'USD' };
 function isoCur(c) { const r = String(c || 'EGP').trim(); return ISO_CUR[r] || r; }
@@ -26,7 +27,11 @@ const KIND = {
   clothes: ['متجر ملابس', 'ClothingStore'], pharmacy: ['صيدلية', 'Pharmacy'],
   flowers: ['ورد وهدايا', 'Florist'], gym: ['جيم ولياقة', 'HealthClub'],
   laundry: ['مغسلة ودراي كلين', 'DryCleaningOrLaundry'], tailor: ['خياط وتفصيل', 'ClothingStore'],
-  rental: ['وحدات للإيجار', 'LodgingBusiness'], restaurant: ['مطعم', 'Restaurant']
+  rental: ['وحدات للإيجار', 'LodgingBusiness'], restaurant: ['مطعم', 'Restaurant'],
+  /* التلاتة دول كانوا بيقعوا على Store، وده كان بيقول لمحرك البحث إن استوديو تصوير
+     أو معرض عربيات للإيجار «متجر» — النوع الصح لكل واحد بيوصف نشاطه فعلاً */
+  apt: ['شقق وفيلات للإيجار', 'LodgingBusiness'], car: ['عربيات للإيجار', 'AutoRental'],
+  studio: ['استوديو تصوير', 'ProfessionalService']
 };
 const SEC = {
   'x-content-type-options': 'nosniff',
