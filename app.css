@@ -1272,8 +1272,8 @@ body[data-structure="f"] .p-card .nm{font-weight:800}
 
 /* معاينة الموبايل على صفحة الديمو: فريم حقيقي وجوّه الموقع نفسه شغّال */
 .phoneprev{background:#0b0b0b;color:#f4f2ed;padding:1.6rem 0 2rem}
-.phoneprev .pp-in{display:flex;align-items:center;gap:2rem;flex-wrap:wrap;justify-content:center}
-.phoneprev .pp-txt{flex:1 1 260px;max-width:420px}
+.phoneprev .pp-in{display:flex;align-items:center;gap:3rem;flex-wrap:wrap;justify-content:center;max-width:1010px;margin:0 auto}
+.phoneprev .pp-txt{flex:0 1 380px;max-width:380px}
 .phoneprev h2{margin:0 0 .4rem;font-size:1.35rem}
 .phoneprev .pp-txt p{color:#b9b4ab;margin:0}
 .pp-phone{position:relative;flex:0 0 auto;width:424px;height:868px;border-radius:56px;background:#1b1b1d;

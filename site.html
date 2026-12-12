@@ -341,6 +341,16 @@ let _pickQ='', _pickFee=null, _pickNote='', _pickOpen=false, _pickNoMatch=false,
 /* معاينة الموبايل: الفريم بيتحمّل لما يقرب من الشاشة، ومابيتحمّلش جوه نفسه
    (الصفحة اللي جوّه الفريم بتفتح بـpreview=1 فمابتـعملش فريم تاني) */
 let _ppDone=false;
+/* الفريم بيعرض محل من مجال تاني: صفحة بتحط نفسها جوّه فريم بتبقى مراية مش ديمو */
+function phoneShowcase(){
+  const t=String(shop.template||'');
+  const cur=String(shop.handle||slug||'');
+  if(t==='clothes' || cur==='bwtyk-lmsa') return 'hlwyat-alsaada';
+  return 'bwtyk-lmsa';
+}
+function phoneShowcaseName(){
+  return phoneShowcase()==='hlwyat-alsaada' ? 'حلويات السعادة' : 'بوتيك لمسة';
+}
 function initPhonePreview(){
   if(_ppDone) return;
   const sec=document.getElementById('phonePrev'); if(!sec) return;
@@ -655,12 +665,13 @@ function paint(){
     </div></div></section>
   ${bandHtml()}
   ${shop.demo?`<section class="phoneprev" id="phonePrev" hidden><div class="wrap pp-in">
-    <div class="pp-txt"><h2>شوف الموقع على الموبايل</h2>
-      <p class="tiny muted">نفس المحل على شاشة موبايل بعرض ٣٩٠ بكسل. حرّك بإيدك جوه الشاشة، كل حاجة شغالة زي ما هي.</p></div>
+    <div class="pp-txt"><h2>شوف المنصة على الموبايل</h2>
+      <p class="tiny muted">محل تاني على المنصة، مش نسخة من اللي انت واقف عليه، شغّال جوّه شاشة موبايل بعرض ٣٩٠ بكسل. حرّك بإيدك جوه الشاشة.</p>
+      <a class="btn btn-w" href="/s/${esc(phoneShowcase())}" target="_blank" rel="noopener">افتح ${esc(phoneShowcaseName())} في تاب لوحده</a></div>
     <div class="pp-phone" aria-hidden="true">
       <span class="pp-btn pp-btn-r"></span><span class="pp-btn pp-btn-l1"></span><span class="pp-btn pp-btn-l2"></span>
       <div class="pp-screen"><div class="pp-island"></div>
-        <iframe id="ppFrame" title="معاينة المحل على الموبايل" loading="lazy" scrolling="yes" data-src="/s/${esc(shop.handle||slug)}?preview=1"></iframe>
+        <iframe id="ppFrame" title="معاينة محل على الموبايل" loading="lazy" scrolling="yes" data-src="/s/${esc(phoneShowcase())}?preview=1"></iframe>
         <div class="pp-bar"></div>
       </div>
     </div>
