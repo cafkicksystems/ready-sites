@@ -5,8 +5,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=68a9f7a8">
-<script src="app.js?v=1f36e129"></script>
-<script src="/i18n.js?v=00d2d30a"></script>
+<script src="app.js?v=460b3ed9"></script>
+<script src="/i18n.js?v=8f5ed0e4"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -148,7 +148,8 @@ function pickImageFor(btn){
         if(ogEl){ try{ ogEl.value=await SB.uploadOg(f,SLUG); }catch(e2){ console.error('og',e2); ogEl.value=''; toast('الصورة اترفعت، وكارت مشاركة الصنف لأ — جرّب صورة تانية'); } }
         if(msg) msg.textContent='اترفعت ✓'; toast('اترفعت الصورة — احفظ التعديلات');
       }catch(e){ console.error(e);
-        const why=(e&&e.code==='huge')?'الصورة كبيرة أوي — جرّب صورة تانية'
+        const why=(e&&e.code==='heic')?(window.RS_T?RS_T('up.heic'):'صور الآيفون بصيغة HEIC — من إعدادات الكاميرا اختار Most Compatible، أو اختار صورة JPG')
+          :(e&&e.code==='huge')?'الصورة كبيرة أوي — جرّب صورة تانية'
           :(e&&e.code==='size')?'الصورة لسه كبيرة بعد الضغط — جرّب صورة تانية'
           :(e&&(e.code==='type'||e.status===400))?'الصيغة دي مش مدعومة — جرّب JPG'
           :'مش عارفين نرفع الصورة — جرّب تاني';

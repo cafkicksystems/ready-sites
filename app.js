@@ -161,6 +161,11 @@
     /* ملف اسمه .jpg ومش صورة حقيقية كان بيعدي: createImageBitmap بيرمي، والكود كان بيرجّع
        الملف زي ما هو فيترفع ويطلع مكان الصورة مربع مكسور. دلوقتي بنرفضه من الأول. */
     const bad = () => { const e = new Error('decode'); e.code = 'type'; return e; };
+    /* صور الآيفون بتطلع HEIC ومتصفحات كتير مش بتفكها: بنقول للمالك يعمل إيه بدل
+       رسالة عامة، قبل ما نجرب نفكها أصلاً */
+    if (/heic|heif/i.test(file.type || '') || /\.heic$|\.heif$/i.test(file.name || '')) {
+      const e = new Error('heic'); e.code = 'heic'; throw e;
+    }
     let bmp;
     try { bmp = await createImageBitmap(file); } catch (e) { throw bad(); }
     if (!bmp || !bmp.width || !bmp.height) throw bad();
