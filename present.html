@@ -75,6 +75,8 @@
 const SB='https://qsowtwpnpgbvfhdpeeox.supabase.co', KEY='sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 const $=id=>document.getElementById(id);
 const ar=v=>String(v==null?'':v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const ltr=v=>'<bdi dir="ltr">'+String(v==null?'':v)+'</bdi>';
+const LRI='\u2066', PDI='\u2069';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=(new URLSearchParams(location.search).get('h'))||(location.pathname.match(/^\/p\/([^\/]+)/)||[])[1]||'';
 async function rpc(fn,body){
@@ -96,20 +98,20 @@ async function rpc(fn,body){
   /* رقم المحل ممكن يطلع مخفي في الصفحة العامة (٠١٠·······)، فمبنكتبش dots في الزرار */
   const rawPhone=String(s.phone||''), phone=rawPhone.replace(/\D/g,'');
   const cleanPhone=/^\d{8,}$/.test(phone) && !/[·•\u2026*]/.test(rawPhone);
-  if(cleanPhone){ $('call').href='tel:'+phone; $('call').textContent='اتصل '+ar(rawPhone); $('wa').href='https://wa.me/'+(phone.startsWith('0')?'2'+phone:phone); }
+  if(cleanPhone){ $('call').href='tel:'+phone; $('call').textContent='اتصل '+LRI+ar(rawPhone)+PDI; $('wa').href='https://wa.me/'+(phone.startsWith('0')?'2'+phone:phone); }
   else if(phone.length>=8){ $('call').href='tel:'+phone; $('call').textContent='اتصل'; $('wa').href='https://wa.me/'+(phone.startsWith('0')?'2'+phone:phone); }
   else { $('call').style.display='none'; $('wa').style.display='none'; }
-  $('svc').innerHTML=ps.map(p=>`<div><span><b>${esc(p.name)}</b>${p.descr?' — '+esc(p.descr):''}</span>${p.price>0?`<em>من ${ar(p.price)} ${esc(s.currency||'ج.م')}</em>`:''}</div>`).join('')||'<div><span>الخدمات هتظهر هنا</span></div>';
+  $('svc').innerHTML=ps.map(p=>`<div><span><b>${esc(p.name)}</b>${p.descr?' — '+esc(p.descr):''}</span>${p.price>0?`<em>من ${ltr(ar(p.price))} ${esc(s.currency||'ج.م')}</em>`:''}</div>`).join('')||'<div><span>الخدمات هتظهر هنا</span></div>';
   $('gal').innerHTML=ps.filter(p=>p.image).slice(0,8).map(p=>`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`).join('');
   $('svcSel').innerHTML='<option value="">اختار خدمة</option>'+ps.map(p=>`<option>${esc(p.name)}</option>`).join('');
-  $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${/[·•\u2026*]/.test(String(s.phone||''))?'اتصل من الزرار فوق':ar(s.phone||'—')}</div>`;
+  $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${/[·•\u2026*]/.test(String(s.phone||''))?'اتصل من الزرار فوق':ltr(ar(s.phone||'—'))}</div>`;
   $('f').addEventListener('submit',async ev=>{
     ev.preventDefault();
     const fd=new FormData(ev.target);
     $('msg').textContent='بنبعت…';
     try{
       const res=await rpc('site_request_create',{p_slug:slug,p_kind:'booking',p_name:fd.get('name')||null,p_phone:fd.get('phone'),p_service:fd.get('service')||null,p_preferred:fd.get('preferred')||null,p_message:fd.get('message')||null});
-      if(res&&res.ok){ $('msg').textContent='وصلنا طلبك، هنكلمك على '+ar(fd.get('phone')); ev.target.reset(); }
+      if(res&&res.ok){ $('msg').textContent='وصلنا طلبك، هنكلمك على '+LRI+ar(fd.get('phone'))+PDI; ev.target.reset(); }
       else $('msg').textContent = res&&res.error==='phone' ? 'رقم الموبايل مش مظبوط' : 'مقدرناش نبعت دلوقتي، جرب تاني';
     }catch(e){ $('msg').textContent='مقدرناش نبعت دلوقتي، جرب تاني'; }
   });

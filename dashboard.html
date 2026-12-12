@@ -1015,7 +1015,8 @@ function paintSlotBookings(){
     /* قرار مقصود (مش سهو): رسالة التذكير دي بتوصل لعميل المحل على واتساب، والعميل ما اختارش
      لغة الداشبورد. عملاء المحلات هنا بيتكلموا عربي، فالرسالة بتفضل عربي مهما كانت لغة الشاشة.
      لو محل احتاج عملاء بالإنجليزي، ده إعداد للمحل نفسه وموضوع لوحده. */
-  const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+fmtDay(b.b_date)+' الساعة '+fmtTime(b.b_time);
+  /* اليوم والساعة أرقام جوه نص عربي: معزولين LTR عشان ما يتقلبوش */
+  const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+'\u2066'+fmtDay(b.b_date)+'\u2069'+' الساعة '+'\u2066'+fmtTime(b.b_time)+'\u2069';
     const acts = b.status==='cancelled'
       ? `<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه</button>`
       : `${b.status==='new'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
