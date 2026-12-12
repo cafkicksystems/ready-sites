@@ -1302,3 +1302,10 @@ body[data-structure="f"] .p-card .nm{font-weight:800}
 @media (min-width:821px) and (max-width:1080px){
   .pp-phone{transform:scale(.82);transform-origin:top center;margin-bottom:-150px}
 }
+
+/* One brief compositor-only drift on image heroes; text and overlays stay fixed. */
+@media(prefers-reduced-motion:no-preference){
+ body[data-hero="image"] .hero .media{overflow:hidden}
+ body[data-hero="image"] .hero .media>img{animation:rs-hero-drift 12s ease-out both}
+ @keyframes rs-hero-drift{from{transform:scale(1.01)}to{transform:scale(1.045) translate3d(.7%,.35%,0)}}
+}

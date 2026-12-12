@@ -72,6 +72,10 @@
   .bk-note{font-size:.8rem;color:var(--dim)}
   @media(max-width:820px){.hero{grid-template-columns:1fr}.hero img{order:-1;aspect-ratio:16/10}.bookgrid{grid-template-columns:1fr}
     .gal{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:no-preference){
+    .hero img{animation:rs-studio-reveal 10s ease-out both}
+    @keyframes rs-studio-reveal{from{transform:translateY(4px)}to{transform:translateY(0)}}
+  }
 </style>
 <script src="/app.js?v=fd18848f"></script>
 </head>

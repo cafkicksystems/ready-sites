@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=starter1">
+<link rel="stylesheet" href="site.css?v=phone1">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -32,8 +32,8 @@
 <nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
 </header>
 </div>
-<main>
-<div class="wrap"><section class="page preview-intro" aria-labelledby="beginTitle">
+<main class="wrap preview-grid">
+<section class="page preview-intro" aria-labelledby="beginTitle">
   <p class="lbl">ابدأ محلك</p>
   <h1 class="page-h" id="beginTitle">اكتب اسم محلك، <i>وشوفه على طول.</i></h1>
   <p class="lead2">اختار نشاطك واكتب الاسم. هتشوف القالب الحقيقي بمنتجات وأسعار مبدئية تقدر تغيّرها بعدين.</p>
@@ -42,14 +42,18 @@
     <label class="fld" for="shopTrade"><span>نوع النشاط</span><select id="shopTrade"><option value="cafe">كافيه / مطعم</option></select></label>
     <a class="btn" id="goBuild" href="build.html?trade=cafe#build">كمّل واعمل المحل</a>
   </div>
-</section></div>
+</section>
 <section class="preview-panel" aria-labelledby="previewTitle">
-  <div class="wrap preview-heading">
+  <div class="preview-heading">
     <h2 id="previewTitle">معاينة موقعك</h2>
     <p>اتفرّج على الموقع زي زباينك. المعاينة مش بتنشر المحل أو تبعت طلبات.</p>
   </div>
-  <iframe id="shopPreview" title="معاينة موقعك" src="/site?starter=1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
-  <p id="previewError" class="wrap" role="alert" hidden>المعاينة مش متاحة دلوقتي. حدّث الصفحة وجرّب تاني.</p>
+  <div class="preview-device" id="previewDevice">
+    <div class="preview-device-screen" id="previewScreen">
+      <iframe id="shopPreview" title="معاينة موقعك" src="/site?starter=1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </div>
+  <p id="previewError" role="alert" hidden>المعاينة مش متاحة دلوقتي. حدّث الصفحة وجرّب تاني.</p>
 </section>
 </main>
 <div class="wrap"><section class="sec" id="how">
@@ -75,5 +79,5 @@
 <script src="/app.js?v=fd18848f"></script>
 <script src="/i18n.js?v=63c282cf"></script>
 <script src="assets/lang.js?v=2" defer></script>
-<script src="/assets/begin-preview.js?v=2" defer></script>
+<script src="/assets/begin-preview.js?v=3" defer></script>
 </body></html>

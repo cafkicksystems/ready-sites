@@ -1,7 +1,14 @@
 (function(){
   const frame=document.getElementById('shopPreview'), name=document.getElementById('shopName');
   const trade=document.getElementById('shopTrade'), go=document.getElementById('goBuild');
-  const error=document.getElementById('previewError');
+  const error=document.getElementById('previewError'), screen=document.getElementById('previewScreen');
+  const phone=document.getElementById('previewDevice');
+  const motion=matchMedia('(prefers-reduced-motion: no-preference)');
+  const fit=()=>screen.style.setProperty('--phone-scale',String(screen.clientWidth/390));
+  if('ResizeObserver' in window) new ResizeObserver(fit).observe(screen);
+  window.addEventListener('resize',fit); fit();
+  let transition;
+  const feedback=(keyframes,ms)=>{if(!motion.matches || !phone.animate) return; transition?.cancel(); transition=phone.animate(keyframes,{duration:ms,easing:'ease-out'});};
   if(!window.TEMPLATES) {error.hidden=false; return;}
   const enLabels=new Map(Object.entries(RS_DICT.ar).filter(([k])=>/^lp\.c\d+$/.test(k)).map(([k,v])=>[v, RS_DICT.en[k]]));
   const language=()=>window.RSLANG?.lang||'ar';
@@ -24,7 +31,8 @@
     ready=true; error.hidden=true; sync();
   });
   frame.addEventListener('load',sync);
-  name.addEventListener('input',sync); trade.addEventListener('change',sync);
+  name.addEventListener('input',sync);
+  trade.addEventListener('change',()=>{sync(); feedback([{opacity:.72},{opacity:1}],280);});
   document.addEventListener('rslang',()=>{options(); sync();});
   options(); sync();
   setTimeout(()=>{if(!ready) error.hidden=false;},6500);
