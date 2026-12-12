@@ -48,7 +48,7 @@ begin
   if p_slug is null or length(trim(p_slug)) = 0 then
     return jsonb_build_object('ok', false, 'error', 'shop');
   end if;
-  select * into s from shops where slug = p_slug;
+  select * into s from shops where slug = p_slug or handle = p_slug limit 1;
   if not found then return jsonb_build_object('ok', false, 'error', 'shop'); end if;
   if coalesce(s.site_type,'shop') <> 'present' then
     return jsonb_build_object('ok', false, 'error', 'not_present');
@@ -65,7 +65,7 @@ begin
   values (s.slug, v_kind, nullif(trim(coalesce(p_name,'')),''), v_phone,
           nullif(trim(coalesce(p_service,'')),''), nullif(trim(coalesce(p_preferred,'')),''),
           nullif(trim(coalesce(p_message,'')),''));
-  return jsonb_build_object('ok', true, 'kind', v_kind);
+  return jsonb_build_object('ok', true, 'kind', v_kind, 'shop', s.slug);
 end $f$;
 
 grant execute on function public.site_request_create(text,text,text,text,text,text,text) to anon, authenticated;
