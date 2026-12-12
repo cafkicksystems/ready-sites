@@ -1472,7 +1472,8 @@ function paintReports(){
   });
   const customers=Object.values(cust).filter(c=>c.orders>0).sort((a,b)=>b.total-a.total);
   const repeat=customers.filter(c=>c.orders>1).length;
-  const per=[['7','٧ أيام',7],['30','٣٠ يوم',30],['0','الكل',0]];
+  /* أرقام اللوحة كلها لاتينية زي الفلوس: الشريحة «٧ أيام» كانت عربية-هندية جنب «300 ج.م» */
+  const per=[['7','7 أيام',7],['30','30 يوم',30],['0','الكل',0]];
   el.innerHTML = weeklyReport()+`<div class="sect">
       <div class="ordtabs">${per.map(p=>`<button class="ordtab${String(RPERIOD)===p[0]?' on':''}" data-r="${p[2]}">${p[1]}</button>`).join('')}</div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .7rem">
