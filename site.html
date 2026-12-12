@@ -236,7 +236,9 @@ const shopFee=()=>{
   const fo=freeOver(); if(fo>0 && shipBase()>=fo) return 0;
   const f=areaFee();
   if(f!==null) return f;
-  if(areas().length) return Math.max(0,Number(areas()[0].fee)||0);
+  /* محلات ليها مناطق: الرسوم مش معروفة غير لما العميل يختار منطقته.
+     منحطش رقم في الإجمالي قبل كده — العميل مايتحسبش عليه رقم الصفحة نفسها بتقول إنها مش عارفاه */
+  if(areas().length) return 0;
   return Number(shop.delivery_fee)||0;
 };
 /* the shop's cash-on-delivery surcharge: only delivery orders paid on delivery carry it */
