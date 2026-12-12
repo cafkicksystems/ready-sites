@@ -45,10 +45,21 @@
   var frame = document.getElementById('workSite');
   var nameEl = document.getElementById('workName');
   if (!doors || !frame) return;
+  /* الإطار بيفتح صفحة المحل في وضع المعاينة، وإلا صفحة المحل بتحطّ فريم الموبايل
+     بتاعها جوه فريم الموبايل بتاعنا: تليفون جوه تليفون. أي باب جديد بياخدها كمان. */
+  function pv(u) {
+    if (!u) return u;
+    if (/[?&]preview=/.test(u)) return u;
+    return u + (u.indexOf('?') < 0 ? '?' : '&') + 'preview=1';
+  }
+  Array.prototype.forEach.call(doors.querySelectorAll('.door'), function (d) {
+    d.setAttribute('data-src', pv(d.getAttribute('data-src')));
+  });
+  if (frame.getAttribute('src')) frame.setAttribute('src', pv(frame.getAttribute('src')));
   doors.addEventListener('click', function (ev) {
     var b = ev.target.closest('.door');
     if (!b) return;
-    var src = b.getAttribute('data-src');
+    var src = pv(b.getAttribute('data-src'));
     if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
     if (nameEl) nameEl.textContent = b.getAttribute('data-name') || '';
     Array.prototype.forEach.call(doors.querySelectorAll('.door'), function (d) {
