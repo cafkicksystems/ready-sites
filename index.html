@@ -7,8 +7,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=0ab0902c">
-<script src="app.js?v=ae25c922"></script>
-<script src="/i18n.js?v=0f13f4a1"></script>
+<script src="app.js?v=1f36e129"></script>
+<script src="/i18n.js?v=00d2d30a"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -192,6 +192,13 @@ body{background:#fff}
       <label for="shopPhone" style="display:block;margin-top:.9rem">الموبايل / واتساب</label>
       <input id="shopPhone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx">
       <p class="tiny muted" style="margin:.35rem 0 0">الرقم ده اللي العملاء هيكلموك عليه من الموقع. تقدر تغيّره بعدين من الداشبورد.</p>
+      <div id="presentFields" hidden>
+        <label for="shopAddr" style="display:block;margin-top:.9rem">العنوان</label>
+        <input id="shopAddr" maxlength="70" placeholder="مثال: المهندسين، الجيزة">
+        <label for="shopHours" style="display:block;margin-top:.9rem">المواعيد</label>
+        <input id="shopHours" maxlength="40" placeholder="مثال: ١١ ص - ٩ م">
+        <p class="tiny muted" style="margin:.35rem 0 0">موقع تعريفي: العميل بيشوف الخدمات والصور، وبيبعت حجز أو سؤال.</p>
+      </div>
       <div style="margin-top:.9rem"><button class="btn btn-primary btn-block btn-lg" id="create">اعمل الموقع</button></div>
       <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر، فاللينك بيفتح من أي جهاز.</p>
     </div>
@@ -210,6 +217,16 @@ let chosenTpl = 'barber', chosenPreset = 'modern';
 const tplsEl = document.getElementById('tpls'), looksEl = document.getElementById('looks'), out = document.getElementById('out');
 const small = u => String(u).replace(/w=\d+&h=\d+/, 'w=260&h=260');
 const isStore = t => t.cta !== 'احجز موعد' && /^اطلب/.test(t.cta || '');
+/* النوع بيتحدد من القالب، زي ما الداتابيز بتعمله في shop_site_type */
+const isPresent = k => !!(TEMPLATES[k] && TEMPLATES[k].siteType === 'present');
+function syncPresentFields(){
+  const box = document.getElementById('presentFields');
+  if(!box) return;
+  box.hidden = !isPresent(chosenTpl);
+  const a = document.getElementById('shopAddr'), h = document.getElementById('shopHours');
+  if(a) a.placeholder = tx('lp.pAddrPh','مثال: المهندسين، الجيزة');
+  if(h) h.placeholder = tx('lp.pHoursPh','مثال: ١١ ص - ٩ م');
+}
 
 function renderStack(){
   const ks = ['clothes','cafe','flowers'];
@@ -233,7 +250,7 @@ function renderTpls(){
   tplsEl.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
     chosenTpl = b.dataset.k; chosenPreset = TEMPLATES[chosenTpl].preset;
     renderTpls(); renderLooks();
-    setPlaceholder();
+    setPlaceholder(); syncPresentFields();
   });
   if(window.__paintT) __paintT();
 }
@@ -314,6 +331,13 @@ document.getElementById('create').onclick = async function(){
     /* fromTemplate: الصف ده من القالب، مش محتوى المالك — الداشبورد مبيحسبهوش في الجاهزية */
     const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1, fromTemplate:true}));
     const shop = Object.assign({}, t.defaults, {name:name, phone:phone, whatsapp:phone, theme:theme, hero:t.hero, currency:'ج.م'});
+    /* النوع التعريفي بياخد العنوان والمواعيد من الخطوة التالتة بدل عنوان القالب */
+    if(isPresent(chosenTpl)){
+      const aEl=document.getElementById('shopAddr'), hEl=document.getElementById('shopHours');
+      const aV=aEl?(aEl.value||'').trim().slice(0,70):'', hV=hEl?(hEl.value||'').trim().slice(0,40):'';
+      if(aV) shop.address=aV;
+      if(hV) shop.hours=hV;
+    }
     await SB.saveShop(created.slug, shop, products);
     const base = new URL('.', location.href).href;
     const siteUrl = base + 's/' + encodeURIComponent(created.handle || created.slug);
@@ -410,7 +434,7 @@ function paintChrome(){
     b.setAttribute('aria-pressed', on?'true':'false');
   });
 }
-function paintAll(){ paintChrome(); try{ renderStack(); }catch(e){} paintT(); try{ setPlaceholder(); }catch(e){} }
+function paintAll(){ paintChrome(); try{ renderStack(); }catch(e){} paintT(); try{ setPlaceholder(); }catch(e){} try{ syncPresentFields(); }catch(e){} }
 window.__paintT = paintT;
 function paintResult(){
   if(!RESULT) return;

@@ -647,7 +647,7 @@ window.RS_CAT_EN = {
   const T = window.TEMPLATES;
   const IMG = (id) => window.px(id);
   const add = (k, t) => { t.hero = IMG(t.hero); t.products.forEach(p => p.image = IMG(p.image)); T[k] = t; };
-  add("studio", {"label": "استوديو تصوير", "emoji": "📸", "preset": "atelier", "accent": "#d9cbb3", "cta": "احجز جلسة", "needAddr": false, "hero": 19685615,
+  add("studio", {"label": "استوديو تصوير", "emoji": "📸", "siteType": "present", "preset": "atelier", "accent": "#d9cbb3", "cta": "احجز جلسة", "needAddr": false, "hero": 19685615,
     "defaults": {"name": "ستوديو النور", "tagline": "بورتريه ومنتجات وجلسات عائلية", "phone": "01000000000", "hours": "11 ص - 9 م", "address": "المهندسين، الجيزة"},
     "categories": ["بورتريه", "مناسبات", "فاشون"],
     "products": [
