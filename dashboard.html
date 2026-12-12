@@ -56,6 +56,11 @@
 .enbar.ok{background:#eef8ee;border-color:#cfe6cf;color:#14653f}
 .prod-row.no-en{border-color:#f0d9a8;box-shadow:inset 3px 0 0 #e2b552}
 .enbadge{color:#a3711a;margin-bottom:.15rem}
+.wk .wk-line{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--border,#eee);font-size:.95rem}
+.wk .wk-line:last-child{border-bottom:0}
+.wk .wk-line span{color:var(--muted,#777)}
+.wk .wk-line b{font-weight:700}
+.wk .wk-zero{margin:.2rem 0 .6rem;font-size:.95rem;line-height:1.7}
 </style></head>
 <body data-layout="grid" data-hero="image">
 <div class="dash-head"><div class="wrap"><div class="in">
@@ -1406,6 +1411,38 @@ function wireCatalogue(el){
   const url=(i.dataset&&i.dataset.url)||i.value||'';
   b.onclick=async()=>{ try{ await navigator.clipboard.writeText(url); b.textContent='اتنسخ'; setTimeout(()=>{b.textContent='انسخ الرابط';},1500); }catch(e){ const r=document.createRange(); r.selectNodeContents(i); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } };
 }
+/* تقرير الأسبوع: خمس أرقام في خمس سطور بكلام عادي، من غير رسوم ولا قوايم.
+   المكتب طلبه كده: صاحب المحل يقراه في نص دقيقة على الموبايل ويعرف أسبوعه راح فين. */
+function weeklyReport(){
+  const now=Date.now(), W=7*864e5;
+  const week=ORDERS.filter(o=>(now-new Date(o.created_at).getTime())<=W);
+  const cancelled=week.filter(o=>o.status==='cancelled');
+  const live=week.filter(o=>o.status!=='cancelled');
+  const sum=live.reduce((s,o)=>s+(Number(o.total)||0),0);
+  const avg=live.length?Math.round(sum/live.length):0;
+  const items={};
+  live.forEach(o=>(o.items||[]).forEach(i=>{ const k=i.name||'—'; items[k]=(items[k]||0)+(Number(i.qty)||0); }));
+  const top=Object.entries(items).sort((a,b)=>b[1]-a[1])[0];
+  const phones={};
+  live.forEach(o=>{ const k=(o.phone||'').replace(/\D/g,''); if(k) phones[k]=(phones[k]||0)+1; });
+  const repeat=Object.values(phones).filter(n=>n>1).length;
+  const lastAt=ORDERS.length?Math.max.apply(null,ORDERS.map(o=>new Date(o.created_at).getTime())):0;
+  const cur=esc(curLabel(SHOP.currency));
+  const line=(k,v)=>`<div class="wk-line"><span>${k}</span><b>${v}</b></div>`;
+  const cancelLine=line('الملغي', cancelled.length?RS_count(cancelled.length,'order'):'مفيش حاجة اتلغت');
+  let body;
+  if(!live.length){
+    body = `<p class="wk-zero">${lastAt?`الأسبوع ده مافيش طلبات. آخر طلب كان ${esc(dmy(lastAt))}.`:'الأسبوع ده مافيش طلبات لسه، وأول طلب هيظهر هنا.'}</p>`+cancelLine;
+  } else {
+    body = line('الطلبات', RS_count(live.length,'order'))
+      + line('المبيعات', grp(sum)+' '+cur)
+      + line('متوسط الطلب', grp(avg)+' '+cur)
+      + line('أكتر حاجة اتطلبت', top?esc(top[0])+' ('+grp(top[1])+')':'—')
+      + line('عملاء راجعين', grp(repeat))
+      + cancelLine;
+  }
+  return `<div class="sect wk"><h2>تقرير الأسبوع</h2>${body}</div>`;
+}
 function paintReports(){
   const el=document.getElementById('p-reports'); if(!el) return;
   if(isSlot()||isRental()){ el.innerHTML=`<div class="sect empty tiny">التقارير بتظهر لمحلات الطلبات.</div>`; return; }
@@ -1429,7 +1466,7 @@ function paintReports(){
   const customers=Object.values(cust).filter(c=>c.orders>0).sort((a,b)=>b.total-a.total);
   const repeat=customers.filter(c=>c.orders>1).length;
   const per=[['7','٧ أيام',7],['30','٣٠ يوم',30],['0','الكل',0]];
-  el.innerHTML = `<div class="sect">
+  el.innerHTML = weeklyReport()+`<div class="sect">
       <div class="ordtabs">${per.map(p=>`<button class="ordtab${String(RPERIOD)===p[0]?' on':''}" data-r="${p[2]}">${p[1]}</button>`).join('')}</div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .7rem">
         <span class="tiny muted">نزّل طلبات الفترة دي كملف تفتحه في إكسل أو جوجل شيتس.</span>
