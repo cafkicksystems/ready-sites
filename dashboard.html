@@ -1847,6 +1847,7 @@ function paintInfo(){
       <div style="grid-column:1/-1"><label for="iTk">تيك توك</label><input id="iTk" dir="ltr" placeholder="https://tiktok.com/@..." aria-label="تيك توك" value="${esc((SHOP.social||{}).tiktok||'')}"></div>
     </div>
     <div${isOrderKind()?'':' style="display:none"'}>
+    <div class="tiny" id="areaPhoneWarn" style="display:none;color:#b45309;margin:.2rem 0 .35rem">لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ</div>
     <label>مناطق التوصيل <span class="tiny muted">(كل منطقة ورسومها — لو ضفت مناطق، الرسوم بتتحدد بالمنطقة اللي العميل يختارها)</span></label>
     <div id="areasBox" class="area-rows">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).filter(a=>a&&a.name).map(a=>`<div class="area-row"><input class="an" aria-label="المنطقة" placeholder="المنطقة" value="${esc(a.name)}"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل" placeholder="الرسوم" value="${Number(a.fee)||0}"><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button></div>`).join('')}</div>
     <button type="button" class="btn btn-ghost btn-sm" id="areaAdd" style="margin-top:.45rem">+ أضف منطقة</button>
@@ -1922,7 +1923,7 @@ function paintInfo(){
     <div class="opt-row"><div><label>ملاحظة للعميل (اختياري)</label><input id="payNote" placeholder="حوّل المبلغ الأول وبعدين ارفع صورة الإيصال." value="${esc(PAY.note||'')}"></div></div>
     <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="paySave">حفظ إعدادات الدفع</button></div>
   </div>
-  <div class="savebar"><button class="btn btn-primary btn-block" id="saveInfo">حفظ البيانات</button></div>
+  <div class="savebar"><div class="tiny" id="phoneGate" style="display:none;color:#b45309;margin-bottom:.4rem;text-align:center">لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ</div><button class="btn btn-primary btn-block" id="saveInfo">حفظ البيانات</button></div>
   <div class="sect danger">
     <h2>منطقة الخطر</h2>
     <p class="tiny muted">حذف المحل بيشيل المنتجات والطلبات والمواعيد بتاعته نهائي — مفيش رجوع. عشان تأكد، اكتب اسم المحل زي ما هو.</p>
@@ -2099,9 +2100,26 @@ function paintInfo(){
     el.querySelectorAll('#iLangSeg [data-lang]').forEach(x=>{ const on=x.dataset.lang===pickLang; x.classList.toggle('btn-primary',on); x.classList.toggle('btn-ghost',!on); });
   });
   paintMenuOrder(el);
+  /* بوّابة الرقم: الزرار نفسه بيتقفل والسبب مكتوب قبل ما يدوس، مش بعده.
+     البوّابة نفسها ما بتتخففش — المحل ما ينفعش ينشر برقم تجريبي */
+  const phoneReal=()=>{ const v=arDigits((el.querySelector('#iPhone')||{}).value||'').replace(/\D/g,''); return !(v==='01000000000'||v.length<8); };
+  const gatePhone=()=>{
+    const ok=phoneReal();
+    const sb=el.querySelector('#saveInfo'); if(sb) sb.disabled=!ok;
+    const g=el.querySelector('#phoneGate'); if(g) g.style.display= ok?'none':'';
+    const w=el.querySelector('#areaPhoneWarn'); if(w && ok) w.style.display='none';
+  };
+  const showAreaWarn=()=>{ const w=el.querySelector('#areaPhoneWarn'); if(w && !phoneReal()) w.style.display=''; };
+  const phIn=el.querySelector('#iPhone'); if(phIn) phIn.addEventListener('input',gatePhone);
+  const abEl=el.querySelector('#areasBox'); if(abEl){ abEl.addEventListener('focusin',showAreaWarn); abEl.addEventListener('input',showAreaWarn); }
+  const aaEl=el.querySelector('#areaAdd'); if(aaEl) aaEl.addEventListener('click',showAreaWarn);
+  gatePhone();
   el.querySelector('#saveInfo').onclick=async()=>{
     const ph=arDigits(el.querySelector('#iPhone').value).replace(/\D/g,'');
-    if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
+    if(ph==='01000000000'||ph.length<8){
+      const nm=String(((el.querySelector('#areasBox .an')||{}).value||'')).trim();
+      toast(nm? ('منطقة '+nm+' مش اتحفظت، لازم رقم موبايل حقيقي الأول') : 'لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ');
+      el.querySelector('#iPhone').focus(); return; }
     CAP_HITS.length=0;
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),hours_en:el.querySelector('#iHoursEn').value.trim(),
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
