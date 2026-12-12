@@ -1235,3 +1235,8 @@ body[data-structure="f"] .hero .btn{background:linear-gradient(180deg,#f4f5f7,#b
 body[data-structure="f"] .hero .btn-w{background:transparent;border:1px solid rgba(244,242,237,.3);color:var(--text);font-weight:600}
 body[data-structure="f"] .sec-h h2{font-weight:900;font-size:1.25rem;letter-spacing:-.01em}
 body[data-structure="f"] .p-card .nm{font-weight:800}
+
+/* شريط الديمو: سطر هادي + زر واحد بلون المحل، من غير أي أسعار أو وعود */
+.demo-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;padding:.55rem 1rem;font-size:.82rem;line-height:1.5}
+.demo-cta{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;border:1px solid currentColor;font-weight:700;text-decoration:none;font-size:.8rem}
+.demo-final{margin:.6rem 0;padding:.7rem .9rem;border-radius:12px;background:rgba(0,0,0,.05);text-align:center;font-weight:700;font-size:.85rem}

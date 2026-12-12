@@ -1,3 +1,6 @@
+
+/* رقم واتساب زر الديمو: مكان واحد بس. فاضي = الزر مش بيظهر خالص (مفيش لينك ميت) */
+window.RS_DEMO_WA = '';
 /* ready-sites — shared data layer, templates and theme presets */
 (function () {
   const URL_ = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
