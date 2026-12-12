@@ -15,7 +15,9 @@ const KIND_EN = {
   beauty: 'Beauty Center', dental: 'Dental Clinic', carwash: 'Car Wash', elec: 'Electronics',
   clothes: 'Clothing Store', pharmacy: 'Pharmacy', flowers: 'Flowers & Gifts', gym: 'Gym & Fitness',
   rental: 'Places for rent', restaurant: 'Restaurant',
-  apt: 'Apartments & villas for rent', car: 'Cars for rent', studio: 'Photo studio'
+  apt: 'Apartments & villas for rent', car: 'Cars for rent', studio: 'Photo studio',
+  /* كانوا ناقصين: المحل الإنجليزي بتاع مغسلة أو خياط كان عنوانه بيقول "Store" */
+  laundry: 'Laundry & Dry Cleaning', tailor: 'Tailoring & Alterations'
 };
 const ISO_CUR = { 'ج.م': 'EGP', 'ج.م.': 'EGP', 'ر.س': 'SAR', 'د.إ': 'AED', 'د.ك': 'KWD', '$': 'USD' };
 function isoCur(c) { const r = String(c || 'EGP').trim(); return ISO_CUR[r] || r; }
