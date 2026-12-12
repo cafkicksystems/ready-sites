@@ -128,3 +128,7 @@ label{color:#9c9c9c!important}
 .tick{background:#1c2b18!important;color:#9adf8f!important;border-color:#2c4a26!important}
 .box h1,.box .h1{color:#f4f2ed!important}
 body{background:#0b0a09!important}
+
+/* العنوان في الهيرو على الموبايل كان بيتقطع من فوق: مساحة أعلى أوضح وسطر أهدى */
+.hero2{padding-top:max(2.2rem,calc(env(safe-area-inset-top) + 1.4rem))!important}
+@media(max-width:560px){.hero2 h1{font-size:clamp(1.65rem,8.2vw,2.3rem)!important;line-height:1.28!important}}
