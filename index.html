@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=home2">
+<link rel="stylesheet" href="site.css?v=home3">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -21,12 +21,9 @@
 </head>
 <body class="home">
 <div class="home-glow" aria-hidden="true"></div>
-<script>
-try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('rs_home_open')){
-  sessionStorage.setItem('rs_home_open','1'); document.documentElement.classList.add('rs-opens');
-  setTimeout(()=>document.documentElement.classList.remove('rs-opens'),650);
-}}catch(e){}
-</script>
+<!-- الافتتاحية: الرسم والضغط مش مستنيين السكربت ده. لو التخزين مش متاح، بتتخطى. -->
+<script>try{if(matchMedia('(prefers-reduced-motion:no-preference)').matches&&!sessionStorage.getItem('rs-split-v1')){sessionStorage.setItem('rs-split-v1','1');document.documentElement.classList.add('rs-split')}}catch(e){}</script>
+<div class="splasher" aria-hidden="true"><div class="panel"></div><div class="panel"></div><img class="splash-logo" src="readysite-lockup.svg" alt="" width="112" height="74"></div>
 <div class="wrap">
 <header><div class="bar">
   <a class="mark" href="index.html" aria-label="ريدِي سايتس" style="display:flex;align-items:center"><img src="readysite-lockup.svg" alt="ريدِي سايتس" height="64" style="display:block"></a>
@@ -53,5 +50,9 @@ try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionSt
   <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
 <span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
 </div>
+<script>(function(){var r=document.documentElement;function stop(){r.classList.remove('rs-split')}
+['pointerdown','keydown','wheel','focusin'].forEach(function(t){addEventListener(t,stop,{passive:true,capture:true})});
+var fx=document.querySelector('.splasher');
+if(fx)fx.addEventListener('animationend',function(e){if(e.animationName==='rs-retire')stop()});})();</script>
 <script src="assets/lang.js?v=2" defer></script>
 </body></html>
