@@ -147,8 +147,16 @@ function head(data, handle, origin) {
   if (img) ld.image = img;
   if (s.phone && !/0{6,}$/.test(String(s.phone).replace(/\D/g, ''))) ld.telephone = String(s.phone);
   if (s.address) ld.address = { '@type': 'PostalAddress', streetAddress: String(s.address), addressCountry: 'EG' };
-  if (s.hours) ld.openingHours = String(s.hours);
-  if (s.currency) ld.currenciesAccepted = String(s.currency);
+  /* ساعات العمل في البيانات المنظمة لازم تكون وقت مفهوم للماكينة (Su 11:00-23:00)،
+     مش النص العربي اللي على الصفحة — النص ده بيفضل زي ما صاحبه كتبه للزائر بس */
+  const DAY_CODE = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const hsRows = Array.isArray(s.hours_struct) ? s.hours_struct : [];
+  const oh = hsRows
+    .filter(r => r && !r.x && /^\d{2}:\d{2}$/.test(String(r.o || '')) && /^\d{2}:\d{2}$/.test(String(r.c || '')))
+    .map(r => DAY_CODE[Number(r.d)] + ' ' + String(r.o) + '-' + String(r.c))
+    .filter(x => /^(Su|Mo|Tu|We|Th|Fr|Sa) /.test(x));
+  if (oh.length) ld.openingHours = oh;
+  if (s.currency) ld.currenciesAccepted = isoCur(s.currency);
   /* the products themselves, as an ItemList of offers: the shop page is the only URL a
      product has today, so this is what tells a crawler what is for sale and at what price */
   const live = (products || []).filter(p => p && p.name && !p.sold_out && Number(p.price) >= 0);
@@ -164,13 +172,14 @@ function head(data, handle, origin) {
       item: Object.assign({
         '@type': 'Product',
         name: String(en ? (p.name_en || p.name) : p.name),
-        url: url,
+        /* لكل صنف عنوانه هو، زي الفيد — مش عنوان المحل ثمان مرات */
+        url: url + '/p/' + encodeURIComponent(String(p.id)),
         offers: {
           '@type': 'Offer',
           price: String(Number(p.price)),
           priceCurrency: cur,
           availability: 'https://schema.org/InStock',
-          url: url
+          url: url + '/p/' + encodeURIComponent(String(p.id))
         }
       }, (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? { image: p.image } : {})
     }))
