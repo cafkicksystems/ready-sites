@@ -1,6 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>/* لينك التأكيد في الإيميل بييجي على الصفحة الرئيسية بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);</script>
+<script>/* لينك التأكيد في الإيميل بييجي على الصفحة الرئيسية بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
+/* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <title>ريدِي سايتس — موقع متجر جاهز لمشروعك</title>
 <meta name="description" content="اختار نشاطك والشكل اللي يعجبك، وخد موقع متجر كامل بلينك وداشبورد للطلبات.">
 <link rel="canonical" href="https://readysites-eg.pages.dev/">
