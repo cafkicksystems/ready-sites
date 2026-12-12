@@ -213,6 +213,8 @@ const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElem
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
 
 let toastT=0;
+/* رسالة الشاشة اللي فاتت مالهاش لازمة فوق شاشة الدفع */
+function clearToast(){const t=document.getElementById('toast'); if(t) t.classList.remove('on');}
 function toast(m){const t=document.getElementById('toast');
   const host=(typeof sheet!=='undefined'&&sheet&&sheet.classList.contains('on'))?sheet:document.body;
   if(t.parentNode!==host) host.appendChild(t);
@@ -1110,7 +1112,7 @@ async function bkRefresh(){
   try{ const r=await SB.bookingPublic(slug); if(r){ if(r.services) products=r.services; bbusy=r.busy||[]; bset=r.settings||bset; } }catch(e){}
 }
 
-function openSheet(){ step='cart'; sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); }
+function openSheet(){ step='cart'; clearToast(); sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); }
 function closeSheet(){ sheet.classList.remove('on'); bg.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); paintCount(); }
 document.getElementById('closeSheet').onclick=closeSheet; bg.onclick=closeSheet;
 
