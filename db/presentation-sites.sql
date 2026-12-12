@@ -69,3 +69,25 @@ begin
 end $f$;
 
 grant execute on function public.site_request_create(text,text,text,text,text,text,text) to anon, authenticated;
+
+-- النوع بيتحدد من القالب وقت الإنشاء، زي kind بالظبط، ومفيش صف بيتكتب بإيد.
+create or replace function public.shop_site_type(p_template text) returns text
+language sql immutable as $f$
+  select case when coalesce(p_template,'') in ('studio') then 'present' else 'shop' end
+$f$;
+
+create or replace function public.shops_site_type_sync() returns trigger
+language plpgsql as $f$
+begin
+  if tg_op = 'INSERT' or new.template is distinct from old.template then
+    new.site_type := public.shop_site_type(new.template);
+  end if;
+  return new;
+end $f$;
+
+drop trigger if exists shops_site_type_trg on shops;
+create trigger shops_site_type_trg before insert or update of template on shops
+  for each row execute function public.shops_site_type_sync();
+
+update shops set site_type = public.shop_site_type(template)
+ where site_type is distinct from public.shop_site_type(template);
