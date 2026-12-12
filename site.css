@@ -258,6 +258,15 @@ body.home>main.about{flex:1 1 auto;display:grid;align-content:center;padding-blo
 .about section{max-width:720px;margin-inline:auto}
 .about .lead{max-width:53ch;line-height:1.85;color:#b9b4ac}
 .about .lbl{margin:0 0 12px}
+#who:has(.who-services){width:100%;max-width:1096px}
+#who:has(.who-services) h1{font-size:clamp(36px,4.2vw,60px);text-wrap:balance}
+.who-services{display:flex;justify-content:space-between;align-items:baseline;gap:18px 30px;flex-wrap:wrap;margin:clamp(28px,4vw,56px) 0 0;font-size:clamp(21px,2.55vw,38px);font-weight:700;line-height:1.35}
+.who-services span{white-space:nowrap}
+.about .who-closing{max-width:64ch;margin-top:clamp(26px,3.6vw,48px);text-wrap:pretty}
+@media(max-width:720px){
+ .who-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:19px}
+ .who-services span{white-space:normal}
+}
 .preview-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,490px);align-items:center;gap:clamp(30px,6vw,90px);padding-block:clamp(35px,5vw,72px)}
 .preview-intro.page{padding:0}
 .preview-intro .lead2{margin-top:12px;margin-bottom:28px;max-width:54ch;color:#b9b4ac}

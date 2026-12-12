@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=home9">
+<link rel="stylesheet" href="site.css?v=about-draft1">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -41,8 +41,14 @@
 <main class="wrap about">
   <section id="who" aria-labelledby="whoTitle">
     <p class="lbl">إحنا مين</p>
-    <h1 id="whoTitle">موقع يليق <i>بمحلك.</i></h1>
-    <p class="lead">ريدِي سايتس بتعمل مواقع جاهزة للمشاريع الصغيرة في مصر. زباينك يشوفوا منتجاتك أو يحجزوا من لينك واحد، وإنت تعدّل الأسعار والمواعيد من موبايلك.</p>
+    <h1 id="whoTitle">إحنا بنبني كل حاجة ليها علاقة بالبيزنس</h1>
+    <p class="who-services">
+      <span>مواقع شخصية</span>
+      <span>مواقع بيع</span>
+      <span>تطبيقات</span>
+      <span>أنظمة ERP</span>
+    </p>
+    <p class="lead who-closing">اللي بيشوفك من برّه، واللي بيمسك شغلك من جوّه، بنعمله إحنا</p>
     <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a></div>
   </section>
 </main>
@@ -56,5 +62,5 @@
 ['pointerdown','keydown','wheel','focusin'].forEach(function(t){addEventListener(t,stop,{passive:true,capture:true})});
 var fx=document.querySelector('.splasher');
 if(fx)fx.addEventListener('animationend',function(e){if(e.animationName==='rs-retire')stop()});})();</script>
-<script src="assets/lang.js?v=2" defer></script>
+<script src="assets/lang.js?v=about-draft1" defer></script>
 </body></html>
