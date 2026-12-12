@@ -18,22 +18,25 @@
     trade.value=selected;
   }
   let ready=false, studio=false;
+  let timeout;
+  const wait=()=>{clearTimeout(timeout); timeout=setTimeout(()=>{if(!ready) error.hidden=false;},8000);};
   function sync(){
     const value=name.value.trim();
     const p=new URLSearchParams({trade:trade.value}); if(value) p.set('name',value);
     go.href='build.html?'+p+'#build';
     const useStudio=TEMPLATES[trade.value]?.siteType==='present';
-    if(useStudio!==studio){studio=useStudio; ready=false; frame.src='/site?starter=1'+(studio?'&trade=studio':''); return;}
+    if(useStudio!==studio){studio=useStudio; ready=false; error.hidden=true; wait(); frame.src='/site?starter=1'+(studio?'&trade=studio':''); return;}
     frame.contentWindow?.postMessage({type:'rs:starter:update',name:value,trade:trade.value,lang:language()},location.origin);
   }
   window.addEventListener('message',e=>{
-    if(e.source!==frame.contentWindow || e.origin!==location.origin || e.data?.type!=='rs:starter:ready') return;
-    ready=true; error.hidden=true; sync();
+    if(e.source!==frame.contentWindow || e.origin!==location.origin) return;
+    if(e.data?.type==='rs:starter:ready') sync();
+    if(e.data?.type==='rs:starter:paint'){ready=true; error.hidden=true; clearTimeout(timeout);}
   });
   frame.addEventListener('load',sync);
   name.addEventListener('input',sync);
   trade.addEventListener('change',()=>{sync(); feedback([{opacity:.72},{opacity:1}],280);});
   document.addEventListener('rslang',()=>{options(); sync();});
   options(); sync();
-  setTimeout(()=>{if(!ready) error.hidden=false;},6500);
+  wait();
 })();

@@ -282,6 +282,7 @@ async function render(d){
 if(preview){
   window.addEventListener('message',e=>{
     if(e.origin!==location.origin || e.source!==window.parent || e.data?.type!=='rs:starter:update' || e.data.trade!=='studio') return;
+    window.parent.postMessage({type:'rs:starter:paint'},location.origin);
     previewName=(typeof e.data.name==='string' && e.data.name.trim().slice(0,40)) || (e.data.lang==='en'?'Your studio':'الاستوديو بتاعك');
     if(renderStarted){ paintName(previewName); return; }
     renderStarted=true;

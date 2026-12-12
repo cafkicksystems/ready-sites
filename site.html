@@ -1568,6 +1568,7 @@ function starterBoot(){
   const names=(v)=>v && typeof v==='string'?v.trim().slice(0,40):'';
   window.addEventListener('message',e=>{
     if(e.origin!==location.origin || e.source!==window.parent || e.data?.type!=='rs:starter:update') return;
+    window.parent.postMessage({type:'rs:starter:paint'},location.origin);
     const next=Object.hasOwn(TEMPLATES,e.data.trade)?e.data.trade:'cafe';
     const nextLang=e.data.lang==='en'?'en':'ar';
     const name=names(e.data.name)||(nextLang==='en'?'Your shop':'محلك');
