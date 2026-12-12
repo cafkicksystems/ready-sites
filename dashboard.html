@@ -1427,7 +1427,7 @@ function weeklyReport(){
   const topRows=Object.entries(items).sort((a,b)=>b[1]-a[1]);
   const maxQty=topRows.length?topRows[0][1]:0;
   const topNames=topRows.filter(r=>r[1]===maxQty).map(r=>r[0]);
-  const topLabel = !topNames.length ? '—' : ((topNames.length>3) ? (grp(topNames.length)+' أصناف ('+grp(maxQty)+')') : (topNames.join(' و ')+' ('+grp(maxQty)+')'));
+  const topLabel = !topNames.length ? '—' : ((topNames.length>3) ? (grp(topNames.length)+' أصناف ('+grp(maxQty)+')') : (topNames.join(' و')+' ('+grp(maxQty)+')'));
   const phones={};
   live.forEach(o=>{ const k=(o.phone||'').replace(/\D/g,''); if(k) phones[k]=(phones[k]||0)+1; });
   const repeat=Object.values(phones).filter(n=>n>1).length;
