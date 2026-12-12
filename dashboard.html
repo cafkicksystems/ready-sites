@@ -1848,8 +1848,8 @@ function paintInfo(){
     </div>
     <div${isOrderKind()?'':' style="display:none"'}>
     <div class="tiny" id="areaPhoneWarn" style="display:none;color:#b45309;margin:.2rem 0 .35rem">لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ</div>
-    <label>مناطق التوصيل <span class="tiny muted">(كل منطقة ورسومها — لو ضفت مناطق، الرسوم بتتحدد بالمنطقة اللي العميل يختارها)</span></label>
-    <div id="areasBox" class="area-rows">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).filter(a=>a&&a.name).map(a=>`<div class="area-row"><input class="an" aria-label="المنطقة" placeholder="المنطقة" value="${esc(a.name)}"><span class="af-wrap"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل بالجنيه" placeholder="فاضي = توصيل مجاني" value="${Number(a.fee)>0?Number(a.fee):''}"><span class="af-unit">ج.م</span></span><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button></div>`).join('')}</div>
+    <label>مناطق التوصيل <span class="tiny muted">(كل منطقة ورسومها — لو ضفت مناطق، الرسوم بتتحدد بالمنطقة اللي العميل يختارها · سيب خانة الرسوم فاضية لو التوصيل للمنطقة دي مجاني)</span></label>
+    <div id="areasBox" class="area-rows">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).filter(a=>a&&a.name).map(a=>`<div class="area-row"><input class="an" aria-label="المنطقة" placeholder="المنطقة" value="${esc(a.name)}"><span class="af-wrap"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل بالجنيه" placeholder="مجاني" value="${Number(a.fee)>0?Number(a.fee):''}"><span class="af-unit">ج.م</span></span><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button></div>`).join('')}</div>
     <button type="button" class="btn btn-ghost btn-sm" id="areaAdd" style="margin-top:.45rem">+ أضف منطقة</button>
     </div>
     <div style="display:none">
@@ -2037,7 +2037,7 @@ function paintInfo(){
   const areasBox=el.querySelector('#areasBox'), areaAdd=el.querySelector('#areaAdd');
   if(areaAdd) areaAdd.onclick=()=>{
     const d=document.createElement('div'); d.className='area-row';
-    d.innerHTML='<input class="an" aria-label="المنطقة" placeholder="المنطقة"><span class="af-wrap"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل بالجنيه" placeholder="فاضي = توصيل مجاني"><span class="af-unit">ج.م</span></span><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button>';
+    d.innerHTML='<input class="an" aria-label="المنطقة" placeholder="المنطقة"><span class="af-wrap"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل بالجنيه" placeholder="مجاني"><span class="af-unit">ج.م</span></span><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button>';
     areasBox.appendChild(d);
     const i=d.querySelector('.an'); if(i) i.focus();
   };
