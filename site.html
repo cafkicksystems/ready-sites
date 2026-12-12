@@ -351,9 +351,10 @@ function paintAreaPick(){
   if(!cur) line='<div class="ap-line muted">اختار منطقتك وهتلاقي سعر التوصيل هنا</div>';
   else if(fo>0 && sub>=fo) line='<div class="ap-line ok">التوصيل لـ '+esc(cur)+' مجاني</div>';
   else line='<div class="ap-line">التوصيل لـ '+esc(cur)+': '+money(f||0,shop.currency)+'</div>';
+  /* سطر «مش من ضمن المناطق» بيتكتب جوّه خانة البحث، جنب اللي كتبه، ومش في البلوك اللي بيقول سعر التوصيل:
+     الاتنين مع بعض بيقرأوا كأن الصفحة بتقول «منطقتك مش مغطاة» و«عليك ٢٠ جنيه» في نفس الوقت */
+  const noMatch=_pickNoMatch? '<div class="ap-warn ap-nomatch">'+esc(_pickQ.trim())+' مش من ضمن مناطق التوصيل</div>' : '';
   let extra='';
-  /* «مش مغطاة» بعد ما يخلص كتابة، ومش قبل ٣ حروف: عميل بيكتب «ال» مايتقالهوش إنه بره التغطية */
-  if(_pickNoMatch) extra+='<div class="ap-warn">عفواً، منطقتك مش مغطاة حالياً</div>';
   if(cur && min>0 && sub>0 && sub<min) extra+='<div class="ap-warn">الحد الأدنى للطلب '+money(min,shop.currency)+'</div>';
   if(cur && left>0) extra+='<div class="ap-warn">باقي '+money(left,shop.currency)+' على التوصيل المجاني</div>';
   if(_pickNote) extra+='<div class="ap-warn">'+esc(_pickNote)+'</div>';
@@ -363,7 +364,7 @@ function paintAreaPick(){
     +(_pickOpen?('<div class="ap-body">'
       +'<input class="ap-q" id="apQ" type="search" value="'+esc(_pickQ)+'" placeholder="دوّر على منطقتك" aria-label="دوّر على منطقتك">'
       +'<div class="ap-chips">'+shown.map(a=>'<button type="button" class="ap-chip'+(cur===a.name?' on':'')+'" data-area="'+esc(a.name)+'" aria-pressed="'+(cur===a.name)+'">'+esc(a.name)+'</button>').join('')+'</div>'
-      +'</div>'):'')
+      +noMatch+'</div>'):'')
     /* مطوية ومن غير منطقة: السطر بس. مفيش داعي ناخد مساحة من المنتجات بحكاية فاضية */
     +((cur||_pickOpen)?line:'')+extra;
   const head=box.querySelector('#apHead');
