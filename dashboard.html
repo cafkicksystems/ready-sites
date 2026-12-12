@@ -687,7 +687,7 @@ function paintOrders(){
   el.innerHTML = `<div class="sect">
     <div class="ordtabs">${tabs.map(t=>`<button class="ordtab${OFILTER===t[0]?' on':''}" data-f="${t[0]}">${t[1]} <b>${counts[t[0]].toLocaleString('ar-EG-u-nu-latn')}</b></button>`).join('')}</div>
     ${shown.length?shown.map(o=>{
-      const items=(o.items||[]).map(i=>`${esc(i.name)} × ${arN(i.qty)}`).join(' · ');
+      const items=(o.items||[]).map(i=>`${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" style="width:22px;height:22px;border-radius:5px;object-fit:cover;vertical-align:-6px;margin-inline-end:5px">`:''}${esc(i.name)} × ${arN(i.qty)}`).join(' · ');
       const when=dmyTime(o.created_at);
       const wa=(o.phone||'').replace(/\D/g,'');
       const nx=ONEXT[stt(o)];
@@ -701,7 +701,7 @@ function paintOrders(){
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">⏰ مطلوب ${esc(o.when_text)}</div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 <bdi dir="auto">'+esc(o.notes)+'</bdi></div>':''}</div>
-        ${o.pay_method?`<div class="pay-line"><span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span><div class="spacer"></div><b class="pay-total">${moneyStat(o.total,SHOP.currency)}</b></div>`:''}
+        <div class="pay-line">${o.pay_method?(o.pay_state==='chosen'?`<span class="pay-chip">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`:`<span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`):`<span class="tiny muted">غير مسجّل</span>`}<div class="spacer"></div><b class="pay-total">${moneyStat(o.total,SHOP.currency)}</b></div>
         <div class="acts">
           ${payAwait?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:(nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:'')}
           ${(o.pay_method&&hasProof)?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}
@@ -715,7 +715,7 @@ function paintOrders(){
               <button type="button" data-print="${o.id}">اطبع الفاتورة</button>
               <button type="button" data-del="${o.id}">حذف</button>
             </div></details>
-          <div class="spacer"></div>${o.pay_method?'':`<b>${moneyStat(o.total,SHOP.currency)}</b>`}
+          <div class="spacer"></div>
         </div></div>`;
     }).join(''):`<div class="empty tiny">مفيش طلبات في القسم ده.</div>`}
   </div>`;
