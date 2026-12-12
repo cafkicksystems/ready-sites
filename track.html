@@ -24,6 +24,10 @@ button{font:inherit;cursor:pointer}
 .t-go:disabled{opacity:.6}
 .t-msg{font-size:.85rem;margin-top:10px;min-height:1.2em}
 .t-msg.bad{color:#b42318}
+.t-recovery{border-top:1px solid rgba(15,29,24,.12);margin-top:10px;padding-top:9px;color:#475569;font-size:.85rem}
+.t-recovery summary,.t-recovery a{color:#1f6f5c;font-weight:800;cursor:pointer}
+.t-recovery p{margin:.45rem 0}
+.t-recovery a{display:inline-flex;align-items:center;min-height:44px}
 .t-shop{font-size:.78rem;color:#66756e;margin:0 0 2px}
 .t-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.2rem}
 .t-big{font-size:1.5rem;font-weight:900;letter-spacing:.16em;direction:ltr}
@@ -113,7 +117,12 @@ button{font:inherit;cursor:pointer}
     <label for="ph" style="margin-top:.7rem" data-t="t.phLbl">رقم الموبايل</label>
     <input id="ph" class="t-phone-in" inputmode="tel" autocomplete="off" maxlength="20" placeholder="01000000000">
     <button class="t-go" id="go" data-t="t.go">شوف الطلب</button>
-    <div class="t-msg" id="msg"></div>
+    <div class="t-msg" id="msg" role="status" aria-live="polite"></div>
+    <details class="t-recovery" id="recovery">
+      <summary data-t="t.lostCode">مش معاك رقم الطلب؟</summary>
+      <p data-t="t.recoveryHelp">لو بعت الطلب للمحل على واتساب، دور على الرقم في نفس المحادثة. لو مش لاقيه، اسأل المحل يساعدك تلاقيه.</p>
+      <a id="recoverContact" data-t="t.recoveryContact" class="t-hide" target="_blank" rel="noopener noreferrer"></a>
+    </details>
   </div>
 
   <div class="t-card t-hide" id="res">
@@ -129,7 +138,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=c7082ee3"></script>
+<script src="/i18n.js?v=trackrecovery1"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -148,7 +157,23 @@ button{font:inherit;cursor:pointer}
   const qs=k=>new URLSearchParams(location.search).get(k)||'';
   const SHOP=qs('s');   /* the shop the customer came from: the lookup is counted and matched against it */
   /* اللينك ممكن يبقى بالـ handle العام بدل السلاج الداخلي: بنحلّه مرة واحدة وبنكمل بيه */
-  let SLOOK=SHOP;
+  let SLOOK=SHOP, publicShop;
+  function loadPublicShop(){
+    if(!SHOP) return Promise.resolve(null);
+    if(!publicShop) publicShop=SB.getShop(SHOP).then(p=>p?.shop||null).catch(e=>{ publicShop=null; throw e; });
+    return publicShop;
+  }
+  async function showRecoveryContact(){
+    try{
+      const s=await loadPublicShop();
+      if(!s) return;
+      const phone=[...(s.retired?[s.contact]:[s.whatsapp,s.phone])].map(v=>String(v||'').replace(/\D/g,''))
+        .find(n=>/^[0-9]{8,15}$/.test(n)&&!(/0{6,}$/.test(n)));
+      if(!phone) return;
+      const a=$('recoverContact'); a.href='https://wa.me/'+phone.replace(/^0/,'20'); a.classList.remove('t-hide');
+    }catch(e){}
+  }
+  $('recovery').addEventListener('toggle',()=>{ if($('recovery').open) showRecoveryContact(); });
 
   function fmt(ts){ try{ return window.dmyTime(ts); }catch(e){ return ''; } }
 
@@ -450,6 +475,7 @@ button{font:inherit;cursor:pointer}
   async function lookOnce(code, phone, slug){
     const r=await SB.trackOrder(code, phone, slug);
     if(r && r.code) return {k:'order', d:r};
+    if(r && r.error==='busy') return {k:'busy'};
     const bk=await SB.bookingTrack(code, phone, slug);
     if(bk && bk.code) return {k:'book', d:bk};
     if(bk && bk.error==='busy') return {k:'busy'};
@@ -464,18 +490,19 @@ button{font:inherit;cursor:pointer}
     if(code.length<4){ say('t.needCode','bad'); return; }
     if(phone.length<4){ say('t.needPhone','bad'); return; }
     const b=$('go'); b.disabled=true; const keep=b.textContent; b.textContent=t('t.searching');
-    let badLink=false;
+    let linkedShop=null;
     try{
       let res=await lookOnce(code, phone, SLOOK);
       /* مفيش نتيجة وانت جاي من لينك: نجيب المحل من اللينك. لو اللينك مش بتاع محل موجود
          العميل لازم يعرف إن المشكلة في اللينك، مش إن طلبه مش موجود */
       if(!res && SLOOK){
-        let real=null;
-        try{ const p=await SB.getShop(SLOOK); real=(p&&p.shop&&p.shop.slug)||null; }catch(e){}
-        if(!real) badLink=true;
-        else if(real!==SLOOK){ SLOOK=real; res=await lookOnce(code, phone, SLOOK); }
+        linkedShop=await loadPublicShop();
+        const real=linkedShop?.slug;
+        if(real && real!==SLOOK){ SLOOK=real; res=await lookOnce(code, phone, SLOOK); }
       }
-      if(badLink) say('t.linkBad','bad');
+      if(!res && SLOOK && !linkedShop) say('t.linkBad','bad');
+      else if(!res && linkedShop?.erased) say('t.shopGone','bad');
+      else if(!res && (linkedShop?.retired || linkedShop?.closed)) say('t.shopClosed','bad');
       else if(!res) say('t.notFound','bad');
       else if(res.k==='busy') say('t.busy','bad');
       else if(res.k==='order'){ say(''); CUR=res.d; paint(CUR); showReview(CUR); startPoll(code, phone); }
