@@ -1,0 +1,72 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>بطاقة الكاشير</title>
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css?v=45119eed">
+<script src="/app.js?v=460b3ed9"></script>
+<script src="/qr.js?v=e5ded8eb"></script>
+<style>
+  :root{--ink:#111;--muted:#555;--line:#e2e2e2}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f3f3f4;font-family:Cairo,system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar{display:flex;gap:.6rem;align-items:center;justify-content:center;padding:.9rem;background:#fff;border-bottom:1px solid var(--line)}
+  .bar button{font:inherit;font-weight:700;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+  .bar span{font-size:.85rem;color:var(--muted)}
+  .card{width:105mm;min-height:74mm;margin:16mm auto;background:#fff;border-radius:6mm;padding:8mm;display:flex;flex-direction:column;gap:5mm;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+  .nm{font-size:20pt;font-weight:800;line-height:1.25;margin:0;text-align:center}
+  .tg{font-size:10pt;color:var(--muted);text-align:center;margin:0}
+  .qr{display:flex;justify-content:center}
+  .qr canvas{width:46mm;height:46mm;image-rendering:pixelated}
+  .cta{text-align:center;font-size:11pt;font-weight:700;margin:0}
+  .link{text-align:center;font-size:9pt;color:var(--muted);margin:0;direction:ltr;word-break:break-all}
+  .ph{text-align:center;font-size:10pt;margin:0;direction:ltr}
+  .err{max-width:420px;margin:20mm auto;padding:1rem;background:#fff;border-radius:12px;text-align:center;font-size:.95rem}
+  @page{size:A6 portrait;margin:0}
+  @media print{
+    body{background:#fff}
+    .bar{display:none}
+    .card{margin:0 auto;box-shadow:none;border-radius:0;width:auto;min-height:auto;padding:10mm}
+    .qr canvas{width:52mm;height:52mm}
+  }
+</style>
+</head>
+<body>
+<div class="bar"><button id="go">اطبع البطاقة</button><span>اختار مقاس A6 من نافذة الطباعة لو مش متظبط</span></div>
+<div id="out"><div class="err">بنجهّز البطاقة…</div></div>
+<script>
+(function(){
+  const qs=new URLSearchParams(location.search);
+  const slug=(qs.get('s')||qs.get('site')||'').trim();
+  const out=document.getElementById('out');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function fail(msg){ out.innerHTML='<div class="err">'+esc(msg)+'</div>'; }
+  document.getElementById('go').onclick=()=>window.print();
+  if(!slug){ fail('اللينك ناقص رقم المحل — افتحها من داشبورد المحل.'); return; }
+  (async function(){
+    let shop=null;
+    try{ shop=await SB.getShop(slug); }catch(e){ console.error(e); }
+    if(!shop||!shop.name){ fail('مش لاقيين المحل ده.'); return; }
+    const url=location.origin+'/s/'+encodeURIComponent(shop.handle||shop.slug||slug);
+    let canvasHtml='<div class="qr"><div class="err" style="margin:0">الكود مش اتولد — جرّب تحديث الصفحة</div></div>';
+    try{
+      const m=window.QR.encode(url);
+      const n=m.length, pad=4, size=(n+pad*2)*4;
+      const cv=document.createElement('canvas'); cv.width=cv.height=size;
+      const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,size,size); g.fillStyle='#000';
+      for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(m[y][x]) g.fillRect((x+pad)*4,(y+pad)*4,4,4);
+      canvasHtml='<div class="qr">'+cv.outerHTML+'</div>';
+    }catch(e){ console.error('qr',e); }
+    const phone=String(shop.phone||'').replace(/\D/g,'');
+    out.innerHTML=`<div class="card">
+      <h1 class="nm">${esc(shop.name)}</h1>
+      ${shop.tagline?`<p class="tg">${esc(shop.tagline)}</p>`:''}
+      ${canvasHtml}
+      <p class="cta">امسح الكود واطلب من الموبايل</p>
+      <p class="link">${esc(url.replace(/^https?:\/\//,''))}</p>
+      ${phone?`<p class="ph">${esc(phone)}</p>`:''}
+    </div>`;
+  })();
+})();
+</script>
+</body></html>
