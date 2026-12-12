@@ -871,7 +871,7 @@
       'lp.navWork': "Work",
       'lp.7': "A shop that is ready in a minute",
       'lp.8': "A site for your business",
-      'lp.9': "That looks like it is worth buying",
+      'lp.9': "That looks worth buying",
       'lp.10': "Pick your kind of business, pick a design you like from more than one look, and type the shop name. You get a shop page with photos, a cart and orders, and your own dashboard where the orders arrive.",
       'lp.11': "Start building your site",
       'lp.12': "14",
