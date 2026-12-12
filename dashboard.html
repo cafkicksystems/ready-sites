@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
-<script src="app.js?v=fd18848f"></script>
+<script src="app.js?v=2f16a404"></script>
 <script src="/i18n.js?v=aa5dd9c4"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -65,6 +65,7 @@
   .toast{top:calc(env(safe-area-inset-top,0px) + 4.2rem);z-index:9999;white-space:normal;overflow-wrap:anywhere;
     text-align:start;line-height:1.6;padding:.9rem 1rem;max-width:min(92vw,420px)}
 #retireShop textarea{width:100%;min-height:5rem;padding:.6rem .75rem;resize:vertical;font:inherit;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+.newbadge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .55rem;border-radius:999px;background:#fff3e6;color:#9a3412;font-size:.78rem;font-weight:800;border:1px solid #f3d3b3}
 </style><link rel="stylesheet" href="/brand.css?v=1">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -81,6 +82,7 @@
   <div class="brand" id="dname">داشبورد</div>
   <div class="spacer"></div>
   <span class="lsw" id="lsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span>
+  <span id="newBadge" class="newbadge" style="display:none"></span>
   <button class="btn btn-ghost btn-sm" id="bellBtn" style="display:none" aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات"><svg class="vi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9.2a6 6 0 1 0-12 0c0 4.1-1.6 5.3-1.6 5.3h15.2S18 13.3 18 9.2Z"/><path d="M10.3 18.4a1.9 1.9 0 0 0 3.4 0"/></svg></button>
   <a class="btn btn-ghost btn-sm" id="openSite" target="_blank" rel="noopener">افتح الموقع ↗</a>
 </div></div></div>
@@ -522,7 +524,7 @@ function alertNew(n){
   const base=document.title.replace(/^\(\d+\)\s*/,'');
   let i=0;
   if(_titleTimer) clearInterval(_titleTimer);
-  _titleTimer=setInterval(()=>{ document.title=(i%2?'('+n+') ':'')+base; if(++i>8){ clearInterval(_titleTimer); document.title=base; } },800);
+  _titleTimer=setInterval(()=>{ document.title=(i%2?'('+n+') ':'')+base; if(++i>8){ clearInterval(_titleTimer); paintNewBadge(); } },800);
   try{ if(window.Notification&&Notification.permission==='granted') new Notification('ريدِي سايتس — '+SHOP.name,{body:what+' وصل — افتح الداشبورد'}); }catch(e){}
 }
 /* الرقم الافتراضي 01000000000 مش رقم حقيقي: ميتعرضش ولا بيتطبع في أي حاجة العملاء بتشوفها */
@@ -627,6 +629,19 @@ function paintStats(){
     <div class="stat"><b>${fresh.toLocaleString('ar-EG-u-nu-latn')}</b><span>محتاجة شغل</span></div>
     <div class="stat"><b>${ORDERS.length.toLocaleString('ar-EG-u-nu-latn')}</b><span>إجمالي الطلبات</span></div>
     <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>المبيعات (من غير الملغي)</span></div>`;
+  paintNewBadge();
+}
+/* الطلب اللي لسه محدش اشتغل عليه بيفضل معلّم بعد أي تحديث للصفحة، مش لما إشعار يوصل بس.
+   العدّاد ده من حالة الطلب نفسها: بيتشال لما صاحب المحل يبدأ يشتغل عليه، مش لما يبصله. */
+function paintNewBadge(){
+  const n = ORDERS.filter(o=>o.status==='new').length;
+  const el = document.getElementById('newBadge');
+  if(el){
+    el.textContent = n>0 ? (n.toLocaleString('ar-EG-u-nu-latn')+' جديدة') : '';
+    el.style.display = n>0 ? '' : 'none';
+  }
+  const base = (SHOP&&SHOP.name) ? ('داشبورد · ' + SHOP.name) : 'داشبورد';
+  document.title = (n>0 ? ('(' + n + ') ') : '') + base;
 }
 /* anything the owner reads as a count or a price: Arabic-Indic digits. Identifiers, codes and phone numbers stay as typed. */
 const arN=v=>String(v==null?'':v); /* الأرقام في الداشبورد لاتينية زي المتجر بالظبط */

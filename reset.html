@@ -4,7 +4,7 @@
 <title>باسورد جديد — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<script src="/app.js?v=fd18848f"></script>
+<script src="/app.js?v=2f16a404"></script>
 <script src="/i18n.js?v=aa5dd9c4"></script>
 <style>
 *{box-sizing:border-box}
@@ -154,6 +154,8 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
         if(pw.length<8){ say('rs.shortPw','bad'); }
         else {
           await SB.auth.setPassword(pw);
+          /* اللينك نفسه لازم يموت بعد الاستعمال: بنسجّل وقت التغيير قبل ما نقفل الجلسات */
+          try{ await SB.auth.markPasswordReset(); }catch(e){}
           /* كل جلسة تانية لازم تقع مع تغيير الباسورد، وإلا اللي معاه جلسة مسروقة بيفضل داخل */
           const all = await SB.auth.signOutEverywhere();
           say(all?'rs.savedAll':'rs.savedSome', all?'ok':'bad');

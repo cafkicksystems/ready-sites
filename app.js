@@ -142,8 +142,45 @@ window.RS_DEMO_WA = '';
       try {
         const res = await fetch(URL_ + '/auth/v1/user', { headers: { apikey: KEY_, Authorization: 'Bearer ' + tok } });
         if (res.status === 401 || res.status === 403) { this.clear(); return false; }
-        return true;
       } catch (e) { return true; }
+      /* لينك اتستخدم قبل كده: التوكن اللي جواه بيفضل شغال ساعة بعد ما الباسورد يتغير،
+         فبنرفض أي توكن أقدم من آخر تغيير باسورد لنفس الحساب */
+      try {
+        const iat = this.issuedAt(tok);
+        if (iat) {
+          const r = await fetch(URL_ + '/rest/v1/rpc/rs_link_still_valid', {
+            method: 'POST',
+            headers: { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_issued_at: new Date(iat * 1000).toISOString() })
+          });
+          if (r.ok) {
+            const ok = await r.json();
+            if (ok === false) { this.clear(); return false; }
+          }
+        }
+      } catch (e) { /* the check must never lock a real owner out of a fresh link */ }
+      return true;
+    },
+    /* وقت إصدار التوكن من غير أي مكتبة: الهيدر والحمولة base64url */
+    issuedAt(tok) {
+      try {
+        const part = String(tok).split('.')[1] || '';
+        const pad = part.replace(/-/g, '+').replace(/_/g, '/');
+        const json = JSON.parse(atob(pad + '==='.slice((pad.length + 3) % 4)));
+        return Number(json.iat) || 0;
+      } catch (e) { return 0; }
+    },
+    /* بعد ما الباسورد يتغير: سجّل الوقت عشان نفس اللينك ما يفتحش تاني */
+    async markPasswordReset() {
+      try {
+        const tok = await AUTH.token(); if (!tok) return false;
+        const res = await fetch(URL_ + '/rest/v1/rpc/rs_password_reset_mark', {
+          method: 'POST',
+          headers: { apikey: KEY_, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+          body: '{}'
+        });
+        return res.ok;
+      } catch (e) { return false; }
     },
     /* a password change has to end every other session, not only this browser */
     async signOutEverywhere() {
