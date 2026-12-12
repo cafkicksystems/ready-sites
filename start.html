@@ -152,6 +152,7 @@ footer a{color:var(--ink-2)}
   <span class="brand">ريدِي سايتس</span>
   <span class="sp"></span>
   <a class="link" href="https://readysites-eg.pages.dev/s/bwtyk-lmsa" target="_blank" rel="noopener">افتح متجر نموذج</a>
+  <span class="lsw" role="group" id="lsw" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span>
 </div></div></div>
 
 <main class="wrap">
@@ -463,6 +464,177 @@ footer a{color:var(--ink-2)}
       if(await restore()) go(3);
     }catch(e){ console.warn('boot',e); }
   })();
+})();
+</script>
+<script>
+/* ---------- الإنجليزي: قاموس عربي → إنجليزي للواجهة بس ----------
+   اللي بيتترجم هو كلام الواجهة. محتوى المتجر نفسه (أسماء الأنشطة، أصناف المعاينة،
+   أسعارها) بيفضل زي ما هو لأنه محتوى المحل مش كلام الموقع. */
+(function(){
+  var EN = {
+    'ريدِي سايتس':'Ready Sites',
+    'افتح متجر نموذج':'Open a sample shop',
+    'موقع محلك جاهز، ومعاه داشبورد':'Your shop site, ready, with a dashboard',
+    'اختار نشاطك، شوف شكله، وكلمني على واتساب.':'Pick your trade, see how it looks, and message me on WhatsApp.',
+    'ابدأ':'Start',
+    'شوف متجر شغال':'See a live shop',
+    'شكل المتجر من جوه الموبايل':'The shop on a phone',
+    'صور حقيقية لمتاجر شغالة على المنصة، دي نماذج تجريبية مش عملاء.':'Real screenshots of shops running on the platform. These are sample shops, not customers.',
+    'بوتيك ملابس':'Clothing boutique',
+    'أقسام ومقاسات وسلة':'Categories, sizes and a cart',
+    'حلويات':'Sweets',
+    'طلب على واتساب':'Order on WhatsApp',
+    'صالون':'Salon',
+    'حجز مواعيد':'Appointment booking',
+    'كافيه':'Cafe',
+    'منيو وطلب':'Menu and ordering',
+    'تقدر تفتح واحد منهم وتلف فيه:':'You can open one of them and scroll around:',
+    'بوتيك ملابس ↗':'Clothing boutique ↗',
+    'بيحصل إيه بالترتيب':'What happens, in order',
+    'تعمل حساب':'Create an account',
+    'بإيميل وباسورد، وده اللي هتدخل بيه على الداشبورد بعد كده.':'With an email and password. That is what you sign in to the dashboard with later.',
+    'تختار نشاطك وشكل الموقع':'Pick your trade and the site look',
+    'اللون والخط وشكل الأرقام، وتشوف المعاينة قبل أي حاجة.':'Colour, font and number style, and you see the preview before anything else.',
+    'تبعت الاختيارات على واتساب':'Send the choices on WhatsApp',
+    'وأنا أبني المتجر وأبعتلك اللينك والداشبورد.':'I build the shop and send you the link and the dashboard.',
+    'ريدِي سايتس ·':'Ready Sites ·',
+    'واتساب 0150 101 5999':'WhatsApp 0150 101 5999',
+    'الخصوصية':'Privacy',
+    'الشروط':'Terms',
+    'حسابك':'Account',
+    'اعمل حسابك':'Create your account',
+    'بالإيميل والباسورد. ده حسابك على الداشبورد بعد كده، ومفيش أي دفع هنا.':'Email and password. This is your dashboard account later, and there is no payment here.',
+    'الإيميل':'Email',
+    'الإيميل مش صح':'That email is not right',
+    'الباسورد':'Password',
+    '٦ حروف على الأقل':'6 characters at least',
+    'كمّل':'Continue',
+    'ادخل وكمّل':'Sign in and continue',
+    'عندك حساب؟':'Already have an account?',
+    'ادخل بيه':'Sign in',
+    'حساب جديد؟':'New here?',
+    'اعمل حساب':'Create an account',
+    'لحظة...':'One moment...',
+    'نشاطك':'Trade',
+    'نشاطك إيه؟':'What is your trade?',
+    'كل نشاط له بنود جاهزة بأسماء وأسعار حقيقية تقدر تعدلها بعد كده.':'Every trade comes with ready items, with real names and prices, that you can edit later.',
+    'الشكل':'Look',
+    'شكل الموقع':'Site look',
+    'اختار الشكل الأول. اللون والخط وشكل الأرقام بيشتغلوا جوّاه.':'Pick the look first. Colour, font and number style work inside it.',
+    'اللون':'Colour',
+    'الخط':'Font',
+    'الأرقام':'Numbers',
+    'شوف المعاينة':'See the preview',
+    'صفوف الدفتر':'Ledger rows',
+    'أسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق':'Names and prices on thin lines, with one big photo on top',
+    'شبكة صور':'Photo grid',
+    'كل صنف في مربع بصورة كبيرة، زي معرض':'Every item in a box with a big photo, like a gallery',
+    'عمود بيانات':'Detail column',
+    'المواعيد والعنوان والرقم فوق، والأصناف صفوف تحتها':'Hours, address and number on top, items in rows below',
+    'كايرو':'Cairo',
+    'تجوال':'Tajawal',
+    'المراعي':'Almarai',
+    'المعاينة':'Preview',
+    'معاينة':'Preview',
+    'اسم المحل':'Shop name',
+    'اسم محلك':'Your shop name',
+    'كمّل على واتساب':'Continue on WhatsApp',
+    'ابعت الاختيارات على واتساب':'Send the choices on WhatsApp',
+    'الرسالة بتوصل جاهزة باللي اخترته. مفيش أي دفع على الصفحة دي، والسعر بنتفق عليه في المحادثة.':'The message arrives ready with what you picked. There is no payment on this page, and the price is agreed in the chat.',
+    'اسمك':'Your name',
+    'اكتب اسمك':'Write your name',
+    'الموبايل / واتساب':'Mobile / WhatsApp',
+    'رقم ناقص':'Number is short',
+    'افتح واتساب وابعت':'Open WhatsApp and send',
+    'اختياراتك محفوظة على حسابك':'Your choices are saved on your account',
+    '، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.':'. If you close the page and come back, they are still there.',
+    'النشاط':'Trade',
+    'الثيم':'Theme',
+    'المحل':'Shop',
+    'اكتب اسم المحل':'Write the shop name',
+    'التأكيد الأمني مش مظبوط — علّم الخانة اللي فوق وجرب تاني':'The security check is not right. Tick the box above and try again.',
+    'استنى ثانية لحد ما التأكيد الأمني يخلص، وبعدين اضغط تاني':'Wait a moment for the security check to finish, then press again.',
+    'الإيميل ده متسجل بباسورد تاني — ادخل بيه':'That email is registered with a different password. Sign in with it.',
+    'مش عارف أسجل دلوقتي، جرّب تاني':'I cannot sign you up right now. Try again.'
+  };
+  var BARW = {'حسابك':'Account','نشاطك':'Trade','الشكل':'Look','المعاينة':'Preview','واتساب':'WhatsApp'};
+  var RULES = [
+    [/^بعتنالك رسالة تأكيد على (.+) — افتح اللينك اللي جواها وارجع كمّل من هنا\.$/, 'We sent a confirmation email to $1. Open the link inside it and come back here to continue.'],
+    [/^ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي (.+)\. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك\.$/, 'This is your shop in your colour, font and numbers, with items like $1. The real shop is built once we agree, and its content comes from you.'],
+    [/^(\d+) بند جاهز$/, '$1 items ready'],
+    [/^(\d+) وحدة جاهز$/, '$1 units ready']
+  ];
+  function tr(core){
+    if(EN[core]!=null) return EN[core];
+    var m=core.match(/^(\d+) (حسابك|نشاطك|الشكل|المعاينة|واتساب)$/);
+    if(m) return m[1]+' '+BARW[m[2]];
+    for(var i=0;i<RULES.length;i++) if(RULES[i][0].test(core)) return core.replace(RULES[i][0], RULES[i][1]);
+    return null;
+  }
+  var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1};
+  var L='ar';
+  try{ var saved=localStorage.getItem('rs_lang'); if(saved==='en') L='en'; }catch(e){}
+  function paintText(){
+    var w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
+      var p=n.parentNode;
+      if(!p || SKIP[p.nodeName]) return NodeFilter.FILTER_REJECT;
+      if(p.closest && p.closest('#lsw')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }});
+    var n;
+    while((n=w.nextNode())){
+      if(n.__ar==null) n.__ar=n.nodeValue;
+      var raw=n.__ar||'';
+      var lead=(raw.match(/^\s*/)||[''])[0], trail=(raw.match(/\s*$/)||[''])[0], core=raw.trim();
+      if(!core) continue;
+      var out=(L==='en')?(tr(core)||core):core;
+      var v=lead+out+trail;
+      if(n.nodeValue!==v) n.nodeValue=v;
+    }
+  }
+  function paintAttrs(){
+    var els=document.querySelectorAll('[placeholder],[aria-label],[title]');
+    for(var i=0;i<els.length;i++){
+      var e=els[i], attrs=['placeholder','aria-label','title'];
+      for(var j=0;j<attrs.length;j++){
+        var a=attrs[j]; if(!e.hasAttribute(a)) continue;
+        var k='__ar_'+a.replace('-','_');
+        if(e[k]==null) e[k]=e.getAttribute(a);
+        var core=(e[k]||'').trim(); if(!core) continue;
+        var out=(L==='en')?(tr(core)||core):core;
+        if(e.getAttribute(a)!==out) e.setAttribute(a,out);
+      }
+    }
+  }
+  function syncSwitch(){
+    var bs=document.querySelectorAll('#lsw [data-lang]');
+    for(var i=0;i<bs.length;i++){
+      var on=bs[i].getAttribute('data-lang')===L;
+      bs[i].className=on?'on':'';
+      bs[i].setAttribute('aria-pressed', on?'true':'false');
+    }
+  }
+  function paint(){
+    var root=document.documentElement;
+    root.lang=(L==='en')?'en':'ar';
+    root.dir=(L==='en')?'ltr':'rtl';
+    document.title=(L==='en')?'Your shop site — Ready Sites':'موقع محلك — ريدِي سايتس';
+    paintText(); paintAttrs(); syncSwitch();
+  }
+  var busy=false;
+  var mo=new MutationObserver(function(){
+    if(busy) return;
+    busy=true;
+    try{ paint(); }finally{ busy=false; }
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  document.getElementById('lsw').addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('[data-lang]'); if(!b) return;
+    L=(b.getAttribute('data-lang')==='en')?'en':'ar';
+    try{ localStorage.setItem('rs_lang',L); }catch(err){}
+    paint();
+  });
+  paint();
 })();
 </script>
 </body></html>

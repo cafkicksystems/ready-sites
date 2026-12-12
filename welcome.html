@@ -14,40 +14,67 @@ p.sub{color:#66756e;font-size:.9rem;line-height:1.7;margin:0 0 14px}
 a.go{display:block;text-align:center;padding:.85rem;border-radius:12px;background:#1f6f5c;color:#fff;font-weight:800;text-decoration:none}
 .tick{width:44px;height:44px;border-radius:50%;background:#e7f5ee;color:#15803d;display:grid;place-items:center;font-size:1.4rem;margin-bottom:12px}
 .warn{width:44px;height:44px;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center;font-size:1.4rem;margin-bottom:12px}
+.lswtop{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+.lswtop button{border:1px solid #2a2724;background:#141312;color:#9c9c9c;border-radius:999px;padding:5px 11px;font:inherit;font-size:.75rem;font-weight:800;line-height:1;cursor:pointer}
+.lswtop button.on{background:#ff5a1f;border-color:#ff5a1f;color:#0b0a09}
 </style>
 <link rel="stylesheet" href="dark.css?v=3">
 </head>
 <body>
+<div>
+<div class="lswtop" role="group" id="lsw" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
 <div class="box">
   <div id="ico" class="tick">✓</div>
   <h1 id="ttl">تم تأكيد الإيميل</h1>
   <p class="sub" id="sub">حسابك جاهز. سجّل دخولك وابدأ محلّك.</p>
   <a class="go" id="go" href="/dashboard">افتح الداشبورد</a>
 </div>
+</div>
 <script>
 (function(){
   /* القاموس بيرجع المفتاح لو مش لاقيه — ساعتها نعرض العربي المكتوب هنا بدل ما
      صاحب المحل يشوف conf.okTitle على الشاشة */
   var T=function(k,ar){ try{ var v=(window.RS_T&&RS_T(k)); return (v&&v!==k)?v:ar; }catch(e){ return ar; } };
+  var ico=document.getElementById('ico'), ttl=document.getElementById('ttl'), sub=document.getElementById('sub'), go=document.getElementById('go');
   var state=null;
   try{ state=window.SB&&SB.auth&&SB.auth.adoptHash?SB.auth.adoptHash():false; }catch(e){ state='expired'; }
-  var ico=document.getElementById('ico'), ttl=document.getElementById('ttl'), sub=document.getElementById('sub'), go=document.getElementById('go');
-  if(state==='ok'){
-    ico.className='tick'; ico.textContent='✓';
-    ttl.textContent=T('conf.okTitle','تم تأكيد الإيميل');
-    sub.textContent=T('conf.okBody','حسابك جاهز. سجّل دخولك وابدأ محلّك.');
-    go.textContent=T('conf.okBtn','افتح الداشبورد');
-  } else if(state==='expired'){
-    ico.className='warn'; ico.textContent='!';
-    ttl.textContent=T('conf.expTitle','اللينك ده انتهت صلاحيته');
-    sub.textContent=T('conf.expBody','لينكات التأكيد ليها وقت محدود. سجّل دخول بحسابك، ولو الحساب لسه مش مفعّل هنبعتلك رسالة تأكيد جديدة من هناك.');
-    go.textContent=T('conf.expBtn','روح لتسجيل الدخول');
-  } else {
-    ico.className='tick'; ico.textContent='✓';
-    ttl.textContent=T('conf.noneTitle','مفيش لينك تأكيد هنا');
-    sub.textContent=T('conf.noneBody','لو حسابك لسه مش مفعّل، سجّل دخول وهنبعتلك رسالة تأكيد جديدة.');
-    go.textContent=T('conf.noneBtn','روح لتسجيل الدخول');
+
+  function pickLang(){ var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){} return (l==='en')?'en':'ar'; }
+  var L=pickLang();
+  function applyLang(){
+    if(window.RS_setLang) RS_setLang(L);
+    document.title=T('conf.pageTitle','تأكيد الإيميل — ريدِي سايتس');
+    var sw=document.getElementById('lsw');
+    if(sw) sw.setAttribute('aria-label', T('conf.lswAria','اللغة'));
+    var bs=document.querySelectorAll('#lsw [data-lang]');
+    for(var i=0;i<bs.length;i++){ var on=bs[i].dataset.lang===L; bs[i].className=on?'on':''; bs[i].setAttribute('aria-pressed',on?'true':'false'); }
   }
+  function render(){
+    if(state==='ok'){
+      ico.className='tick'; ico.textContent='\u2713';
+      ttl.textContent=T('conf.okTitle','تم تأكيد الإيميل');
+      sub.textContent=T('conf.okBody','حسابك جاهز. سجّل دخولك وابدأ محلّك.');
+      go.textContent=T('conf.okBtn','افتح الداشبورد');
+    } else if(state==='expired'){
+      ico.className='warn'; ico.textContent='!';
+      ttl.textContent=T('conf.expTitle','اللينك ده انتهت صلاحيته');
+      sub.textContent=T('conf.expBody','لينكات التأكيد ليها وقت محدود. سجّل دخول بحسابك، ولو الحساب لسه مش مفعّل هنبعتلك رسالة تأكيد جديدة من هناك.');
+      go.textContent=T('conf.expBtn','روح لتسجيل الدخول');
+    } else {
+      ico.className='tick'; ico.textContent='\u2713';
+      ttl.textContent=T('conf.noneTitle','مفيش لينك تأكيد هنا');
+      sub.textContent=T('conf.noneBody','لو حسابك لسه مش مفعّل، سجّل دخول وهنبعتلك رسالة تأكيد جديدة.');
+      go.textContent=T('conf.noneBtn','روح لتسجيل الدخول');
+    }
+    applyLang();
+  }
+  document.getElementById('lsw').addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('[data-lang]'); if(!b) return;
+    L=(b.dataset.lang==='en')?'en':'ar';
+    try{ localStorage.setItem('rs_lang',L); }catch(e){}
+    render();
+  });
+  render();
 })();
 </script>
 </body></html>
