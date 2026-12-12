@@ -1286,8 +1286,19 @@ body[data-structure="f"] .p-card .nm{font-weight:800}
 .pp-phone .pp-btn-r{right:-6px;top:190px;width:4px;height:96px}
 .pp-phone .pp-btn-l1{left:-6px;top:170px;width:4px;height:60px}
 .pp-phone .pp-btn-l2{left:-6px;top:250px;width:4px;height:60px}
-/* على الموبايل الفريم مالوش لازمة: اللي فاتح الصفحة شايف الموقع على موبايل أصلاً */
-@media (max-width:820px){ .phoneprev{display:none} }
+/* على الموبايل بنشيل الفريم بس مش المعاينة: المحل بيملا العرض وبيسكرول جوّه نفسه،
+   عشان اللي بيعرض مواقع على موبايله يشوفها على موبايله فعلاً */
+@media (max-width:820px){
+  .phoneprev{padding:1.1rem 0 1.4rem}
+  .phoneprev .pp-in{display:block;max-width:none;gap:0}
+  .phoneprev .pp-txt{max-width:none;margin-bottom:.8rem}
+  .pp-phone{width:100%;height:auto;border-radius:0;background:none;box-shadow:none;padding:0}
+  .pp-phone .pp-btn,.pp-phone .pp-island,.pp-phone .pp-bar{display:none}
+  .pp-phone .pp-screen{width:100%;height:68vh;min-height:420px;max-height:640px;padding-top:0;
+    border-radius:18px;border:1px solid #2f2f34;overscroll-behavior:contain;background:#fff}
+  .pp-phone .pp-screen iframe{width:100%;height:100%}
+  .phoneprev .pp-hint{display:block}
+}
 @media (min-width:821px) and (max-width:1080px){
   .pp-phone{transform:scale(.82);transform-origin:top center;margin-bottom:-150px}
 }
