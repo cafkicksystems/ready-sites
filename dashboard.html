@@ -2066,11 +2066,18 @@ function galInit(){
   if(!GAL) GAL = (SHOP && Array.isArray(SHOP.gallery)) ? SHOP.gallery.filter(u=>typeof u==='string').slice(0,12) : [];
   return GAL;
 }
+/* الصور مش بتظهر في كل أشكال العرض: الشكل «صفوف» و«عمود بيانات» بيشيلوا قسم صور المحل.
+   من غير السطر ده صاحب المحل بيرفع صور ومش بيفهم ليه مش ظاهرة على صفحته. */
+const GAL_STRUCTURE_SHOWS = ()=> (String((SHOP&&SHOP.structure)||'a')==='b');
+function galStructureNote(){
+  if(GAL_STRUCTURE_SHOWS()) return '';
+  return `<div class="tiny" style="margin-bottom:.5rem;color:#8a6d3b;background:#fdf6e3;border:1px solid #f0e0b8;border-radius:10px;padding:.5rem .7rem">الشكل الحالي للصفحة (صفوف) مش بيعرض صور المحل. الصور بتظهر في شكل «شبكة صور» بس — تقدر تغيّر الشكل من التصميم، أو تسيب الصور هنا وتظهر أول ما تغيّره.</div>`;
+}
 function paintGal(){
   galInit();
   const box=document.getElementById('galBox'); if(!box) return;
-  if(!GAL.length){ box.innerHTML='<span class="tiny muted">مفيش صور لسه.</span>'; return; }
-  box.innerHTML=GAL.map((u,i)=>`<span style="position:relative;display:inline-block">
+  if(!GAL.length){ box.innerHTML=galStructureNote()+'<span class="tiny muted">مفيش صور لسه.</span>'; return; }
+  box.innerHTML=galStructureNote()+GAL.map((u,i)=>`<span style="position:relative;display:inline-block">
     <img src="${esc(u)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;display:block">
     <button type="button" data-gd="${i}" aria-label="شيل الصورة" style="position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#111;color:#fff;font-size:.7rem;line-height:1;cursor:pointer">✕</button></span>`).join('');
   box.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{ GAL.splice(Number(b.dataset.gd),1); paintGal(); toast('اتشالت — اضغط حفظ'); });
