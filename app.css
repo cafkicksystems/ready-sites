@@ -773,9 +773,12 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 @media (min-width:560px){.pv-r{grid-template-columns:1fr 1fr 5.5rem auto}}
 
 /* شريط المحل التجريبي */
-.demo-bar{background:#fff7ed;color:#7c2d12;text-align:center;font-size:.82rem;line-height:1.5;padding:.5rem .9rem;border-bottom:1px solid #fed7aa}
-.demo-bar b{font-weight:800}
-.demo-bar::before{content:"👁 ";font-size:.9em}
+/* شريط الديمو: هادي ومحايد — بياخد لون المحل نفسه، مش أحمر (الأحمر بيتقري كخطأ) */
+.demo-bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;justify-content:center;
+  background:color-mix(in srgb, currentColor 7%, transparent);color:inherit;
+  font-size:.82rem;line-height:1.5;padding:.5rem .9rem;
+  border-bottom:1px solid color-mix(in srgb, currentColor 16%, transparent)}
+.demo-bar b{font-weight:700;opacity:.9}
 
 /* owner payment settings + the receipt line on an order */
 .pay-methods{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -1237,6 +1240,5 @@ body[data-structure="f"] .sec-h h2{font-weight:900;font-size:1.25rem;letter-spac
 body[data-structure="f"] .p-card .nm{font-weight:800}
 
 /* شريط الديمو: سطر هادي + زر واحد بلون المحل، من غير أي أسعار أو وعود */
-.demo-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;padding:.55rem 1rem;font-size:.82rem;line-height:1.5}
 .demo-cta{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;border:1px solid currentColor;font-weight:700;text-decoration:none;font-size:.8rem}
 .demo-final{margin:.6rem 0;padding:.7rem .9rem;border-radius:12px;background:rgba(0,0,0,.05);text-align:center;font-weight:700;font-size:.85rem}
