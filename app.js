@@ -429,7 +429,7 @@ window.RS_DEMO_WA = '';
         const wrap = document.createElement('div');
         wrap.id = 'authModal';
         wrap.setAttribute('dir', (window.RS_LANG && RS_LANG() === 'en') ? 'ltr' : 'rtl');
-        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,12,18,.58);backdrop-filter:blur(6px) saturate(.9);padding:16px;font-family:inherit';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(6,5,4,.74);backdrop-filter:blur(6px) saturate(.9);padding:16px;font-family:inherit';
         document.body.appendChild(wrap);
         const msgs = {
           'invalid_credentials': TT('au.errCred', 'الايميل أو الباسورد غلط'),
@@ -445,15 +445,15 @@ window.RS_DEMO_WA = '';
         /* شاشة التأكيد: بعد إنشاء الحساب مفيش جلسة، فلازم نقول إن رسالة اتلزم تتبعت،
            ومكانش ينفع نعرضها كخطأ — صاحب المحل كان هيقفل الصفحة ويفتكر الموقع باظ */
         function paintConfirm(email, waiting) {
-          wrap.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
+          wrap.innerHTML = '<div style="background:#141312;color:#f4f2ed;border:1px solid #2a2724;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.65)">' +
             '<h2 style="margin:0 0 6px;font-size:1.25rem">' + (waiting ? TT('au.waitTitle','حسابك مستني تأكيد') : TT('au.confTitle','فعّل حسابك')) + '</h2>' +
-            '<p style="margin:0 0 12px;color:#5b6770;font-size:.9rem;line-height:1.6">' +
+            '<p style="margin:0 0 12px;color:#9c9c9c;font-size:.9rem;line-height:1.6">' +
               (waiting
                 ? TT('au.waitBody','الحساب موجود بس الإيميل لسه مش متأكد، فمش هينفع تدخل قبل ما تفتح لينك التأكيد. لو الرسالة مش عندك، ابعت واحدة جديدة.').replace('{e}', '<b dir="ltr">' + email + '</b>')
                 : TT('au.confBody','بعتنالك رسالة تأكيد على {e}. افتح اللينك اللي جواها، وبعدها سجّل دخول.').replace('{e}', '<b dir="ltr">' + email + '</b>')) + '</p>' +
-            '<p style="margin:0 0 14px;color:#5b6770;font-size:.8rem">' + TT('au.confFrom','الرسالة بتيجي من كاف كيك سيستمز على جيميل — لو مش لاقيها شوف السبام.') + '</p>' +
-            '<div id="aErr" role="alert" style="color:#15803d;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
-            '<button id="aAgain" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:#fff;font:inherit;font-weight:700;cursor:pointer">' + TT('au.confAgain','ابعت الرسالة تاني') + '</button>' +
+            '<p style="margin:0 0 14px;color:#9c9c9c;font-size:.8rem">' + TT('au.confFrom','الرسالة بتيجي من كاف كيك سيستمز على جيميل — لو مش لاقيها شوف السبام.') + '</p>' +
+            '<div id="aErr" role="alert" style="color:#4ade80;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
+            '<button id="aAgain" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#ff5a1f;color:#0b0a09;font:inherit;font-weight:700;cursor:pointer">' + TT('au.confAgain','ابعت الرسالة تاني') + '</button>' +
             '<button id="aToIn" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer">' + TT('au.toIn','عندي حساب، تسجيل دخول') + '</button>' +
             '</div>';
           wrap.querySelector('#aToIn').onclick = function () { mode = 'in'; paint(); const em = wrap.querySelector('#aEmail'); if (em) em.value = email; };
@@ -472,16 +472,16 @@ window.RS_DEMO_WA = '';
         }
         function paint(err) {
           const up = mode === 'up';
-          wrap.innerHTML = '<form id="authForm" style="background:#fff;color:#0f172a;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
+          wrap.innerHTML = '<form id="authForm" style="background:#141312;color:#f4f2ed;border:1px solid #2a2724;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.65)">' +
             '<h2 style="margin:0 0 4px;font-size:1.25rem">' + (up ? TT('au.upTitle','إنشاء حساب صاحب محل') : TT('au.inTitle','تسجيل دخول صاحب المحل')) + '</h2>' +
-            '<p style="margin:0 0 14px;color:#5b6770;font-size:.85rem"><span id="aNote"></span></p>' +
-            '<label style="font-size:.8rem">' + TT('au.email','الايميل') + '</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
-            '<label style="font-size:.8rem">' + TT('au.pass','الباسورد') + '</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
+            '<p style="margin:0 0 14px;color:#9c9c9c;font-size:.85rem"><span id="aNote"></span></p>' +
+            '<label style="font-size:.8rem">' + TT('au.email','الايميل') + '</label><input id="aEmail" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid #2a2724;background:#0b0a09;color:#f4f2ed;border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
+            '<label style="font-size:.8rem">' + TT('au.pass','الباسورد') + '</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px;border:1px solid #2a2724;background:#0b0a09;color:#f4f2ed;border-radius:10px;font:inherit;direction:ltr;background:#f7f9f9">' +
             '<div id="aCap" style="margin:0 0 10px"></div>' +
-            '<div id="aErr" role="alert" style="color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
-            '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--p,#1f6f5c);color:var(--on-p,#fff);font:inherit;font-weight:700;cursor:pointer">' + (up ? TT('au.upBtn','إنشاء الحساب') : TT('au.inBtn','دخول')) + '</button>' +
-            (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:var(--p);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none">' + TT('au.forgot','نسيت الباسورد؟') + '</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none">' + (up ? TT('au.toIn','عندي حساب، تسجيل دخول') : TT('au.toUp','مفيش حساب؟ أنشئ حساب جديد')) + '</button>' +
-            (opts.cancel ? '<button id="aX" type="button" style="width:100%;padding:6px;border:0;background:none;color:#94a3b8;font:inherit;cursor:pointer">' + TT('au.cancel','إلغاء') + '</button>' : '') +
+            '<div id="aErr" role="alert" style="color:#ff6b57;font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>' +
+            '<button id="aGo" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#ff5a1f;color:#0b0a09;font:inherit;font-weight:700;cursor:pointer">' + (up ? TT('au.upBtn','إنشاء الحساب') : TT('au.inBtn','دخول')) + '</button>' +
+            (!up ? '<button id="aFg" type="button" style="width:100%;margin-top:2px;padding:6px;border:0;background:none;color:#ff5a1f;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none">' + TT('au.forgot','نسيت الباسورد؟') + '</button>' : '') + '<button id="aSw" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none">' + (up ? TT('au.toIn','عندي حساب، تسجيل دخول') : TT('au.toUp','مفيش حساب؟ أنشئ حساب جديد')) + '</button>' +
+            (opts.cancel ? '<button id="aX" type="button" style="width:100%;padding:6px;border:0;background:none;color:#8b8b8b;font:inherit;cursor:pointer">' + TT('au.cancel','إلغاء') + '</button>' : '') +
             '</form>';
           /* الصفحة اللي بتفتح النافذة بتبعت مفتاح الرسالة (noteKey) والنص العربي كخطة بديلة */
           wrap.querySelector('#aNote').textContent = opts.noteKey ? TT(opts.noteKey, opts.note || '') : (opts.note || TT('au.note', 'الداشبورد محمي بحسابك، مش بلينك.'));
