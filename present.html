@@ -187,7 +187,7 @@ async function rpc(fn,body){
     $('slots').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ selTime=b.dataset.t; renderSlots(); });
   }
   try{
-    const b=await rpc('booking_public',{p_slug:slug});
+    const b=await rpc('booking_public',{p_slug:(s&&s.slug)||slug});
     if(b&&b.settings){
       bset=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[],closed_days:[],breaks:[],horizon:21},b.settings);
       bset.staff=Array.isArray(bset.staff)?bset.staff:[];
@@ -198,7 +198,7 @@ async function rpc(fn,body){
     }
   }catch(e){ bset=null; }
   try{
-    const bb=await rpc('site_requests_busy',{p_slug:slug});
+    const bb=await rpc('site_requests_busy',{p_slug:(s&&s.slug)||slug});
     if(Array.isArray(bb)) busy=busy.concat(bb.map(x=>({d:x.d,t:x.t,s:x.s||'',m:30})));
   }catch(e){}
   if(bset){
