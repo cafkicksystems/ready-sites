@@ -121,3 +121,10 @@ label{color:#9c9c9c!important}
 #authModal button#aToIn,#authModal button[data-alt],#authModal .alt button{background:transparent!important;color:#9c9c9c!important;border:0!important;font-weight:600!important}
 #authModal #aErr{color:#ff9a6c!important}
 #authModal a{color:#ff5a1f!important}
+
+/* أزرار الصفحتين القصيرتين: كل واحدة بتبني زرها لوحدها (واحدة <button> وواحدة <a>) */
+.box button,.box .go,#go{background:#ff5a1f!important;background-image:none!important;color:#0b0a09!important;border:1px solid #ff5a1f!important;font-weight:800!important}
+.box button:hover,.box .go:hover{background:#ff7a45!important}
+.tick{background:#1c2b18!important;color:#9adf8f!important;border-color:#2c4a26!important}
+.box h1,.box .h1{color:#f4f2ed!important}
+body{background:#0b0a09!important}
