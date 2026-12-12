@@ -2071,6 +2071,14 @@ function paintInfo(){
       else { diIn.checked=!on; toast('مش عارفين نحفظ'); }
     }catch(e){ console.error(e); diIn.checked=!on; toast('مش عارفين نحفظ'); }
   };
+  /* سقف الأرقام: نفس سقف السيرفر بالظبط. لو رقم اتقلّم، بنقوله لصاحب المحل بعد الحفظ */
+  const CAP_HITS=[];
+  const capMoney=(raw,max,label)=>{
+    const v=Math.max(0,numOf(raw)||0);
+    if(v>max){ CAP_HITS.push(label+' أقصى حاجة '+max.toLocaleString('ar-EG-u-nu-latn')+' — اتظبط على '+max.toLocaleString('ar-EG-u-nu-latn')); return max; }
+    return v;
+  };
+
   const cfIn=el.querySelector('#iCodFee');
   if(cfIn) cfIn.onchange=async()=>{
     const v=Math.max(0,numOf(cfIn.value)||0);
@@ -2086,6 +2094,7 @@ function paintInfo(){
   el.querySelector('#saveInfo').onclick=async()=>{
     const ph=arDigits(el.querySelector('#iPhone').value).replace(/\D/g,'');
     if(ph==='01000000000'||ph.length<8){ toast('اكتب رقم موبايل حقيقي للمحل — مش رقم تجربة'); el.querySelector('#iPhone').focus(); return; }
+    CAP_HITS.length=0;
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),hours_en:el.querySelector('#iHoursEn').value.trim(),
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
       hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
@@ -2096,16 +2105,22 @@ function paintInfo(){
       social:{facebook:el.querySelector('#iFb').value.trim(),instagram:el.querySelector('#iIg').value.trim(),tiktok:el.querySelector('#iTk').value.trim()},
       gallery:galInit().slice(0,12),
       menu_order:menuCatsAll(),
-      delivery_fee:Math.max(0,numOf(el.querySelector('#iFee').value)||0),
-      min_order:Math.max(0,numOf(el.querySelector('#iMin').value)||0),
-      delivery_areas:Array.from(el.querySelectorAll('#areasBox .area-row')).map(r=>({
+      delivery_fee:capMoney(el.querySelector('#iFee').value,500,'رسوم التوصيل'),
+      min_order:capMoney(el.querySelector('#iMin').value,5000,'الحد الأدنى للطلب'),
+      delivery_areas:(()=>{ const seen=[]; return Array.from(el.querySelectorAll('#areasBox .area-row')).map(r=>({
         name:(r.querySelector('.an').value||'').trim(),
-        fee:Math.max(0,numOf(r.querySelector('.af').value)||0)})).filter(a=>a.name)};
+        fee:capMoney(r.querySelector('.af').value,500,'رسوم المنطقة')})).filter(a=>{
+          const k=a.name.toLowerCase(); if(!a.name||seen.includes(k)) return false; seen.push(k); return true; }).slice(0,20); })()};
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     const pl=prodsPayload();
     try{ await pruneProds(pl); }
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
     try{ needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); Object.assign(SHOP,patch);
+      /* الأرقام اللي السيرفر رجّعها هي الصح: لو رقم اتقلّم، قول لصاحب المحل بدل ما يكتشفه بعدين */
+      if(CAP_HITS.length){ const msg=CAP_HITS.join(' · '); toast(msg); }
+      const feeEl=document.getElementById('iFee'), minEl=document.getElementById('iMin');
+      if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
+      if(minEl) minEl.value=String(Number(SHOP.min_order)||0);
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات'); paintChecklist();
