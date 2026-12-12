@@ -2112,7 +2112,6 @@ function paintInfo(){
       social:{facebook:el.querySelector('#iFb').value.trim(),instagram:el.querySelector('#iIg').value.trim(),tiktok:el.querySelector('#iTk').value.trim()},
       gallery:galInit().slice(0,12),
       menu_order:menuCatsAll(),
-      delivery_set:true,
       delivery_fee:capMoney(el.querySelector('#iFee').value,500,'رسوم التوصيل'),
       min_order:capMoney(el.querySelector('#iMin').value,5000,'الحد الأدنى للطلب'),
       delivery_areas:(()=>{ const seen=[]; return Array.from(el.querySelectorAll('#areasBox .area-row')).map(r=>({
@@ -2129,6 +2128,8 @@ function paintInfo(){
       if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
       if(minEl) minEl.value=String(Number(SHOP.min_order)||0);
       if(CAP_HITS.length) setTimeout(()=>toast(CAP_HITS.join(' · ')), 60);
+      /* الأرقام بقت أرقامه هو: بعد كده مفيش ملء تلقائي */
+      try{ await SB.rpc('shop_delivery_mark',{p_slug:SLUG},true); SHOP.delivery_set=true; }catch(e){ console.error('mark',e); }
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات'); paintChecklist();

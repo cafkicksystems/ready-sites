@@ -1214,7 +1214,7 @@ function renderSheet(){
     if(arSel && !cust.area){ cust.area=arSel.value; }
     if(arSel) arSel.onchange=()=>{ readForm(); renderSheet(); };
     document.getElementById('back').onclick=()=>{readForm();step='cart';renderSheet();};
-    document.getElementById('send').onclick=submitOrder;
+    const sendBtn=document.getElementById('send'); if(sendBtn) sendBtn.onclick=submitOrder;
     const cpb=document.getElementById('cpBtn');
     if(cpb) cpb.onclick=async()=>{
       if(cp){ cp=null; cust.coupon=''; renderSheet(); return; }
