@@ -278,20 +278,24 @@ body.home>main.about{flex:1 1 auto;display:grid;align-content:center;padding-blo
 #previewError{color:#ffac88;margin:0;max-width:36ch;text-align:center}
 body.home{position:relative;isolation:isolate}
 /* الافتتاحية: الصفحة الحقيقية بترسم الأول، وبعدين تتغطى بطبقتين زينتين مش بتستقبل لمس.
-   لو الحركة متوقفة على الجهاز أو التخزين مش متاح، مفيش حاجة بتترسم أصلاً. */
+   الاسم والسطر بيتحركوا لو الجهاز بيسمح بالحركة، ولو مش بيسمح بيظهروا ثابتين وبيتشالوا في نفس الوقت. */
 .splasher{display:none;position:fixed;inset:0;overflow:hidden;z-index:1000;direction:ltr;pointer-events:none;contain:strict}
 .splasher .panel{position:absolute;inset-block:0;width:calc(50% + 1px);background:#000;--sign:-1;left:0}
 .splasher .panel+.panel{--sign:1;left:auto;right:0}
 .splasher .panel::after{content:'';position:absolute;top:50%;height:clamp(112px,32vh,292px);width:1px;transform:translateY(-50%);background:linear-gradient(transparent,#ff5a1f 40%,#ff5a1f 60%,transparent);opacity:.52;right:0}
 .splasher .panel+.panel::after{right:auto;left:0}
-.splash-logo{position:absolute;inset:0;margin:auto;width:clamp(74px,9vw,112px);height:auto;opacity:0;transform:scale(.93)}
+.splash-stack{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,22px);padding:24px;text-align:center;direction:rtl}
+.splash-logo{display:block;width:clamp(124px,15vw,196px);height:auto}
+.splash-line{margin:0;color:#b9b4ac;font-size:clamp(13px,1.6vw,15.5px);font-weight:600;line-height:1.7}
+html.rs-split .splasher{display:block;animation:rs-retire 1ms step-end 519ms forwards}
 @media(prefers-reduced-motion:no-preference){
- html.rs-split .splasher{display:block;animation:rs-retire 1ms step-end 519ms forwards}
  html.rs-split .splasher .panel{animation:rs-slide 430ms cubic-bezier(.33,.02,.32,1) 90ms both}
- html.rs-split .splash-logo{animation:rs-brand 220ms linear both}
+ html.rs-split .splash-logo{animation:rs-brand 300ms cubic-bezier(.2,.65,.3,1) 60ms both}
+ html.rs-split .splash-line{animation:rs-line 260ms cubic-bezier(.2,.65,.3,1) 150ms both}
 }
 @keyframes rs-slide{to{transform:translate3d(calc(101% * var(--sign)),0,0)}}
-@keyframes rs-brand{0%{opacity:0;transform:scale(.93)}30%,50%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+@keyframes rs-brand{0%{opacity:0;transform:scale(.96)}35%,80%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}
+@keyframes rs-line{0%{opacity:0;transform:translateY(8px)}45%,100%{opacity:1;transform:none}}
 @keyframes rs-retire{to{visibility:hidden}}
 
 .home-glow{position:absolute;z-index:-1;pointer-events:none;inset:0;overflow:hidden}
