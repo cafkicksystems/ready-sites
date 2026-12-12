@@ -1172,6 +1172,7 @@ function paintSlotBookings(){
     </div>
     <div class="sect"><h2>المواعيد الجاية</h2>
       ${upcoming.length?upcoming.map(b=>`<div class="ord bk-mini"><div class="top"><span class="bk-t">${esc(bkDay(b.b_date))} · ${esc(fmtTime(b.b_time))}</span><span class="who">${esc(b.customer||'')}</span><div class="spacer"></div><span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span></div>
+        ${bkConflict(b)?`<div class="bk-conf">⚠️ ${esc(bkConflict(b))}</div>`:''}
         <div class="items">${esc(b.service_name||'')}${b.staff_name?' · '+esc(b.staff_name):''}</div></div>`).join(''):`<div class="empty tiny">مفيش مواعيد جاية.</div>`}
     </div>
     <div class="sect"><h2>إعدادات المواعيد</h2>
