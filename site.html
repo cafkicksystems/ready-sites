@@ -327,6 +327,8 @@ async function uploadProof(file){
   }
 }
 const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
+/* المنطقة بتتختار في الشيت؛ قبل كده الرسوم مش رقم حقيقي — منعرضش رقم ممكن يتغير */
+const areaPending=()=> mode==='delivery' && areas().length>0 && !cust.area;
 const gal=()=>(Array.isArray(shop.gallery)?shop.gallery:[]).filter(u=>typeof u==='string' && /^https?:\/\//i.test(u));
 const SOCIAL=['facebook','instagram','tiktok','x','youtube'];
 const social=()=>SOCIAL.filter(k=>{const v=(shop.social||{})[k]; return typeof v==='string' && /^https?:\/\//i.test(v);}).map(k=>({url:shop.social[k],label:tx('social.'+k)}));
@@ -1196,7 +1198,7 @@ function renderSheet(){
       <label for="fNotes">${tx('form.notes')}</label><textarea id="fNotes" aria-label="${tx('form.notes')}" rows="2" placeholder="${bk?tx('form.notesPhBk'):tx('form.notesPhOrder')}">${esc(cust.notes)}</textarea>
     </div>`;
     const _fo=freeOver();
-    sheetFoot.innerHTML = `${(!bk&&shopFee()>0)?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span>${money(shopFee(),shop.currency)}</span></div>`:''}${(!bk&&mode==='delivery'&&_fo>0)?(_fo>shipBase()
+    sheetFoot.innerHTML = `${(!bk&&shopFee()>0)?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span>${money(shopFee(),shop.currency)}</span></div>`:(!bk&&areaPending()?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span class="muted">${RS_LANG()==='en'?'set once you choose your area':'بيتحدد بعد ما تختار المنطقة'}</span></div>`:'')}${(!bk&&mode==='delivery'&&_fo>0)?(_fo>shipBase()
         ?`<div class="ship-bar"><div class="ship-txt">${tx('ship.left')} ${money(_fo-shipBase(),shop.currency)} ${tx('ship.free')}</div><div class="ship-tr"><i style="width:${Math.min(100,Math.round(shipBase()/_fo*100))}%"></i></div></div>`
         :`<div class="ship-bar done"><div class="ship-txt">${tx('ship.done')}</div></div>`):''}${(!bk&&disc()>0)?`<div class="sub-r" style="color:#1a7f5a"><span>${tx('discount')} (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
       ${(!bk&&codFee()>0)?`<div class="sub-r"><span>${tx('cod.extra')}</span><span>+ ${money(codFee(),shop.currency)}</span></div>`:''}
@@ -1248,7 +1250,7 @@ function renderSheet(){
   }
   const f=shopFee(), mo=minOrder(), short=Math.max(0,mo-total());
   sheetFoot.innerHTML = `<div class="sub-r"><span>${bk?tx('sheet.services'):tx('cart.items')}</span><span>${nfmt(count())}</span></div>
-    ${f>0?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span>${money(f,shop.currency)}</span></div>`:''}
+    ${f>0?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span>${money(f,shop.currency)}</span></div>`:(areaPending()?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span class="muted">${RS_LANG()==='en'?'set once you choose your area':'بيتحدد بعد ما تختار المنطقة'}</span></div>`:'')}
     ${(!bk&&mode==='delivery'&&freeOver()>0)?(freeOver()>shipBase()
       ?`<div class="ship-bar"><div class="ship-txt">${tx('ship.left')} ${money(freeOver()-shipBase(),shop.currency)} ${tx('ship.free')}</div><div class="ship-tr"><i style="width:${Math.min(100,Math.round(shipBase()/freeOver()*100))}%"></i></div></div>`
       :`<div class="ship-bar done"><div class="ship-txt">${tx('ship.done')}</div></div>`):''}
