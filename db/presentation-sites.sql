@@ -10,7 +10,7 @@ end $do$;
 -- الطلبات والاستفسارات: صف واحد لكل طلب من موقع عرض، بيقرأه صاحب المحل في الداشبورد.
 create table if not exists site_requests (
   id uuid primary key default gen_random_uuid(),
-  shop_id uuid not null references shops(id) on delete cascade,
+  shop_slug text not null references shops(slug) on delete cascade,
   kind text not null default 'enquiry' check (kind in ('booking','enquiry')),
   name text,
   phone text not null,
@@ -20,18 +20,18 @@ create table if not exists site_requests (
   status text not null default 'new' check (status in ('new','seen','done')),
   created_at timestamptz not null default now()
 );
-create index if not exists site_requests_shop_idx on site_requests (shop_id, created_at desc);
+create index if not exists site_requests_shop_idx on site_requests (shop_slug, created_at desc);
 alter table site_requests enable row level security;
 
 do $do$ begin
   if not exists (select 1 from pg_policies where tablename='site_requests' and policyname='site_requests_owner_read') then
     create policy site_requests_owner_read on site_requests for select
-      using (exists (select 1 from shops s where s.id = site_requests.shop_id and s.owner_user = auth.uid()));
+      using (exists (select 1 from shops s where s.slug = site_requests.shop_slug and s.owner_user = auth.uid()));
   end if;
   if not exists (select 1 from pg_policies where tablename='site_requests' and policyname='site_requests_owner_update') then
     create policy site_requests_owner_update on site_requests for update
-      using (exists (select 1 from shops s where s.id = site_requests.shop_id and s.owner_user = auth.uid()))
-      with check (exists (select 1 from shops s where s.id = site_requests.shop_id and s.owner_user = auth.uid()));
+      using (exists (select 1 from shops s where s.slug = site_requests.shop_slug and s.owner_user = auth.uid()))
+      with check (exists (select 1 from shops s where s.slug = site_requests.shop_slug and s.owner_user = auth.uid()));
   end if;
 end $do$;
 
@@ -61,8 +61,8 @@ begin
     return jsonb_build_object('ok', false, 'error', 'busy');
   end if;
   v_kind := case when p_kind = 'booking' then 'booking' else 'enquiry' end;
-  insert into site_requests (shop_id, kind, name, phone, service, preferred, message)
-  values (s.id, v_kind, nullif(trim(coalesce(p_name,'')),''), v_phone,
+  insert into site_requests (shop_slug, kind, name, phone, service, preferred, message)
+  values (s.slug, v_kind, nullif(trim(coalesce(p_name,'')),''), v_phone,
           nullif(trim(coalesce(p_service,'')),''), nullif(trim(coalesce(p_preferred,'')),''),
           nullif(trim(coalesce(p_message,'')),''));
   return jsonb_build_object('ok', true, 'kind', v_kind);
