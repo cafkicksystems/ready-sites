@@ -431,6 +431,7 @@ window.RS_DEMO_WA = '';
         wrap.setAttribute('dir', (window.RS_LANG && RS_LANG() === 'en') ? 'ltr' : 'rtl');
         wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(6,5,4,.74);backdrop-filter:blur(6px) saturate(.9);padding:16px;font-family:inherit';
         document.body.appendChild(wrap);
+        var st=document.createElement('style'); st.textContent='#authModal input,#authModal textarea{background:#0b0a09 !important;color:#f4f2ed !important;border:1px solid #2a2724 !important;caret-color:#ff5a1f}'+'#authModal input::placeholder{color:#6f6c68}';wrap.appendChild(st);
         const msgs = {
           'invalid_credentials': TT('au.errCred', 'الايميل أو الباسورد غلط'),
           'user_already_exists': TT('au.errExists', 'الايميل ده مسجل قبل كده، سجل دخول'),
