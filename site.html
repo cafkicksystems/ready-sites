@@ -508,11 +508,12 @@ function paint(){
   const durWords=(mins)=>{
     const m=Math.max(0,Math.round(Number(mins)||0));
     if(m<60) return RS_count(m,'minute');
-    if(m<1440){ const h=Math.round(m/60); return h===1?'ساعة':(h===2?'ساعتين':h+' ساعات'); }
-    const d=Math.round(m/1440); return d===1?'يوم':(d===2?'يومين':d+' أيام');
+    if(m<1440){ const h=Math.round(m/60); return h===1?'ساعة':(h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة')); }
+    const d=Math.round(m/1440); return d===1?'يوم':(d===2?'يومين':(d<=10?d+' أيام':d+' يوم'));
   };
-  const daysWords=(n)=>{ const d=Math.max(0,Math.round(Number(n)||0)); return d===0?'':(d===1?'يوم واحد':(d===2?'يومين':d+' أيام')); };
-  const hoursWords=(n)=>{ const h=Math.max(0,Math.round(Number(n)||0)); return h===0?'':(h===1?'ساعة':(h===2?'ساعتين':h+' ساعات')); };
+  /* ١١ وأكتر بياخد المفرد: «14 يوم» مش «14 أيام» */
+  const daysWords=(n)=>{ const d=Math.max(0,Math.round(Number(n)||0)); return d===0?'':(d===1?'يوم واحد':(d===2?'يومين':(d<=10?d+' أيام':d+' يوم'))); };
+  const hoursWords=(n)=>{ const h=Math.max(0,Math.round(Number(n)||0)); return h===0?'':(h===1?'ساعة':(h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة'))); };
   const polLines=(()=>{
     const L=[];
     L.push('التوصيل بيوصل خلال '+durWords(pol.delivery_min)+' من تأكيد الطلب.');
