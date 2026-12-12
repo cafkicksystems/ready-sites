@@ -22,12 +22,15 @@
   .link{text-align:center;font-size:9pt;color:var(--muted);margin:0;direction:ltr;word-break:break-all}
   .ph{text-align:center;font-size:10pt;margin:0;direction:ltr}
   .err{max-width:420px;margin:20mm auto;padding:1rem;background:#fff;border-radius:12px;text-align:center;font-size:.95rem}
-  @page{size:A6 portrait;margin:0}
+  @page{size:105mm 148mm;margin:0}
   @media print{
-    body{background:#fff}
+    html,body{width:105mm;height:148mm;background:#fff}
     .bar{display:none}
-    .card{margin:0 auto;box-shadow:none;border-radius:0;width:auto;min-height:auto;padding:10mm}
-    .qr canvas{width:52mm;height:52mm}
+    /* البطاقة هي الورقة: نفس مقاس A6 بالظبط، والهوامش متساوية من الأربع جهات */
+    .card{margin:0;box-shadow:none;border-radius:0;width:105mm;height:148mm;min-height:0;padding:10mm;
+      display:flex;flex-direction:column;justify-content:space-between;gap:0}
+    .nm{font-size:22pt}
+    .qr canvas{width:62mm;height:62mm}
   }
 </style>
 </head>
