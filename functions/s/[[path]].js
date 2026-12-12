@@ -148,7 +148,7 @@ function arHours(raw) {
   const conv = x => (isAM(x.mer) ? (x.h === 12 ? 0 : x.h) : (x.h === 12 ? 24 : (x.h < 12 ? x.h + 12 : x.h)));
   const o = conv(a), c = conv(b);
   if (c <= o) return '';
-  return 'Su-Sa ' + arPad(o) + ':' + a.mm + '-' + (c === 24 ? '24:00' : arPad(c) + ':' + b.mm);
+  return 'Su-Sa ' + arPad(o) + ':' + a.mm + '-' + (c === 24 ? '23:59' : arPad(c) + ':' + b.mm);
 }
 
 function head(data, handle, origin) {
