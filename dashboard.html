@@ -1422,7 +1422,12 @@ function weeklyReport(){
   const avg=live.length?Math.round(sum/live.length):0;
   const items={};
   live.forEach(o=>(o.items||[]).forEach(i=>{ const k=i.name||'—'; items[k]=(items[k]||0)+(Number(i.qty)||0); }));
-  const top=Object.entries(items).sort((a,b)=>b[1]-a[1])[0];
+  /* تعادل في العدد: بنسمّي كل اللي اتطلبوا نفس العدد. اسم واحد على تعادل بيبقى كدبة صغيرة
+     صاحب المحل بيلاحظها، والباقي أرقامه مش هيتصدق. */
+  const topRows=Object.entries(items).sort((a,b)=>b[1]-a[1]);
+  const maxQty=topRows.length?topRows[0][1]:0;
+  const topNames=topRows.filter(r=>r[1]===maxQty).map(r=>r[0]);
+  const topLabel = !topNames.length ? '—' : ((topNames.length>3) ? (grp(topNames.length)+' أصناف ('+grp(maxQty)+')') : (topNames.join(' و ')+' ('+grp(maxQty)+')'));
   const phones={};
   live.forEach(o=>{ const k=(o.phone||'').replace(/\D/g,''); if(k) phones[k]=(phones[k]||0)+1; });
   const repeat=Object.values(phones).filter(n=>n>1).length;
@@ -1439,7 +1444,7 @@ function weeklyReport(){
     body = line('الطلبات', countWord(live.length,'طلب واحد','order'))
       + line('المبيعات', grp(sum)+' '+cur)
       + line('متوسط الطلب', grp(avg)+' '+cur)
-      + line('أكتر حاجة اتطلبت', top?esc(top[0])+' ('+grp(top[1])+')':'—')
+      + line('أكتر حاجة اتطلبت', esc(topLabel))
       + line('عملاء راجعين', repeat===0?'مفيش لسه':(repeat===1?'عميل واحد':grp(repeat)))
       + cancelLine;
   }
