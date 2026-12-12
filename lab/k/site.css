@@ -199,3 +199,7 @@
   .nav a:hover{color:var(--cream);border-color:var(--gold)}
   .nav a[aria-current]{color:var(--cream);border-color:var(--gold);background:rgba(255,90,31,.08)}
   .more{margin:1.6rem 0 0;text-align:center}
+  @media(max-width:560px){
+    .nav{flex-wrap:wrap;overflow:visible;gap:.35rem}
+    .nav a{font-size:.76rem;padding:.34rem .7rem}
+  }
