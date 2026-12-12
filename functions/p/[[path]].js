@@ -1,6 +1,7 @@
 /* /p/<handle> — صفحة العرض العامة، وبتفتح لمحل واحد بس نوعه موقع عرض.
    أي محل بيبيع ملهوش دعوة هنا: صفحته هي /s/<handle>، ولو حد فتح /p/<handle> بتاعه
    بيدخل على 404 حقيقي، مش على نسخة عرض من متجره. */
+import {closedShop,unknownShop} from '../closed-shop.js';
 const SB_URL = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
 const SB_KEY = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 const SEC = {
@@ -12,49 +13,26 @@ const SEC = {
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function notFound() {
-  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>الصفحة مش موجودة — ريدي سايتس</title>
-<link rel="stylesheet" href="/fonts.css?v=3">
-<style>body{margin:0;background:#12100e;color:#f4efe7;font-family:'Cairo',system-ui,sans-serif;
-display:grid;place-items:center;min-height:100vh;text-align:center;padding:2rem}
-h1{font-weight:400;font-size:1.6rem;margin:0 0 .6rem}p{color:#a89f92;margin:0 0 1.4rem}
-a{color:#d9cbb3}</style></head><body><div><h1>الصفحة مش موجودة</h1>
-<p>الرابط ده مش بتاع موقع عرض شغّال.</p><a href="/">ريدي سايتس</a></div></body></html>`;
-  return new Response(html, { status: 404, headers: Object.assign({ 'content-type': 'text/html; charset=utf-8' }, SEC) });
-}
-
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const handle = decodeURIComponent(url.pathname.replace(/^\/p\/?/, '').split('/')[0] || '').trim();
-  if (!handle) return notFound();
-
-  /* النوع من دالة صغيرة مستقلة: shop_public بترجّع بيانات المحل اللي بيبيع ومش بتحمل site_type */
-  let kind = null, shop = null;
+  const handle = url.pathname.replace(/^\/p\/?/, '').split('/')[0].toLowerCase();
+  if (!/^[a-z0-9-]{1,40}$/.test(handle)) return unknownShop(SEC);
+  let shop;
   try {
-    const r = await fetch(SB_URL + '/rest/v1/rpc/shop_site_kind', {
-      method: 'POST',
-      headers: { apikey: SB_KEY, 'content-type': 'application/json' },
+    const r = await fetch(SB_URL + '/rest/v1/rpc/shop_public', {
+      method: 'POST', headers: { apikey: SB_KEY, 'content-type': 'application/json' },
       body: JSON.stringify({ p_slug: handle })
     });
-    if (r.ok) kind = await r.json();
-  } catch (e) { kind = null; }
-  if (String(kind || '') !== 'present') return notFound();
-
-  try {
-    const r2 = await fetch(SB_URL + '/rest/v1/rpc/shop_public', {
-      method: 'POST',
-      headers: { apikey: SB_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ p_slug: handle })
-    });
-    if (r2.ok) { const d = await r2.json(); shop = (d && d.shop) || null; }
-  } catch (e) { shop = null; }
-  if (!shop) return notFound();
+    if(!r.ok) throw new Error('Shop lookup unavailable');
+    shop=(await r.json())?.shop;
+  } catch(e){return new Response('الصفحة مش متاحة دلوقتي. جرّب تاني.',{status:503,headers:{...SEC,'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}});}
+  if(shop?.retired) return closedShop(shop,SEC);
+  if(shop?.template!=='studio') return unknownShop(SEC);
 
   const assetUrl = new URL('/present.html', url);
   const res = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: 'GET' }));
-  if (!res.ok) return notFound();
+  if (!res.ok) return new Response(null,{status:503});
   let html = await res.text();
 
   const name = String(shop.name || '').trim();

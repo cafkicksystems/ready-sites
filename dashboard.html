@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=fd18848f"></script>
-<script src="/i18n.js?v=63c282cf"></script>
+<script src="/i18n.js?v=aa5dd9c4"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -64,6 +64,7 @@
   /* رسالة التقليم لازم تتقري: سطرين، وتحت الهيدر مش وراه */
   .toast{top:calc(env(safe-area-inset-top,0px) + 4.2rem);z-index:9999;white-space:normal;overflow-wrap:anywhere;
     text-align:start;line-height:1.6;padding:.9rem 1rem;max-width:min(92vw,420px)}
+#retireShop textarea{width:100%;min-height:5rem;padding:.6rem .75rem;resize:vertical;font:inherit;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
 </style><link rel="stylesheet" href="/brand.css?v=1">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -358,15 +359,16 @@ function errorScreen(msg){
 }
 function paintClosedBar(){
   let bar=document.getElementById('closedBar');
-  if(!SHOP||!SHOP.closed){ if(bar) bar.remove(); return; }
-  if(bar) return;
+  if(!SHOP||(!SHOP.closed&&!SHOP.retired_at)){ if(bar) bar.remove(); return; }
+  if(bar) bar.remove();
   bar=document.createElement('div');
   bar.id='closedBar'; bar.className='closed-bar';
-  bar.innerHTML='<b>المحل مقفول مؤقتًا</b> — الزوار مش بيقدروا يبعتوا طلبات. <a href="#" id="openNow">افتحه دلوقتي</a>';
+  bar.innerHTML=SHOP.retired_at?'<b>'+esc(RS_T('dh.life.closed'))+'</b> · '+esc(RS_T('dh.life.orderContinues')):
+    '<b>المحل مقفول مؤقتًا</b> · الزوار مش بيقدروا يبعتوا طلبات. <a href="#" id="openNow">افتحه دلوقتي</a>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   const a=document.getElementById('openNow');
-  a.onclick=async(e)=>{ e.preventDefault(); try{ const ok=await SB.saveShop(SLUG,{closed:false},{}); if(ok){ SHOP.closed=false; paintClosedBar(); toast('المحل رجع مفتوح'); const c=document.getElementById('iClosed'); if(c) c.checked=false; } }catch(err){ toast('مش عارفين نفتح'); } };
+  if(a) a.onclick=async(e)=>{ e.preventDefault(); try{ const ok=await SB.saveShop(SLUG,{closed:false},{}); if(ok){ SHOP.closed=false; paintClosedBar(); toast('المحل رجع مفتوح'); const c=document.getElementById('iClosed'); if(c) c.checked=false; } }catch(err){ toast('مش عارفين نفتح'); } };
 }
 /* طلبات مواقع العرض: صف واحد لكل طلب، والحالة بتتغير من هنا */
 function paintSiteRequests(){
@@ -1932,13 +1934,25 @@ function paintInfo(){
     <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="paySave">حفظ إعدادات الدفع</button></div>
   </div>
   <div class="savebar"><div class="tiny" id="phoneGate" style="display:none;color:#b45309;margin-bottom:.4rem;text-align:center">لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ</div><button class="btn btn-primary btn-block" id="saveInfo">حفظ البيانات</button></div>
+  <div class="sect" id="retireShop">
+    <h2>${RS_T('dh.life.title')}</h2>
+    <p class="tiny muted">${RS_T('dh.life.help')}</p>
+    <label for="retireMessage">${RS_T('dh.life.message')}</label>
+    <textarea id="retireMessage" rows="3" maxlength="300" ${SHOP.erase_pending?'disabled':''}>${esc(SHOP.retired_message||'')}</textarea>
+    <label class="sw-row" style="margin:.65rem 0"><input id="retireContact" type="checkbox" ${SHOP.retired_contact?'checked':''} ${SHOP.erase_pending?'disabled':''}> <span>${RS_T('dh.life.contact')}</span></label>
+    ${SHOP.erase_pending?'':`<div style="display:flex;flex-wrap:wrap;gap:.5rem"><button type="button" id="retireApply" class="btn btn-ghost">${RS_T(SHOP.retired_at?'dh.life.update':'dh.life.close')}</button>${SHOP.retired_at?`<button type="button" id="retireReopen" class="btn btn-primary">${RS_T('dh.life.reopen')}</button>`:''}</div>`}
+    <p class="tiny" id="retireFeedback" role="status" hidden></p>
+  </div>
   <div class="sect danger">
-    <h2>منطقة الخطر</h2>
-    <p class="tiny muted">حذف المحل بيشيل المنتجات والطلبات والمواعيد بتاعته نهائي — مفيش رجوع. عشان تأكد، اكتب اسم المحل زي ما هو.</p>
-    <label for="delName">اسم المحل للتأكيد</label>
-    <input id="delName" placeholder="اكتب اسم المحل هنا" aria-label="اسم المحل للتأكيد">
-    <div style="margin-top:.6rem"><button class="btn btn-danger btn-block" id="delShop" disabled>احذف المحل نهائي</button></div>
+    <h2>${RS_T('dh.life.eraseTitle')}</h2>
+    <p class="tiny muted">${RS_T(SHOP.retired_at?'dh.life.eraseHelp':'dh.life.retireFirst')}</p>
+    ${SHOP.retired_at?`<label for="delName">${RS_T('dh.life.eraseConfirm')}</label>
+    <input id="delName" autocomplete="off">
+    <label class="sw-row" style="margin:.65rem 0"><input id="keepNotice" type="checkbox"> <span>${RS_T('dh.life.keepNotice')}</span></label>
+    <button class="btn btn-danger btn-block" id="delShop" disabled>${RS_T(SHOP.erase_pending?'dh.life.eraseRetry':'dh.life.eraseButton')}</button>
+    <p class="tiny" id="eraseFeedback" role="alert" hidden></p>`:''}
   </div>`;
+  el.querySelector('#saveHandle').disabled=!!SHOP.retired_at;
   el.querySelector('#saveHandle').onclick=async()=>{
     const inp=el.querySelector('#iHandle'), err=el.querySelector('#hErr'), b=el.querySelector('#saveHandle');
     b.disabled=true; b.textContent='...';
@@ -1957,28 +1971,50 @@ function paintInfo(){
     catch(e){ console.error(e); cl.checked=!cl.checked; toast('مش عارفين نحفظ'); }
     cl.disabled=false;
   };
-  const dn=el.querySelector('#delName'), db=el.querySelector('#delShop');
-  const syncDel=()=>{ db.disabled = dn.value.trim() !== (SHOP.name||'').trim(); };
-  dn.oninput=syncDel; syncDel();
-  db.onclick=async()=>{
-    if(db.disabled) return;
-    if(!confirm(RS_T('dh.s134')+(SHOP.name||'')+RS_T('dh.s135'))) return;
-    db.disabled=true; db.innerHTML='<span class="spin"></span> بنحذف...';
+  const life=(key)=>RS_T('dh.life.'+key);
+  const closeFeedback=el.querySelector('#retireFeedback'), change=el.querySelector('#retireApply'), reopen=el.querySelector('#retireReopen');
+  async function retirement(close,btn){
+    if(btn.disabled) return;
+    const buttons=[change,reopen].filter(Boolean); buttons.forEach(b=>b.disabled=true);
+    const msg=el.querySelector('#retireMessage').value.trim(), show=el.querySelector('#retireContact').checked;
+    closeFeedback.hidden=false; closeFeedback.textContent=life('saving');
     try{
-      /* الصور والإيصالات بتتمسح الأول: بعد ما المحل يتمسح مفيش صلاحية تمسحها */
-      try{ await SB.deleteShopFiles(SLUG); }
-      catch(e){
-        console.error(e);
-        db.disabled=false; db.innerHTML='احذف المحل نهائي'; syncDel();
-        toast(e && e.left ? 'فيه ملفات للمحل مش عارفين نمسحها — المحل زي ما هو، جرّب تاني' : 'مش عارفين نمسح ملفات المحل — المحل زي ما هو، جرّب تاني');
-        return;
+      const r=await SB.rpc('shop_retire_set',{p_slug:SLUG,p_retire:close,p_message:msg,p_show_contact:show},true);
+      if(r?.ok){
+        SHOP.retired_at=close?(SHOP.retired_at||new Date().toISOString()):null;
+        SHOP.retired_message=close?msg:''; SHOP.retired_contact=close&&show;
+        paintInfo(); paintClosedBar();
+        const f=document.getElementById('retireFeedback'); f.hidden=false; f.textContent=life(close?'closed':'opened'); return;
       }
-      const ok=await SB.deleteShop(SLUG, dn.value.trim());
-      if(ok===true){ toast('اتحذف المحل'); setTimeout(()=>{ location.href='/dashboard.html'; },700); return; }
-      toast('مش عارفين نحذف — اتأكد من اسم المحل');
-    }catch(e){ console.error(e); toast('مش عارفين نحذف'); }
-    db.innerHTML='احذف المحل نهائي'; syncDel();
-  };
+      closeFeedback.textContent=life(r?.error==='contact'?'badContact':'failed');
+    }catch(e){closeFeedback.textContent=life('failed');}
+    buttons.forEach(b=>b.disabled=false);
+  }
+  if(change) change.onclick=()=>retirement(true,change);
+  if(reopen) reopen.onclick=()=>retirement(false,reopen);
+  const dn=el.querySelector('#delName'), db=el.querySelector('#delShop'), er=el.querySelector('#eraseFeedback');
+  if(db){
+    const syncDel=()=>{db.disabled=dn.value.trim()!==(SHOP.name||'').trim();};
+    dn.oninput=syncDel; syncDel();
+    db.onclick=async()=>{
+      if(db.disabled) return;
+      const confirmName=dn.value.trim(), keep=el.querySelector('#keepNotice').checked;
+      db.disabled=true; dn.disabled=true; el.querySelector('#keepNotice').disabled=true;
+      er.hidden=false; er.textContent=life('erasing');
+      try{
+        const begin=await SB.rpc('shop_erase_begin',{p_slug:SLUG,p_confirm:confirmName},true);
+        if(!begin?.ok){er.textContent=life(begin?.error==='active'?'active':'eraseFailed'); return;}
+        SHOP.erase_pending=true;
+        // Once removal begins, reopening a partly erased shop is no longer offered.
+        [change,reopen].filter(Boolean).forEach(b=>b.disabled=true);
+        try{await SB.deleteShopFiles(SLUG);}catch(e){er.textContent=life('eraseFiles');return;}
+        const end=await SB.rpc('shop_erase_finish',{p_slug:SLUG,p_confirm:confirmName,p_keep_notice:keep},true);
+        if(end?.ok){location.href='/dashboard.html';return;}
+        er.textContent=life(end?.error==='files'?'eraseFiles':end?.error==='active'?'active':'eraseFailed');
+      }catch(e){er.textContent=life('eraseFailed');}
+      finally{dn.disabled=false; el.querySelector('#keepNotice').disabled=false; db.textContent=life(SHOP.erase_pending?'eraseRetry':'eraseButton'); syncDel();}
+    };
+  }
   paintGal();
   /* شروط المحل: الخانات بتتفتح مليانة بأرقام النشاط، وصاحب المحل بيعدّلها. مفيش خانة فاضية. */
   (function(){
