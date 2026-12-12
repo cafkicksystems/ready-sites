@@ -45,7 +45,7 @@
   if(!slug){ fail('اللينك ناقص رقم المحل — افتحها من داشبورد المحل.'); return; }
   (async function(){
     let shop=null;
-    try{ shop=await SB.getShop(slug); }catch(e){ console.error(e); }
+    try{ const d=await SB.getShop(slug); shop=(d&&d.shop)||null; }catch(e){ console.error(e); }
     if(!shop||!shop.name){ fail('مش لاقيين المحل ده.'); return; }
     const url=location.origin+'/s/'+encodeURIComponent(shop.handle||shop.slug||slug);
     let canvasHtml='<div class="qr"><div class="err" style="margin:0">الكود مش اتولد — جرّب تحديث الصفحة</div></div>';
