@@ -173,7 +173,9 @@ let fabTick=false;
 function guardFabSoon(){ if(fabTick) return; fabTick=true; requestAnimationFrame(()=>{ fabTick=false; guardFab(); }); }
 window.addEventListener('scroll',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFabSoon==='function') guardFabSoon(); },{passive:true});
 window.addEventListener('resize',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFabSoon==='function') guardFabSoon(); });
-window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFabSoon==='function') guardFabSoon(); });
+window.addEventListener('load',()=>{ if(typeof markChips==='function') markChips(); if(typeof guardFabSoon==='function') guardFabSoon();
+  /* الأسماء بتتحط بعد ما كل حاجة تحمّل: أول نداء بيحصل قبل ما tx تكون جاهزة */
+  try{ if(typeof paintAria==='function') paintAria(); }catch(e){} });
 const sheetBody=document.getElementById('sheetBody'), sheetFoot=document.getElementById('sheetFoot');
 const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), cartbar=document.getElementById('cartbar');
 
