@@ -34,7 +34,7 @@ window.RS_DEMO_WA = '';
       try {
         const ts = await this.load();
         if (!el.dataset.capId) {
-          el.dataset.capId = ts.render(el, { sitekey: TS_KEY, language: 'ar', theme: 'light' });
+          el.dataset.capId = ts.render(el, { sitekey: TS_KEY, language: 'ar', theme: 'dark' });
         }
         /* التوكن اللي بيتبعت فعلاً هو اللي في الخانة المخفية، فبنقراه من هناك الأول */
         el.__capGet = () => {
