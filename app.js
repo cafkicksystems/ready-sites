@@ -992,6 +992,20 @@ window.RS_CAT_EN = {
   };
 })();
 
+/* Same starter data and design for the builder and the live preview. */
+window.RS_templateTheme = function (template, preset) {
+  const t=TEMPLATES[template], p=PRESETS[preset]||PRESETS.modern;
+  return {preset:preset, primary:(t && preset===t.preset && t.accent)||p.primary,
+          bg:p.bg, surface:p.surface, text:p.text, muted:p.muted, radius:p.radius,
+          hero:p.hero, font:p.font, layout:p.layout, card:p.card, dark:p.dark, ratio:p.ratio,
+          price:p.price, btn:p.btn};
+};
+window.RS_templateContent = function (template, name, theme, phone) {
+  const t=TEMPLATES[template];
+  return {shop:Object.assign({},t.defaults,{name,phone,whatsapp:phone,theme,hero:t.hero,currency:'ج.م'}),
+          products:t.products.map((p,i)=>Object.assign({},p,{sort:i,active:true,minDays:p.minDays||1,fromTemplate:true}))};
+};
+
 /* رقم المحل الحقيقي: القوالب بتحط 01000000000، وده مش رقم.
    نفس القاعدة اللي بيستخدمها الداشبورد وصفحة المحل، عشان التلاتة ما يختلفوش. */
 window.RS_PHONE_REAL = function(shop){

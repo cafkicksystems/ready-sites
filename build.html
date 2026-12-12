@@ -7,9 +7,9 @@
 <link rel="canonical" href="https://readysites-eg.pages.dev/build.html">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=68a9f7a8">
-<script src="app.js?v=5e2f8c41"></script>
-<script src="/i18n.js?v=1814647f"></script>
+<link rel="stylesheet" href="app.css?v=bdc46538">
+<script src="app.js?v=fd18848f"></script>
+<script src="/i18n.js?v=63c282cf"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -126,16 +126,30 @@ body{background:#fff}
 .foot2{margin-top:3rem;background:#0f172a;color:#cbd5e1;padding:2rem 0;font-size:.85rem}
 .foot2 .row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .foot2 b{color:#fff}
+#ownerResult{padding-top:1rem}
+#buildLoading{padding-block:2.4rem}
 #shopName.bad,#shopPhone.bad{border-color:#dc2626;background:#fff7f7;box-shadow:0 0 0 2px rgba(220,38,38,.12)}
 </style><link rel="stylesheet" href="dark.css?v=5">
+<link rel="stylesheet" href="/brand.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:image" content="https://readysites-eg.pages.dev/og-readysite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Readysite">
 </head>
 <body>
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
 <nav class="nav"><div class="wrap"><div class="in">
-  <div class="lg">ر</div><b>ريدِي سايتس</b>
-  <div class="links"><a class="opt" href="index.html">الرئيسية</a><a class="opt" href="work.html">شغلنا</a><a class="opt" href="dashboard.html">دخول</a><a href="#build">ابدأ الآن</a><span class="lsw" role="group" id="lsw" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span></div>
+  <a class="rs-lockup" href="/" aria-label="Readysite"><img src="/readysite-lockup.svg" alt="Readysite" height="64"></a>
+  <div class="links"><a class="opt" href="index.html">الرئيسية</a><a class="opt" href="work.html">شغلنا</a><a class="opt" href="contact.html">كلمنا</a><a class="opt" href="dashboard.html">دخول أصحاب المحلات</a><a href="begin.html">ابدأ محلك</a><span class="lsw" role="group" id="lsw" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span></div>
 </div></div></nav>
 
+<main class="wrap" id="ownerResult" hidden><div id="out"></div></main>
+<div id="buildLoading" class="wrap" role="status" hidden></div>
+<div id="buildJourney" hidden>
 <section class="hero2"><div class="wrap"><div class="cols">
   <div>
     <span class="tag">متجر جاهز في دقيقة</span>
@@ -175,9 +189,9 @@ body{background:#fff}
       <p id="buildErr" class="tiny" role="alert" hidden style="color:#e5484d;margin:.6rem 0 0"></p>
       <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر، فاللينك بيفتح من أي جهاز.</p>
     </div>
-    <div id="out"></div>
   </section>
 </main>
+</div>
 
 <footer class="foot2"><div class="wrap"><div class="row">
   <span><b>ريدِي سايتس</b> · مواقع جاهزة للمشاريع الصغيرة</span>
@@ -186,7 +200,12 @@ body{background:#fff}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-let chosenTpl = 'barber', chosenPreset = 'modern';
+const buildQuery = new URLSearchParams(location.search);
+const startTrade = buildQuery.get('trade');
+let chosenTpl = Object.hasOwn(TEMPLATES,startTrade) ? startTrade : 'barber';
+let chosenPreset = TEMPLATES[chosenTpl].preset;
+const ownerResult = document.getElementById('ownerResult'), buildJourney = document.getElementById('buildJourney');
+const buildLoading = document.getElementById('buildLoading');
 const tplsEl = document.getElementById('tpls'), looksEl = document.getElementById('looks'), out = document.getElementById('out');
 const small = u => String(u).replace(/w=\d+&h=\d+/, 'w=260&h=260');
 const isStore = t => t.cta !== 'احجز موعد' && /^اطلب/.test(t.cta || '');
@@ -246,14 +265,6 @@ function renderLooks(){
   looksEl.querySelectorAll('.lk').forEach(b=>b.onclick=()=>{ chosenPreset=b.dataset.k; renderLooks(); });
   if(window.__paintT) __paintT();
 }
-function themeFor(presetId){
-  const q = PRESETS[presetId] || PRESETS.modern;
-  const p = PRESETS[presetId] || PRESETS.modern;
-  const tt = TEMPLATES[chosenTpl] || {};
-  const prim = (presetId===tt.preset && tt.accent) ? tt.accent : p.primary;
-  return {preset:presetId, primary:prim, bg:p.bg, surface:p.surface, text:p.text, muted:p.muted,
-          radius:p.radius, hero:p.hero, font:p.font, layout:p.layout, card:p.card, dark:p.dark, ratio:p.ratio, price:p.price, btn:p.btn};
-}
 let toastT=0;
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on');
   clearTimeout(toastT);
@@ -283,8 +294,8 @@ document.getElementById('create').onclick = async function(){
   const btn = this;
   /* ضغطة تانية بعد ما الموقع اتعمل كانت بتعمل محل تاني بنفس الاسم: مفيش حاجة كانت
      بتمنع الإرسال التاني. دلوقتي بنوقّفه ونوديه على اللينك اللي تحت. */
+  if(btn.disabled) return;
   if(RESULT){ toast(tx('lp.haveShop','موقعك اتعمل خلاص — اللينك تحت')); out.scrollIntoView({behavior:'smooth',block:'start'}); return; }
-  const t = TEMPLATES[chosenTpl];
   const nameEl = document.getElementById('shopName');
   const name = (nameEl.value || '').trim();
   if(name.length < 2){ nameEl.classList.add('bad'); nameEl.focus(); showErr(tx('lp.needName','اكتب اسم المحل الأول')); toast(tx('lp.needName','اكتب اسم المحل الأول')); return; }
@@ -298,7 +309,7 @@ document.getElementById('create').onclick = async function(){
   clearErr();
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
   try{
-    const theme = themeFor(chosenPreset);
+    const theme = RS_templateTheme(chosenTpl,chosenPreset);
     /* الجلسة المحفوظة ممكن تكون بتاعة حساب اتشال: بنسأل السيرفر قبل ما نفترض إنه داخل،
        وإلا الإنشاء بيفشل بخطأ مالوش حل غير إنه يعمل حساب جديد */
     const had=SB.auth.get();
@@ -308,8 +319,7 @@ document.getElementById('create').onclick = async function(){
       const note = had
         ? 'الجلسة اللي كانت مفتوحة بقت مش صالحة (الحساب مش موجود). اعمل حساب جديد وهنكمّل إنشاء الموقع على طول.'
         : tx('lp.noteSignup','أنشئ حساب (أو ادخل) عشان تملك الداشبورد.');
-      btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع');
-      try{ await AuthUI.open({mode:'up',cancel:true,note:note,noteKey:had?'au.noteExpired':'au.noteSignup'}); }catch(e){ return; }
+      try{ await AuthUI.open({mode:'up',cancel:true,note:note,noteKey:had?'au.noteExpired':'au.noteSignup'}); }catch(e){ btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); return; }
       btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
     }
     const created = await SB.createShop(chosenTpl, name, theme);
@@ -326,8 +336,7 @@ document.getElementById('create').onclick = async function(){
       return;
     }
     /* fromTemplate: الصف ده من القالب، مش محتوى المالك — الداشبورد مبيحسبهوش في الجاهزية */
-    const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1, fromTemplate:true}));
-    const shop = Object.assign({}, t.defaults, {name:name, phone:phone, whatsapp:phone, theme:theme, hero:t.hero, currency:'ج.م'});
+    const {shop,products}=RS_templateContent(chosenTpl,name,theme,phone);
     /* النوع التعريفي بياخد العنوان والمواعيد من الخطوة التالتة بدل عنوان القالب */
     if(isPresent(chosenTpl)){
       const aEl=document.getElementById('shopAddr'), hEl=document.getElementById('shopHours');
@@ -374,27 +383,21 @@ document.getElementById('create').onclick = async function(){
    النصوص العربي هي الأصل في الصفحة، والقاموس بيطابقها وبيبدلها. أي نص مش في
    القاموس بيفضل زي ما هو، فالصفحة عمرها ما تطلع فاضية. */
 let RESULT = null;
-/* صاحب محل راجع: الصفحة كانت بتفتحله الباني من الأول وكأنه لسه ماعملش حاجة،
-   ويلف الخطوات كلها عشان يعرف إن محله موجود. بنسأل السيرفر أول ما الصفحة تفتح. */
-(async function(){
-  try{
-    if(!window.SB || !SB.auth || !SB.auth.get()) return;
-    let ok=false; try{ ok = await SB.auth.verify(); }catch(e){ ok=false; }
-    if(!ok) return;
-    const list = await SB.mine();
-    if(!list || !list.length) return;
-    const first = list[0];
-    let shop = null; try{ shop = await SB.getShop(first.slug); }catch(e){ shop=null; }
-    const base = new URL('.', location.href).href;
-    const h = (shop && (shop.handle || (shop.shop && shop.shop.handle))) || first.slug;
-    RESULT = {siteUrl: base + 's/' + encodeURIComponent(h),
-              dashUrl: base + 'dashboard.html?site=' + encodeURIComponent(first.slug),
-              email: SB.auth.email(), existing: true};
-    paintResult();
-    const box = document.querySelector('.nm-box'); if(box) box.hidden = true;
-    const err = document.getElementById('buildErr'); if(err) err.hidden = true;
-  }catch(e){}
-})();
+async function lookUpOwner(){
+  if(!SB.auth.get()) return false;
+  if(!await SB.auth.verify()) return false;
+  const list=await SB.mine();
+  if(!Array.isArray(list)) throw new Error('Unable to read shops');
+  const first=list[0];
+  if(!first || !first.slug) return false;
+  let publicShop; try{ publicShop=(await SB.getShop(first.slug))?.shop; }catch(e){}
+  RESULT={siteUrl:new URL('/s/'+encodeURIComponent(publicShop?.handle||first.slug),location.href).href,
+          dashUrl:new URL('/dashboard.html?site='+encodeURIComponent(first.slug),location.href).href,
+          email:SB.auth.email(),existing:true};
+  paintResult();
+  if(location.hash==='#build') window.scrollTo(0,0);
+  return true;
+}
 /* اسم المحل في الخانة ده مثال من المنتج مش كلام صاحب المحل، فبيتبع لغة الصفحة */
 const TPL_NAME_EN = {barber:'Elegance Salon', cafe:'Corner Cafe', supermarket:'Al Baraka Market', clothes:'Touch Boutique',
   elec:'Tech Zone', bakery:'Happy Sweets', flowers:'Jasmine Flowers', pharmacy:'Al Shifa Pharmacy',
@@ -453,10 +456,11 @@ function paintChrome(){
     b.setAttribute('aria-pressed', on?'true':'false');
   });
 }
-function paintAll(){ paintChrome(); try{ renderStack(); }catch(e){} paintT(); try{ setPlaceholder(); }catch(e){} try{ syncPresentFields(); }catch(e){} }
+function paintAll(){ paintChrome(); paintT(); if(!buildJourney.hidden){ renderStack(); setPlaceholder(); syncPresentFields(); } }
 window.__paintT = paintT;
 function paintResult(){
   if(!RESULT) return;
+  buildJourney.hidden=true; ownerResult.hidden=false;
   const q=esc;
   out.innerHTML = `<div class="res">
       <div class="success"><div class="ok">✓</div><h2>${RESULT.existing ? tx('lp.haveShopTitle','موقعك موجود بالفعل') : tx('lp.done','الموقع جاهز')}</h2>
@@ -490,9 +494,25 @@ document.getElementById('lsw').addEventListener('click', e=>{
   paintAll();
   if(RESULT) paintResult();
 });
-renderStack(); renderTpls(); renderLooks();
-paintAll();
-setPlaceholder();
+async function bootBuilder(){
+  paintAll();
+  const loadText = () => {buildLoading.textContent=tx('lp.ready','بنجهز الموقع...');};
+  if(SB.auth.get()){
+    loadText(); buildLoading.hidden=false;
+    try { if(await lookUpOwner()){ buildLoading.hidden=true; return; } }
+    catch(e){
+      buildLoading.replaceChildren();
+      const msg=document.createElement('p'), retry=document.createElement('button');
+      msg.setAttribute('role','alert'); msg.textContent=tx('lp.err','حصلت مشكلة، جرب تاني');
+      retry.type='button'; retry.className='btn btn-ghost'; retry.textContent=tx('lp.retry','جرّب تاني');
+      retry.onclick=bootBuilder; buildLoading.append(msg,retry); return;
+    }
+  }
+  buildLoading.hidden=true; buildJourney.hidden=false;
+  renderTpls(); renderLooks(); paintAll();
+  if(location.hash==='#build') document.getElementById('build').scrollIntoView();
+}
+bootBuilder();
 </script><script>
 (function phonePreview(){
   var sec=document.getElementById('phonePrev'); if(!sec) return;

@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=starter1">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -32,81 +32,19 @@
 <nav class="mnav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
 </header>
 </div>
-<div class="wrap">
-<section class="hero">
-  <div class="hero-h">
-    <span class="eyebrow"><b></b>موقع متجر جاهز، من غير برمجة ولا استضافة</span>
-    <h1>شوف محلك <i>من جوه</i>،<br>قبل ما تقرر.</h1>
-  </div>
-  <div class="hero-sw">
-    <p class="sw-lbl"><i></i><b>اختار نشاطك</b> والموبايل بيفتح على محل شغّال</p>
-    <div class="sw">
-      <div class="sw-g" id="tabs">
-        <button class="tab" data-live="/s/shop-e9197" data-name="صالون الأناقة" data-name-en="Elegance Salon" data-link="work.html"><img src="assets/salon2-thumb.webp" alt=""><span><span class="nm">صالون الأناقة</span><span class="kd">حلاق وصالون</span></span><i class="dotm"></i></button>
-        <button class="tab" data-live="/s/hlwyat-alsaada" data-name="حلويات السعادة" data-name-en="Sweet Happiness" data-link="work.html"><img src="assets/bakery-thumb.webp" alt=""><span><span class="nm">حلويات السعادة</span><span class="kd">حلويات ومخبوزات</span></span><i class="dotm"></i></button>
-        <button class="tab" data-live="/s/corner-cafe-en" data-name="Cafe" data-name-en="Cafe" data-link="work.html"><img src="assets/cafe-thumb.webp" alt=""><span><span class="nm">Cafe</span><span class="kd">كافيه ومطعم</span></span><i class="dotm"></i></button>
-        <button class="tab" data-live="/s/mgsla-alnkba" data-name="مغسلة النخبة" data-name-en="Elite Laundry" data-link="work.html"><img src="assets/salon-thumb.webp" alt=""><span><span class="nm">مغسلة النخبة</span><span class="kd">مغسلة</span></span><i class="dotm"></i></button>
-      </div>
-    </div>
-  </div>
-  <div class="hero-cta">
-    <p class="lead">الموبايل اللي جنبك مش صورة. اختار نشاطك، والموبايل بيفتح على محل حقيقي شغّال على المنصة، تلف فيه وتسكرول زي عميلك بالظبط.</p>
-    <div class="cta-row">
-      <a class="btn" href="begin.html">ابدأ محلك</a>
-      <a class="alt" href="work.html">شوف الشغل كله ←</a>
-    </div>
-  </div>
-  <div class="hero-phone">
-    <div class="phone" id="phone">
-      <div class="screen" id="heroScreen">
-        <iframe id="heroFrame" title="صفحة محل حقيقي شغّال على المنصة" scrolling="yes" src="about:blank"></iframe>
-        <div class="lock" id="lock">
-          <span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
-          <b>الموبايل مقفول</b>
-          <span>اختار نشاطك من تحت، والموبايل بيفتح على محل شغّال من المنصة.</span>
-          <span class="dot"></span>
-        </div>
-      </div>
-    </div>
-    <p class="phone-cap" id="cap">مش صورة ولا فيديو. أول ما تختار نشاط، الموبايل بيفتح على محل حقيقي من المنصة، وتسكرول فيه بإيدك.</p>
-  </div>
-</section>
-</div><div class="bands" aria-hidden="true">
-  <div class="band"><div class="track"><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span><span>صفحة عربية</span><span>طلبات على واتساب</span><span>حجز مواعيد</span><span>أسعار بتعدّلها بنفسك</span></div></div>
-</div><div class="wrap"><section class="sec" id="who">
-  <p class="lbl"><b>٠١</b> إحنا مين</p>
-  <h2>بنعمل لمحلك صفحة جاهزة، تفتح على الموبايل في ثانية.</h2>
-  <p class="sub">منتجاتك وأسعارك وصورك في صفحة واحدة، فيها سلة وطلبات توصل على واتساب، وداشبورد على تليفونك تعدّل منه المنتجات والأسعار والمواعيد في أي وقت. من غير برمجة ولا استضافة.</p>
-</section><section class="end"><h2>محلك يستاهل صفحة تليق بيه.</h2><p>اكتب اسم محلك وشوفه شغّال قبل ما تقرر. لو عجبك، بنكمّل في نفس اليوم.</p><a class="btn" href="begin.html">ابدأ محلك</a></section></div>
+<main class="wrap about">
+  <section id="who" aria-labelledby="whoTitle">
+    <p class="lbl">إحنا مين</p>
+    <h1 id="whoTitle">موقع يليق <i>بمحلك.</i></h1>
+    <p class="lead">ريدِي سايتس بتعمل مواقع جاهزة للمشاريع الصغيرة في مصر. زباينك يشوفوا منتجاتك أو يحجزوا من لينك واحد، وإنت تعدّل الأسعار والمواعيد من موبايلك.</p>
+    <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a></div>
+  </section>
+</main>
 <div class="wrap foot">
 <footer>
   <span>ريدِي سايتس · مواقع جاهزة للمشاريع الصغيرة في مصر</span>
   <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
 <span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
 </div>
-<script>
-var tabs=document.getElementById('tabs'),phone=document.getElementById('phone'),frame=document.getElementById('heroFrame'),
-    scr=document.getElementById('heroScreen'),cap=document.getElementById('cap');
-/* المحل بيتحمّل جوه الموبايل على عرض ٣٩٠ حقيقي ومتحجّم على قد الشاشة، زي ما عميلك
-   هيشوفه على تليفونه بالظبط. وضع المعاينة (?preview=1) بيمنع إن صفحة المحل تحطّ
-   فريم موبايل بتاعها جوه الفريم بتاعنا. */
-function fit(){ if(!frame||!scr) return; var s=scr.clientWidth/390;
-  frame.style.width='390px'; frame.style.transform='scale('+s+')';
-  frame.style.height=(scr.clientHeight/s)+'px'; }
-if(frame){ window.addEventListener('resize',fit); fit(); }
-/* شريط «نموذج تجريبي» بتاع المنصة جوه الفريم بيقول للزائر إن اللي شايفه لعبة — عكس
-   الغرض. بنخفيه جوه الإطار بس، وصفحة المحل نفسها زي ما هي. */
-if(frame){ frame.addEventListener('load',function(){ try{ var d=frame.contentDocument;
-  if(d&&d.head&&!d.getElementById('rsFrameHide')){ var st=d.createElement('style'); st.id='rsFrameHide';
-    st.textContent='.demo-bar{display:none!important}'; d.head.appendChild(st); } }catch(e){} }); }
-if(tabs&&phone){tabs.addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;
-  [].forEach.call(tabs.children,function(x){x.classList.toggle('on',x===b)});
-  var live=b.dataset.live; if(live&&frame&&frame.getAttribute('src')!==live+'?preview=1'){frame.setAttribute('src',live+'?preview=1');}
-  phone.classList.add('on'); fit();
-  var EN=window.RSLANG&&window.RSLANG.lang==='en', nm=EN?(b.dataset.nameEn||b.dataset.name):b.dataset.name;
-  cap.innerHTML= EN
-    ? '<b>'+nm+'</b> is running inside the phone. Scroll it yourself, or <a href="work.html" style="color:#f4f2ed;border-bottom:1px solid #ff5a1f">open it in its own tab</a>.'
-    : '<b>'+nm+'</b> شغّال جوه الموبايل. اسكرول فيه بإيدك، أو <a href="work.html" style="color:#f4f2ed;border-bottom:1px solid #ff5a1f">شوفه في تاب لوحده</a>.';});}
-</script>
-<script src="assets/lang.js?v=1" defer></script>
+<script src="assets/lang.js?v=2" defer></script>
 </body></html>

@@ -3,9 +3,9 @@
 <title></title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/app.css?v=68a9f7a8">
-<script src="/app.js?v=5e2f8c41"></script>
-<script src="/i18n.js?v=1814647f"></script>
+<link rel="stylesheet" href="/app.css?v=bdc46538">
+<script src="/app.js?v=fd18848f"></script>
+<script src="/i18n.js?v=63c282cf"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -22,7 +22,10 @@
 <a class="cartbar menubar" id="menubar" hidden></a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-let slug = qs('site') || slugFromPath();
+const STARTER = qs('starter')==='1' && /^\/site(?:\.html)?\/?$/.test(location.pathname);
+const starterMsg=(ar,en)=>isEn()?en:ar;
+const starterNote=()=>toast(starterMsg('دي معاينة بس. مفيش طلب أو حجز هيتبعت.','This is a preview. No order or booking will be sent.'));
+let slug = STARTER ? 'starter-preview' : qs('site') || slugFromPath();
 const TPL = ()=>((window.TEMPLATES||{})[shop&&shop.template])||{};
 const tx=k=>(window.RS_T?window.RS_T(k):k);
 /* المتجر بيعرض الأرقام لاتينية (زي ما الطلبات بتتكتب)، والنص والعملة عربي زي ما هما.
@@ -142,7 +145,7 @@ const shopKind = ()=> (shop && shop.kind) || (isRental()?'rental':isBook()?'book
 /* بوابة الطلب: متبنية وجاهزة، ومقفولة لحد ما الكلام اللي بيتقال للعميل يتوافق عليه.
    لما تتشغّل: الأصناف والأسعار بتفضل ظاهرة، وأزرار الإضافة والسلة بتختفي. */
 const ORDER_GATE_ON = true;
-const orderGated = ()=> ORDER_GATE_ON && !(window.RS_ORDER_GATE_OK ? window.RS_ORDER_GATE_OK(shop) : true);
+const orderGated = ()=> !STARTER && ORDER_GATE_ON && !(window.RS_ORDER_GATE_OK ? window.RS_ORDER_GATE_OK(shop) : true);
 const canOrder = ()=> shopKind()==='order' && !(shop && shop.menu_only) && !orderGated();
 /* the shop says whether people can sit in it; the server checks the same flag before it stores a dine-in order */
 const dineIn = ()=> !!(shop && shop.dine_in);
@@ -244,7 +247,7 @@ function toast(m){const t=document.getElementById('toast');
   toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},2400);}
 function cartKey(){return 'rs_cart_'+slug;}
 function loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey())||'{}');cart=c&&typeof c==='object'?c:{}}catch(e){cart={}}}
-function saveCart(){try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}
+function saveCart(){if(STARTER) return; try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}
 function count(){return Object.values(cart).reduce((a,b)=>a+b,0);}
 function total(){return Object.entries(cart).reduce((s,[k,q])=>{const l=lineOf(k);return s+(l?l.price*q:0)},0);}
 const areas=()=> (Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).filter(a=>a&&a.name);
@@ -338,6 +341,7 @@ async function uploadProof(file){
       return;
     }
     const f=new File([blob],'receipt.jpg',{type:'image/jpeg'});
+    if(STARTER) return starterNote();
     const path=await SB.uploadReceipt(lastOrder.code,f);
     const r=await SB.orderPayProof(lastOrder.code,lastOrder.phone,path,'transfer');
     if(!r||r.ok!==true) throw new Error('proof '+(r&&r.error||''));
@@ -437,6 +441,7 @@ function paintAreaPick(){
 /* الرسوم ممكن تتغيّر عند صاحب المحل بعد ما العميل اختار: بنقراها من السيرفر وقت فتح الشيت،
    ولو اتغيّرت بنقول له بالنص بدل ما يتفاجئ في الآخر */
 async function refreshShopAreas(){
+  if(STARTER) return;
   try{
     const d=await SB.getShop(shop.handle||slug);
     const s2=d&&d.shop; if(!s2||!Array.isArray(s2.delivery_areas)) return;
@@ -548,6 +553,7 @@ const phOk=v=>{const x=String(v||'').replace(/\D/g,''); return (x && !/0{6,}$/.t
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 let productsFailed=false;
 async function refreshShop(){
+  if(STARTER) return;
   try{
     const d = await SB.getShop(slug);
     if(d && d.products && !isRental()){ products=d.products||[]; paintList(); paintCount(); pruneCart(); }
@@ -1215,6 +1221,7 @@ function readBookForm(){
   cust.name=g('bName'); cust.phone=arDigits(g('bPhone')).replace(/\s+/g,''); cust.notes=g('bNotes');
 }
 async function submitBooking(){
+  if(STARTER) return starterNote();
   if(orderGated()){ toast(tx('gate.off')); return; }
   if(!bSvcIds.length) return;
   readBookForm();
@@ -1241,6 +1248,7 @@ async function submitBooking(){
   }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=tx('bk.confirm'); }
 }
 async function bkRefresh(){
+  if(STARTER) return;
   try{ const r=await SB.bookingPublic(slug); if(r){ if(r.services) products=r.services; bbusy=r.busy||[]; bset=r.settings||bset; } }catch(e){}
 }
 
@@ -1353,7 +1361,7 @@ function renderSheet(){
       if(!code){ if(inp) inp.focus(); return; }
       cpb.disabled=true; cpb.textContent='...';
       try{
-        const r=await SB.couponCheck(slug, code, total());
+        const r=STARTER ? null : await SB.couponCheck(slug, code, total());
         if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; cust.coupon=r.code; renderSheet(); return; }
         const msg=document.getElementById('cpMsg');
         if(msg){ msg.textContent = (r&&r.error==='coupon_min') ? tx('coupon.min').replace('{x}',money(r.min,shop.currency)) : tx('coupon.bad'); msg.style.color='#c0392b'; }
@@ -1425,9 +1433,11 @@ function renderRentalCart(){
   document.getElementById('back2').onclick=closeSheet;
 }
 async function refreshBusy(){
+  if(STARTER) return;
   try{ const r=await SB.rentalPublic(slug); if(r&&r.units) products=r.units; busy=(r&&r.busy)||[]; }catch(e){}
 }
 async function submitRental(){
+  if(STARTER) return starterNote();
   if(orderGated()){ toast(tx('gate.off')); return; }
   const name=(document.getElementById('fName').value||'').trim();
   const phone=(document.getElementById('fPhone').value||'').trim();
@@ -1499,6 +1509,7 @@ function orderMsg(o,bk){
   return l.join('\n');
 }
 async function submitOrder(){
+  if(STARTER) return starterNote();
   if(isRental()) return submitRental();
   readForm();
   const bk=isBook();
@@ -1552,5 +1563,45 @@ async function submitOrder(){
     try{ SB.notifyOwner(r.code, cust.phone, shop.slug, tx('push.title'), tx('push.body').replace('{x}', r.code)); }catch(e){}
   }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); }
 }
-boot();
+function starterBoot(){
+  let trade='', lang='';
+  const names=(v)=>v && typeof v==='string'?v.trim().slice(0,40):'';
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin || e.source!==window.parent || e.data?.type!=='rs:starter:update') return;
+    const next=Object.hasOwn(TEMPLATES,e.data.trade)?e.data.trade:'cafe';
+    const nextLang=e.data.lang==='en'?'en':'ar';
+    const name=names(e.data.name)||(nextLang==='en'?'Your shop':'محلك');
+    if(trade===next && lang===nextLang && shop){
+      shop.name=name; document.title=name;
+      for(const el of app.querySelectorAll('.hero h1,.hero .media img,.topbar .brand > span,.foot .fb b,.topbar .logo,.foot .fb .logo,.foot .copy')){
+        if(el.tagName==='IMG') el.alt=name;
+        else if(el.classList.contains('logo')) el.textContent=name.charAt(0);
+        else if(el.classList.contains('copy')) el.textContent='© '+name+' · '+tx('builtWith')+' ready-sites';
+        else el.textContent=name;
+      }
+      return;
+    }
+    const swap = next!==trade;
+    trade=next; lang=nextLang; RS_setLang(lang);
+    const t=TEMPLATES[trade], theme=RS_templateTheme(trade,t.preset);
+    const d=RS_templateContent(trade,name,theme,'');
+    closePm(); closeSheet();
+    shop=Object.assign(d.shop,{template:trade,slug:'starter-preview',lang,claimed:true,kind:t.rental?'rental':(['barber','beauty','gym','dental','carwash'].includes(trade)?'booking':'order')});
+    products=d.products.map((p,i)=>Object.assign({},p,{id:i+1,dur_min:p.durMin||30,min_days:p.minDays,variants:[]}));
+    document.body.classList.remove('menu-mode');
+    if(swap){ q=''; curCat='الكل'; sortBy='def'; cart={}; bset=null; bbusy=[]; bSvcIds=[]; busy=[]; rFrom=todayISO(); rTo=addDays(rFrom,2); }
+    window.RS_NUM_STYLE='western';
+    applyTheme(theme); document.body.dataset.structure='a'; document.body.dataset.kind=shopKind();
+    document.title=shop.name; paint();
+  });
+  document.addEventListener('click',e=>{
+    const link=e.target.closest('a[href]'); if(!link) return;
+    const match=link.getAttribute('href').match(/^\/s\/starter-preview\/p\/(\d+)$/);
+    if(match){ e.preventDefault(); openProduct(match[1]); return; }
+    if(link.getAttribute('href').startsWith('/track')){ e.preventDefault(); starterNote(); }
+  });
+  if(window.parent!==window) window.parent.postMessage({type:'rs:starter:ready'},location.origin);
+  else location.replace('/begin');
+}
+if(STARTER) starterBoot(); else boot();
 </script></body></html>

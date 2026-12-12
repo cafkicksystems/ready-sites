@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=starter1">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -32,33 +32,26 @@
 <nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
 </header>
 </div>
-<div class="wrap"><div class="page">
-  <p class="lbl"><b>٠١</b> ابدأ محلك</p>
-  <h2 class="page-h">اكتب اسم محلك، <i>وشوفه على طول.</i></h2>
-  <p class="lead2">الصفحة اللي جنبك مش صورة. دي صفحة حقيقية من المنصة، والاسم بيتغيّر فيها في نفس اللحظة اللي بتكتب فيها.</p>
-  <div class="begin" style="padding:0">
-    <div>
-      <label class="fld" for="shopName"><span>اسم المحل</span><input id="shopName" value="حلويات السعادة" aria-label="اسم المحل"></label>
-      <p class="tiny">المحل نفسه بيتعمل لما تكمّل. الكتابة هنا بتغيّر الاسم في المعاينة بس.</p>
-      <div class="cta-row" style="margin-top:22px"><a class="btn" id="goBuild" href="build.html#build">كمّل واعمل المحل</a></div>
-    </div>
-    <div>
-      <div class="shopcard">
-        <div class="sc-top">
-          <div class="sc-logo" id="scLogo">ح</div>
-          <div class="sc-id"><b id="scName">حلويات السعادة</b><em id="scKind">صفحة محلك على ريدِي سايتس</em></div>
-          <span class="sc-badge">شغّالة</span>
-        </div>
-        <div class="sc-rows">
-          <div><span>العنوان</span><b id="scAddr">فرع حلويات السعادة · المهندسين، الجيزة</b></div>
-          <div><span>المواعيد</span><b>من ٩ ص لـ ١٢ م</b></div>
-          <div><span>الطلب</span><b id="scOrder">اطلب من حلويات السعادة أو على واتساب</b></div>
-        </div>
-        <p class="sc-note">الاسم اللي كتبته هو اللي بيظهر في اللوجو والعنوان وسطر الطلب. غيّره فوق وشوفه بيتغيّر هنا.</p>
-      </div>
-    </div>
+<main>
+<div class="wrap"><section class="page preview-intro" aria-labelledby="beginTitle">
+  <p class="lbl">ابدأ محلك</p>
+  <h1 class="page-h" id="beginTitle">اكتب اسم محلك، <i>وشوفه على طول.</i></h1>
+  <p class="lead2">اختار نشاطك واكتب الاسم. هتشوف القالب الحقيقي بمنتجات وأسعار مبدئية تقدر تغيّرها بعدين.</p>
+  <div class="preview-controls">
+    <label class="fld" for="shopName"><span>اسم المحل</span><input id="shopName" maxlength="40" dir="auto" autocomplete="off" placeholder="اكتب اسم محلك"></label>
+    <label class="fld" for="shopTrade"><span>نوع النشاط</span><select id="shopTrade"><option value="cafe">كافيه / مطعم</option></select></label>
+    <a class="btn" id="goBuild" href="build.html?trade=cafe#build">كمّل واعمل المحل</a>
   </div>
-</div></div>
+</section></div>
+<section class="preview-panel" aria-labelledby="previewTitle">
+  <div class="wrap preview-heading">
+    <h2 id="previewTitle">معاينة موقعك</h2>
+    <p>اتفرّج على الموقع زي زباينك. المعاينة مش بتنشر المحل أو تبعت طلبات.</p>
+  </div>
+  <iframe id="shopPreview" title="معاينة موقعك" src="/site?starter=1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+  <p id="previewError" class="wrap" role="alert" hidden>المعاينة مش متاحة دلوقتي. حدّث الصفحة وجرّب تاني.</p>
+</section>
+</main>
 <div class="wrap"><section class="sec" id="how">
   <p class="lbl"><b>٠٢</b> إزاي بيشتغل</p>
   <h2>تلات خطوات، ومش محتاج تفتح برنامج.</h2>
@@ -79,29 +72,8 @@
   <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
 <span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
 </div>
-<script>
-(function(){
-  var inp=document.getElementById('shopName');
-  if(!inp) return;
-  var go=document.getElementById('goBuild');
-  var EN = window.RSLANG && window.RSLANG.lang==='en';
-  if(EN && inp.value==='حلويات السعادة') inp.value='Corner Cafe';
-  function paint(){
-    var v=(inp.value||'').trim()||(EN?'Your shop':'محلك');
-    document.getElementById('scName').textContent=v;
-    document.getElementById('scLogo').textContent=v.slice(0,1);
-    document.getElementById('scAddr').textContent= EN ? (v+' branch · Mohandessin, Giza') : ('فرع '+v+' · المهندسين، الجيزة');
-    document.getElementById('scOrder').textContent= EN ? ('Order from '+v+' or on WhatsApp') : ('اطلب من '+v+' أو على واتساب');
-    var kd=document.getElementById('scKind'); if(kd) kd.textContent = EN ? 'Your shop page on Ready Sites' : 'صفحة محلك على ريدِي سايتس';
-    /* الاسم بيمشي مع اللينك للمحرر الحقيقي، مش يفضل في المعاينة بس */
-    if(go){ var raw=(inp.value||'').trim();
-      go.href = raw ? 'build.html?name='+encodeURIComponent(raw)+'#build' : 'build.html#build'; }
-  }
-  document.addEventListener('rslang',function(){ EN = window.RSLANG && window.RSLANG.lang==='en'; if(EN && inp.value==='حلويات السعادة') inp.value='Corner Cafe'; paint(); });
-  inp.addEventListener('input',paint);
-  inp.addEventListener('change',paint);
-  paint();
-})();
-</script>
-<script src="assets/lang.js?v=1" defer></script>
+<script src="/app.js?v=fd18848f"></script>
+<script src="/i18n.js?v=63c282cf"></script>
+<script src="assets/lang.js?v=2" defer></script>
+<script src="/assets/begin-preview.js?v=1" defer></script>
 </body></html>

@@ -4,9 +4,9 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=68a9f7a8">
-<script src="app.js?v=5e2f8c41"></script>
-<script src="/i18n.js?v=1814647f"></script>
+<link rel="stylesheet" href="app.css?v=bdc46538">
+<script src="app.js?v=fd18848f"></script>
+<script src="/i18n.js?v=63c282cf"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -64,10 +64,19 @@
   /* رسالة التقليم لازم تتقري: سطرين، وتحت الهيدر مش وراه */
   .toast{top:calc(env(safe-area-inset-top,0px) + 4.2rem);z-index:9999;white-space:normal;overflow-wrap:anywhere;
     text-align:start;line-height:1.6;padding:.9rem 1rem;max-width:min(92vw,420px)}
-</style></head>
+</style><link rel="stylesheet" href="/brand.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:image" content="https://readysites-eg.pages.dev/og-readysite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Readysite">
+</head>
 <body data-layout="grid" data-hero="image">
 <div class="dash-head"><div class="wrap"><div class="in">
-  <div class="logo" id="dlogo">م</div>
+  <a class="rs-lockup" href="/" aria-label="Readysite"><img src="/readysite-lockup.svg" alt="Readysite" height="64"></a>
   <div class="brand" id="dname">داشبورد</div>
   <div class="spacer"></div>
   <span class="lsw" id="lsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></span>
@@ -301,7 +310,6 @@ async function boot(){
     applyTheme(SHOP.theme||{});
     document.title = 'داشبورد · ' + SHOP.name;
     document.getElementById('dname').innerHTML = esc(SHOP.name)+'<small>داشبورد المحل</small>';
-    document.getElementById('dlogo').textContent = (SHOP.name||'م').trim().charAt(0);
     document.getElementById('openSite').href = siteUrl();
     addLogout(); addLogoutBottom();
     try{ SITE_KIND = await SB.rpc('shop_site_kind', { p_slug: SLUG }, true); }catch(e){ SITE_KIND='shop'; }
@@ -2154,7 +2162,6 @@ function paintInfo(){
       /* الأرقام بقت أرقامه هو: بعد كده مفيش ملء تلقائي */
       try{ await SB.rpc('shop_delivery_mark',{p_slug:SLUG},true); SHOP.delivery_set=true; }catch(e){ console.error('mark',e); }
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
-      document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات'); paintChecklist();
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ البيانات';

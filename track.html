@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — ريدِي سايتس</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<script src="/app.js?v=5e2f8c41"></script>
+<script src="/app.js?v=fd18848f"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -88,6 +88,15 @@ button{font:inherit;cursor:pointer}
   .t-pay .t-btn{margin-top:.4rem}
   .t-pay .t-btn[disabled]{opacity:.45;cursor:not-allowed}
 </style>
+<link rel="stylesheet" href="/brand.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:image" content="https://readysites-eg.pages.dev/og-readysite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Readysite">
 </head>
 <body>
 <div class="t-wrap">
@@ -96,7 +105,7 @@ button{font:inherit;cursor:pointer}
     <button type="button" class="t-lang-b" data-lang="en">EN</button>
   </div>
   <div class="t-card" id="ask">
-    <div class="t-brand"><i></i> <span data-t="t.brand">ريدِي سايتس</span></div>
+    <div class="rs-auth-brand"><a class="rs-lockup" href="/" aria-label="Readysite"><img src="/readysite-lockup.svg" alt="Readysite" height="64"></a></div>
     <h1 data-t="t.h1">متابعة الطلب أو الحجز</h1>
     <p class="t-sub" data-t="t.sub">اكتب رقم الطلب أو الحجز اللي خدته، ورقم موبايلك زي ما كتبته، وشوف وصل لفين.</p>
     <label for="c" data-t="t.codeLbl">رقم الطلب أو الحجز</label>
@@ -120,7 +129,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=1814647f"></script>
+<script src="/i18n.js?v=63c282cf"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);

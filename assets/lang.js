@@ -2,6 +2,13 @@
    بيشتغل على نصوص الصفحة نفسها (مش على بيانات المحلات)، وبيحفظ الأصل عشان الرجوع لـ AR. */
 (function(){
   var D = {
+    'موقع يليق':'A website that fits', 'بمحلك.':'your shop.',
+    'ريدِي سايتس بتعمل مواقع جاهزة للمشاريع الصغيرة في مصر. زباينك يشوفوا منتجاتك أو يحجزوا من لينك واحد، وإنت تعدّل الأسعار والمواعيد من موبايلك.':'Ready Sites builds websites for small businesses in Egypt. Customers can browse or book from one link, and you can update prices and hours from your phone.',
+    'اختار نشاطك واكتب الاسم. هتشوف القالب الحقيقي بمنتجات وأسعار مبدئية تقدر تغيّرها بعدين.':'Choose your business and type its name. You’ll see the actual template, with starter products and prices you can change later.',
+    'نوع النشاط':'Business type', 'اكتب اسم محلك':'Type your shop name', 'معاينة موقعك':'Your site preview',
+    'اتفرّج على الموقع زي زباينك. المعاينة مش بتنشر المحل أو تبعت طلبات.':'See the site the way your customers will. The preview does not publish your shop or send orders.',
+    'المعاينة مش متاحة دلوقتي. حدّث الصفحة وجرّب تاني.':'The preview is unavailable right now. Refresh to try again.',
+
     'ريدِي':'Ready','سايتس':'Sites',
     'ريدِي سايتس — موقع محلك جاهز':'Ready Sites — your shop page, ready',
     'شغلنا — ريدِي سايتس':'Work — Ready Sites',

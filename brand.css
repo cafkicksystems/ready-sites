@@ -1,0 +1,11 @@
+/* One lockup across platform pages. Branded storefronts keep their own identity. */
+.rs-lockup{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;line-height:1}
+.rs-lockup img{display:block;width:auto;height:64px;max-width:100%}
+.rs-lockup:focus-visible{outline:2px solid #ff5a1f;outline-offset:4px}
+.rs-start-nav .in{height:auto;min-height:72px;padding-block:4px}
+.rs-auth-brand{margin-block:0 16px}
+.rs-auth-brand .rs-lockup,.dash-head .rs-lockup,body:has(.code) .nav .rs-lockup{background:#0b0a09;border-radius:10px;padding:4px 10px}
+@media(max-width:475px){
+ .dash-head .rs-lockup{padding:4px 6px}
+ .dash-head .rs-lockup img{height:48px}
+}
