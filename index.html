@@ -98,6 +98,11 @@ function fit(){ if(!frame||!scr) return; var s=scr.clientWidth/390;
   frame.style.width='390px'; frame.style.transform='scale('+s+')';
   frame.style.height=(scr.clientHeight/s)+'px'; }
 if(frame){ window.addEventListener('resize',fit); fit(); }
+/* شريط «نموذج تجريبي» بتاع المنصة جوه الفريم بيقول للزائر إن اللي شايفه لعبة — عكس
+   الغرض. بنخفيه جوه الإطار بس، وصفحة المحل نفسها زي ما هي. */
+if(frame){ frame.addEventListener('load',function(){ try{ var d=frame.contentDocument;
+  if(d&&d.head&&!d.getElementById('rsFrameHide')){ var st=d.createElement('style'); st.id='rsFrameHide';
+    st.textContent='.demo-bar{display:none!important}'; d.head.appendChild(st); } }catch(e){} }); }
 if(tabs&&phone){tabs.addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;
   [].forEach.call(tabs.children,function(x){x.classList.toggle('on',x===b)});
   var live=b.dataset.live; if(live&&frame&&frame.getAttribute('src')!==live+'?preview=1'){frame.setAttribute('src',live+'?preview=1');}
