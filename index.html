@@ -17,7 +17,7 @@
   <a class="mark" href="index.html">ريدِي <i>سايتس</i></a>
   <nav class="nav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
   <div class="head-r">
-    <div class="lang"><b>AR</b><span>EN</span></div>
+    <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
     <a class="btn" href="begin.html">ابدأ محلك</a>
   </div>
 </div>
@@ -34,10 +34,10 @@
     <p class="sw-lbl"><i></i><b>اختار نشاطك</b> والموبايل بيفتح على محل شغّال</p>
     <div class="sw">
       <div class="sw-g" id="tabs">
-        <button class="tab" data-live="/s/shop-e9197" data-name="صالون الأناقة" data-link="work.html"><img src="assets/salon2-thumb.webp" alt=""><span><span class="nm">صالون الأناقة</span><span class="kd">حلاق وصالون</span></span><i class="dotm"></i></button>
-        <button class="tab" data-live="/s/hlwyat-alsaada" data-name="حلويات السعادة" data-link="work.html"><img src="assets/bakery-thumb.webp" alt=""><span><span class="nm">حلويات السعادة</span><span class="kd">حلويات ومخبوزات</span></span><i class="dotm"></i></button>
-        <button class="tab" data-live="/s/corner-cafe-en" data-name="Cafe" data-link="work.html"><img src="assets/cafe-thumb.webp" alt=""><span><span class="nm">Cafe</span><span class="kd">كافيه ومطعم</span></span><i class="dotm"></i></button>
-        <button class="tab" data-live="/s/mgsla-alnkba" data-name="مغسلة النخبة" data-link="work.html"><img src="assets/salon-thumb.webp" alt=""><span><span class="nm">مغسلة النخبة</span><span class="kd">مغسلة</span></span><i class="dotm"></i></button>
+        <button class="tab" data-live="/s/shop-e9197" data-name="صالون الأناقة" data-name-en="Elegance Salon" data-link="work.html"><img src="assets/salon2-thumb.webp" alt=""><span><span class="nm">صالون الأناقة</span><span class="kd">حلاق وصالون</span></span><i class="dotm"></i></button>
+        <button class="tab" data-live="/s/hlwyat-alsaada" data-name="حلويات السعادة" data-name-en="Sweet Happiness" data-link="work.html"><img src="assets/bakery-thumb.webp" alt=""><span><span class="nm">حلويات السعادة</span><span class="kd">حلويات ومخبوزات</span></span><i class="dotm"></i></button>
+        <button class="tab" data-live="/s/corner-cafe-en" data-name="Cafe" data-name-en="Cafe" data-link="work.html"><img src="assets/cafe-thumb.webp" alt=""><span><span class="nm">Cafe</span><span class="kd">كافيه ومطعم</span></span><i class="dotm"></i></button>
+        <button class="tab" data-live="/s/mgsla-alnkba" data-name="مغسلة النخبة" data-name-en="Elite Laundry" data-link="work.html"><img src="assets/salon-thumb.webp" alt=""><span><span class="nm">مغسلة النخبة</span><span class="kd">مغسلة</span></span><i class="dotm"></i></button>
       </div>
     </div>
   </div>
@@ -95,6 +95,10 @@ if(tabs&&phone){tabs.addEventListener('click',function(e){var b=e.target.closest
   [].forEach.call(tabs.children,function(x){x.classList.toggle('on',x===b)});
   var live=b.dataset.live; if(live&&frame&&frame.getAttribute('src')!==live+'?preview=1'){frame.setAttribute('src',live+'?preview=1');}
   phone.classList.add('on'); fit();
-  cap.innerHTML='<b>'+b.dataset.name+'</b> شغّال جوه الموبايل. اسكرول فيه بإيدك، أو <a href="work.html" style="color:#f4f2ed;border-bottom:1px solid #ff5a1f">شوفه في تاب لوحده</a>.';});}
+  var EN=window.RSLANG&&window.RSLANG.lang==='en', nm=EN?(b.dataset.nameEn||b.dataset.name):b.dataset.name;
+  cap.innerHTML= EN
+    ? '<b>'+nm+'</b> is running inside the phone. Scroll it yourself, or <a href="work.html" style="color:#f4f2ed;border-bottom:1px solid #ff5a1f">open it in its own tab</a>.'
+    : '<b>'+nm+'</b> شغّال جوه الموبايل. اسكرول فيه بإيدك، أو <a href="work.html" style="color:#f4f2ed;border-bottom:1px solid #ff5a1f">شوفه في تاب لوحده</a>.';});}
 </script>
+<script src="assets/lang.js?v=1" defer></script>
 </body></html>

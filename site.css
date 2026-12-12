@@ -17,6 +17,8 @@ header{padding:26px 0 0}
 .lang{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);border:1px solid var(--edge);border-radius:99px;padding:4px 5px}
 .lang b{color:#0b0a09;background:var(--cream);border-radius:99px;padding:2px 9px;font-weight:700}
 .lang span{padding:2px 6px}
+.lang button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:2px 6px;border-radius:99px;cursor:pointer;line-height:1.2}
+.lang button.on{background:var(--cream);color:#0b0a09;padding:2px 9px}
 .btn{display:inline-flex;align-items:center;gap:9px;background:var(--or);color:#fff;font-weight:700;font-size:15px;padding:13px 26px;border-radius:99px}
 .btn:hover{filter:brightness(1.08)}
 .btn-ghost{border:1px solid var(--edge);color:var(--cream);background:none;border-radius:99px;padding:12px 22px;font-size:14px;display:inline-flex;gap:8px;align-items:center}

@@ -17,7 +17,7 @@
   <a class="mark" href="index.html">ريدِي <i>سايتس</i></a>
   <nav class="nav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
   <div class="head-r">
-    <div class="lang"><b>AR</b><span>EN</span></div>
+    <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
     <a class="btn" href="begin.html">ابدأ محلك</a>
   </div>
 </div>
@@ -76,19 +76,24 @@
   var inp=document.getElementById('shopName');
   if(!inp) return;
   var go=document.getElementById('goBuild');
+  var EN = window.RSLANG && window.RSLANG.lang==='en';
+  if(EN && inp.value==='حلويات السعادة') inp.value='Corner Cafe';
   function paint(){
-    var v=(inp.value||'').trim()||'محلك';
+    var v=(inp.value||'').trim()||(EN?'Your shop':'محلك');
     document.getElementById('scName').textContent=v;
     document.getElementById('scLogo').textContent=v.slice(0,1);
-    document.getElementById('scAddr').textContent='فرع '+v+' · المهندسين، الجيزة';
-    document.getElementById('scOrder').textContent='اطلب من '+v+' أو على واتساب';
+    document.getElementById('scAddr').textContent= EN ? (v+' branch · Mohandessin, Giza') : ('فرع '+v+' · المهندسين، الجيزة');
+    document.getElementById('scOrder').textContent= EN ? ('Order from '+v+' or on WhatsApp') : ('اطلب من '+v+' أو على واتساب');
+    var kd=document.getElementById('scKind'); if(kd) kd.textContent = EN ? 'Your shop page on Ready Sites' : 'صفحة محلك على ريدِي سايتس';
     /* الاسم بيمشي مع اللينك للمحرر الحقيقي، مش يفضل في المعاينة بس */
     if(go){ var raw=(inp.value||'').trim();
       go.href = raw ? 'build.html?name='+encodeURIComponent(raw)+'#build' : 'build.html#build'; }
   }
+  document.addEventListener('rslang',function(){ EN = window.RSLANG && window.RSLANG.lang==='en'; if(EN && inp.value==='حلويات السعادة') inp.value='Corner Cafe'; paint(); });
   inp.addEventListener('input',paint);
   inp.addEventListener('change',paint);
   paint();
 })();
 </script>
+<script src="assets/lang.js?v=1" defer></script>
 </body></html>
