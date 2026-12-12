@@ -1255,8 +1255,12 @@ body[data-structure="f"] .p-card .nm{font-weight:800}
 .demo-final{margin:.6rem 0;padding:.7rem .9rem;border-radius:12px;background:rgba(0,0,0,.05);text-align:center;font-weight:700;font-size:.85rem}
 
 /* سعر التوصيل قبل التسجيل */
-.apick{margin:.2rem 0 1.1rem;padding:.9rem 1rem;border:1px solid var(--border);border-radius:16px;background:#fff}
-.apick h3{margin:0 0 .6rem;font-size:1rem;font-weight:800;color:var(--text)}
+.apick{margin:.2rem 0 1.1rem;padding:.55rem .9rem;border:1px solid var(--border);border-radius:14px;background:#fff}
+.apick .ap-head{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;background:none;border:0;padding:.25rem 0;font:inherit;font-weight:800;color:var(--text);cursor:pointer}
+.apick .ap-chev{font-size:1.1rem;line-height:1;color:var(--muted);transition:transform .15s}
+.apick .ap-chev.open{transform:rotate(180deg)}
+.apick .ap-chev.has{color:var(--p)}
+.apick .ap-body{padding-top:.55rem}
 .apick .ap-q{width:100%;margin-bottom:.55rem}
 .apick .ap-chips{display:flex;flex-wrap:wrap;gap:.4rem}
 .apick .ap-chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:.42rem .85rem;font:inherit;font-weight:700;cursor:pointer;color:var(--text)}
