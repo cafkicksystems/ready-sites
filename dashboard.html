@@ -2117,10 +2117,10 @@ function paintInfo(){
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
     try{ needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); Object.assign(SHOP,patch);
       /* الأرقام اللي السيرفر رجّعها هي الصح: لو رقم اتقلّم، قول لصاحب المحل بدل ما يكتشفه بعدين */
-      if(CAP_HITS.length){ const msg=CAP_HITS.join(' · '); toast(msg); }
       const feeEl=document.getElementById('iFee'), minEl=document.getElementById('iMin');
       if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
       if(minEl) minEl.value=String(Number(SHOP.min_order)||0);
+      if(CAP_HITS.length) setTimeout(()=>toast(CAP_HITS.join(' · ')), 60);
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       document.getElementById('dlogo').textContent=(SHOP.name||'م').trim().charAt(0);
       toast('اتحفظت البيانات'); paintChecklist();
