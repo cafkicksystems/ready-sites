@@ -340,8 +340,11 @@ const areaPending=()=> mode==='delivery' && areas().length>0 && !cust.area;
 let _pickQ='', _pickFee=null, _pickNote='', _pickOpen=false, _pickNoMatch=false, _pickTimer=null;
 /* معاينة الموبايل: الفريم بيتحمّل لما يقرب من الشاشة، ومابيتحمّلش جوه نفسه
    (الصفحة اللي جوّه الفريم بتفتح بـpreview=1 فمابتـعملش فريم تاني) */
+let _ppDone=false;
 function initPhonePreview(){
+  if(_ppDone) return;
   const sec=document.getElementById('phonePrev'); if(!sec) return;
+  _ppDone=true;
   if(new URLSearchParams(location.search).has('preview')){ sec.remove(); return; }
   sec.hidden=false;
   const fr=document.getElementById('ppFrame'); if(!fr) return;
@@ -352,6 +355,8 @@ function initPhonePreview(){
 }
 /* السكربت ده بيشتغل قبل ما الصفحة تخلص بناء، فبنستنى الـDOM لو لسه مش جاهز */
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initPhonePreview); else initPhonePreview();
+window.addEventListener('load', initPhonePreview);
+setTimeout(initPhonePreview, 900);
 function paintAreaPick(){
   const box=document.getElementById('areaPick'); if(!box) return;
   const list=areas();
@@ -886,6 +891,7 @@ function add(id,quiet){
 }
 function paintCount(){
   try{ paintAreaPick(); }catch(e){}
+  try{ initPhonePreview(); }catch(e){}
   if(isSlotBook()){
     cartbar.classList.remove('on'); document.body.classList.remove('has-bar');
     const t0=document.getElementById('cartTxt'); if(t0) t0.innerHTML='';
