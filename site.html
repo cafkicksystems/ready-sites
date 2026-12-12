@@ -340,7 +340,7 @@ const areaPending=()=> mode==='delivery' && areas().length>0 && !cust.area;
 let _pickQ='', _pickFee=null, _pickNote='', _pickOpen=false, _pickNoMatch=false, _pickTimer=null;
 /* معاينة الموبايل: الفريم بيتحمّل لما يقرب من الشاشة، ومابيتحمّلش جوه نفسه
    (الصفحة اللي جوّه الفريم بتفتح بـpreview=1 فمابتـعملش فريم تاني) */
-(function phonePreview(){
+function initPhonePreview(){
   const sec=document.getElementById('phonePrev'); if(!sec) return;
   if(new URLSearchParams(location.search).has('preview')){ sec.remove(); return; }
   sec.hidden=false;
@@ -349,7 +349,9 @@ let _pickQ='', _pickFee=null, _pickNote='', _pickOpen=false, _pickNoMatch=false,
   if(!('IntersectionObserver' in window)){ load(); return; }
   const io=new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ load(); io.disconnect(); } }); },{rootMargin:'300px'});
   io.observe(sec);
-})();
+}
+/* السكربت ده بيشتغل قبل ما الصفحة تخلص بناء، فبنستنى الـDOM لو لسه مش جاهز */
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initPhonePreview); else initPhonePreview();
 function paintAreaPick(){
   const box=document.getElementById('areaPick'); if(!box) return;
   const list=areas();
