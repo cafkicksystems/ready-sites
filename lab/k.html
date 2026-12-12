@@ -110,6 +110,17 @@
     .phone{width:min(300px,86vw)}
     .phone .screen iframe{transform:scale(.8333)}
   }
+  /* الشاشة فاضية لحد ما صفحة المحل تحمّل: هيكل هادي بنفس ألوان الصفحة */
+  .phone .screen .skel{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:9px;
+    padding:12px;background:#0b0a09;opacity:1;transition:opacity .4s ease}
+  .phone .screen .skel i{display:block;background:#1b1917;border-radius:7px;animation:rs-skel 3.2s ease-in-out infinite}
+  .phone .screen .skel i:nth-child(1){height:30px}
+  .phone .screen .skel i:nth-child(2){height:88px}
+  .phone .screen .skel i:nth-child(3){height:38px}
+  .phone .screen .skel i:nth-child(4){height:38px}
+  .phone .screen.ready .skel{opacity:0;pointer-events:none}
+  @keyframes rs-skel{0%,100%{opacity:.55}50%{opacity:.85}}
+  @media(prefers-reduced-motion:reduce){.phone .screen .skel i{animation:none}}
   .phone-cap{text-align:center;color:var(--dim);font-size:.82rem;margin:.9rem auto 0;max-width:30ch}
   .phone-cap b{color:var(--gold);font-weight:600}
 
@@ -236,7 +247,7 @@
       </button>
     </div>
     <div class="work-phone">
-      <div class="phone"><div class="screen"><iframe id="workSite" src="/s/shop-e9197" title="صفحة محل حقيقية شغالة جوه الموبايل"></iframe></div></div>
+      <div class="phone"><div class="screen"><span class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></span><iframe id="workSite" src="/s/shop-e9197" title="صفحة محل حقيقية شغالة جوه الموبايل"></iframe></div></div>
       <p class="phone-cap">دي <b id="workName">صالون الأناقة</b> — صفحة حقيقية على المنصة. دوس على نشاط تاني وشوفه.</p>
     </div>
   </div>
@@ -254,7 +265,7 @@
       <p class="tiny">المحل نفسه بيتعمل لما تكمل. الكتابة هنا بتغيّر الاسم في المعاينة بس.</p>
     </div>
     <div>
-      <div class="phone"><div class="screen"><iframe id="nameSite" src="/s/shop-e9197" title="معاينة صفحة محلك بالاسم اللي كتبته"></iframe></div></div>
+      <div class="phone"><div class="screen"><span class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></span><iframe id="nameSite" src="/s/shop-e9197" title="معاينة صفحة محلك بالاسم اللي كتبته"></iframe></div></div>
       <p class="phone-cap">نفس الصفحة، بالاسم اللي كتبته.</p>
     </div>
   </div>
@@ -315,6 +326,18 @@
   });
   hideAll();
   setTimeout(hideAll, 1200);
+})();
+</script>
+<script>
+/* الهيكل بيتشال أول ما الصفحة الحقيقية تخلص تحميل، والمساحة محجوزة من الأول فمفيش قفزة. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.phone .screen'), function (box) {
+    var f = box.querySelector('iframe');
+    if (!f) return;
+    function done() { box.classList.add('ready'); }
+    f.addEventListener('load', done);
+    try { if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentDocument.body && f.contentDocument.body.innerHTML.length > 200) done(); } catch (e) {}
+  });
 })();
 </script>
 <script>
