@@ -28,3 +28,23 @@ language sql stable security definer set search_path to 'public' as $f$
   from shops s where s.slug = p_slug or s.handle = p_slug limit 1
 $f$;
 grant execute on function public.shop_policy_get(text) to anon, authenticated;
+
+-- الحفظ: دالة لوحدها بدل ما نلمس shop_save (اللي بيحفظ بالاسم من قايمة أعمدة).
+-- الأرقام بتتحقق هنا: أرقام صحيحة موجبة بس، وبحد أقصى معقول عشان ما يتكتبش 999999 يوم استرجاع.
+create or replace function public.shop_policy_set(p_slug text, p_policy jsonb)
+returns jsonb language plpgsql security definer set search_path to 'public' as $f$
+declare
+  v_min int; v_ret int; v_can int;
+begin
+  if auth.uid() is null then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
+  if not exists (select 1 from shops where slug = p_slug and owner_user = auth.uid()) then
+    return jsonb_build_object('ok', false, 'error', 'auth');
+  end if;
+  v_min := least(greatest(coalesce((p_policy->>'delivery_min')::int, 120), 0), 10080);
+  v_ret := least(greatest(coalesce((p_policy->>'return_days')::int, 3), 0), 365);
+  v_can := least(greatest(coalesce((p_policy->>'cancel_hours')::int, 2), 0), 720);
+  update shops set policy = jsonb_build_object('delivery_min', v_min, 'return_days', v_ret, 'cancel_hours', v_can)
+   where slug = p_slug;
+  return jsonb_build_object('ok', true, 'policy', jsonb_build_object('delivery_min', v_min, 'return_days', v_ret, 'cancel_hours', v_can));
+end $f$;
+grant execute on function public.shop_policy_set(text, jsonb) to authenticated;

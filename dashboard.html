@@ -1981,9 +1981,9 @@ function paintInfo(){
       const pol={delivery_min:num(dEl.value,120),return_days:num(rEl.value,3),cancel_hours:num(cEl.value,2)};
       save.disabled=true;
       try{
-        const ok=await SB.saveShop(SLUG,{policy:pol},{});
-        if(ok){ SHOP.policy=pol; dEl.value=String(pol.delivery_min); rEl.value=String(pol.return_days); cEl.value=String(pol.cancel_hours); toast('اتحفظت الشروط'); }
-        else toast('مش عارفين نحفظ');
+        const r=await SB.rpc('shop_policy_set',{p_slug:SLUG,p_policy:pol},true);
+        if(r&&r.ok){ SHOP.policy=r.policy||pol; dEl.value=String(SHOP.policy.delivery_min); rEl.value=String(SHOP.policy.return_days); cEl.value=String(SHOP.policy.cancel_hours); toast('اتحفظت الشروط'); }
+        else toast(r&&r.error==='auth'?'مش مسموح تحفظ الشروط على المحل ده':'مش عارفين نحفظ');
       }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
       save.disabled=false;
     };
