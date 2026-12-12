@@ -221,6 +221,17 @@ footer a{color:var(--ink-2)}
   var $=function(id){return document.getElementById(id)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var TPL=window.TEMPLATES||{}, PR=window.PRESETS||{};
+  /* أسماء المحلات الافتراضية في الواجهة الإنجليزي — نفس أسماء صفحة «ابدأ محلك»،
+     عشان الزائر الإنجليزي ما يلاقيش خانة مليانة عربي من نفسه. مفتاحها اسم النشاط العربي. */
+  var TPL_NAME_EN={'حلاق / صالون':'Elegance Salon','كافيه / مطعم':'Corner Cafe','سوبر ماركت':'Al Baraka Market',
+    'ملابس وموضة':'Touch Boutique','إلكترونيات وموبايلات':'Tech Zone','مخبز وحلويات':'Happy Sweets',
+    'ورد وهدايا':'Jasmine Flowers','صيدلية وعناية':'Al Shifa Pharmacy','مركز تجميل وسبا':'Beauty Touch Centre',
+    'جيم ولياقة':'Power Gym','عيادة أسنان':'Dr Ahmed Dental Clinic','مغسلة وخدمات سيارات':'Elite Car Wash',
+    'شقق وفيلات للإيجار':'Elite Apartments','عربيات للإيجار':'Elite Car Rental','استوديو تصوير':'Nile Studio',
+    'مغسلة ودراي كلين':'Elite Laundry','خياط وتفصيل':'Atelier Tailoring'};
+  function defName(k){ var t=TPL[k]||{}, d=t.defaults||{};
+    if(L!=='en') return d.name||'';
+    return TPL_NAME_EN[t.label]||d.name||''; }
   var FONTS=[{k:'cairo',n:'كايرو',f:'Cairo'},{k:'tajawal',n:'تجوال',f:'Tajawal'},{k:'almarai',n:'المراعي',f:'Almarai'}];
   /* كل حاجة معروضة بتتحسب من S، ومفيش محل بيتعمل في آخر الفلو: الاختيارات بس اللي بتتحفظ على الحساب */
   var S={mode:'signup',tpl:'',preset:'',font:'cairo',num:'western',s:'a',name:'',phone:'',note:''};
@@ -293,7 +304,7 @@ footer a{color:var(--ink-2)}
         return '<button class="pick '+(k===S.tpl?'on':'')+'" data-k="'+esc(k)+'"><b>'+esc(t.label||k)+'</b><small>'+n+' '+(t.rental?'وحدة':'بند')+' جاهز</small></button>'; }).join('')+'</div></div>';
     $('step').querySelectorAll('.pick').forEach(function(b){ b.onclick=function(){
       var k=b.dataset.k; S.tpl=k; if(!S.preset) S.preset=(TPL[k]||{}).preset||'modern';
-      if(!S.name) S.name=((TPL[k]||{}).defaults||{}).name||'';
+      if(!S.name) S.name=defName(k);
       go(3);
     };});
   }
@@ -366,7 +377,7 @@ footer a{color:var(--ink-2)}
     $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
       +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي '+esc(itemsTxt)+'. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
       +'<div class="phone" style="max-width:260px"><div class="scr" style="aspect-ratio:390/620;overflow-y:auto">'+previewHtml()+'</div></div>'
-      +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(((tplNow().defaults||{}).name)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
+      +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(defName(S.tpl)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
       +'<button class="btn btn-p go" id="next4">كمّل على واتساب</button></div>';
     $('sh').addEventListener('input',function(){ S.name=this.value.trim(); });
     $('next4').onclick=function(){ saveLead(); go(5); };
@@ -714,6 +725,10 @@ footer a{color:var(--ink-2)}
     var b=e.target.closest && e.target.closest('[data-lang]'); if(!b) return;
     L=(b.getAttribute('data-lang')==='en')?'en':'ar';
     try{ localStorage.setItem('rs_lang',L); }catch(err){}
+    /* لو الاسم في الخانة هو الافتراضي بتاع النشاط (يعني الزائر ما كتبش حاجة)، بنبدله
+       بالافتراضي بلغة الصفحة الجديدة، وإلا سيبنا اللي كتبه زي ما هو */
+    if(S.tpl){ var dflt=((TPL[S.tpl]||{}).defaults||{}).name||'', enDflt=TPL_NAME_EN[(TPL[S.tpl]||{}).label]||dflt;
+      if(!S.name || S.name===dflt || S.name===enDflt){ S.name=(L==='en')?enDflt:dflt; saveLead(); } }
     paint();
   });
   paint();
