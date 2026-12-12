@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=68a9f7a8">
 <script src="app.js?v=5e2f8c41"></script>
-<script src="/i18n.js?v=1814647e"></script>
+<script src="/i18n.js?v=1814647f"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -303,6 +303,18 @@ document.getElementById('create').onclick = async function(){
       btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
     }
     const created = await SB.createShop(chosenTpl, name, theme);
+    /* المحل موجود من قبل: السيرفر رجّعه بدل ما يعمل واحد تاني، وبنعرض لينكاته
+       بدل ما نكتب فوق محتواه ببيانات القالب الجديد */
+    if(created && created.existing){
+      const b0 = new URL('.', location.href).href;
+      RESULT = {siteUrl: b0 + 's/' + encodeURIComponent(created.handle || created.slug),
+                dashUrl: b0 + 'dashboard.html?site=' + encodeURIComponent(created.slug),
+                email: SB.auth.email(), existing: true};
+      paintResult(); out.scrollIntoView({behavior:'smooth', block:'start'});
+      btn.disabled = false; btn.textContent = tx('lp.build','اعمل الموقع');
+      toast(tx('lp.haveShop','موقعك اتعمل خلاص — اللينك تحت'));
+      return;
+    }
     /* fromTemplate: الصف ده من القالب، مش محتوى المالك — الداشبورد مبيحسبهوش في الجاهزية */
     const products = t.products.map((p,i)=>Object.assign({}, p, {sort:i, active:true, minDays:p.minDays||1, fromTemplate:true}));
     const shop = Object.assign({}, t.defaults, {name:name, phone:phone, whatsapp:phone, theme:theme, hero:t.hero, currency:'ج.م'});
@@ -415,7 +427,7 @@ function paintResult(){
   if(!RESULT) return;
   const q=esc;
   out.innerHTML = `<div class="res">
-      <div class="success"><div class="ok">✓</div><h2>${tx('lp.done','الموقع جاهز')}</h2>
+      <div class="success"><div class="ok">✓</div><h2>${RESULT.existing ? tx('lp.haveShopTitle','موقعك موجود بالفعل') : tx('lp.done','الموقع جاهز')}</h2>
       <p class="muted tiny">${tx('lp.doneP','افتح اللينك من أي جهاز، الداتا على السيرفر.')}</p></div>
       <div class="links">
         <div class="link-box"><span>${tx('lp.siteLink','لينك الموقع')}</span><div class="u">${q(RESULT.siteUrl)}</div>
