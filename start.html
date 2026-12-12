@@ -229,8 +229,10 @@ footer a{color:var(--ink-2)}
     'جيم ولياقة':'Power Gym','عيادة أسنان':'Dr Ahmed Dental Clinic','مغسلة وخدمات سيارات':'Elite Car Wash',
     'شقق وفيلات للإيجار':'Elite Apartments','عربيات للإيجار':'Elite Car Rental','استوديو تصوير':'Nile Studio',
     'مغسلة ودراي كلين':'Elite Laundry','خياط وتفصيل':'Atelier Tailoring'};
-  function defName(k){ var t=TPL[k]||{}, d=t.defaults||{};
-    if(L!=='en') return d.name||'';
+  /* اللغة بتتقرا من غير ما نعتمد على متغير التاني: كود الخطوات وكود اللغة في بلوكين
+     منفصلين، فـ L مش موجود هنا. __rsL بيتكتب في paint بتاع اللغة. */
+  function defName(k){ var t=TPL[k]||{}, d=t.defaults||{}, lg=(window.__rsL||'ar');
+    if(lg!=='en') return d.name||'';
     return TPL_NAME_EN[t.label]||d.name||''; }
   var FONTS=[{k:'cairo',n:'كايرو',f:'Cairo'},{k:'tajawal',n:'تجوال',f:'Tajawal'},{k:'almarai',n:'المراعي',f:'Almarai'}];
   /* كل حاجة معروضة بتتحسب من S، ومفيش محل بيتعمل في آخر الفلو: الاختيارات بس اللي بتتحفظ على الحساب */
@@ -669,6 +671,7 @@ footer a{color:var(--ink-2)}
   }
   function paint(){
     var root=document.documentElement;
+    window.__rsL=L;
     root.lang=(L==='en')?'en':'ar';
     root.dir=(L==='en')?'ltr':'rtl';
     document.title=(L==='en')?'Your shop site — Ready Sites':'موقع محلك — ريدِي سايتس';
