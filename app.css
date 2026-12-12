@@ -812,8 +812,12 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 
 /* governorate rows: one line each, name + fee + remove */
 .area-rows{display:grid;gap:.4rem}
-.area-row{display:grid;grid-template-columns:1fr 88px 36px;gap:.4rem;align-items:center}
+.area-row{display:grid;grid-template-columns:1fr 132px 36px;gap:.4rem;align-items:center}
 .area-row .an,.area-row .af{width:100%}
+/* الجنيه جنب الخانة: رقم فاضي لوحده مش بيقول لعملة إيه، ولا يعني إيه صفر */
+.af-wrap{position:relative;display:block}
+.af-wrap .af{padding-inline-end:2.7rem}
+.af-unit{position:absolute;inset-inline-end:.55rem;top:50%;transform:translateY(-50%);font-size:.75rem;color:var(--muted);pointer-events:none}
 .area-x{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#a12222;font-weight:800;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
 .area-x:hover{background:#fef2f2}
 /* مفتاح اللغة: عربي/إنجليزي — فوق الأقسام وفي هيدر الورقة */

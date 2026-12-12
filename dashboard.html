@@ -1849,7 +1849,7 @@ function paintInfo(){
     <div${isOrderKind()?'':' style="display:none"'}>
     <div class="tiny" id="areaPhoneWarn" style="display:none;color:#b45309;margin:.2rem 0 .35rem">لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ</div>
     <label>مناطق التوصيل <span class="tiny muted">(كل منطقة ورسومها — لو ضفت مناطق، الرسوم بتتحدد بالمنطقة اللي العميل يختارها)</span></label>
-    <div id="areasBox" class="area-rows">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).filter(a=>a&&a.name).map(a=>`<div class="area-row"><input class="an" aria-label="المنطقة" placeholder="المنطقة" value="${esc(a.name)}"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل" placeholder="الرسوم" value="${Number(a.fee)||0}"><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button></div>`).join('')}</div>
+    <div id="areasBox" class="area-rows">${(Array.isArray(SHOP.delivery_areas)?SHOP.delivery_areas:[]).filter(a=>a&&a.name).map(a=>`<div class="area-row"><input class="an" aria-label="المنطقة" placeholder="المنطقة" value="${esc(a.name)}"><span class="af-wrap"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل بالجنيه" placeholder="فاضي = توصيل مجاني" value="${Number(a.fee)>0?Number(a.fee):''}"><span class="af-unit">ج.م</span></span><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button></div>`).join('')}</div>
     <button type="button" class="btn btn-ghost btn-sm" id="areaAdd" style="margin-top:.45rem">+ أضف منطقة</button>
     </div>
     <div style="display:none">
@@ -2037,7 +2037,7 @@ function paintInfo(){
   const areasBox=el.querySelector('#areasBox'), areaAdd=el.querySelector('#areaAdd');
   if(areaAdd) areaAdd.onclick=()=>{
     const d=document.createElement('div'); d.className='area-row';
-    d.innerHTML='<input class="an" aria-label="المنطقة" placeholder="المنطقة"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل" placeholder="الرسوم" value="0"><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button>';
+    d.innerHTML='<input class="an" aria-label="المنطقة" placeholder="المنطقة"><span class="af-wrap"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل بالجنيه" placeholder="فاضي = توصيل مجاني"><span class="af-unit">ج.م</span></span><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button>';
     areasBox.appendChild(d);
     const i=d.querySelector('.an'); if(i) i.focus();
   };
@@ -2103,13 +2103,17 @@ function paintInfo(){
   /* بوّابة الرقم: الزرار نفسه بيتقفل والسبب مكتوب قبل ما يدوس، مش بعده.
      البوّابة نفسها ما بتتخففش — المحل ما ينفعش ينشر برقم تجريبي */
   const phoneReal=()=>{ const v=arDigits((el.querySelector('#iPhone')||{}).value||'').replace(/\D/g,''); return !(v==='01000000000'||v.length<8); };
-  const gatePhone=()=>{
+  /* الجملة تظهر مرة واحدة بس: جوّه محرّر المناطق وهو شغّال فيه، وفوق زرار الحفظ لما يكون برّه.
+     نفس السطر مرتين على شاشة واحدة بيبان كأنه عطل مش تأكيد */
+  const setPhoneLine=(where)=>{
     const ok=phoneReal();
-    const sb=el.querySelector('#saveInfo'); if(sb) sb.disabled=!ok;
-    const g=el.querySelector('#phoneGate'); if(g) g.style.display= ok?'none':'';
-    const w=el.querySelector('#areaPhoneWarn'); if(w && ok) w.style.display='none';
+    const g=el.querySelector('#phoneGate'), w=el.querySelector('#areaPhoneWarn');
+    if(ok){ if(g) g.style.display='none'; if(w) w.style.display='none'; return; }
+    if(g) g.style.display= (where==='save')?'':'none';
+    if(w) w.style.display= (where==='area')?'':'none';
   };
-  const showAreaWarn=()=>{ const w=el.querySelector('#areaPhoneWarn'); if(w && !phoneReal()) w.style.display=''; };
+  const gatePhone=()=>{ const sb=el.querySelector('#saveInfo'); if(sb) sb.disabled=!phoneReal(); setPhoneLine('save'); };
+  const showAreaWarn=()=>{ if(!phoneReal()) setPhoneLine('area'); };
   const phIn=el.querySelector('#iPhone'); if(phIn) phIn.addEventListener('input',gatePhone);
   const abEl=el.querySelector('#areasBox'); if(abEl){ abEl.addEventListener('focusin',showAreaWarn); abEl.addEventListener('input',showAreaWarn); }
   const aaEl=el.querySelector('#areaAdd'); if(aaEl) aaEl.addEventListener('click',showAreaWarn);
