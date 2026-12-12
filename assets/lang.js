@@ -2,13 +2,13 @@
    بيشتغل على نصوص الصفحة نفسها (مش على بيانات المحلات)، وبيحفظ الأصل عشان الرجوع لـ AR. */
 (function(){
   var D = {
-    'كاشير وكافيهات ومطاعم، عيادات وأسنان، صيدليات، سوبر ماركت، صالونات وجيم ومغاسل':'POS, cafés and restaurants, medical and dental clinics, pharmacies, supermarkets, salons, gyms and laundries.',
-    'بنبني اللي شغلك محتاجه':'We build what your business needs',
+    'لكل نشاط لوحده: كافيهات ومطاعم، عيادات وأسنان، صيدليات، سوبر ماركت، صالونات، جيمات، مغاسل':'Built for each trade: cafés and restaurants, clinics and dental, pharmacies, supermarkets, salons, gyms, laundries',
+    'بنبني كل حاجة شغلك محتاجها، من أول الموقع لحد النظام اللي بيمسك الشغل.':'We build everything a business needs to run, from the site people see to the system that keeps the work moving.',
     'مواقع شخصية':'Personal websites',
-    'مواقع بيع':'Online stores',
+    'متاجر أونلاين':'Online stores',
     'تطبيقات':'Apps',
     'أنظمة ERP':'ERP systems',
-    'من الواجهة اللي الناس بتشوفها للنظام اللي بيدير شغلك.':'From the site people see to the system that runs your business.',
+    'اللي الناس بتشوفه، واللي إنت بتمسك بيه الشغل.':'What people see, and what you run the work with.',
     'موقع يليق':'A website that fits', 'بمحلك.':'your shop.',
     'ريدِي سايتس بتعمل مواقع جاهزة للمشاريع الصغيرة في مصر. زباينك يشوفوا منتجاتك أو يحجزوا من لينك واحد، وإنت تعدّل الأسعار والمواعيد من موبايلك.':'Ready Sites builds websites for small businesses in Egypt. Customers can browse or book from one link, and you can update prices and hours from your phone.',
     'اختار نشاطك واكتب الاسم. هتشوف القالب الحقيقي بمنتجات وأسعار مبدئية تقدر تغيّرها بعدين.':'Choose your business and type its name. You’ll see the actual template, with starter products and prices you can change later.',
