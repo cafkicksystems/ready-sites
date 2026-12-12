@@ -66,6 +66,8 @@
     text-align:start;line-height:1.6;padding:.9rem 1rem;max-width:min(92vw,420px)}
 #retireShop textarea{width:100%;min-height:5rem;padding:.6rem .75rem;resize:vertical;font:inherit;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
 .newbadge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .55rem;border-radius:999px;background:#fff3e6;color:#9a3412;font-size:.78rem;font-weight:800;border:1px solid #f3d3b3}
+.bk-conf{margin:.35rem 0 .2rem;padding:.35rem .6rem;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:.8rem;font-weight:800;border:1px solid #f3d3b3}
+.ord.bk-warn{border-color:#f3d3b3}
 </style><link rel="stylesheet" href="/brand.css?v=1">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -1085,6 +1087,33 @@ function dayStrip(day,s){
   }
   return `<div class="dayslots" role="list" aria-label="مواعيد اليوم">${cells}</div>`;
 }
+/* حجز جوه يوم مقفول أو بره المواعيد أو في فترة راحة: بنقول لصاحب المحل السبب في سطر واحد.
+   البرنامج بيعرض بس — القرار والتصرف لصاحب المحل، ومفيش حجز بيتلغي من هنا.
+   المحل ممكن يقفل يومه بطريقتين: شرائح الأيام المقفولة في إعدادات الحجز، أو صف اليوم نفسه
+   في ساعات العمل اللي عليه علامة «مقفول» — بنقرا اللي المحل بيستخدمه فعلًا. */
+function bkConflict(b){
+  if(!b || !b.b_date) return '';
+  const en = !!(window.RS_LANG && RS_LANG()==='en');
+  const d = new Date(String(b.b_date)+'T00:00:00');
+  const wd = isNaN(d.getTime()) ? -1 : d.getDay();
+  const s = bkSet();
+  const hs = Array.isArray(SHOP && SHOP.hours_struct) ? SHOP.hours_struct : [];
+  const row = hs.find(function(x){ return x && Number(x.d) === wd; });
+  const t = bkMinutes(b.b_time);
+  if(wd >= 0 && (s.closed_days || []).map(Number).indexOf(wd) > -1) return en ? 'Closed day' : 'يوم مقفول';
+  if(row && row.x) return en ? 'Closed day' : 'يوم مقفول';
+  const okO = row && /^\d{2}:\d{2}$/.test(String(row.o||''));
+  const okC = row && /^\d{2}:\d{2}$/.test(String(row.c||''));
+  const from = bkMinutes(okO ? row.o : s.open);
+  const to = bkMinutes(okC ? row.c : s.close);
+  if(to > from && (t < from || t >= to)) return en ? ('Outside hours ' + bkHM(from) + '-' + bkHM(to)) : ('بره المواعيد (' + bkHM(from) + '-' + bkHM(to) + ')');
+  const brs = Array.isArray(s.breaks) ? s.breaks : [];
+  for(let i=0;i<brs.length;i++){
+    const a = bkMinutes(brs[i] && brs[i].from), z = bkMinutes(brs[i] && brs[i].to);
+    if(z > a && t >= a && t < z) return en ? 'Inside a break' : 'في فترة راحة';
+  }
+  return '';
+}
 function paintSlotBookings(){
   const el=document.getElementById('p-orders'); if(!el) return;
   const s=bkSet();
@@ -1109,11 +1138,13 @@ function paintSlotBookings(){
          <button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>
          ${w?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}">تذكير</a>`:''}
          <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
-    return `<div class="ord">
+    const cf = bkConflict(b);
+    return `<div class="ord${cf?' bk-warn':''}">
       <div class="top"><span class="bk-t">${esc(fmtTime(b.b_time))}</span>
         <span class="who">${esc(b.customer||'عميل')}</span>
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
+      ${cf?`<div class="bk-conf">⚠️ ${esc(cf)}</div>`:''}
       <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>`<bdi dir="auto">${esc(i.name)}</bdi>`+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · <bdi dir="auto">'+esc(b.staff_name)+'</bdi>':''} · <bdi>${window.RS_count?RS_count(Number(b.dur_min||30),'minute'):Number(b.dur_min||30)+' دقيقة'}</bdi>${b.notes?'<br>📝 <bdi dir="auto">'+esc(b.notes)+'</bdi>':''}</div>
       <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}${acts}
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
