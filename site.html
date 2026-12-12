@@ -505,6 +505,9 @@ function paint(){
   const rvwCnt=nfmt(rvwN);
   const rvwDir=(document.documentElement.dir==='rtl')?'rtl':'ltr';
   const rvwWord=tx(rvwN===1?'rvw.countOne':(rvwN===2?'rvw.countTwo':((rvwN>=3&&rvwN<=10)?'rvw.countFew':(rvwN>=11?'rvw.countMany':'rvw.count'))));
+  /* المثنى العربي بيقوم بنفسه: «تقييمان» مش «2 تقييمان». في الإنجليزي الرقم لازم */
+  const rvwEn=!!(window.RS_LANG&&RS_LANG()==='en');
+  const rvwLabel=(rvwEn ? (rvwCnt+' '+rvwWord) : (rvwN===1?'تقييم واحد':(rvwN===2?'تقييمان':(rvwCnt+' '+rvwWord))));
   const info = [
     hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(shours()))}</span></div></div>`:'',
     phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
@@ -540,7 +543,7 @@ function paint(){
     ${canEn()?`<div class="langbar"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></div>`:''}
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
-    ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>${tx('rvw.title')}</h2><span class="rvw-avg" title="${tx('rvw.avgTitle')}"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="${rvwDir}">${rvwCnt} ${rvwWord}</bdi></span></div>
+    ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>${tx('rvw.title')}</h2><span class="rvw-avg" title="${tx('rvw.avgTitle')}"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="${rvwDir}">${rvwLabel}</bdi></span></div>
       <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b dir="auto">${esc(r.name||tx('rvw.anon'))}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p dir="auto">${esc(r.text)}</p>`:''}</div>`).join('')}</div></section>`:''}
   </main>
   <footer class="foot"><div class="wrap"><div class="fcols">
