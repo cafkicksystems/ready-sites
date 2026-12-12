@@ -897,7 +897,7 @@ function paintProducts(){
             <span class="tiny muted" data-upmsg="${i}"></span>
           </div>
         </div>
-        <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
+        <button class="btn btn-ghost btn-sm" data-rm="${i}" aria-label="${(window.RS_LANG&&RS_LANG()==='en')?'Remove this item':'احذف العنصر ده'}" title="${(window.RS_LANG&&RS_LANG()==='en')?'Remove':'احذف'}">✕</button>
       </div>`;}).join('') || `<div class="empty tiny">${(window.RS_LANG&&RS_LANG()==='en')
         ? (enOnly?'No '+kindWords().many+' are missing English':'No '+kindWords().many+' yet — press "Add a '+kindWords().one+'"')
         : (enOnly?'مفيش '+kindWords().many+' ناقصة إنجليزي':'مفيش '+kindWords().many+' — اضغط "أضف '+kindWords().one+'"')}</div>`;
@@ -1305,7 +1305,7 @@ function paintUnits(){
             <span class="tiny muted" data-upmsg="${i}"></span>
           </div>
         </div>
-        <button class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>
+        <button class="btn btn-ghost btn-sm" data-rm="${i}" aria-label="${(window.RS_LANG&&RS_LANG()==='en')?'Remove this item':'احذف العنصر ده'}" title="${(window.RS_LANG&&RS_LANG()==='en')?'Remove':'احذف'}">✕</button>
       </div>`).join('') || `<div class="empty tiny">${RS_T('dh.mx48')}</div>`;
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ readUnits(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
     list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>pickImageFor(b));
