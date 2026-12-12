@@ -263,7 +263,7 @@
 <div class="wrap"><section class="price" id="price">
   <p class="lbl"><b>٠٣</b> التكلفة</p>
   <h2>صفحة واحدة، ومفيش نسبة على طلباتك.</h2>
-  <p class="lead2">مفيش اشتراك شهري ومفيش كارت دفع عشان تبدأ. بتدفع لما تحب اسمك يبقى على دومين خاص بيك.</p>
+  <p class="lead2" id="priceLead">بتشوف اللي هتاخده الأول، وبعدين نتكلم في السعر والتفاصيل على واتساب.</p>
   <div class="rows">
     <div><b>الموقع واللينك</b><span>صفحة محلك بلينك خاص، صور وأسعار، والطلب بيوصلك على طول.</span></div>
     <div><b>الداشبورد</b><span>تعدّل المنتجات والأسعار والصور من الموبايل، وتتابع الطلبات.</span></div>
@@ -275,7 +275,7 @@
 <div class="wrap"><section class="faq" id="faq">
   <p class="lbl"><b>٠٤</b> أسئلة</p>
   <div class="qa2">
-    <details><summary>محتاج دومين؟</summary><p>لأ. محلك بيطلع بلينك جاهز، وتقدر توصله بدومين خاص بعدين لو حبيت.</p></details>
+    <details><summary>محتاج دومين؟</summary><p>لأ. محلك بيطلع بلينك جاهز، تبعته لأي حد على واتساب أو تحطه في البايو.</p></details>
     <details><summary>الطلبات بتوصلني إزاي؟</summary><p>العميل بيكمل الطلب من صفحة محلك، والطلب بيظهر في الداشبورد على طول، وتقدر تكلمه أو تبعته واتساب بضغطة.</p></details>
     <details><summary>أقدر أغيّر التصميم بعدين؟</summary><p>أي وقت، من تاب التصميم، والمعاينة بتتغير قبل ما تحفظ.</p></details>
     <details><summary>ومش فاضي أجهّز المنتجات؟</summary><p>تلزق قايمة منتجاتك مرة واحدة وتشوف معاينة قبل الإضافة، وإحنا نساعدك على واتساب لو حبيت.</p></details>
@@ -407,6 +407,25 @@
     setTimeout(function () { veil.classList.add('part'); }, 300);
     setTimeout(function () { veil.classList.add('done'); }, 620);
   };
+})();
+</script>
+<script>
+/* السعر إعداد واحد: لو الإعداد فيه رقم بيتكتب هنا، ولو فاضي الجملة بتفضل من غير رقم.
+   مش بنقول اشتراك ولا غيره — الموديل لسه مش متقرر، والصفحة مش بتوعد بحاجة مش موجودة. */
+(function () {
+  var lead = document.getElementById('priceLead');
+  if (!lead || !window.fetch) return;
+  var U = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
+  var K = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
+  fetch(U + '/rest/v1/rpc/settings_public', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (s) {
+      var p = s && s.plan; var price = p && Number(p.price);
+      if (!price || price <= 0) return;
+      var cur = p.currency || 'ج.م';
+      lead.innerHTML = 'السعر <b>' + price.toLocaleString('ar-EG-u-nu-latn') + ' ' + cur + '</b> — والتفاصيل بنتفق عليها على واتساب قبل ما نبدأ.';
+    })
+    .catch(function () {});
 })();
 </script>
 </body>
