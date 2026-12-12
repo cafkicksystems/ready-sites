@@ -79,6 +79,8 @@ const VAPID_PUBLIC='BFVxdg2-FFjLGbiJYrzaokcnm4qZhfC-30ZfCh4zgIsgiPBLXQGvDDe2Xjbl
 function urlB64(v){ const s=String(v).replace(/-/g,'+').replace(/_/g,'/'); const bin=atob(s+'='.repeat((4-s.length%4)%4)); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
 let PUSH_OK=false;
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='', PAY={}, PAYQ=[];
+/* مواقع العرض: نوع الموقع وطلباته */
+let SITE_KIND='shop', SREQS=[];
 /* the products payload for shop_save: saving the shop's own data must not disturb the list,
    and shop_save refuses a non-array, so send the products exactly as they are loaded */
 function prodsPayload(){
@@ -289,6 +291,8 @@ async function boot(){
     document.getElementById('dlogo').textContent = (SHOP.name||'م').trim().charAt(0);
     document.getElementById('openSite').href = siteUrl();
     addLogout(); addLogoutBottom();
+    try{ SITE_KIND = await SB.rpc('shop_site_kind', { p_slug: SLUG }, true); }catch(e){ SITE_KIND='shop'; }
+    if(SITE_KIND==='present'){ try{ const sr=await SB.rpc('site_requests_list', {}, true); SREQS=(sr&&sr.requests)||[]; }catch(e){ SREQS=[]; } }
     shell();
     startPolling();
   }catch(e){
@@ -343,6 +347,44 @@ function paintClosedBar(){
   const a=document.getElementById('openNow');
   a.onclick=async(e)=>{ e.preventDefault(); try{ const ok=await SB.saveShop(SLUG,{closed:false},{}); if(ok){ SHOP.closed=false; paintClosedBar(); toast('المحل رجع مفتوح'); const c=document.getElementById('iClosed'); if(c) c.checked=false; } }catch(err){ toast('مش عارفين نفتح'); } };
 }
+/* طلبات مواقع العرض: صف واحد لكل طلب، والحالة بتتغير من هنا */
+function paintSiteRequests(){
+  const box=document.getElementById('p-sreq');
+  if(!box) return;
+  if(!SREQS.length){
+    box.innerHTML='<div class="empty">مفيش طلبات لسه. الطلبات اللي بتوصل من صفحة الموقع بتظهر هنا.</div>';
+    return;
+  }
+  box.innerHTML=SREQS.map(r=>{
+    const st=r.status||'new';
+    const chipTxt = st==='new' ? 'جديد' : st==='seen' ? 'اتشاف' : 'خلص';
+    const d = r.created_at ? new Date(r.created_at) : null;
+    const when = d ? d.toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div class="ord">
+      <div class="top"><span class="who">${esc(r.name||'عميل')}</span>
+        <span class="rt-chip ${esc(st)}">${chipTxt}</span>
+        <span class="tiny muted">${when}</span></div>
+      <div class="tiny muted" style="margin-top:.35rem">
+        <bdi dir="ltr">${esc(r.phone||'')}</bdi>${r.service?' · '+esc(r.service):''}${r.preferred?' · '+esc(r.preferred):''}</div>
+      ${r.message?`<div style="margin-top:.5rem">${esc(r.message)}</div>`:''}
+      <div class="acts">
+        ${st!=='seen'&&st!=='done'?`<button class="btn btn-ghost btn-sm" data-sreq="${esc(r.id)}" data-st="seen">شوفتها</button>`:''}
+        ${st!=='done'?`<button class="btn btn-primary btn-sm" data-sreq="${esc(r.id)}" data-st="done">خلصت</button>`:''}
+        ${r.phone?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${String(r.phone).replace(/\D/g,'').replace(/^0/,'2')}">واتساب</a>`:''}
+      </div></div>`;
+  }).join('');
+  box.querySelectorAll('[data-sreq]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.sreq, st=b.dataset.st;
+    b.disabled=true;
+    try{
+      const r=await SB.rpc('site_request_set',{p_id:id,p_status:st},true);
+      if(r&&r.ok){ SREQS=SREQS.map(x=>String(x.id)===String(id)?Object.assign({},x,{status:st}):x); paintSiteRequests(); }
+      else toast('مش عارفين نغيّر الحالة');
+    }catch(e){ toast('مش عارفين نغيّر الحالة'); }
+    b.disabled=false;
+  });
+}
+
 function shell(){
   const rt=isRental();
   main.innerHTML = `
@@ -353,20 +395,23 @@ function shell(){
       <button class="tab" data-t="products">${isSlot()?'الخدمات':(rt?'الوحدات':'المنتجات')}</button>
       ${(!isSlot()&&!rt)?'<button class="tab" data-t="reports">تقارير</button>':''}
       <button class="tab" data-t="design">التصميم</button>
+      ${SITE_KIND==='present'?'<button class="tab" data-t="sreq">طلبات الموقع</button>':''}
       <button class="tab" data-t="info">بيانات المحل</button>
     </div>
     <section class="panel on" id="p-orders"></section>
     <section class="panel" id="p-products"></section>
     <section class="panel" id="p-reports"></section>
     <section class="panel" id="p-design"></section>
+    <section class="panel" id="p-sreq"></section>
     <section class="panel" id="p-info"></section>`;
   main.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
     tab=b.dataset.t;
     main.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
     main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));
     paintChecklist();
+    if(tab==='sreq') paintSiteRequests();
   });
-  paintStats(); paintOrders(); paintProducts(); paintReports(); paintDesign(); paintInfo(); paintChecklist(); paintClosedBar();
+  paintStats(); paintOrders(); paintProducts(); paintReports(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar();
 }
 let _seenNew=null, _pollTimer=null, _titleTimer=null;
 function startPolling(){
