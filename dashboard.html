@@ -87,6 +87,9 @@ const VAPID_PUBLIC='BFVxdg2-FFjLGbiJYrzaokcnm4qZhfC-30ZfCh4zgIsgiPBLXQGvDDe2Xjbl
 function urlB64(v){ const s=String(v).replace(/-/g,'+').replace(/_/g,'/'); const bin=atob(s+'='.repeat((4-s.length%4)%4)); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
 let PUSH_OK=false;
 let SHOP=null, PRODUCTS=[], ORDERS=[], BOOKINGS=[], BSET={}, BSERVICES=[], tab='orders', BDAY='', PAY={}, PAYQ=[];
+/* أرقام النشاط الافتراضية: بتتملا في الخانات بس طول ما صاحب المحل ما حفظش بنفسه */
+let D_DEF=null;
+
 /* مواقع العرض: نوع الموقع وطلباته */
 let SITE_KIND='shop', SREQS=[];
 /* the products payload for shop_save: saving the shop's own data must not disturb the list,
@@ -275,6 +278,7 @@ async function boot(){
       if(!d || !d.shop){ return errorScreen((pub&&pub.shop)?'المحل ده مش على حسابك':'مفيش محل باللينك ده'); }
     }
     SHOP=d.shop; PRODUCTS=d.products||[]; ORDERS=d.orders||[];
+    try{ const dd=await SB.rpc('delivery_defaults',{p_template:(SHOP&&SHOP.template)||''},true); if(dd&&typeof dd==='object') D_DEF=dd; }catch(e){ D_DEF=null; }
     /* التلاتة دول مستقلين عن بعض: زمان كل واحد كان بيستنى اللي قبله، وده اللي كان بيخلي
        أول فتح على نت الموبايل ياخد ثواني طويلة */
     const [pub,pp,q] = await Promise.all([
@@ -1809,10 +1813,10 @@ function paintInfo(){
     <div class="opt-row">
       <div><label>مواعيد العمل</label><input id="iHours" aria-label="مواعيد العمل" value="${esc(SHOP.hours||'')}"></div>
       <div><label>العملة</label><input id="iCur" aria-label="العملة" value="${esc(SHOP.currency||'ج.م')}"></div>
-      <div${isOrderKind()?'':' style="display:none"'}><label>رسوم التوصيل</label><input id="iFee" type="text" inputmode="decimal" min="0" step="1" aria-label="رسوم التوصيل" value="${Number(SHOP.delivery_fee)||0}"></div>
+      <div${isOrderKind()?'':' style="display:none"'}><label>رسوم التوصيل</label><input id="iFee" type="text" inputmode="decimal" min="0" step="1" aria-label="رسوم التوصيل" value="${SHOP.delivery_set?Number(SHOP.delivery_fee)||0:(D_DEF&&D_DEF.fee!=null?Number(D_DEF.fee):Number(SHOP.delivery_fee)||0)}"></div>
       <div${isOrderKind()?'':' style="display:none"'}><label>توصيل مجاني فوق</label><input id="iFreeShip" type="text" inputmode="decimal" min="0" step="1" aria-label="توصيل مجاني فوق" placeholder="من غير حد" value="${Number(SHOP.free_ship_over)?Number(SHOP.free_ship_over):''}"></div>
       <div${isOrderKind()?'':' style="display:none"'}><label>زيادة الدفع عند الاستلام</label><input id="iCodFee" type="text" inputmode="decimal" min="0" step="1" aria-label="زيادة الدفع عند الاستلام" placeholder="من غير زيادة" value="${Number(SHOP.cod_fee)?Number(SHOP.cod_fee):''}"></div>
-      <div${isOrderKind()?'':' style="display:none"'}><label>الحد الأدنى للطلب</label><input id="iMin" type="text" inputmode="decimal" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${Number(SHOP.min_order)||0}"></div>
+      <div${isOrderKind()?'':' style="display:none"'}><label>الحد الأدنى للطلب</label><input id="iMin" type="text" inputmode="decimal" min="0" step="1" aria-label="الحد الأدنى للطلب" value="${SHOP.delivery_set?Number(SHOP.min_order)||0:(D_DEF&&D_DEF.min!=null?Number(D_DEF.min):Number(SHOP.min_order)||0)}"></div>
     <div style="margin-top:.7rem">
       ${isOrderKind()?`
       ${foodFixed()
@@ -2108,6 +2112,7 @@ function paintInfo(){
       social:{facebook:el.querySelector('#iFb').value.trim(),instagram:el.querySelector('#iIg').value.trim(),tiktok:el.querySelector('#iTk').value.trim()},
       gallery:galInit().slice(0,12),
       menu_order:menuCatsAll(),
+      delivery_set:true,
       delivery_fee:capMoney(el.querySelector('#iFee').value,500,'رسوم التوصيل'),
       min_order:capMoney(el.querySelector('#iMin').value,5000,'الحد الأدنى للطلب'),
       delivery_areas:(()=>{ const seen=[]; return Array.from(el.querySelectorAll('#areasBox .area-row')).map(r=>({
