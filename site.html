@@ -151,22 +151,42 @@ let shopPolicy=null;  /* شروط المحل بأرقامه: توصيل/استر
 /* أرقام الشروط في مكان واحد: الصفحة بتستخدمها والسطر اللي تحت كل صنف كمان.
    قبل كده كانت جوه paint، فـ renderPm ماكانتش شايفاها: الصنف كان بيفتح فاضي. */
 let RS_POL={delivery_min:120,return_days:3,cancel_hours:2};
+/* لغة الصفحة: المحل الإنجليزي بيكتب شروطه إنجليزي للعميل الإنجليزي */
+const isEn=()=>!!(window.RS_LANG && RS_LANG()==='en');
 const durWords=(mins)=>{
   const m=Math.max(0,Math.round(Number(mins)||0));
+  if(isEn()){ if(m<60) return m+(m===1?' minute':' minutes');
+    if(m<1440){ const h=Math.round(m/60); return h+(h===1?' hour':' hours'); }
+    const d=Math.round(m/1440); return d+(d===1?' day':' days'); }
   if(m<60) return RS_count(m,'minute');
   if(m<1440){ const h=Math.round(m/60); return h===1?'ساعة':(h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة')); }
   const d=Math.round(m/1440); return d===1?'يوم':(d===2?'يومين':(d<=10?d+' أيام':d+' يوم'));
 };
 /* ١١ وأكتر بياخد المفرد: «14 يوم» مش «14 أيام» */
-const daysWords=(n)=>{ const d=Math.max(0,Math.round(Number(n)||0)); return d===0?'':(d===1?'يوم واحد':(d===2?'يومين':(d<=10?d+' أيام':d+' يوم'))); };
-const hoursWords=(n)=>{ const h=Math.max(0,Math.round(Number(n)||0)); return h===0?'':(h===1?'ساعة':(h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة'))); };
+const daysWords=(n)=>{ const d=Math.max(0,Math.round(Number(n)||0)); if(d===0) return '';
+  if(isEn()) return d+(d===1?' day':' days');
+  return d===1?'يوم واحد':(d===2?'يومين':(d<=10?d+' أيام':d+' يوم')); };
+const hoursWords=(n)=>{ const h=Math.max(0,Math.round(Number(n)||0)); if(h===0) return '';
+  if(isEn()) return h+(h===1?' hour':' hours');
+  return h===1?'ساعة':(h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة')); };
 /* سطر الشروط اللي تحت كل صنف: نفس أرقام المحل، من غير «بتتفق مع المحل» ولا شرطة طويلة */
 const polShort=()=>{
   const rd=daysWords(RS_POL.return_days);
+  if(isEn()) return rd ? ('Returns within '+rd+' of delivery. Full terms at the bottom of the page.') : 'No returns after delivery.';
   return rd ? ('الاسترجاع خلال '+rd+' من الاستلام. الشروط كلها تحت في آخر الصفحة.') : 'مفيش استرجاع بعد الاستلام.';
 };
 function polLinesNow(){
   const L=[];
+  if(isEn()){
+    L.push('Delivery arrives within '+durWords(RS_POL.delivery_min)+' of the order being confirmed.');
+    L.push('To return or cancel, message us on WhatsApp or from the order tracking page. We reply the same day.');
+    const rdE=daysWords(RS_POL.return_days), chE=hoursWords(RS_POL.cancel_hours);
+    if(rdE && chE) L.push('Returns within '+rdE+' of delivery, and cancellation up to '+chE+' before we prepare the order.');
+    else if(rdE) L.push('Returns within '+rdE+' of delivery.');
+    else if(chE) L.push('No returns after delivery, and cancellation up to '+chE+' before we prepare the order.');
+    else L.push('No returns after delivery.');
+    return L;
+  }
   L.push('التوصيل بيوصل خلال '+durWords(RS_POL.delivery_min)+' من تأكيد الطلب.');
   L.push('لو عايز ترجّع أو تلغي، كلّمنا على واتساب أو من صفحة متابعة الطلب. بنرد في نفس اليوم.');
   const rd=daysWords(RS_POL.return_days), ch=hoursWords(RS_POL.cancel_hours);
