@@ -156,6 +156,21 @@
       if (s) { try { await fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: KEY_, Authorization: 'Bearer ' + s.access_token } }); } catch (e) {} }
     }
   };
+  /* HEIC decoder, loaded on demand: an iPhone photo is HEIC by default and the
+     browser cannot decode it, so we convert it here before the normal shrink */
+  function loadHeic() {
+    if (window.heic2any) return Promise.resolve(window.heic2any);
+    if (!window.__heicP) {
+      window.__heicP = new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = '/heic2any.min.js';
+        sc.onload = () => (window.heic2any ? res(window.heic2any) : rej(new Error('heic2any')));
+        sc.onerror = () => rej(new Error('heic2any'));
+        document.head.appendChild(sc);
+      });
+    }
+    return window.__heicP;
+  }
   /* phone photo -> resized jpeg -> storage; returns a public url */
   async function shrinkImage(file) {
     /* ملف اسمه .jpg ومش صورة حقيقية كان بيعدي: createImageBitmap بيرمي، والكود كان بيرجّع
@@ -163,11 +178,19 @@
     const bad = () => { const e = new Error('decode'); e.code = 'type'; return e; };
     /* صور الآيفون بتطلع HEIC ومتصفحات كتير مش بتفكها: بنقول للمالك يعمل إيه بدل
        رسالة عامة، قبل ما نجرب نفكها أصلاً */
-    if (/heic|heif/i.test(file.type || '') || /\.heic$|\.heif$/i.test(file.name || '')) {
-      const e = new Error('heic'); e.code = 'heic'; throw e;
+    const isHeic = /heic|heif/i.test(file.type || '') || /\.heic$|\.heif$/i.test(file.name || '');
+    /* صور الآيفون HEIC: بنحوّلها في المتصفح قبل أي حاجة. المكتبة بتتحمّل وقت الحاجة بس،
+       مش مع كل صفحة، ولو فشلت التحويلة بنرجع لرسالة تقول للمالك يعمل إيه */
+    let src = file;
+    if (isHeic) {
+      try {
+        const lib = await loadHeic();
+        const out = await lib({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+        src = Array.isArray(out) ? out[0] : out;
+      } catch (e) { const he = new Error('heic'); he.code = 'heic'; throw he; }
     }
     let bmp;
-    try { bmp = await createImageBitmap(file); } catch (e) { throw bad(); }
+    try { bmp = await createImageBitmap(src); } catch (e) { throw bad(); }
     if (!bmp || !bmp.width || !bmp.height) throw bad();
     const max = 1000;
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
