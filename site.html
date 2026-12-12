@@ -514,6 +514,11 @@ function paint(){
   /* ١١ وأكتر بياخد المفرد: «14 يوم» مش «14 أيام» */
   const daysWords=(n)=>{ const d=Math.max(0,Math.round(Number(n)||0)); return d===0?'':(d===1?'يوم واحد':(d===2?'يومين':(d<=10?d+' أيام':d+' يوم'))); };
   const hoursWords=(n)=>{ const h=Math.max(0,Math.round(Number(n)||0)); return h===0?'':(h===1?'ساعة':(h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة'))); };
+  /* سطر الشروط اللي تحت كل صنف: نفس أرقام المحل، من غير «بتتفق مع المحل» ولا شرطة طويلة */
+  const polShort=()=>{
+    const rd=daysWords(pol.return_days);
+    return rd ? ('الاسترجاع خلال '+rd+' من الاستلام. الشروط كلها تحت في آخر الصفحة.') : 'مفيش استرجاع بعد الاستلام.';
+  };
   const polLines=(()=>{
     const L=[];
     L.push('التوصيل بيوصل خلال '+durWords(pol.delivery_min)+' من تأكيد الطلب.');
@@ -863,7 +868,7 @@ function renderPm(){
         ? `<p class="gate-line" dir="auto">${tx('gate.off')}</p>`
         : `<div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
         ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}`}</div>
-      ${askHtml(p)}<p class="ret-line" dir="auto">${esc(retx('ret.short'))}</p></div>`;
+      ${askHtml(p)}<p class="ret-line" dir="auto">${esc(polShort())}</p></div>`;
   setFabAsk(p);
   document.getElementById('pmX').onclick=closePm;
   const pmMEl=document.getElementById('pmM'); if(pmMEl) pmMEl.onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
