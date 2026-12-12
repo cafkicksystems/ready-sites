@@ -47,6 +47,9 @@ const staffName=st=>((window.RS_LANG&&RS_LANG()==='en')&&st&&st.name_en)?st.name
 const sname=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.name_en)?shop.name_en:((shop&&shop.name)||'');
 const stag=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.tagline_en)?shop.tagline_en:((shop&&shop.tagline)||'');
 const saddr=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.address_en)?shop.address_en:((shop&&shop.address)||'');
+/* عنوان القالب مش عنوان المحل: بنعرضه للعميل بس لما صاحب المحل يغيّره */
+function addrIsTemplate(){ const a=String((shop&&shop.address)||'').trim(); if(!a) return true;
+  const d=(TPL()&&TPL().defaults)||{}; return String(d.address||'').trim()===a; }
 /* الساعات: الإنجليزي لو صاحب المحل كتبه، وإلا العربي مع تحويل ص/م لـ AM/PM عشان الزائر الإنجليزي يقراها */
 const shours=()=>{
   const en=(window.RS_LANG&&RS_LANG()==='en');
@@ -495,7 +498,7 @@ function paint(){
   }
   const initial = (sname()||'م').trim().charAt(0);
   const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
-  const mapUrl = shop.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
+  const mapUrl = (!addrIsTemplate()&&shop.address)?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
   const rvwAvg=(Math.round((Number(shop.review_avg)||0)*10)/10).toLocaleString('ar-EG-u-nu-latn',{minimumFractionDigits:1,maximumFractionDigits:1});
   const rvwN=Number(shop.review_count)||0;
   const rvwCnt=nfmt(rvwN);
@@ -504,7 +507,7 @@ function paint(){
   const info = [
     hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(shours()))}</span></div></div>`:'',
     phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
-    shop.address?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(saddr())}</span></div></a>`:''
+    (!addrIsTemplate()&&shop.address)?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(saddr())}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
   ${shop.demo?`<div class="demo-bar"><b>${tx('demo.b')}</b> · ${tx('demo.t')}</div>`:''}
@@ -544,7 +547,7 @@ function paint(){
     <div><h3>${tx('contact')}</h3>
       ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(phOk(shop.phone))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>${tx('wa.name')}</span></a>`:''}
-      ${shop.address?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(saddr())}</span></a>`:''}
+      ${(!addrIsTemplate()&&shop.address)?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(saddr())}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
     ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(shours()))}</span></div></div>`:''}
     <div class="ret-block"><h3>${retx('ret.title')}</h3><p dir="auto">${esc(retx('ret.body'))}</p>${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(retx('ret.ask'))}">${I.wa}<span>${retx('ret.askLabel')}</span></a>`:''}</div>
@@ -1136,7 +1139,7 @@ function renderSheet(){
         <p class="tiny muted" style="margin:.35rem 0 0">${tx('dinein.hint')}</p>
       </div>
       <div id="pickBox"${mode==='pickup'?'':' style="display:none"'}>
-        <p class="tiny muted" style="margin:.55rem 0 0">${shop.address?tx('pickup.fromShop')+'<bdi>'+esc(saddr())+'</bdi>':tx('pickup.note')}</p>
+        <p class="tiny muted" style="margin:.55rem 0 0">${(!addrIsTemplate()&&shop.address)?tx('pickup.fromShop')+'<bdi>'+esc(saddr())+'</bdi>':tx('pickup.note')}</p>
       </div>
 `}
       ${(!bk&&slots().length)?`<label for="fWhen">${mode!=='delivery'?tx('when.pickup'):tx('when.delivery')}</label>
