@@ -1454,7 +1454,12 @@
       'rs.notYou': 'Not your account? Sign out of it', 'rs.backDash': 'Back to the dashboard', 'rs.langAria': 'Language'
     }
   };
+  /* اللغة بتبدأ من آخر اختيار على الجهاز (rs_lang) قبل أي حاجة ترسم، عشان أي شاشة
+     بتفتح قبل ما الصفحة تظبط لغتها — زي نافذة الدخول اللي بتفتح وانت مش داخل — تطلع
+     بلغة صاحب المحل مش عربي على طول. الصفحة اللي ليها لغة تانية (صفحة المحل بلغة المحل)
+     بتنده RS_setLang بعد كده وبتغلب. */
   var lang = 'ar';
+  try { var _saved = (typeof localStorage !== 'undefined') ? localStorage.getItem('rs_lang') : null; if (_saved === 'en' || _saved === 'ar') lang = _saved; } catch (e) {}
   window.RS_DICT = DICT;
   window.RS_LANG = function () { return lang; };
   window.RS_T = function (key) {
