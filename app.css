@@ -1091,14 +1091,14 @@ body[data-structure="a"] .p-card .row{grid-row:1 / span 3}
 }
 /* شريط اليوم في تبويب المواعيد: كل شريحة وقتها وعدد الحجوزات فيها من السعة */
 .dayslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:.35rem;margin:.15rem 0 .8rem}
-.ds{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.35rem .25rem;border:1px solid var(--border);
+.dayslots>.ds{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.35rem .25rem;border:1px solid var(--border);
   border-radius:10px;background:var(--surface);font-size:.82rem;line-height:1.2}
-.ds b{font-weight:700;font-variant-numeric:tabular-nums}
-.ds span{font-size:.7rem;color:var(--muted)}
-.ds.part{border-color:var(--p)}
-.ds.part span{color:var(--text)}
-.ds.full{background:var(--p);border-color:var(--p);color:var(--on-p,#fff)}
-.ds.full span{color:var(--on-p,#fff);opacity:.9}
+.dayslots>.ds b{font-weight:700;font-variant-numeric:tabular-nums}
+.dayslots>.ds span{font-size:.7rem;color:var(--muted)}
+.dayslots>.ds.part{border-color:var(--p)}
+.dayslots>.ds.part span{color:var(--text)}
+.dayslots>.ds.full{background:var(--p);border-color:var(--p);color:var(--on-p,#fff)}
+.dayslots>.ds.full span{color:var(--on-p,#fff);opacity:.9}
 /* حالة التذكير التلقائي في تبويب المواعيد */
 .rem{display:flex;gap:.45rem;flex-wrap:wrap;align-items:baseline;border-radius:12px;padding:.55rem .7rem;margin:.2rem 0 .55rem;font-size:.85rem;line-height:1.5}
 .rem b{font-weight:800}
