@@ -57,7 +57,9 @@
       for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(m[y][x]) g.fillRect((x+pad)*4,(y+pad)*4,4,4);
       canvasHtml='<div class="qr">'+cv.outerHTML+'</div>';
     }catch(e){ console.error('qr',e); }
-    const phone=String(shop.phone||'').replace(/\D/g,'');
+    /* رقم القالب (01000000000) مش رقم حقيقي — ماينطبعش على بطاقة حد */
+    const rawPhone=String(shop.phone||'').replace(/\D/g,'');
+    const phone=(rawPhone && !/0{6,}$/.test(rawPhone))?rawPhone:'';
     out.innerHTML=`<div class="card">
       <h1 class="nm">${esc(shop.name)}</h1>
       ${shop.tagline?`<p class="tg">${esc(shop.tagline)}</p>`:''}
