@@ -1253,3 +1253,15 @@ body[data-structure="f"] .p-card .nm{font-weight:800}
 /* شريط الديمو: سطر هادي + زر واحد بلون المحل، من غير أي أسعار أو وعود */
 .demo-cta{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;border:1px solid currentColor;font-weight:700;text-decoration:none;font-size:.8rem}
 .demo-final{margin:.6rem 0;padding:.7rem .9rem;border-radius:12px;background:rgba(0,0,0,.05);text-align:center;font-weight:700;font-size:.85rem}
+
+/* سعر التوصيل قبل التسجيل */
+.apick{margin:.2rem 0 1.1rem;padding:.9rem 1rem;border:1px solid var(--border);border-radius:16px;background:#fff}
+.apick h3{margin:0 0 .6rem;font-size:1rem;font-weight:800;color:var(--text)}
+.apick .ap-q{width:100%;margin-bottom:.55rem}
+.apick .ap-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.apick .ap-chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:.42rem .85rem;font:inherit;font-weight:700;cursor:pointer;color:var(--text)}
+.apick .ap-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.apick .ap-line{margin-top:.6rem;font-weight:800}
+.apick .ap-line.muted{font-weight:600;color:var(--muted)}
+.apick .ap-line.ok{color:#166534}
+.apick .ap-warn{margin-top:.35rem;font-size:.85rem;font-weight:700;color:#b45309}

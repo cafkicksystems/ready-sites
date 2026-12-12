@@ -335,6 +335,56 @@ const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 /* رقم واتساب الديمو في مكان واحد (app.js: RS_DEMO_WA). فاضي = مفيش زر، مش لينك ميت */
 const demoWa=()=>String((window.RS_DEMO_WA||'')).replace(/\D/g,'');
 const areaPending=()=> mode==='delivery' && areas().length>0 && !cust.area;
+/* سعر التوصيل لمنطقتك من غير تسجيل: المنطقة بس. العنوان بيتكتب في الشيت زي ما هو،
+   والمحل اللي ماعندهوش مناطق مابيشوفش الخانة دي خالص — بيفضل على الرسم الثابت */
+let _pickQ='', _pickFee=null, _pickNote='';
+function paintAreaPick(){
+  const box=document.getElementById('areaPick'); if(!box) return;
+  const list=areas();
+  if(!list.length || isBook() || isRental()){ box.hidden=true; box.innerHTML=''; return; }
+  box.hidden=false;
+  const cur=cust.area||'';
+  const q=_pickQ.trim();
+  const shown=q? list.filter(a=>String(a.name).includes(q)) : list;
+  const f=areaFee(), fo=freeOver(), sub=total(), min=minOrder(), left=shipLeft();
+  let line;
+  if(!cur) line='<div class="ap-line muted">اختار منطقتك وهتلاقي سعر التوصيل هنا</div>';
+  else if(fo>0 && sub>=fo) line='<div class="ap-line ok">التوصيل لـ '+esc(cur)+' مجاني</div>';
+  else line='<div class="ap-line">التوصيل لـ '+esc(cur)+': '+money(f||0,shop.currency)+'</div>';
+  let extra='';
+  if(q && !shown.length) extra+='<div class="ap-warn">عفواً، منطقتك مش مغطاة حالياً</div>';
+  if(cur && min>0 && sub>0 && sub<min) extra+='<div class="ap-warn">الحد الأدنى للطلب '+money(min,shop.currency)+'</div>';
+  if(cur && left>0) extra+='<div class="ap-warn">باقي '+money(left,shop.currency)+' على التوصيل المجاني</div>';
+  if(_pickNote) extra+='<div class="ap-warn">'+esc(_pickNote)+'</div>';
+  box.innerHTML='<h3>اعرف سعر التوصيل لمنطقتك من غير تسجيل</h3>'
+    +'<input class="ap-q" id="apQ" type="search" value="'+esc(_pickQ)+'" placeholder="دوّر على منطقتك" aria-label="دوّر على منطقتك">'
+    +'<div class="ap-chips">'+shown.map(a=>'<button type="button" class="ap-chip'+(cur===a.name?' on':'')+'" data-area="'+esc(a.name)+'" aria-pressed="'+(cur===a.name)+'">'+esc(a.name)+'</button>').join('')+'</div>'
+    +line+extra;
+  const qi=box.querySelector('#apQ');
+  if(qi) qi.oninput=()=>{ _pickQ=qi.value; paintAreaPick(); const n=document.getElementById('apQ'); if(n){ n.focus(); try{ n.setSelectionRange(n.value.length,n.value.length); }catch(e){} } };
+  box.querySelectorAll('.ap-chip').forEach(b=>{ b.onclick=()=>{
+    const n=b.dataset.area; cust.area=n;
+    const a=areas().find(x=>x.name===n);
+    _pickFee=a?Math.max(0,Number(a.fee)||0):null; _pickNote='';
+    paintAreaPick(); paintCount();
+  }; });
+}
+/* الرسوم ممكن تتغيّر عند صاحب المحل بعد ما العميل اختار: بنقراها من السيرفر وقت فتح الشيت،
+   ولو اتغيّرت بنقول له بالنص بدل ما يتفاجئ في الآخر */
+async function refreshShopAreas(){
+  try{
+    const d=await SB.getShop(shop.handle||slug);
+    const s2=d&&d.shop; if(!s2||!Array.isArray(s2.delivery_areas)) return;
+    const before=JSON.stringify(areas());
+    shop.delivery_areas=s2.delivery_areas;
+    if(cust.area && before!==JSON.stringify(areas())){
+      const a=areas().find(x=>x.name===cust.area);
+      if(!a){ _pickNote='المنطقة اللي اخترتها بقت مش مغطاة'; }
+      else{ const nf=Math.max(0,Number(a.fee)||0); if(_pickFee!==null && nf!==_pickFee){ _pickNote='رسوم التوصيل اتغيرت لـ '+money(nf,shop.currency); _pickFee=nf; } }
+    }
+    paintAreaPick();
+  }catch(e){}
+}
 const gal=()=>(Array.isArray(shop.gallery)?shop.gallery:[]).filter(u=>typeof u==='string' && /^https?:\/\//i.test(u));
 const SOCIAL=['facebook','instagram','tiktok','x','youtube'];
 const social=()=>SOCIAL.filter(k=>{const v=(shop.social||{})[k]; return typeof v==='string' && /^https?:\/\//i.test(v);}).map(k=>({url:shop.social[k],label:tx('social.'+k)}));
@@ -575,6 +625,7 @@ function paint(){
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
     ${gal().length?`<section class="gal"><h2>${tx('gal.title')}</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
+    <div class="apick" id="areaPick" hidden></div>
     <div class="tools" id="menu">
       <label class="search">${I.search}<input id="q" type="search" aria-label="${tx('search.aria')}" placeholder="${isRental()?tx('shop.searchUnits'):(isBook()?tx('shop.searchSvc'):`${tx('shop.search')}`)}" value="${esc(q)}"></label>
       <select class="sort" id="sort" aria-label="${tx('sort.aria')}">
@@ -796,6 +847,7 @@ function add(id,quiet){
   cart[id]=(cart[id]||0)+1; saveCart(); paintCount(); paintList(); if(!quiet) toast(isBook()?tx('toast.addedBook'):tx('toast.added'));
 }
 function paintCount(){
+  try{ paintAreaPick(); }catch(e){}
   if(isSlotBook()){
     cartbar.classList.remove('on'); document.body.classList.remove('has-bar');
     const t0=document.getElementById('cartTxt'); if(t0) t0.innerHTML='';
@@ -1113,7 +1165,7 @@ async function bkRefresh(){
   try{ const r=await SB.bookingPublic(slug); if(r){ if(r.services) products=r.services; bbusy=r.busy||[]; bset=r.settings||bset; } }catch(e){}
 }
 
-function openSheet(){ step='cart'; clearToast(); sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); }
+async function openSheet(){ step='cart'; clearToast(); if(!isSlotBook()) await refreshShopAreas(); sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); }
 function closeSheet(){ sheet.classList.remove('on'); bg.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); paintCount(); }
 document.getElementById('closeSheet').onclick=closeSheet; bg.onclick=closeSheet;
 
