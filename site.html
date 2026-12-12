@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=68a9f7a8">
 <script src="/app.js?v=460b3ed9"></script>
-<script src="/i18n.js?v=8f5ed0e4"></script>
+<script src="/i18n.js?v=328e3d9c"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -83,8 +83,16 @@ function menuMsg(){
 function canEn(){ return true; }
 function paintSheetTitle(){const el=document.getElementById('sheetTitle'); if(!el) return; const b=isBook();
   el.textContent = step==='cart'?(b?tx('cart.titleBook'):tx('cart.titleOrder')):(step==='form'?(b?tx('cart.formBook'):tx('cart.formOrder')):(b?tx('cart.doneBook'):tx('cart.doneOrder')));}
-function paintAria(){const cs=document.getElementById('closeSheet'); if(cs) cs.setAttribute('aria-label',tx('close.aria'));
-  const cb=document.getElementById('cartbar'); if(cb) cb.setAttribute('aria-label',tx('cart.aria'));}
+function paintAria(){
+  const cs=document.getElementById('closeSheet'); if(cs) cs.setAttribute('aria-label',tx('close.aria'));
+  const cb=document.getElementById('cartbar');
+  if(cb){ const c=(typeof count==='function')?count():0;
+    cb.setAttribute('aria-label', c ? tx('cart.aria')+' — '+nfmt(c)+' '+tx('cart.items') : tx('cart.aria')); }
+  const mb=document.getElementById('menubar'); if(mb) mb.setAttribute('aria-label', mb.textContent||tx('wa.orderAria'));
+  document.querySelectorAll('.lang-b').forEach(b=>{
+    if(!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.dataset.lang==='en'?'English':tx('lang.ar'));
+  });
+}
 function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
   const show=canEn(); document.querySelectorAll('.langbar,.langseg').forEach(e=>{e.style.display=show?'':'none';});
   if(!show && l==='en'){ RS_setLang('ar'); return; }
@@ -747,6 +755,7 @@ function paintCount(){
     cartbar.classList.remove('on'); document.body.classList.remove('has-bar');
     return;
   }
+  try{ paintAria(); }catch(e){}
   const c=count(); const tt=document.getElementById('cartTxt');
   if(tt) tt.innerHTML = c?`<span class="badge">${arNum(c)}</span>`:'';
   cartbar.classList.toggle('on', c>0 && !sheet.classList.contains('on'));
