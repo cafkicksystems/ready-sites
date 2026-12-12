@@ -4,6 +4,7 @@
    see the shop or the product, not a generic shell. One catch-all route owns both
    paths because Cloudflare Pages builds its router from the file path, and two dynamic
    segments in a row do not reach a nested file here. */
+import {closedShop,unknownShop} from '../closed-shop.js';
 const SB_URL = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
 const SB_KEY = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 
@@ -94,10 +95,10 @@ async function shopData(handle) {
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_slug: handle })
     });
-    if (!r.ok) return null;
+    if (!r.ok) throw new Error('Shop lookup unavailable');
     const j = await r.json();
     return j && j.shop ? j : null;
-  } catch (e) { return null; }
+  } catch (e) { throw new Error('Shop lookup unavailable'); }
 }
 
 function imageOf(s, products) {
@@ -327,12 +328,16 @@ export async function onRequestGet(ctx) {
   const isFeed = seg.length === 2 && seg[1].toLowerCase() === 'feed.xml';
   const badTail = seg.length > 1 && !isProduct && !isFeed;
   const pid = isProduct ? String(seg[2]) : '';
-  const data = (!badTail && /^[a-z0-9-]{1,40}$/.test(handle)) ? await shopData(handle) : null;
+  let data;
+  try { data=(!badTail && /^[a-z0-9-]{1,40}$/.test(handle)) ? await shopData(handle) : null; }
+  catch(e){return new Response('الصفحة مش متاحة دلوقتي. جرّب تاني.',{status:503,headers:{...SEC,'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}});}
+  if(data?.shop?.retired && !isFeed) return closedShop(data.shop,SEC);
+  if(!data && !isFeed) return unknownShop(SEC);
   if (data?.shop?.template === 'studio' && seg.length === 1) {
     return new Response(null,{status:302,headers:Object.assign({'location':origin+'/p/'+encodeURIComponent(data.shop.handle || handle),'cache-control':'no-store'},SEC)});
   }
   if (isFeed) {
-    if (!data || !data.shop) return new Response('Not found', { status: 404, headers: Object.assign({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }, SEC) });
+    if (!data || !data.shop || data.shop.retired) return new Response('Not found', { status: 404, headers: Object.assign({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }, SEC) });
     return new Response(feedXml(data, handle, origin), {
       status: 200,
       headers: Object.assign({
