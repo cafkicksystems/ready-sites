@@ -132,3 +132,8 @@ body{background:#0b0a09!important}
 /* العنوان في الهيرو على الموبايل كان بيتقطع من فوق: مساحة أعلى أوضح وسطر أهدى */
 .hero2{padding-top:max(3.2rem,calc(env(safe-area-inset-top) + 2.2rem))!important}
 @media(max-width:560px){.hero2 h1{font-size:clamp(1.65rem,8.2vw,2.3rem)!important;line-height:1.28!important}}
+
+/* ---------- الفوتر ---------- */
+.foot2{background:#0b0a09!important;color:#9c9c9c!important;border-top:1px solid #242220;box-shadow:none}
+.foot2 b,.foot2 a{color:#f4f2ed!important}
+.foot2 a:hover{color:#ff5a1f!important}
