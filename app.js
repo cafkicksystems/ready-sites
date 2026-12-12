@@ -457,6 +457,7 @@ window.RS_DEMO_WA = '';
             '<button id="aAgain" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#ff5a1f;color:#0b0a09;font:inherit;font-weight:700;cursor:pointer">' + TT('au.confAgain','ابعت الرسالة تاني') + '</button>' +
             '<button id="aToIn" type="button" style="width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer">' + TT('au.toIn','عندي حساب، تسجيل دخول') + '</button>' +
             '</div>';
+          try{ [].forEach.call(wrap.querySelectorAll('input'),function(el){el.style.setProperty('background','#0b0a09','important');el.style.setProperty('color','#f4f2ed','important');el.style.setProperty('border','1px solid #2a2724','important');}); }catch(e){}
           wrap.querySelector('#aToIn').onclick = function () { mode = 'in'; paint(); const em = wrap.querySelector('#aEmail'); if (em) em.value = email; };
           wrap.querySelector('#aAgain').onclick = async function () {
             const b = wrap.querySelector('#aAgain'); b.disabled = true; b.textContent = '...';
@@ -486,6 +487,7 @@ window.RS_DEMO_WA = '';
             '</form>';
           /* الصفحة اللي بتفتح النافذة بتبعت مفتاح الرسالة (noteKey) والنص العربي كخطة بديلة */
           wrap.querySelector('#aNote').textContent = opts.noteKey ? TT(opts.noteKey, opts.note || '') : (opts.note || TT('au.note', 'الداشبورد محمي بحسابك، مش بلينك.'));
+          try{ [].forEach.call(wrap.querySelectorAll('input'),function(el){el.style.setProperty('background','#0b0a09','important');el.style.setProperty('color','#f4f2ed','important');el.style.setProperty('border','1px solid #2a2724','important');el.style.setProperty('caret-color','#ff5a1f','important');}); }catch(e){}
           wrap.querySelector('#aErr').textContent = err || '';
           var capEl = wrap.querySelector('#aCap'), capTok = () => '';
           if (capEl) CAP.mount(capEl).then(g => { capTok = g; });
