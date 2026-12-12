@@ -48,7 +48,8 @@ const sname=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.name_en)?shop.na
 const stag=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.tagline_en)?shop.tagline_en:((shop&&shop.tagline)||'');
 const saddr=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.address_en)?shop.address_en:((shop&&shop.address)||'');
 /* عنوان القالب مش عنوان المحل: بنعرضه للعميل بس لما صاحب المحل يغيّره */
-function addrIsTemplate(){ const a=String((shop&&shop.address)||'').trim(); if(!a) return true;
+function addrIsTemplate(){ if(shop&&shop.demo) return false; /* المحلات التجريبية بتفضل كاملة للعرض */
+  const a=String((shop&&shop.address)||'').trim(); if(!a) return true;
   const d=(TPL()&&TPL().defaults)||{}; return String(d.address||'').trim()===a; }
 /* الساعات: الإنجليزي لو صاحب المحل كتبه، وإلا العربي مع تحويل ص/م لـ AM/PM عشان الزائر الإنجليزي يقراها */
 const shours=()=>{
