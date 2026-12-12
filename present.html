@@ -196,11 +196,12 @@ async function rpc(fn,body){
       busy=(Array.isArray(b.busy)?b.busy:[]).map(x=>({d:x.d,t:x.t,s:x.s||'',m:x.m}));
       bservices=Array.isArray(b.services)?b.services:[];
     }
-  }catch(e){ bset=null; }
+  }catch(e){ bset=null; document.body.dataset.bkerr=String(e&&e.message||e).slice(0,140); }
   try{
     const bb=await rpc('site_requests_busy',{p_slug:(s&&s.slug)||slug});
     if(Array.isArray(bb)) busy=busy.concat(bb.map(x=>({d:x.d,t:x.t,s:x.s||'',m:30})));
   }catch(e){}
+  document.body.dataset.bk = bset?'on':'off';
   if(bset){
     $('pickDay').hidden=false; $('pickTime').hidden=false; $('prefWrap').hidden=true;
     for(let i=0;i<30;i++){ const iso=isoAdd(todayISO(),i); if(!closedDay(iso)){ selDay=iso; break; } }
