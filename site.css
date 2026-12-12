@@ -290,12 +290,12 @@ body.home{position:relative;isolation:isolate}
 html.rs-split .splasher{display:block;animation:rs-retire 1ms step-end 519ms forwards}
 @media(prefers-reduced-motion:no-preference){
  html.rs-split .splasher .panel{animation:rs-slide 320ms cubic-bezier(.33,.02,.32,1) 200ms both}
- html.rs-split .splash-logo{animation:rs-brand 200ms cubic-bezier(.2,.65,.3,1) 30ms both}
- html.rs-split .splash-line{animation:rs-line 190ms cubic-bezier(.2,.65,.3,1) 90ms both}
+ html.rs-split .splash-logo{animation:rs-brand 150ms cubic-bezier(.2,.65,.3,1) 30ms both}
+ html.rs-split .splash-line{animation:rs-line 140ms cubic-bezier(.2,.65,.3,1) 70ms both}
 }
 @keyframes rs-slide{to{transform:translate3d(calc(101% * var(--sign)),0,0)}}
-@keyframes rs-brand{0%{opacity:0;transform:scale(.96)}40%,58%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.01)}}
-@keyframes rs-line{0%{opacity:0;transform:translateY(7px)}45%,60%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes rs-brand{0%{opacity:0;transform:scale(.96)}45%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.01)}}
+@keyframes rs-line{0%{opacity:0;transform:translateY(7px)}45%,68%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 @keyframes rs-retire{to{visibility:hidden}}
 
 .home-glow{position:absolute;z-index:-1;pointer-events:none;inset:0;overflow:hidden}
