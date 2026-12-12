@@ -42,6 +42,23 @@
   textarea{min-height:96px;resize:vertical}
   .msg{margin-top:.8rem;font-size:.92rem}
   footer{border-top:1px solid var(--edge);padding:1.6rem 0;color:var(--dim);font-size:.85rem;display:flex;justify-content:space-between;gap:1rem}
+  /* اختيار الميعاد: يوم وساعة وموظف من مواعيد المحل نفسه بدل خانة فاضية */
+  .pick{display:grid;gap:.45rem}
+  .plabel{font-size:.9rem;color:var(--dim)}
+  .bk-days{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.35rem;scrollbar-width:thin}
+  .bk-day{flex:0 0 auto;display:grid;gap:.15rem;place-items:center;min-width:3.6rem;padding:.5rem .6rem;border-radius:12px;
+          background:var(--night2);border:1px solid var(--edge);color:var(--cream);font:inherit;cursor:pointer}
+  .bk-day span{font-size:.7rem;color:var(--dim)}
+  .bk-day b{font-size:1.05rem;font-weight:600}
+  .bk-day.on{border-color:var(--gold);background:#241f19}
+  .bk-day.on span{color:var(--gold)}
+  .bk-day:disabled{opacity:.35;cursor:not-allowed}
+  .bk-slots,.bk-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+  .bk-slot,.bk-chip{font:inherit;padding:.5rem .85rem;border-radius:999px;background:var(--night2);border:1px solid var(--edge);
+                    color:var(--cream);cursor:pointer;font-size:.9rem}
+  .bk-slot.on,.bk-chip.on{border-color:var(--gold);background:#241f19;color:var(--gold)}
+  .bk-slot:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+  .bk-note{font-size:.8rem;color:var(--dim)}
   @media(max-width:820px){.hero{grid-template-columns:1fr}.hero img{order:-1;aspect-ratio:16/10}
     .gal{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}}
 </style>
@@ -63,7 +80,10 @@
       <label>الاسم<input name="name" autocomplete="name"></label>
       <label>الموبايل<input name="phone" inputmode="tel" required placeholder="01xxxxxxxxx"></label>
       <label>الخدمة<select name="service" id="svcSel"></select></label>
-      <label>اليوم اللي يناسبك<input name="preferred" placeholder="مثال: الخميس بعد الضهر"></label>
+      <div class="pick" id="pickDay" hidden><span class="plabel">اليوم</span><div class="bk-days" id="days"></div></div>
+      <div class="pick" id="pickStaff" hidden><span class="plabel">مع مين</span><div class="bk-chips" id="staffs"></div></div>
+      <div class="pick" id="pickTime" hidden><span class="plabel">الساعة</span><div class="bk-slots" id="slots"></div><div class="bk-note" id="slotNote"></div></div>
+      <label id="prefWrap">اليوم اللي يناسبك<input name="preferred" placeholder="مثال: الخميس بعد الضهر"></label>
       <label>رسالة<textarea name="message" placeholder="أي تفاصيل تحب تقولها"></textarea></label>
       <div><button class="btn" type="submit">ابعت الطلب</button></div>
       <div class="msg" id="msg"></div>
@@ -105,13 +125,103 @@ async function rpc(fn,body){
   $('gal').innerHTML=ps.filter(p=>p.image).slice(0,8).map(p=>`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`).join('');
   $('svcSel').innerHTML='<option value="">اختار خدمة</option>'+ps.map(p=>`<option>${esc(p.name)}</option>`).join('');
   $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${/[·•\u2026*]/.test(String(s.phone||''))?'اتصل من الزرار فوق':ltr(ar(s.phone||'—'))}</div>`;
+
+  /* ---------- الميعاد: يوم وساعة وموظف من مواعيد المحل نفسه ----------
+     نفس إعدادات الحجز بتاعة المتجر (فتح/قفل/خطوة/سعة/موظفين/أيام قفل/استراحات)،
+     والمواعيد اللي طلبها حد تاني بتتقفل. لو الإعدادات مش راجعة، الفورم بيرجع
+     لخانة اليوم المكتوبة بإيد — مش بنقفل الطريق على الزائر. */
+  let bset=null, busy=[], bservices=[], selDay='', selTime='', selStaff='', durMin=30;
+  const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const t2m=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(v||''));return m?(+m[1])*60+(+m[2]):-1;};
+  const m2t=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const pad2=n=>String(n).padStart(2,'0');
+  const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+  const isoAdd=(iso,n)=>{const q=iso.split('-').map(Number);const d=new Date(q[0],q[1]-1,q[2]+n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+  const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+  const wdOf=iso=>new Date(iso+'T00:00:00').getDay();
+  const closedDay=iso=>(bset.closed_days||[]).some(x=>Number(x)===wdOf(iso));
+  const breakHit=(st,dur)=>(bset.breaks||[]).some(b=>{const f=t2m(b&&b.from),e=t2m(b&&b.to);return f>=0&&e>f&&st<e&&st+dur>f;});
+  const covers=(st,start,dur)=>{const f=t2m(st&&st.from),e=t2m(st&&st.to);if(f<0||e<=f)return true;return start>=f&&start+dur<=e;};
+  const over=(b,start,dur)=>{const bs=t2m(b.t),bd=Number(b.m)||30;return bs<start+dur&&bs+bd>start;};
+  const dayBusy=()=>busy.filter(b=>String(b.d)===String(selDay));
+  function freeAt(m){
+    const staff=(bset.staff||[]);
+    if(closedDay(selDay)||breakHit(m,durMin)) return false;
+    if(selDay===todayISO()&&m<nowMin()+30) return false;
+    const hit=dayBusy().filter(b=>over(b,m,durMin));
+    if(staff.length){
+      if(selStaff){ const st=staff.find(x=>String(x.id)===String(selStaff)); if(st&&!covers(st,m,durMin)) return false; return !hit.some(b=>String(b.s)===String(selStaff)); }
+      return staff.some(st=>covers(st,m,durMin)&&!hit.some(b=>String(b.s)===String(st.id)));
+    }
+    return hit.length<(Number(bset.capacity)||1);
+  }
+  function renderDays(){
+    const days=$('days'), hor=Math.max(1,Math.min(60,Number(bset.horizon)||21)), t0=todayISO();
+    let h='';
+    for(let i=0;i<hor;i++){
+      const iso=isoAdd(t0,i), cl=closedDay(iso);
+      h+=`<button type="button" class="bk-day${iso===selDay?' on':''}" data-d="${iso}"${cl?' disabled':''}>`+
+         `<span>${esc(WD[wdOf(iso)])}</span><b>${cl?'مقفول':esc(ar(Number(iso.slice(8,10))))}</b></button>`;
+    }
+    days.innerHTML=h;
+    days.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ selDay=b.dataset.d; selTime=''; renderDays(); renderSlots(); });
+  }
+  function renderStaff(){
+    const staff=bset.staff||[];
+    $('pickStaff').hidden=!staff.length;
+    if(!staff.length) return;
+    $('staffs').innerHTML=`<button type="button" class="bk-chip${selStaff===''?' on':''}" data-st="">أي حد</button>`+
+      staff.map(st=>`<button type="button" class="bk-chip${String(selStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(st.name||'')}</button>`).join('');
+    $('staffs').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ selStaff=b.dataset.st; selTime=''; renderStaff(); renderSlots(); });
+  }
+  function renderSlots(){
+    const open=t2m(bset.open), close=t2m(bset.close), step=Math.max(5,Number(bset.step)||30);
+    let h='', any=false;
+    for(let m=open;m+durMin<=close;m+=step){
+      const f=freeAt(m); if(f) any=true;
+      h+=`<button type="button" class="bk-slot${m2t(m)===selTime?' on':''}" data-t="${m2t(m)}"${f?'':' disabled'}>${esc(ar(m2t(m)))}</button>`;
+    }
+    $('slots').innerHTML=h;
+    $('slotNote').textContent=any?'':'مفيش مواعيد فاضية في اليوم ده — جرب يوم تاني.';
+    $('slots').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ selTime=b.dataset.t; renderSlots(); });
+  }
+  try{
+    const b=await rpc('booking_public',{p_slug:slug});
+    if(b&&b.settings){
+      bset=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[],closed_days:[],breaks:[],horizon:21},b.settings);
+      bset.staff=Array.isArray(bset.staff)?bset.staff:[];
+      bset.closed_days=Array.isArray(bset.closed_days)?bset.closed_days:[];
+      bset.breaks=Array.isArray(bset.breaks)?bset.breaks:[];
+      busy=(Array.isArray(b.busy)?b.busy:[]).map(x=>({d:x.d,t:x.t,s:x.s||'',m:x.m}));
+      bservices=Array.isArray(b.services)?b.services:[];
+    }
+  }catch(e){ bset=null; }
+  try{
+    const bb=await rpc('site_requests_busy',{p_slug:slug});
+    if(Array.isArray(bb)) busy=busy.concat(bb.map(x=>({d:x.d,t:x.t,s:x.s||'',m:30})));
+  }catch(e){}
+  if(bset){
+    $('pickDay').hidden=false; $('pickTime').hidden=false; $('prefWrap').hidden=true;
+    for(let i=0;i<30;i++){ const iso=isoAdd(todayISO(),i); if(!closedDay(iso)){ selDay=iso; break; } }
+    renderDays(); renderStaff(); renderSlots();
+    $('svcSel').addEventListener('change',()=>{
+      const nm=$('svcSel').value, svc=bservices.find(x=>String(x.name)===String(nm))||ps.find(x=>String(x.name)===String(nm));
+      durMin=Math.max(5,Number(svc&&svc.dur_min)||30); selTime=''; renderSlots();
+    });
+  }
   $('f').addEventListener('submit',async ev=>{
     ev.preventDefault();
     const fd=new FormData(ev.target);
+    if(bset&&!selTime){ $('msg').textContent='اختار اليوم والساعة الأول.'; return; }
     $('msg').textContent='بنبعت…';
     try{
-      const res=await rpc('site_request_create',{p_slug:slug,p_kind:'booking',p_name:fd.get('name')||null,p_phone:fd.get('phone'),p_service:fd.get('service')||null,p_preferred:fd.get('preferred')||null,p_message:fd.get('message')||null});
-      if(res&&res.ok){ $('msg').textContent='وصلنا طلبك، هنكلمك على '+LRI+ar(fd.get('phone'))+PDI; ev.target.reset(); }
+      const res=await rpc('site_request_create',{p_slug:slug,p_kind:'booking',p_name:fd.get('name')||null,p_phone:fd.get('phone'),p_service:fd.get('service')||null,p_preferred:fd.get('preferred')||null,p_message:fd.get('message')||null,
+        p_date:(bset&&selDay)||null,p_time:(bset&&selTime)||null,p_staff:(bset&&selStaff)||null});
+      if(res&&res.ok){
+        const when=(bset&&selTime)?(' ليوم '+LRI+ar(WD[wdOf(selDay)]+' '+Number(selDay.slice(8,10)))+PDI+' الساعة '+LRI+ar(selTime)+PDI):'';
+        $('msg').textContent='وصلنا طلبك'+when+'، هنكلمك على '+LRI+ar(fd.get('phone'))+PDI;
+        ev.target.reset(); selTime=''; if(bset){ renderDays(); renderStaff(); renderSlots(); }
+      }
       else $('msg').textContent = res&&res.error==='phone' ? 'رقم الموبايل مش مظبوط' : 'مقدرناش نبعت دلوقتي، جرب تاني';
     }catch(e){ $('msg').textContent='مقدرناش نبعت دلوقتي، جرب تاني'; }
   });

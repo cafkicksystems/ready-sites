@@ -365,8 +365,9 @@ function paintSiteRequests(){
       <div class="top"><span class="who">${esc(r.name||'عميل')}</span>
         <span class="rt-chip ${esc(st)}">${chipTxt}</span>
         <span class="tiny muted">${when}</span></div>
+      ${r.b_date&&r.b_time?`<div style="margin-top:.5rem"><span class="bk-t">${esc(bkDay(r.b_date))} · ${esc(fmtTime(r.b_time))}</span>${r.staff?' · <bdi dir="auto">'+esc(r.staff)+'</bdi>':''}</div>`:''}
       <div class="tiny muted" style="margin-top:.35rem">
-        <bdi dir="ltr">${esc(r.phone||'')}</bdi>${r.service?' · '+esc(r.service):''}${r.preferred?' · '+esc(r.preferred):''}</div>
+        <bdi dir="ltr">${esc(r.phone||'')}</bdi>${r.service?' · '+esc(r.service):''}${(!r.b_date&&r.preferred)?' · '+esc(r.preferred):''}</div>
       ${r.message?`<div style="margin-top:.5rem">${esc(r.message)}</div>`:''}
       <div class="acts">
         ${st!=='seen'&&st!=='done'?`<button class="btn btn-ghost btn-sm" data-sreq="${esc(r.id)}" data-st="seen">شوفتها</button>`:''}
