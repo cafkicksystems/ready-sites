@@ -647,18 +647,18 @@ window.RS_CAT_EN = {
   const T = window.TEMPLATES;
   const IMG = (id) => window.px(id);
   const add = (k, t) => { t.hero = IMG(t.hero); t.products.forEach(p => p.image = IMG(p.image)); T[k] = t; };
-  add("studio", {"label": "استوديو تصوير", "emoji": "📸", "preset": "atelier", "accent": "#d9cbb3", "cta": "احجز جلسة", "needAddr": false, "hero": 7447129,
+  add("studio", {"label": "استوديو تصوير", "emoji": "📸", "preset": "atelier", "accent": "#d9cbb3", "cta": "احجز جلسة", "needAddr": false, "hero": 8088386,
     "defaults": {"name": "ستوديو النور", "tagline": "بورتريه ومنتجات وجلسات عائلية", "phone": "01000000000", "hours": "11 ص - 9 م", "address": "المهندسين، الجيزة"},
     "categories": ["بورتريه", "منتجات", "مناسبات"],
     "products": [
-      {"name": "جلسة بورتريه", "price": 1200, "category": "بورتريه", "image": 7447129, "descr": "ساعة تصوير و١٠ صور معدلة"},
-      {"name": "جلسة عائلية", "price": 1800, "category": "مناسبات", "image": 4625624, "descr": "ساعة ونص، ١٥ صورة"},
-      {"name": "تصوير منتجات", "price": 900, "category": "منتجات", "image": 4210863, "descr": "١٠ منتجات بخلفية بيضا"},
-      {"name": "جلسة خطوبة", "price": 2500, "category": "مناسبات", "image": 14902769, "descr": "ساعتين وتعديل كامل"},
-      {"name": "بورتريه احترافي", "price": 1500, "category": "بورتريه", "image": 4440576, "descr": "لينكدإن وسي في، ٥ صور"},
-      {"name": "تصوير أكل", "price": 1100, "category": "منتجات", "image": 2013798, "descr": "٨ أطباق، تنسيق كامل"},
-      {"name": "جلسة مولود", "price": 2000, "category": "مناسبات", "image": 37704850, "descr": "ساعتين وإضاءة هادية"},
-      {"name": "تصوير فيديو قصير", "price": 2200, "category": "منتجات", "image": 27100523, "descr": "ريل ٣٠ ثانية بمونتاج"}
+      {"name": "جلسة بورتريه", "price": 1200, "category": "بورتريه", "image": 6732467, "descr": "ساعة تصوير و١٠ صور معدلة"},
+      {"name": "جلسة عائلية", "price": 1800, "category": "مناسبات", "image": 4889280, "descr": "ساعة ونص، ١٥ صورة"},
+      {"name": "تصوير منتجات", "price": 900, "category": "منتجات", "image": 15396453, "descr": "١٠ منتجات بخلفية بيضا"},
+      {"name": "جلسة خطوبة", "price": 2500, "category": "مناسبات", "image": 1117132, "descr": "ساعتين وتعديل كامل"},
+      {"name": "بورتريه احترافي", "price": 1500, "category": "بورتريه", "image": 19102538, "descr": "لينكدإن وسي في، ٥ صور"},
+      {"name": "تصوير أكل", "price": 1100, "category": "منتجات", "image": 28254441, "descr": "٨ أطباق، تنسيق كامل"},
+      {"name": "جلسة مولود", "price": 2000, "category": "مناسبات", "image": 9892617, "descr": "ساعتين وإضاءة هادية"},
+      {"name": "تصوير فيديو قصير", "price": 2200, "category": "منتجات", "image": 9849319, "descr": "ريل ٣٠ ثانية بمونتاج"}
     ]});
 })();
 
