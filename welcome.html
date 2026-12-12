@@ -50,6 +50,7 @@ a.go{display:block;text-align:center;padding:.85rem;border-radius:12px;backgroun
     for(var i=0;i<bs.length;i++){ var on=bs[i].dataset.lang===L; bs[i].className=on?'on':''; bs[i].setAttribute('aria-pressed',on?'true':'false'); }
   }
   function render(){
+    applyLang();
     if(state==='ok'){
       ico.className='tick'; ico.textContent='\u2713';
       ttl.textContent=T('conf.okTitle','تم تأكيد الإيميل');
@@ -66,7 +67,6 @@ a.go{display:block;text-align:center;padding:.85rem;border-radius:12px;backgroun
       sub.textContent=T('conf.noneBody','لو حسابك لسه مش مفعّل، سجّل دخول وهنبعتلك رسالة تأكيد جديدة.');
       go.textContent=T('conf.noneBtn','روح لتسجيل الدخول');
     }
-    applyLang();
   }
   document.getElementById('lsw').addEventListener('click', function(e){
     var b=e.target.closest && e.target.closest('[data-lang]'); if(!b) return;
