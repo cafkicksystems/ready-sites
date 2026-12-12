@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=6f988445">
 <script src="/app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=aa5dd9c4"></script>
+<script src="/i18n.js?v=c7082ee3"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -268,7 +268,7 @@ const shopFee=()=>{
 };
 /* the shop's cash-on-delivery surcharge: only delivery orders paid on delivery carry it */
 const codFeeRaw=()=> Math.max(0,Number(shop.cod_fee)||0);
-const codFee=()=> (isBook()||isRental()||mode!=='delivery'||payM!=='cod') ? 0 : codFeeRaw();
+const codFee=()=> (isLaundry()||isBook()||isRental()||mode!=='delivery'||payM!=='cod') ? 0 : codFeeRaw();
 /* طرق الدفع: 'cod' عند الاستلام و 'transfer' تحويل/محفظة. الرقم بيتقري من إعدادات المحل،
    ولو مفيش طرق متظبطة يبقى الكاش بس زي الأول */
 const payHandle=()=> String((payCfg&&payCfg.handle)||'').trim();
@@ -285,7 +285,7 @@ const payList=()=>{ const out=new Set();
   if(codFeeRaw()>0) out.add('cod');
   return out; };
 function payFormHtml(bk){
-  if(bk||isRental()||mode==='dinein') return '';
+  if(bk||isRental()||mode==='dinein'||isLaundry()) return '';
   const s=payList(); if(!s.size) return '';
   const canT=s.has('transfer'), canC=s.has('cod');
   if(payM==='transfer'&&!canT) payM='cod';
@@ -502,6 +502,32 @@ function hoursStructRange(){
   const o=hmMin(row.o), c=hmMin(row.c);
   if(o===null||c===null||o===c) return null;
   return {o:o,c:c};
+}
+const isLaundry=()=>shop?.template==='laundry' && !isBook() && !isRental();
+const checkoutTotal=()=>tx(isLaundry()?'laundry.estimate':'cart.total');
+const checkoutConfirm=bk=>tx(bk?'checkout.confirmBook':isLaundry()?'laundry.request':'checkout.confirm');
+const laundryEstimateNote=()=>isLaundry()?`<p class="tiny muted" style="margin:.25rem 0 .5rem">${tx('laundry.estimateNote')}</p>`:'';
+let laundryCalendar=null;
+const cairoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'});
+const localPickupDay=v=>{const p=Object.fromEntries(cairoDate.formatToParts(new Date(v)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
+const pickupFormat=(v,opt)=>new Date(v).toLocaleString(isEn()?'en-GB':'ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',...opt});
+async function refreshLaundryCalendar(){
+  if(!isLaundry())return;
+  if(STARTER){laundryCalendar=[];return;}
+  try{
+    const data=await withTimeout(SB.rpc('laundry_pickup_calendar',{p_slug:shop.slug||slug}),5500);
+    laundryCalendar=(data?.slots||[]).map(v=>new Date(v)).filter(t=>Number.isFinite(+t)).map(t=>t.toISOString());
+  }catch(e){laundryCalendar=null;}
+}
+function laundryCalendarHtml(){
+  const group=new Map();
+  for(const v of laundryCalendar||[]){const d=localPickupDay(v); if(!group.has(d))group.set(d,[]); group.get(d).push(v);}
+  if(!group.size)return `<p class="tiny muted" role="status">${tx(laundryCalendar===null?'laundry.calendarError':'laundry.noSlots')}</p><button type="button" class="btn btn-ghost btn-sm" id="reloadLaundry">${tx('laundry.retry')}</button>`;
+  if(!group.has(cust.pickupDay)){cust.pickupDay=group.keys().next().value;cust.when='';}
+  const options=group.get(cust.pickupDay);
+  if(!options.includes(cust.when))cust.when='';
+  return `<label for="pickupDay">${tx('laundry.day')}</label><select id="pickupDay">${[...group.entries()].map(([d,vs])=>`<option value="${esc(d)}" ${d===cust.pickupDay?'selected':''}>${esc(pickupFormat(vs[0],{weekday:'long',day:'numeric',month:'long'}))}</option>`).join('')}</select>
+    <label for="fWhen">${tx('laundry.time')} <span class="req" aria-hidden="true">*</span></label><select id="fWhen" required><option value="">${tx('laundry.chooseTime')}</option>${options.map(v=>`<option value="${esc(v)}" ${cust.when===v?'selected':''}>${esc(pickupFormat(v,{hour:'numeric',minute:'2-digit'}))}</option>`).join('')}</select>`;
 }
 function slots(){
   if(!shop.schedule_on) return [];
@@ -1274,13 +1300,13 @@ function renderSheet(){
   const entries = Object.entries(cart).map(([k,q])=>({l:lineOf(k),q,k})).filter(e=>e.l);
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success${(!bk&&lastOrder.pay==='transfer')?' compact':''}"><div class="ok">✓</div><h2>${bk?tx('done.booked'):tx('done.placed')}</h2>
-      <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${tx('cart.total')}: <b>${money(lastOrder.total,shop.currency)}</b></p>`:''}
-      ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${lastOrder.pickup?tx('done.pickup'):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
-      ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
+      <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${checkoutTotal()}: <b>${money(lastOrder.total,shop.currency)}</b></p>${laundryEstimateNote()}`:''}
+      ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.from')+' '+esc(lastOrder.addr):lastOrder.pickup?tx('done.pickup'):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
+      ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${isLaundry()?tx('laundry.fee')+': '+money(lastOrder.fee,shop.currency):tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
       ${(!bk&&!lastOrder.when_text)?`<p class="tiny" style="margin-top:.35rem">${tx('menu.prepIn')} <bdi>${arNum(prepMin())}</bdi> ${tx('menu.mins')}</p>`:''}
       ${(lastOrder.pay==='transfer')?payDoneHtml():''}
       ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">${tx('discount')}${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
-      ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">⏰ ${esc(lastOrder.when_text)}</p>`:''}
+      ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.time')+':':'⏰'} <bdi>${esc(lastOrder.when_text)}</bdi></p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)}${(window.RS_LANG&&RS_LANG()==='en')?' → ':' ← '}${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const wa = waNum();
     const payWait = lastOrder.pay==='transfer';
@@ -1304,12 +1330,12 @@ function renderSheet(){
       <label for="fName">${tx('form.name')} <span class="req" aria-hidden="true">*</span></label><input id="fName" aria-label="${tx('form.name')}" placeholder="" value="${esc(cust.name)}">
       <label for="fPhone">${tx('form.phone')} <span class="req" aria-hidden="true">*</span></label><input id="fPhone" aria-label="${tx('form.phone')}" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}">
       <p class="tiny muted" style="margin:.2rem 0 0">${tx('form.required')}</p>
-      ${bk?'':`<label id="modeLbl">${tx('form.mode')}</label>
+      ${bk?'':`${isLaundry()?'':`<label id="modeLbl">${tx('form.mode')}</label>
       <div class="seg${dineIn()?' seg-3':''}" role="group" aria-labelledby="modeLbl">
         <button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">${tx('checkout.delivery')}</button>
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">${tx('checkout.pickup')}</button>
         ${dineIn()?`<button type="button" class="seg-b${mode==='dinein'?' on':''}" data-mode="dinein" aria-pressed="${mode==='dinein'}">${tx('checkout.dinein')}</button>`:''}
-      </div>
+      </div>`}
       ${payFormHtml(bk)}
       <div id="addrBox"${mode!=='delivery'?' style="display:none"':''}>
         ${(!bk&&areas().length)?`<label for="fArea">${tx('form.area')} <span class="req" aria-hidden="true">*</span></label>
@@ -1328,7 +1354,7 @@ function renderSheet(){
         <p class="tiny muted" style="margin:.55rem 0 0">${(!addrIsTemplate()&&shop.address)?tx('pickup.fromShop')+'<bdi>'+esc(saddr())+'</bdi>':tx('pickup.note')}</p>
       </div>
 `}
-      ${(!bk&&slots().length)?`<label for="fWhen">${mode!=='delivery'?tx('when.pickup'):tx('when.delivery')}</label>
+      ${isLaundry()?laundryCalendarHtml():(!bk&&slots().length)?`<label for="fWhen">${mode!=='delivery'?tx('when.pickup'):tx('when.delivery')}</label>
       <select id="fWhen" aria-label="${tx('when.aria')}">
         <option value="">${tx('when.asap')}</option>
         ${slots().map(s2=>`<option value="${esc(s2.v)}" ${cust.when===s2.v?'selected':''}>${esc(s2.l)}</option>`).join('')}
@@ -1342,13 +1368,17 @@ function renderSheet(){
       <label for="fNotes">${tx('form.notes')}</label><textarea id="fNotes" aria-label="${tx('form.notes')}" rows="2" placeholder="${bk?tx('form.notesPhBk'):tx('form.notesPhOrder')}">${esc(cust.notes)}</textarea>
     </div>`;
     const _fo=freeOver();
-    sheetFoot.innerHTML = `${(!bk&&areaPending())?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span class="muted">${RS_LANG()==='en'?'set once you choose your area':'بيتحدد بعد ما تختار المنطقة'}</span></div>`:(!bk&&shopFee()>0?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span>${money(shopFee(),shop.currency)}</span></div>`:'')}${(!bk&&mode==='delivery'&&_fo>0)?(_fo>shipBase()
+    sheetFoot.innerHTML = `${(!bk&&areaPending())?`<div class="sub-r"><span>${tx(isLaundry()?'laundry.fee':'cart.delivery')}</span><span class="muted">${RS_LANG()==='en'?'set once you choose your area':'بيتحدد بعد ما تختار المنطقة'}</span></div>`:(!bk&&shopFee()>0?`<div class="sub-r"><span>${tx(isLaundry()?'laundry.fee':'cart.delivery')}</span><span>${money(shopFee(),shop.currency)}</span></div>`:'')}${(!bk&&mode==='delivery'&&_fo>0)?(_fo>shipBase()
         ?`<div class="ship-bar"><div class="ship-txt">${tx('ship.left')} ${money(_fo-shipBase(),shop.currency)} ${tx('ship.free')}</div><div class="ship-tr"><i style="width:${Math.min(100,Math.round(shipBase()/_fo*100))}%"></i></div></div>`
         :`<div class="ship-bar done"><div class="ship-txt">${tx('ship.done')}</div></div>`):''}${(!bk&&disc()>0)?`<div class="sub-r" style="color:#1a7f5a"><span>${tx('discount')} (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
       ${(!bk&&codFee()>0)?`<div class="sub-r"><span>${tx('cod.extra')}</span><span>+ ${money(codFee(),shop.currency)}</span></div>`:''}
-      <div class="total"><span>${tx('cart.total')}</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grandD(),shop.currency)}</span></div>
-      ${shop.demo?`<div class="demo-final">${tx('demo.final')}</div>${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}`:`<button class="btn btn-primary btn-block" id="send">${bk?tx('checkout.confirmBook'):tx('checkout.confirm')}</button>`}
+      <div class="total"><span>${checkoutTotal()}</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grandD(),shop.currency)}</span></div>${laundryEstimateNote()}
+      ${shop.demo?`<div class="demo-final">${tx('demo.final')}</div>${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}`:`<button class="btn btn-primary btn-block" id="send">${checkoutConfirm(bk)}</button>`}
       <button type="button" class="linkback" id="back">${tx('cart.back')}</button>`;
+    const pd=document.getElementById('pickupDay');
+    if(pd) pd.onchange=()=>{readForm();cust.pickupDay=pd.value;cust.when='';renderSheet();document.getElementById('fWhen')?.focus();};
+    const reload=document.getElementById('reloadLaundry');
+    if(reload) reload.onclick=async()=>{readForm();reload.disabled=true;await refreshLaundryCalendar();renderSheet();};
     const arSel=document.getElementById('fArea');
     if(arSel && !cust.area){ cust.area=arSel.value; }
     if(arSel) arSel.onchange=()=>{ readForm(); renderSheet(); };
@@ -1394,15 +1424,15 @@ function renderSheet(){
   }
   const f=shopFee(), mo=minOrder(), short=Math.max(0,mo-total());
   sheetFoot.innerHTML = `<div class="sub-r"><span>${bk?tx('sheet.services'):tx('cart.items')}</span><span>${nfmt(count())}</span></div>
-    ${areaPending()?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span class="muted">${RS_LANG()==='en'?'set once you choose your area':'بيتحدد بعد ما تختار المنطقة'}</span></div>`:(f>0?`<div class="sub-r"><span>${tx('cart.delivery')}</span><span>${money(f,shop.currency)}</span></div>`:'')}
+    ${areaPending()?`<div class="sub-r"><span>${tx(isLaundry()?'laundry.fee':'cart.delivery')}</span><span class="muted">${RS_LANG()==='en'?'set once you choose your area':'بيتحدد بعد ما تختار المنطقة'}</span></div>`:(f>0?`<div class="sub-r"><span>${tx(isLaundry()?'laundry.fee':'cart.delivery')}</span><span>${money(f,shop.currency)}</span></div>`:'')}
     ${(!bk&&mode==='delivery'&&freeOver()>0)?(freeOver()>shipBase()
       ?`<div class="ship-bar"><div class="ship-txt">${tx('ship.left')} ${money(freeOver()-shipBase(),shop.currency)} ${tx('ship.free')}</div><div class="ship-tr"><i style="width:${Math.min(100,Math.round(shipBase()/freeOver()*100))}%"></i></div></div>`
       :`<div class="ship-bar done"><div class="ship-txt">${tx('ship.done')}</div></div>`):''}
     ${disc()>0?`<div class="sub-r" style="color:#1a7f5a"><span>${tx('discount')} (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
-    <div class="total"><span>${tx('cart.total')}</span><span>${money(grandD(),shop.currency)}</span></div>
+    <div class="total"><span>${checkoutTotal()}</span><span>${money(grandD(),shop.currency)}</span></div>${laundryEstimateNote()}
     ${short>0?`<div class="minw">${tx('cart.minOrder').replace('{a}',money(mo,shop.currency)).replace('{b}',money(short,shop.currency)).replace('{c}',money(total(),shop.currency))}</div>`:''}
     <button class="btn btn-primary btn-block" id="next" ${short>0?'disabled':''}>${RS_LANG()==='en'?tx('cart.send'):(TPL().cta||'إتمام الطلب')}</button>`;
-  document.getElementById('next').onclick=()=>{step='form';renderSheet();};
+  document.getElementById('next').onclick=async ev=>{if(isLaundry()){ev.currentTarget.disabled=true;mode='delivery';await refreshLaundryCalendar();if(!sheet.classList.contains('on'))return;}step='form';renderSheet();};
   const clrGo=()=>{cp=null;cart={};saveCart();paintCount();paintList();renderSheet();};
   const clrTop=document.getElementById('clrTop'); if(clrTop) clrTop.onclick=clrGo;
 }
@@ -1505,7 +1535,8 @@ function orderMsg(o,bk){
   if(o.mode==='dinein') l.push(tx('done.dinein')+(o.table?' · '+tx('svc.table')+' '+o.table:''));
   else if(o.pickup) l.push(tx('msg.pickup'));
   else if(o.addr) l.push(tx('msg.addr').replace('{x}',o.addr));
-  if(o.total!=null) l.push(tx('msg.total').replace('{x}',money(o.total,shop.currency)));
+  if(isLaundry()&&o.when_text)l.push(tx('laundry.time')+': '+o.when_text);
+  if(o.total!=null) l.push(isLaundry()?checkoutTotal()+': '+money(o.total,shop.currency):tx('msg.total').replace('{x}',money(o.total,shop.currency)));
   return l.join('\n');
 }
 async function submitOrder(){
@@ -1527,6 +1558,7 @@ async function submitOrder(){
       addr=cust.addr;
     }
   }
+  if(isLaundry()&&!(laundryCalendar||[]).includes(cust.when)){toast(tx('laundry.chooseTime'));document.getElementById('fWhen')?.focus();return;}
   const items = Object.entries(cart).map(([k,q])=>{const l=lineOf(k);return l?{id:l.p.id,qty:q,variant:l.vk||undefined}:null;}).filter(Boolean);
   if(!items.length){ toast(tx('cart.emptyOrder')); return; }
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('sending');
@@ -1534,34 +1566,36 @@ async function submitOrder(){
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
     /* الطريقة اللي بتتبعت للسيرفر: كاش أو تحويل، ومش بنبعت تحويل لمحل مفيهوش رقم متظبط */
     const ps=payList();
-    const paySend = bk ? 'cash' : (mode==='dinein' ? 'cash'
+    const paySend = isLaundry() || bk ? 'cash' : (mode==='dinein' ? 'cash'
       : (ps.has('transfer') && payM==='transfer') ? 'transfer'
       : ps.has('cod') ? 'cod'
       : ps.has('transfer') ? 'transfer' : 'cod');
     const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:paySend,mode:(bk?null:mode),table:table});
-    if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='coupon'){ cp=null; toast(tx('err.coupon')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='coupon_min'){ cp=null; toast(tx('coupon.min')+money(r.min,shop.currency)+tx('coupon.minUp')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='address'){ toast(tx('addr.detail')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='mode'){ toast(tx('mode.unavail')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='gate'){ toast(tx('gate.off')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='qty_max'){ qtyNoteId=String(r.item||''); step='cart'; renderSheet(); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='closed'){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); refreshShop(); return; }
-    if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='wrong_kind'){ toast(tx('err.wrongKind')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
-    if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); return; }
+    if(r?.error==='laundry_estimate'){toast(tx('laundry.estimateNote'));renderSheet();return;}
+    if(r?.error==='laundry_slot'){cust.when='';await refreshLaundryCalendar();renderSheet();toast(tx('laundry.slotChanged'));return;}
+    if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='coupon'){ cp=null; toast(tx('err.coupon')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='coupon_min'){ cp=null; toast(tx('coupon.min')+money(r.min,shop.currency)+tx('coupon.minUp')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='address'){ toast(tx('addr.detail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='mode'){ toast(tx('mode.unavail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='gate'){ toast(tx('gate.off')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='qty_max'){ qtyNoteId=String(r.item||''); step='cart'; renderSheet(); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='closed'){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); refreshShop(); return; }
+    if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='wrong_kind'){ toast(tx('err.wrongKind')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')};
+    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?(isLaundry()?pickupFormat(r.when_at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'')};
     /* cap-reset: الكوبون بيتشال بعد الطلب — الكود المستهلك مايفضلش معروض على الطلب اللي بعده */
     cart={}; saveCart(); cp=null; cust.coupon=''; step='done'; renderSheet();
     /* وقّظ جهاز صاحب المحل: الدالة على الاستضافة هي اللي بتبعت Web Push، ولو مش مفعّلة بترجع 501 وخلاص */
     try{ SB.notifyOwner(r.code, cust.phone, shop.slug, tx('push.title'), tx('push.body').replace('{x}', r.code)); }catch(e){}
-  }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=bk?tx('checkout.confirmBook'):tx('checkout.confirm'); }
+  }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); }
 }
 function starterBoot(){
   let trade='', lang='';

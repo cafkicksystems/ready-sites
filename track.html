@@ -129,7 +129,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=aa5dd9c4"></script>
+<script src="/i18n.js?v=c7082ee3"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -166,6 +166,7 @@ button{font:inherit;cursor:pointer}
     return b;
   }
   async function renderPay(o){
+    if(o.estimate){const box=document.getElementById('payBox');if(box){box.innerHTML='';box.classList.add('t-hide');}return;}
     const s=o.shop||{};
     const set=await loadPay(s.slug||'');
     const methods=(set.methods||[]).filter(Boolean);
@@ -241,7 +242,7 @@ button{font:inherit;cursor:pointer}
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" style="width:26px;height:26px;border-radius:6px;object-fit:cover;vertical-align:-8px;margin-inline-end:6px">`:''}<bdi>${esc((EN()&&i.name_en)?i.name_en:i.name)}</bdi> × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.svc_mode==='pickup' || o.address==='استلام من الفرع';
     const dinein = o.svc_mode==='dinein';
-    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.order')}</span><span>${t('t.dinein')}${o.table?' · '+t('t.table')+' '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>${t('t.pickup')}</span><span>${t('t.fromShop')}</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>${t('t.deliverTo')}</span><span dir="auto">${esc(o.address)}</span></div>`:''))) + items + (Number(o.fee)>0&&!pickup&&!dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.deliveryFee')}</span><span>${esc(money(o.fee,s.currency))}</span></div>`:'') + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>${t('t.codFee')}</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(o.total,s.currency))}</span></div>`;
+    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.order')}</span><span>${t('t.dinein')}${o.table?' · '+t('t.table')+' '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>${t('t.pickup')}</span><span>${t('t.fromShop')}</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>${t(o.estimate?'laundry.from':'t.deliverTo')}</span><span dir="auto">${esc(o.address)}</span></div>`:''))) + (o.estimate&&o.when_text?`<div class="t-row"><span>${t('laundry.time')}</span><bdi>${esc(o.when_text)}</bdi></div>`:'') + items + (Number(o.fee)>0&&!pickup&&!dinein?`<div class="t-row" style="color:#66756e"><span>${t(o.estimate?'laundry.fee':'t.deliveryFee')}</span><span>${esc(money(o.fee,s.currency))}</span></div>`:'') + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>${t('t.codFee')}</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>${t(o.estimate?'laundry.estimate':'t.total')}</span><span>${esc(money(o.total,s.currency))}</span></div>${o.estimate?`<p class="t-pay-note">${t('laundry.estimateNote')}</p>`:''}`;
     /* a placeholder number (01000000000) is not the shop's phone, so don't offer it */
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
