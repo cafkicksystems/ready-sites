@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=68a9f7a8">
 <script src="app.js?v=5e2f8c41"></script>
-<script src="/i18n.js?v=1814647a"></script>
+<script src="/i18n.js?v=1814647b"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -254,7 +254,7 @@ window.addEventListener('rs:auth-expired', function () {
 
 async function boot(){
   try{
-    if(!SB.auth.get()){ await AuthUI.open({note:'ادخل بحسابك عشان تفتح داشبورد المحل.'}); }
+    if(!SB.auth.get()){ await AuthUI.open({noteKey:'au.noteDash',note:'ادخل بحسابك عشان تفتح داشبورد المحل.'}); }
     else if(!(await SB.auth.verify())){ await AuthUI.open({noteKey:'au.noteDashExpired',note:'الجلسة القديمة بقت مش صالحة — ادخل تاني عشان تفتح داشبورد المحل.'}); }
     if(SLUG&&KEY){ try{ await SB.claim(SLUG,KEY); }catch(e){} }
     if(!SLUG){ return chooser(); }
