@@ -2,6 +2,7 @@
    بيشتغل على نصوص الصفحة نفسها (مش على بيانات المحلات)، وبيحفظ الأصل عشان الرجوع لـ AR. */
 (function(){
   var D = {
+    'كاشير وكافيهات ومطاعم، عيادات وأسنان، صيدليات، سوبر ماركت، صالونات وجيم ومغاسل':'ERP systems for cafés and restaurants, clinics and dental, pharmacies, supermarkets, salons, gyms and laundries.',
     'إحنا بنبني كل حاجة ليها علاقة بالبيزنس':'We build everything that has to do with business',
     'مواقع شخصية':'Personal websites',
     'مواقع بيع':'Online stores',
