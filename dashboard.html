@@ -1826,6 +1826,13 @@ function paintInfo(){
     <label>صور المحل <span class="tiny muted">(بتظهر في صفحة المحل — أقصى ١٢ صورة)</span></label>
     <div id="galBox" style="display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .4rem"></div>
     <div><button class="btn btn-ghost btn-sm" type="button" id="galAdd">${viIcon('camera')} أضف صور</button></div>
+    <label>شروط المحل <span class="tiny muted">(أرقامك انت — دي اللي بتظهر في صفحة الموقع، مش كلام عام)</span></label>
+    <div class="opt-row">
+      <div><label for="polDel">التوصيل بياخد كام دقيقة</label><input id="polDel" type="text" inputmode="numeric" placeholder="45" aria-label="مدة التوصيل بالدقايق"></div>
+      <div><label for="polRet">الاسترجاع خلال كام يوم</label><input id="polRet" type="text" inputmode="numeric" placeholder="3" aria-label="مدة الاسترجاع بالأيام"></div>
+      <div><label for="polCan">الإلغاء قبل التجهيز بكام ساعة</label><input id="polCan" type="text" inputmode="numeric" placeholder="2" aria-label="الإلغاء قبل التجهيز بالساعات"></div>
+    </div>
+    <div><button class="btn btn-ghost btn-sm" type="button" id="polSave">حفظ الشروط</button></div>
     <label>لينكس السوشيال <span class="tiny muted">(بتظهر في فوتر الموقع)</span></label>
     <div class="opt-row">
       <div><label for="iFb">فيسبوك</label><input id="iFb" dir="ltr" placeholder="https://facebook.com/..." aria-label="فيسبوك" value="${esc((SHOP.social||{}).facebook||'')}"></div>
@@ -1956,6 +1963,31 @@ function paintInfo(){
     db.innerHTML='احذف المحل نهائي'; syncDel();
   };
   paintGal();
+  /* شروط المحل: الخانات بتتفتح مليانة بأرقام النشاط، وصاحب المحل بيعدّلها. مفيش خانة فاضية. */
+  (function(){
+    const dEl=el.querySelector('#polDel'), rEl=el.querySelector('#polRet'), cEl=el.querySelector('#polCan'), save=el.querySelector('#polSave');
+    if(!dEl||!save) return;
+    const fill=async()=>{
+      let def={delivery_min:120,return_days:3,cancel_hours:2};
+      try{ const d=await SB.rpc('policy_defaults',{p_template:(SHOP&&SHOP.template)||''},true); if(d&&typeof d==='object') def=Object.assign(def,d); }catch(e){}
+      const p2=Object.assign(def,(SHOP&&SHOP.policy&&typeof SHOP.policy==='object')?SHOP.policy:{});
+      if(!dEl.value) dEl.value=String(p2.delivery_min);
+      if(!rEl.value) rEl.value=String(p2.return_days);
+      if(!cEl.value) cEl.value=String(p2.cancel_hours);
+    };
+    fill();
+    save.onclick=async()=>{
+      const num=(x,d)=>{ const n=Number(String(x).replace(/[^0-9]/g,'')); return isFinite(n)&&n>=0?n:d; };
+      const pol={delivery_min:num(dEl.value,120),return_days:num(rEl.value,3),cancel_hours:num(cEl.value,2)};
+      save.disabled=true;
+      try{
+        const ok=await SB.saveShop(SLUG,{policy:pol},{});
+        if(ok){ SHOP.policy=pol; dEl.value=String(pol.delivery_min); rEl.value=String(pol.return_days); cEl.value=String(pol.cancel_hours); toast('اتحفظت الشروط'); }
+        else toast('مش عارفين نحفظ');
+      }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+      save.disabled=false;
+    };
+  })();
   (function(){
     const box=el.querySelector('#galBox'), btn=el.querySelector('#galAdd');
     if(!btn) return;

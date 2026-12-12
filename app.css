@@ -1030,6 +1030,8 @@ body[data-structure] .paycard{background:rgba(255,255,255,.04);border-color:rgba
 #bellBtn{position:relative}
 
 /* شروط الاستبدال والاسترجاع قبل الطلب */
+.ret-lines{margin:0;padding-inline-start:1.1rem;display:grid;gap:.35rem}
+.ret-lines li{line-height:1.7}
 .ret-block p{font-size:.85rem;color:var(--muted);margin:.3rem 0 .45rem;line-height:1.6;max-width:34ch}
 .ret-line{font-size:.78rem;color:var(--muted);margin:.45rem 0 0;line-height:1.5}
 
