@@ -413,6 +413,29 @@ function paintAddrBar(){
     setTimeout(()=>{ const i=document.getElementById('iAddr'); if(i){ i.focus(); i.scrollIntoView({behavior:'smooth',block:'center'}); } },80);
   };
 }
+/* رسوم التوصيل والحد الأدنى: لو صاحب المحل ما ظبطهمش، السيرفر بياخد أرقام القالب
+   والعميل بيتحاسب عليها كأنها اختياره. السطر بيقول الأرقام اللي العميل شايفها ويطلب تأكيدها. */
+function paintFeeBar(){
+  let bar=document.getElementById('feeBar'); if(bar) bar.remove();
+  if(!SHOP||SHOP.retired_at||isSlot()||isRental()) return;
+  if(SHOP.delivery_set) return;
+  const fee=Number(SHOP.delivery_fee)||0, min=Number(SHOP.min_order)||0;
+  if(fee<=0&&min<=0) return;
+  bar=document.createElement('div');
+  bar.id='feeBar'; bar.className='closed-bar';
+  const parts=[];
+  if(fee>0) parts.push('توصيل '+money(fee,SHOP.currency));
+  if(min>0) parts.push('حد أدنى '+money(min,SHOP.currency));
+  bar.innerHTML='<b>أرقام التوصيل دي مش اختيارك</b> · العميل بيشوف '+esc(parts.join(' و'))+'، ودي أرقام القالب اللي محلك ابتدى بيها. غيّرها أو أكّدها. <a href="#" id="setFee">رسوم التوصيل ›</a>';
+  const head=document.querySelector('header')||document.body.firstChild;
+  head.parentNode.insertBefore(bar, head);
+  const a=document.getElementById('setFee');
+  if(a) a.onclick=(e)=>{
+    e.preventDefault();
+    const t=main.querySelector('.tab[data-t="info"]'); if(t) t.click();
+    setTimeout(()=>{ const i=document.getElementById('iFee'); if(i){ i.focus(); i.scrollIntoView({behavior:'smooth',block:'center'}); } },80);
+  };
+}
 /* طلبات مواقع العرض: صف واحد لكل طلب، والحالة بتتغير من هنا */
 function paintSiteRequests(){
   const box=document.getElementById('p-sreq');
@@ -480,7 +503,7 @@ function shell(){
     if(tab==='sreq') paintSiteRequests();
     if(tab==='customers') paintCustomers();
   });
-  paintStats(); paintOrders(); paintProducts(); paintReports(); paintCustomers(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintPhoneBar(); paintAddrBar();
+  paintStats(); paintOrders(); paintProducts(); paintReports(); paintCustomers(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintPhoneBar(); paintAddrBar(); paintFeeBar();
 }
 let _seenNew=null, _pollTimer=null, _titleTimer=null;
 function startPolling(){
@@ -2190,7 +2213,7 @@ function paintInfo(){
       if(r?.ok){
         SHOP.retired_at=close?(SHOP.retired_at||new Date().toISOString()):null;
         SHOP.retired_message=close?msg:''; SHOP.retired_contact=close&&show;
-        paintInfo(); paintClosedBar(); paintPhoneBar(); paintAddrBar();
+        paintInfo(); paintClosedBar(); paintPhoneBar(); paintAddrBar(); paintFeeBar();
         const f=document.getElementById('retireFeedback'); f.hidden=false; f.textContent=life(close?'closed':'opened'); return;
       }
       closeFeedback.textContent=life(r?.error==='contact'?'badContact':'failed');
@@ -2405,7 +2428,7 @@ function paintInfo(){
       /* الأرقام بقت أرقامه هو: بعد كده مفيش ملء تلقائي */
       try{ await SB.rpc('shop_delivery_mark',{p_slug:SLUG},true); SHOP.delivery_set=true; }catch(e){ console.error('mark',e); }
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
-      toast('اتحفظت البيانات'); paintChecklist(); paintPhoneBar(); paintAddrBar();
+      toast('اتحفظت البيانات'); paintChecklist(); paintPhoneBar(); paintAddrBar(); paintFeeBar();
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
@@ -2672,6 +2695,7 @@ boot();
         if(typeof paintClosedBar==='function') paintClosedBar();
         if(typeof paintPhoneBar==='function') paintPhoneBar();
         if(typeof paintAddrBar==='function') paintAddrBar();
+        if(typeof paintFeeBar==='function') paintFeeBar();
       }catch(e3){}
       paintAll();
     });
