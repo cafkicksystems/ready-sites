@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=6f988445">
 <script src="/app.js?v=checkoutretry1"></script>
-<script src="/i18n.js?v=closed1"></script>
+<script src="/i18n.js?v=closed2"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1581,7 +1581,8 @@ function fmtOpen(iso){
 }
 /* السطر بيفضل ظاهر تحت زرار الإرسال لحد ما العميل يغيّر حاجة أو يفتح المحل تاني */
 function closedNote(line){
-  try{ toast(line); }catch(e){}
+  /* سطر واحد بس: نفس الجملة مرتين (توست + سطر) بتبان كأنها عطل */
+
   let b=document.getElementById('closedNote');
   if(!b){ b=document.createElement('div'); b.id='closedNote'; b.className='gate-bar'; b.setAttribute('dir','auto'); }
   b.textContent=line;
