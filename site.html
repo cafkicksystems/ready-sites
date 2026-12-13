@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=6f988445">
 <script src="/app.js?v=checkoutretry1"></script>
-<script src="/i18n.js?v=bars3"></script>
+<script src="/i18n.js?v=closed1"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1314,6 +1314,7 @@ function crossPicks(entries){
 }
 
 function renderSheet(){
+  { const old=document.getElementById('closedNote'); if(old) old.remove(); }
   sheet.dataset.mode='cart';
   const bk=isBook();
   sheet.classList.toggle('tall', step==='form'||step==='done');
@@ -1567,6 +1568,25 @@ function orderMsg(o,bk){
   if(o.total!=null) l.push(isLaundry()?checkoutTotal()+': '+money(o.total,shop.currency):tx('msg.total').replace('{x}',money(o.total,shop.currency)));
   return l.join('\n');
 }
+/* ميعاد الفتح الجاي بلغة الصفحة: النهاردة = الساعة بس، وغيره = اليوم والساعة */
+function fmtOpen(iso){
+  try{
+    const d=new Date(iso); if(isNaN(d)) return '';
+    const en=(window.RS_LANG&&RS_LANG()==='en');
+    const same=d.toDateString()===new Date().toDateString();
+    const loc=en?'en-GB':'ar-EG-u-nu-latn';
+    return same?d.toLocaleTimeString(loc,{hour:'numeric',minute:'2-digit'})
+               :d.toLocaleString(loc,{weekday:'long',hour:'numeric',minute:'2-digit'});
+  }catch(e){ return ''; }
+}
+/* السطر بيفضل ظاهر تحت زرار الإرسال لحد ما العميل يغيّر حاجة أو يفتح المحل تاني */
+function closedNote(line){
+  try{ toast(line); }catch(e){}
+  let b=document.getElementById('closedNote');
+  if(!b){ b=document.createElement('div'); b.id='closedNote'; b.className='gate-bar'; b.setAttribute('dir','auto'); }
+  b.textContent=line;
+  try{ if(sheetFoot && !sheetFoot.contains(b)) sheetFoot.prepend(b); }catch(e){}
+}
 async function submitOrder(){
   if(STARTER) return starterNote();
   if(isRental()) return submitRental();
@@ -1631,7 +1651,14 @@ async function submitOrder(){
     if(r&&r.error==='menu'){ toast(tx('gate.menu')); btn.disabled=false; return; }
     if(r&&r.error==='gate'){ toast(tx('gate.off')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='qty_max'){ qtyNoteId=String(r.item||''); step='cart'; renderSheet(); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(r&&r.error==='closed'){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='closed'){
+      /* السيرفر رفض لأن المحل قفل (ممكن يكون قفل بعد ما العميل فتح الصفحة): بنقول امتى يفتح
+         وبنسيب السلة زي ما هي، وما بيتكتبش أي طلب */
+      const line=r.next_open?tx('err.closedNext').replace('{t}',fmtOpen(r.next_open)):tx('err.closed2');
+      closedNote(line);
+      btn.disabled=false; btn.textContent=checkoutConfirm(bk);
+      return;
+    }
     if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); refreshShop(); return; }
     if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='wrong_kind'){ toast(tx('err.wrongKind')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
