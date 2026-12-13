@@ -129,7 +129,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=receiptcopy1"></script>
+<script src="/i18n.js?v=receiptcopy2"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -224,10 +224,11 @@ button{font:inherit;cursor:pointer}
     /* اسم المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، وإلا الاسم العربي زي ما هو */
     $('shopName').textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
     $('code').textContent=o.code;
-    const pill=$('pill'); pill.textContent=({new:t('t.pNew'),preparing:t('t.pPrep'),ready:t('t.pReady'),done:t('t.pDone'),cancelled:t('t.pCancel')})[o.status]||o.status;
+    const pill=$('pill'); pill.textContent=({new:t('t.pNew'),confirmed:t('t.pConfirmed'),preparing:t('t.pPrep'),ready:t('t.pReady'),done:t('t.pDone'),cancelled:t('t.pCancel')})[o.status]||o.status;
     pill.className='t-pill '+(o.status||'new');
     if($('liveNote')) $('liveNote').classList.toggle('t-hide', o.status==='done'||o.status==='cancelled');
-    const idx=STEPS().findIndex(x=>x[0]===o.status);
+    /* الدفع المتأكد بيحط الطلب على «مؤكد»: من غير الخطوة دي الطلب كان بيقف على أول خطوة من غير علامة */
+    const idx=Math.max(0,STEPS().findIndex(x=>x[0]===(o.status==='confirmed'?'new':o.status)));
     const ST=(o.status_times&&typeof o.status_times==='object')?o.status_times:{};
     $('steps').innerHTML = STEPS().map((s2,i)=>{
       const cls = o.status==='cancelled' ? (i===0?'done':'') : (i<idx?'done':(i===idx?'on':''));
