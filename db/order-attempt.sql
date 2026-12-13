@@ -12,8 +12,10 @@ revoke all on public.order_attempt_receipts from public, anon, authenticated;
 
 create or replace function public.order_create_attempt(
   p_slug text, p_customer text, p_phone text, p_address text, p_notes text,
-  p_items jsonb, p_pickup boolean, p_area text, p_when timestamptz, p_coupon text,
-  p_pay_method text, p_mode text, p_table text, p_hp text, p_attempt uuid
+  p_items jsonb, p_pickup boolean default false, p_area text default null,
+  p_when timestamptz default null, p_coupon text default null,
+  p_pay_method text default 'cash', p_mode text default null, p_table text default null,
+  p_hp text default null, p_attempt uuid default null
 ) returns jsonb language plpgsql security definer set search_path to 'public' as $f$
 declare
   v_hash bytea;
