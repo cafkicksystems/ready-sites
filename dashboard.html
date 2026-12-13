@@ -375,6 +375,25 @@ function paintClosedBar(){
   const a=document.getElementById('openNow');
   if(a) a.onclick=async(e)=>{ e.preventDefault(); try{ const ok=await SB.saveShop(SLUG,{closed:false},{}); if(ok){ SHOP.closed=false; paintClosedBar(); toast('المحل رجع مفتوح'); const c=document.getElementById('iClosed'); if(c) c.checked=false; } }catch(err){ toast('مش عارفين نفتح'); } };
 }
+/* سطر واحد فوق الداشبورد لما رقم المحل يكون ناقص: العملاء بيشوفوا "الطلب أونلاين مش متاح"
+   وصاحب المحل مش عارف ليه. مش علامة في تشيك ليست — سطر بيقوله الحاجة نفسها والتصرف. */
+function paintPhoneBar(){
+  let bar=document.getElementById('phoneBar'); if(bar) bar.remove();
+  if(!SHOP||SHOP.retired_at) return;
+  /* نفس شرط البوابة: الرقم الفاضي والرقم الافتراضي الاتنين مش أرقام حقيقية */
+  if(shopPhone()) return;
+  bar=document.createElement('div');
+  bar.id='phoneBar'; bar.className='closed-bar';
+  bar.innerHTML='<b>الطلبات أونلاين واقفة</b> · رقم المحل مش متسجل، فالعميل بيلاقي «الطلب أونلاين مش متاح دلوقتي» على صفحة المحل. <a href="#" id="addPhone">اكتب الرقم ›</a>';
+  const head=document.querySelector('header')||document.body.firstChild;
+  head.parentNode.insertBefore(bar, head);
+  const a=document.getElementById('addPhone');
+  if(a) a.onclick=(e)=>{
+    e.preventDefault();
+    const t=main.querySelector('.tab[data-t="info"]'); if(t) t.click();
+    setTimeout(()=>{ const i=document.getElementById('iPhone'); if(i){ i.focus(); i.scrollIntoView({behavior:'smooth',block:'center'}); } },80);
+  };
+}
 /* طلبات مواقع العرض: صف واحد لكل طلب، والحالة بتتغير من هنا */
 function paintSiteRequests(){
   const box=document.getElementById('p-sreq');
@@ -440,7 +459,7 @@ function shell(){
     paintChecklist();
     if(tab==='sreq') paintSiteRequests();
   });
-  paintStats(); paintOrders(); paintProducts(); paintReports(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar();
+  paintStats(); paintOrders(); paintProducts(); paintReports(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintPhoneBar();
 }
 let _seenNew=null, _pollTimer=null, _titleTimer=null;
 function startPolling(){
@@ -2073,7 +2092,7 @@ function paintInfo(){
       if(r?.ok){
         SHOP.retired_at=close?(SHOP.retired_at||new Date().toISOString()):null;
         SHOP.retired_message=close?msg:''; SHOP.retired_contact=close&&show;
-        paintInfo(); paintClosedBar();
+        paintInfo(); paintClosedBar(); paintPhoneBar();
         const f=document.getElementById('retireFeedback'); f.hidden=false; f.textContent=life(close?'closed':'opened'); return;
       }
       closeFeedback.textContent=life(r?.error==='contact'?'badContact':'failed');
@@ -2288,7 +2307,7 @@ function paintInfo(){
       /* الأرقام بقت أرقامه هو: بعد كده مفيش ملء تلقائي */
       try{ await SB.rpc('shop_delivery_mark',{p_slug:SLUG},true); SHOP.delivery_set=true; }catch(e){ console.error('mark',e); }
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
-      toast('اتحفظت البيانات'); paintChecklist();
+      toast('اتحفظت البيانات'); paintChecklist(); paintPhoneBar();
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
@@ -2553,6 +2572,7 @@ boot();
         if(typeof paintStats==='function') paintStats();
         if(typeof paintChecklist==='function') paintChecklist();
         if(typeof paintClosedBar==='function') paintClosedBar();
+        if(typeof paintPhoneBar==='function') paintPhoneBar();
       }catch(e3){}
       paintAll();
     });
