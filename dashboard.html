@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=hints2"></script>
+<script src="/i18n.js?v=hints3"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -478,10 +478,16 @@ function startPolling(){
      المتصفحات بترفضه من غير لمسة، والقرار لازم يبقى بضغطة صاحب المحل. */
   function bellHint(){
     const h=document.getElementById('bellHint'); if(!h) return;
-    const ask=PUSH_OK && typeof Notification!=='undefined' && Notification.permission==='default';
+    /* الحالة بتتقري من الزرار نفسه: لو مش متعلّم إنه مقفول، يبقى السيرفر بيبعت فعلاً.
+       كده السطر ما بيوعدش بحاجة السيرفر مش هيعملها، وما بيعتمدش على ترتيب النداءات. */
+    const b=document.getElementById('bellBtn');
+    const canSend=b?!b.classList.contains('bell-off'):false;
+    const ask=canSend && typeof Notification!=='undefined' && Notification.permission==='default';
     h.textContent=ask?(window.RS_T?RS_T('bell.hint'):''):'';
     h.style.display=ask?'':'none';
   }
+  /* رد السيرفر بيوصل بعد الرسم، فبنعيد التقييم بعد شوية بدل ما نفترض إنه جه */
+  setTimeout(bellHint,1500); setTimeout(bellHint,4000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bellHint(); });
   if(bell) bell.onclick=async()=>{
     if(!PUSH_OK) return toast('التنبيهات على الموبايل لسه مش مفعّلة على السيرفر — دلوقتي بتوصلك شارة في اسم التاب وانت فاتح الداشبورد');
