@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=ordarch1"></script>
+<script src="/i18n.js?v=ordarch2"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -817,7 +817,7 @@ function paintOrders(){
   if(isRental()) return paintBookings();
   if(isSlot()) return paintSlotBookings();
   const el=document.getElementById('p-orders');
-  if(!ORDERS.length){
+  if(!live.length && !arch.length){
     /* first run: the one thing a new owner needs next is their own link to hand out */
     el.innerHTML=`<div class="sect empty">مفيش طلبات لسه.<br><span class="tiny">جرّب تعمل طلب من الموقع وشوفه هنا.</span>
       <div style="margin-top:.9rem"><button class="btn btn-ghost btn-sm" id="goShare">لينك محلك والـQR</button></div></div>`;
@@ -829,10 +829,12 @@ function paintOrders(){
     return;
   }
   const stt=o=>o.status||'new';
+  /* المحذوف من القايمة لسه في ORDERS: التقارير والإجماليات والعملاء بيحسبوه، والقايمة بس هي اللي بتخفيه */
+  const live=ORDERS.filter(o=>!o.archived_at), arch=ORDERS.filter(o=>o.archived_at);
   const isOpen=o=>['new','preparing','ready'].indexOf(stt(o))>=0;
   const groups={all:()=>true,open:isOpen,done:o=>stt(o)==='done'};
-  const counts={all:ORDERS.length,open:ORDERS.filter(isOpen).length,done:ORDERS.filter(groups.done).length};
-  const shown=ORDERS.filter(groups[OFILTER]||groups.all);
+  const counts={all:live.length,open:live.filter(isOpen).length,done:live.filter(groups.done).length};
+  const shown=live.filter(groups[OFILTER]||groups.all);
   const tabs=[['all','الكل'],['open','شغال عليها'],['done','خلصت']];
   el.innerHTML = `<div class="sect">
     <div class="ordtabs">${tabs.map(t=>`<button class="ordtab${OFILTER===t[0]?' on':''}" data-f="${t[0]}">${t[1]} <b>${counts[t[0]].toLocaleString('ar-EG-u-nu-latn')}</b></button>`).join('')}</div>
@@ -869,6 +871,16 @@ function paintOrders(){
         </div></div>`;
     }).join(''):`<div class="empty tiny">مفيش طلبات في القسم ده.</div>`}
   </div>`;
+  if(arch.length){
+    const box=document.createElement('div'); box.className='sect';
+    box.innerHTML=`<details><summary class="tiny muted">طلبات شيلتها من القايمة (${arch.length.toLocaleString('ar-EG-u-nu-latn')}) — محفوظة، والعميل لسه شايف حالته</summary>${arch.map(o=>`<div class="tiny" style="display:flex;gap:.5rem;align-items:center;padding:.4rem 0;flex-wrap:wrap"><bdi dir="ltr">#${esc(o.code)}</bdi> · <bdi dir="auto">${esc(o.customer||'عميل')}</bdi> · ${moneyStat(o.total,SHOP.currency)}<span style="flex:1"></span><button class="btn btn-ghost btn-sm" data-undel="${o.id}">رجّعه للقايمة</button></div>`).join('')}</details>`;
+    el.appendChild(box);
+    box.querySelectorAll('[data-undel]').forEach(b=>b.onclick=async()=>{
+      b.disabled=true;
+      try{ needOk(await SB.rpc('order_restore',{p_slug:SLUG,p_order:+b.dataset.undel},true),'order restore'); const o=ORDERS.find(x=>String(x.id)===b.dataset.undel); if(o) o.archived_at=null; paintOrders(); paintStats(); toast('رجع للقايمة'); }
+      catch(e){ console.error(e); toast('مش عارفين نرجّعه'); b.disabled=false; }
+    });
+  }
   if (!BLOCKEDQ) { BLOCKEDQ = 1; SB.blockedCount(SLUG).then(n => { if (0 < n) { BLOCKEDN = n; paintOrders(); } }).catch(() => {}); }
   if (0 < BLOCKEDN) { const w = document.createElement('div'); w.className = 'tiny'; w.style.cssText = 'margin:.4rem 0 .6rem;padding:.5rem .7rem;border-radius:10px;background:#fff7ed;color:#9a3412;font-weight:700'; w.textContent = '⚠️ ' + BLOCKEDN + ' محاولة طلب اتقفلت في آخر ٢٤ ساعة (حماية من التكرار) — العميل شاف رسالة بتقوله يعمل إيه.'; el.prepend(w); }
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ OFILTER=b.dataset.f; paintOrders(); });
@@ -892,7 +904,7 @@ function paintOrders(){
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm(RS_T('dh.s130'))) return;
-    try{ needOk(await SB.delOrder(SLUG,b.dataset.del),'order delete'); ORDERS=ORDERS.filter(x=>String(x.id)!==b.dataset.del); paintOrders(); paintStats(); toast('اتشال من قايمتك — الطلب محفوظ، والعميل لسه شايف حالته'); }
+    try{ needOk(await SB.delOrder(SLUG,b.dataset.del),'order delete'); const _o=ORDERS.find(x=>String(x.id)===b.dataset.del); if(_o) _o.archived_at=new Date().toISOString(); paintOrders(); paintStats(); toast('اتشال من قايمتك — الطلب محفوظ، والعميل لسه شايف حالته'); }
     catch(e){ console.error(e); toast('مش عارفين نحذف'); }
   });
   el.querySelectorAll('[data-pay]').forEach(b=>b.onclick=async()=>{
