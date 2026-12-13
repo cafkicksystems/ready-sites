@@ -106,21 +106,21 @@ export async function onRequestPost({ request, env }) {
         headers: { Authorization: auth, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' },
         body: data
       });
-      await mark(s.endpoint, res.ok || res.status === 201);
+      await mark(s.endpoint, s.secret, res.ok || res.status === 201);
       if (res.ok || res.status === 201) sent++;
     } catch (e) {
-      await mark(s.endpoint, false);
+      await mark(s.endpoint, s.secret, false);
     }
   }
   return json({ ok: true, sent });
 }
 
-async function mark(endpoint, ok) {
+async function mark(endpoint, secret, ok) {
   try {
     await fetch(SB_URL + '/rest/v1/rpc/push_mark', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
-      body: JSON.stringify({ p_endpoint: endpoint, p_ok: !!ok })
+      body: JSON.stringify({ p_endpoint: endpoint, p_secret: secret || '', p_ok: !!ok })
     });
   } catch (e) {}
 }

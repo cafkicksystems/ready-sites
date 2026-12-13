@@ -138,7 +138,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=hints3"></script>
+<script src="/i18n.js?v=sec1"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -230,7 +230,7 @@ button{font:inherit;cursor:pointer}
       if(!PAYMETHOD){ msg.textContent=t('t.pickFirst'); return; }
       go.disabled=true; go.textContent=t('t.uploading');
       try{
-        const path=await SB.uploadReceipt(o.code, f);
+        const path=await SB.uploadReceipt(o.code, $('ph').value.trim(), f);
         const r=await SB.orderPayProof(o.code, $('ph').value.trim(), path, PAYMETHOD);
         if(r&&r.ok){ o.pay_state='awaiting'; o.has_proof=true; go.textContent=t('t.uploaded'); renderPay(o); }
         else { msg.textContent=(r&&r.error==='busy')?t('t.busy'):t('t.linkFail'); go.disabled=false; go.textContent=t('t.upload'); }

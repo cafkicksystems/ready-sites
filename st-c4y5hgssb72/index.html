@@ -134,11 +134,22 @@ footer a{color:var(--brand);text-decoration:none;font-weight:700}
   const ST={done:'خلص',doing:'شغالين عليه',next:'التالي',deferred:'مؤجل'};
   let plan=null;
 
+  /* الأرقام بقت ورا جلسة صاحب محل: الصفحة دي داخلية، وقراءتها من غير دخول بترجع فاضي */
+  function sessTok(){
+    try{ const s=JSON.parse(localStorage.getItem('rs_session_v1')||'null');
+      if(!s||!s.access_token) return null;
+      if(s.expires_at && s.expires_at - Math.floor(Date.now()/1000) < 60) return null;
+      return s.access_token; }catch(e){ return null; }
+  }
   async function counts(){
+    const tok=sessTok();
+    if(!tok){ const e=new Error('need_login'); e.code='need_login'; throw e; }
     const r=await fetch(SB+'/rest/v1/rpc/status_counts',{method:'POST',
-      headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:'{}'});
+      headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'});
     if(!r.ok) throw new Error('rpc '+r.status);
-    return r.json();
+    const v=await r.json();
+    if(!v){ const e=new Error('need_login'); e.code='need_login'; throw e; }
+    return v;
   }
   async function loadPlan(){
     const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});
@@ -181,7 +192,8 @@ footer a{color:var(--brand);text-decoration:none;font-weight:700}
       const [c,p]=await Promise.all([counts().catch(e=>{console.warn(e);return null;}), loadPlan().catch(e=>{console.warn(e);return null;})]);
       if(c) paintCounts(c);
       if(p) paintPlan(p);
-      if(!c&&!p) $('stamp').textContent='مش قادرين نجيب البيانات دلوقتي';
+      if(!c && !sessTok()) $('stamp').innerHTML='الأرقام محتاجة دخول صاحب محل — <a href="/start" style="color:inherit;text-decoration:underline">سجّل دخول</a> وبعدين حدّث الصفحة';
+      else if(!c&&!p) $('stamp').textContent='مش قادرين نجيب البيانات دلوقتي';
     } finally { btn.disabled=false; btn.style.opacity=1; }
   }
   $('refresh').onclick=refresh;

@@ -269,9 +269,12 @@ window.RS_DEMO_WA = '';
     },
     /* a receipt is other people's payment data: it goes into a private bucket under the
        order code, and only the owning shop can ever read it back, with its own token */
-    async uploadReceipt(code, file) {
+    async uploadReceipt(code, phone, file) {
       const ext = file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
-      const path = String(code).toUpperCase() + '/' + Date.now() + '.' + ext;
+      /* الرقم في المسار: سياسة الرفع بقت بتطلب كود + رقم، فمش أي حد يعرف كود يقدر يرفع.
+         أول جزء من المسار فضل الكود زي ما هو، عشان قراءة الإيصال وحذفه لصاحب المحل ما تتغيرش. */
+      const ph = String(phone || '').replace(/\D/g, '');
+      const path = String(code).toUpperCase() + '/' + ph + '-' + Date.now() + '.' + ext;
       const res = await fetch(this.url + '/storage/v1/object/receipts/' + path, {
         method: 'POST',
         headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': file.type || 'image/jpeg' },
