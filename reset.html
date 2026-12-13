@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <script src="/app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=hints1"></script>
+<script src="/i18n.js?v=hints2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px}
@@ -55,7 +55,7 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
     <input id="pw" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل" style="display:none">
     <button id="go">كمّل</button>
     <div class="msg" id="msg"></div>
-    <div class="msg hint" id="hint" style="display:none;font-size:.82rem;color:#66756e"></div>
+    <div id="hint" style="display:none;font-size:.82rem;color:#9c9c9c;margin-top:8px;line-height:1.7"></div>
   </div>
   <p class="sub" id="swRow" style="margin-top:10px;display:none"><a href="#" id="sw2">مش حسابك؟ اطلع من الحساب ده</a></p>
   <p class="sub" style="margin-top:14px"><a href="/dashboard.html" id="back">رجوع للداشبورد</a></p>
@@ -92,7 +92,7 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
     clearInterval(COOLT);
     const tick=()=>{
       if(COOL<=0){ clearInterval(COOLT); b.disabled=false; b.textContent=T(VIEW.kind==='set'?'rs.save':'rs.send'); return; }
-      b.disabled=true; b.textContent=fill('rs.retryIn',String(COOL)); COOL--;
+      b.disabled=true; b.textContent=String(T('rs.retryIn')).replace('{v}',String(COOL)); COOL--;
     };
     tick(); COOLT=setInterval(tick,1000);
   }
@@ -135,6 +135,8 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
       $('pwLbl').style.display='none'; $('pw').style.display='none';
       $('go').textContent=T('rs.send');
     }
+    /* لو العدّاد شغال، الزرار بيفضل مقفول بنص العدّاد مهما اتغيّرت اللغة */
+    if(COOL>0){ $('go').disabled=true; $('go').textContent=String(T('rs.retryIn')).replace('{v}',String(COOL)); }
     paintMsg();
   }
   function setLang(l){
@@ -193,7 +195,7 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
           ? 'rs.rateLimited'
         : 'rs.fail','bad');
     }
-    b.disabled=false; b.textContent=keep;
+    if(COOL<=0){ b.disabled=false; b.textContent=keep; }
   };
   $('sw2').onclick=async(e)=>{ e.preventDefault(); await SB.auth.signOut(); $('pw').value=''; showAsk(); };
   (async()=>{
