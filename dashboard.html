@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=bars1"></script>
+<script src="/i18n.js?v=bars2"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -2355,6 +2355,8 @@ function paintInfo(){
     cpAdd.disabled=false; cpAdd.textContent='أضف الكوبون';
   };
   paintCoupons();
+  let FEE_TOUCHED=false;
+  ['#iFee','#iMin','#areasBox'].forEach(sel=>{ const n0=el.querySelector(sel); if(n0){ n0.addEventListener('input',()=>{ FEE_TOUCHED=true; }); n0.addEventListener('click',()=>{ if(sel==='#areasBox') FEE_TOUCHED=true; }); } });
   const areasBox=el.querySelector('#areasBox'), areaAdd=el.querySelector('#areaAdd');
   if(areaAdd) areaAdd.onclick=()=>{
     const d=document.createElement('div'); d.className='area-row';
@@ -2473,7 +2475,11 @@ function paintInfo(){
       if(minEl) minEl.value=String(Number(SHOP.min_order)||0);
       if(CAP_HITS.length) setTimeout(()=>toast(CAP_HITS.join(' · ')), 60);
       /* الأرقام بقت أرقامه هو: بعد كده مفيش ملء تلقائي */
-      try{ await SB.rpc('shop_delivery_mark',{p_slug:SLUG},true); SHOP.delivery_set=true; }catch(e){ console.error('mark',e); }
+      /* الأرقام بتتأكد بس لو صاحب المحل لمسها. الحفظ العادي (اسم، عنوان) مش معناه إنه
+         وافق على رسوم القالب — وإلا سطر الرسوم كان بيختفي من غير ما يشوفه. */
+      if(FEE_TOUCHED){
+        try{ await SB.rpc('shop_delivery_mark',{p_slug:SLUG},true); SHOP.delivery_set=true; }catch(e){ console.error('mark',e); }
+      }
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
       toast('اتحفظت البيانات'); paintChecklist(); paintPhoneBar(); paintAddrBar(); paintFeeBar(); paintMenuBar();
     }catch(e){ toast(saveFailMsg(e)); }
