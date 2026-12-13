@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=sec1"></script>
+<script src="/i18n.js?v=cust1"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -394,6 +394,25 @@ function paintPhoneBar(){
     setTimeout(()=>{ const i=document.getElementById('iPhone'); if(i){ i.focus(); i.scrollIntoView({behavior:'smooth',block:'center'}); } },80);
   };
 }
+/* عنوان القالب مش عنوان المحل: العميل بيدوّر على المكان المكتوب، ولو ده عنوان القالب
+   يبقى بيتبعت لمكان تاني. سطر فوق الداشبورد لحد ما يكتب عنوانه. */
+function paintAddrBar(){
+  let bar=document.getElementById('addrBar'); if(bar) bar.remove();
+  if(!SHOP||SHOP.retired_at) return;
+  if(window.RS_ADDR_REAL && RS_ADDR_REAL(SHOP)) return;
+  bar=document.createElement('div');
+  bar.id='addrBar'; bar.className='closed-bar';
+  const has=String(SHOP.address||'').trim();
+  bar.innerHTML='<b>العنوان مش عنوانك</b> · '+(has?'صفحتك بتقول «'+esc(has)+'» وده عنوان القالب مش محلّك، فالعميل بيدوّر في المكان الغلط. ':'صفحتك مش بتقول عنوان، فالعملاء مش عارفين يوصلوك. ')+'<a href="#" id="setAddr">اكتب عنوانك ›</a>';
+  const head=document.querySelector('header')||document.body.firstChild;
+  head.parentNode.insertBefore(bar, head);
+  const a=document.getElementById('setAddr');
+  if(a) a.onclick=(e)=>{
+    e.preventDefault();
+    const t=main.querySelector('.tab[data-t="info"]'); if(t) t.click();
+    setTimeout(()=>{ const i=document.getElementById('iAddr'); if(i){ i.focus(); i.scrollIntoView({behavior:'smooth',block:'center'}); } },80);
+  };
+}
 /* طلبات مواقع العرض: صف واحد لكل طلب، والحالة بتتغير من هنا */
 function paintSiteRequests(){
   const box=document.getElementById('p-sreq');
@@ -441,7 +460,7 @@ function shell(){
     <div class="tabs">
       <button class="tab on" data-t="orders">${isSlot()?'المواعيد':(rt?'الحجوزات':'الطلبات')}</button>
       <button class="tab" data-t="products">${isSlot()?'الخدمات':(rt?'الوحدات':'المنتجات')}</button>
-      ${(!isSlot()&&!rt)?'<button class="tab" data-t="reports">تقارير</button>':''}
+      ${(!isSlot()&&!rt)?'<button class="tab" data-t="reports">تقارير</button><button class="tab" data-t="customers">العملاء</button>':''}
       <button class="tab" data-t="design">التصميم</button>
       ${SITE_KIND==='present'?'<button class="tab" data-t="sreq">طلبات الموقع</button>':''}
       <button class="tab" data-t="info">بيانات المحل</button>
@@ -449,6 +468,7 @@ function shell(){
     <section class="panel on" id="p-orders"></section>
     <section class="panel" id="p-products"></section>
     <section class="panel" id="p-reports"></section>
+    <section class="panel" id="p-customers"></section>
     <section class="panel" id="p-design"></section>
     <section class="panel" id="p-sreq"></section>
     <section class="panel" id="p-info"></section>`;
@@ -458,8 +478,9 @@ function shell(){
     main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));
     paintChecklist();
     if(tab==='sreq') paintSiteRequests();
+    if(tab==='customers') paintCustomers();
   });
-  paintStats(); paintOrders(); paintProducts(); paintReports(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintPhoneBar();
+  paintStats(); paintOrders(); paintProducts(); paintReports(); paintCustomers(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintPhoneBar(); paintAddrBar();
 }
 let _seenNew=null, _pollTimer=null, _titleTimer=null;
 function startPolling(){
@@ -1578,6 +1599,81 @@ function weeklyReport(){
   }
   return `<div class="sect wk"><h2>تقرير الأسبوع</h2>${body}</div>`;
 }
+/* العملاء: نفس الأرقام اللي كانت مدفونة جوه التقرير، بس بشكل يقدر صاحب المحل يتصرف عليه —
+   مين بيرجع، مين بقاله فترة مجاش، وتليفونه جنبه. مفيش عمود جديد ولا استعلام جديد: الطلبات اللي عنده. */
+let CSEARCH='';
+function custRows(){
+  const map={};
+  ORDERS.forEach(o=>{
+    const k=(o.phone||'').replace(/\D/g,'')||('x'+o.id);
+    const c=map[k]||(map[k]={name:'',phone:o.phone||'',orders:0,total:0,last:'',cancel:0,first:''});
+    const t=new Date(o.created_at).getTime();
+    if(!c.first||t<new Date(c.first).getTime()) c.first=o.created_at;
+    if(t>new Date(c.last||0).getTime()){ c.last=o.created_at; if(o.customer) c.name=o.customer; }
+    else if(!c.name&&o.customer) c.name=o.customer;
+    if(o.status==='cancelled') c.cancel++; else { c.orders++; c.total+=Number(o.total)||0; }
+    if(t>=new Date(c.lastT||0).getTime()){ c.lastT=o.created_at; c.lastItems=(o.items||[]).map(i=>i.name+' × '+i.qty).join(' · '); }
+  });
+  /* الترتيب بآخر طلب: صاحب المحل بيسأل «مين لسه بيجي» مش «مين صرف أكتر» */
+  return Object.values(map).filter(c=>c.orders>0)
+    .sort((a,b)=>new Date(b.last||0).getTime()-new Date(a.last||0).getTime());
+}
+function paintCustomers(){
+  const el=document.getElementById('p-customers'); if(!el) return;
+  if(isSlot()||isRental()){ el.innerHTML='<div class="sect empty tiny">قائمة العملاء بتظهر لمحلات الطلبات.</div>'; return; }
+  const all=custRows();
+  const q=CSEARCH.trim().toLowerCase();
+  const rows=q?all.filter(c=>(c.name||'').toLowerCase().includes(q)||String(c.phone||'').includes(q)):all;
+  const repeat=all.filter(c=>c.orders>1).length;
+  const money0=c=>moneyStat(c.total,SHOP.currency);
+  /* بنقولها بالكلام بدل ما نخلي صاحب المحل يحسب: العميل اللي بقاله شهر مجاش حاجة ياخد باله منها */
+  const sinceTxt=d=>{
+    const n=Number(d)||0;
+    if(n<=0) return 'النهاردة';
+    if(n===1) return 'امبارح';
+    if(n===2) return 'قبل يومين';
+    if(n<=10) return 'قبل '+n.toLocaleString('ar-EG-u-nu-latn')+' أيام';
+    if(n<=30) return 'قبل '+n.toLocaleString('ar-EG-u-nu-latn')+' يوم';
+    if(n<=75) return 'بقاله '+n.toLocaleString('ar-EG-u-nu-latn')+' يوم مجاش';
+    return 'بقاله '+Math.floor(n/30).toLocaleString('ar-EG-u-nu-latn')+' شهر مجاش';
+  };
+  const day=c=>c.last?dmyTime(c.last).split(' · ')[0]:'—';
+  el.innerHTML=`<div class="sect">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .7rem">
+      <h2 style="margin:0">العملاء</h2>
+      <span class="tiny muted">${all.length.toLocaleString('ar-EG-u-nu-latn')} عميل · ${repeat.toLocaleString('ar-EG-u-nu-latn')} بيرجعوا</span>
+      <div class="spacer"></div>
+      <input id="cSearch" value="${esc(CSEARCH)}" placeholder="دوّر بالاسم أو الرقم" aria-label="دوّر بالاسم أو الرقم"
+        style="max-width:240px;padding:.5rem .7rem;border:1.5px solid rgba(15,29,24,.12);border-radius:10px;font:inherit;font-size:.85rem">
+    </div>
+    ${rows.length?`<style>.cust-row{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.6rem .7rem;border:1px solid rgba(15,29,24,.08);border-radius:12px;margin-bottom:.45rem;background:#fff}.cust-row.cust-gone{border-color:rgba(180,35,24,.25);background:#fff8f7}.cust-main{display:flex;flex-direction:column;min-width:9rem}.cust-nums{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:baseline;font-size:.85rem}.cust-acts{display:flex;gap:.4rem;margin-inline-start:auto}@media(max-width:520px){.cust-acts{margin-inline-start:0;width:100%}.cust-acts .btn{flex:1}}</style><div class="cust-list">${rows.map(c=>{
+      const wa=String(c.phone||'').replace(/\D/g,'');
+      const days=c.last?Math.floor((Date.now()-new Date(c.last).getTime())/864e5):null;
+      const gone=days!==null&&days>=30;
+      return `<div class="cust-row${gone?' cust-gone':''}">
+        <div class="cust-main">
+          <b dir="auto">${esc(c.name||'عميل')}</b>
+          <span class="tiny muted" dir="ltr">${esc(c.phone||'')}</span>
+        </div>
+        <div class="cust-nums">
+          <span><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b> طلب</span>
+          <span><b>${money0(c)}</b></span>
+          <span class="tiny muted">آخر طلب ${esc(day(c))}${days===null?'':' · '+sinceTxt(days)}</span>
+          ${c.lastItems?`<span class="tiny muted" dir="auto">${esc(c.lastItems)}</span>`:''}
+          ${c.cancel?`<span class="tiny" style="color:#b42318">${c.cancel.toLocaleString('ar-EG-u-nu-latn')} ملغي</span>`:''}
+        </div>
+        <div class="cust-acts">
+          ${wa?`<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${wa.replace(/^0/,'20')}">واتساب</a>`:''}
+          ${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">اتصل</a>`:''}
+        </div>
+      </div>`;
+    }).join('')}</div>`:'<div class="empty tiny">'+(q?'مفيش عميل بالاسم أو الرقم ده.':'لسه مفيش عملاء — أول طلب هيظهر هنا.')+'</div>'}
+  </div>`;
+  const inp=document.getElementById('cSearch');
+  if(inp){
+    inp.oninput=()=>{ CSEARCH=inp.value; const pos=inp.selectionStart; paintCustomers(); const i2=document.getElementById('cSearch'); if(i2){ i2.focus(); try{ i2.setSelectionRange(pos,pos); }catch(e){} } };
+  }
+}
 function paintReports(){
   const el=document.getElementById('p-reports'); if(!el) return;
   if(isSlot()||isRental()){ el.innerHTML=`<div class="sect empty tiny">التقارير بتظهر لمحلات الطلبات.</div>`; return; }
@@ -2094,7 +2190,7 @@ function paintInfo(){
       if(r?.ok){
         SHOP.retired_at=close?(SHOP.retired_at||new Date().toISOString()):null;
         SHOP.retired_message=close?msg:''; SHOP.retired_contact=close&&show;
-        paintInfo(); paintClosedBar(); paintPhoneBar();
+        paintInfo(); paintClosedBar(); paintPhoneBar(); paintAddrBar();
         const f=document.getElementById('retireFeedback'); f.hidden=false; f.textContent=life(close?'closed':'opened'); return;
       }
       closeFeedback.textContent=life(r?.error==='contact'?'badContact':'failed');
@@ -2309,7 +2405,7 @@ function paintInfo(){
       /* الأرقام بقت أرقامه هو: بعد كده مفيش ملء تلقائي */
       try{ await SB.rpc('shop_delivery_mark',{p_slug:SLUG},true); SHOP.delivery_set=true; }catch(e){ console.error('mark',e); }
       document.getElementById('dname').innerHTML=esc(SHOP.name)+'<small>داشبورد المحل</small>';
-      toast('اتحفظت البيانات'); paintChecklist(); paintPhoneBar();
+      toast('اتحفظت البيانات'); paintChecklist(); paintPhoneBar(); paintAddrBar();
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ البيانات';
   };
@@ -2575,6 +2671,7 @@ boot();
         if(typeof paintChecklist==='function') paintChecklist();
         if(typeof paintClosedBar==='function') paintClosedBar();
         if(typeof paintPhoneBar==='function') paintPhoneBar();
+        if(typeof paintAddrBar==='function') paintAddrBar();
       }catch(e3){}
       paintAll();
     });

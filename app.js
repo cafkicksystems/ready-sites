@@ -1042,7 +1042,9 @@ window.RS_templateTheme = function (template, preset) {
 };
 window.RS_templateContent = function (template, name, theme, phone) {
   const t=TEMPLATES[template];
-  return {shop:Object.assign({},t.defaults,{name,phone,whatsapp:phone,theme,hero:t.hero,currency:'ج.م'}),
+  /* عنوان القالب مش عنوان المحل: بنسيبه فاضي عشان صاحب المحل يكتب عنوانه،
+     وما ينشرش عنوان حد تاني على صفحته */
+  return {shop:Object.assign({},t.defaults,{address:'',name,phone,whatsapp:phone,theme,hero:t.hero,currency:'ج.م'}),
           products:t.products.map((p,i)=>Object.assign({},p,{sort:i,active:true,minDays:p.minDays||1,fromTemplate:true}))};
 };
 
@@ -1058,6 +1060,22 @@ window.RS_PHONE_REAL = function(shop){
 window.RS_GATE_EXEMPT_SLUGS = ['caf-f5ed2', 'shop-165e9'];
 /* ↑ مؤقت ومقصود: دول محلي مازن نفسه، ومش بنوقفهم من غير كلامه.
    بيتشالوا أول ما يحط رقم حقيقي لكل واحد (رقم واحد في «الموبايل» في بيانات المحل). */
+/* عنوان القالب: القوالب بتحط عنوان جاهز، وده مش عنوان المحل.
+   نفس الخريطة هنا وفي الداشبورد، عشان الاتنين ما يختلفوش. */
+window.RS_TPL_ADDR = {
+  cafe:'شارع 9، المعادي', barber:'شارع الهرم، الجيزة', shop:'فيصل، الجيزة',
+  bakery:'المهندسين، الجيزة', flowers:'الشيخ زايد، الجيزة', pharmacy:'مصر الجديدة، القاهرة',
+  beauty:'التجمع الخامس، القاهرة', gym:'حدائق الأهرام، الجيزة', dental:'الدقي، الجيزة',
+  carwash:'الشيخ زايد، الجيزة', clothes:'مدينة نصر، القاهرة', elec:'شارع التحرير، الدقي',
+  laundry:'فيصل، الجيزة', tailor:'المهندسين، الجيزة', studio:'المهندسين، الجيزة'
+};
+/* عنوان المحل الحقيقي: مكتوب، ومش عنوان القالب */
+window.RS_ADDR_REAL = function(shop){
+  const a = String((shop && shop.address) || '').trim();
+  if (!a) return false;
+  const tpl = window.RS_TPL_ADDR[String((shop && shop.template) || '')];
+  return !(tpl && a === tpl);
+};
 window.RS_ORDER_GATE_OK = function(shop){
   if (!shop) return false;
   if (shop.demo) return true;
