@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <script src="/app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=track5"></script>
+<script src="/i18n.js?v=hints1"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px}
@@ -55,6 +55,7 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
     <input id="pw" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل" style="display:none">
     <button id="go">كمّل</button>
     <div class="msg" id="msg"></div>
+    <div class="msg hint" id="hint" style="display:none;font-size:.82rem;color:#66756e"></div>
   </div>
   <p class="sub" id="swRow" style="margin-top:10px;display:none"><a href="#" id="sw2">مش حسابك؟ اطلع من الحساب ده</a></p>
   <p class="sub" style="margin-top:14px"><a href="/dashboard.html" id="back">رجوع للداشبورد</a></p>
@@ -79,6 +80,22 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
   let VIEW={kind:'ask',link:false};
 
   function say(k,cls,v){ MSG={k:k||'',cls:cls||'',v:v==null?'':v}; paintMsg(); }
+  /* سطر تحت الرسالة: الرسالة نفسها متساوية سواء الإيميل موجود أو لأ، والسطر ده بيرشد
+     اللي مش لاقيها من غير ما يقول أي حاجة عن الحساب */
+  let HINT='';
+  function hint(k){ HINT=k||''; paintHint(); }
+  function paintHint(){ const h=$('hint'); if(!h) return; h.textContent=HINT?T(HINT):''; h.style.display=HINT?'':'none'; }
+  /* عدّاد بسيط على الزرار بعد الإرسال: بيقول امتى ينفع يطلب تاني بدل ما يفضل يدوس */
+  let COOL=0, COOLT=null;
+  function cooldown(sec){
+    const b=$('go'); COOL=sec;
+    clearInterval(COOLT);
+    const tick=()=>{
+      if(COOL<=0){ clearInterval(COOLT); b.disabled=false; b.textContent=T(VIEW.kind==='set'?'rs.save':'rs.send'); return; }
+      b.disabled=true; b.textContent=fill('rs.retryIn',String(COOL)); COOL--;
+    };
+    tick(); COOLT=setInterval(tick,1000);
+  }
   function paintMsg(){ const m=$('msg'); m.textContent=MSG.k?fill(MSG.k,MSG.v):''; m.className='msg '+(MSG.cls||''); }
 
   function paint(){
@@ -90,6 +107,7 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
     document.querySelectorAll('#lg [data-lang]').forEach(b=>{
       const on=b.dataset.lang===L; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
     });
+    paintHint();
     $('back').textContent=T('rs.backDash');
     $('sw2').textContent=T('rs.notYou');
     $('pw').placeholder=T('rs.pwPh');
@@ -147,7 +165,7 @@ a{color:#1f6f5c;font-weight:700;text-decoration:none}
         else {
           /* التوكن مش شرط: السيرفر بيقرر، ولو الحماية مفتوحة بيرفض ويقول السبب */
           const ct = window.RS_CAP ? await RS_CAP.wait(capGet, 8000) : '';
-          await SB.auth.recover(em, ct); say('rs.sent','ok',em);
+          await SB.auth.recover(em, ct); say('rs.sent','ok',em); hint('rs.checkSpam'); cooldown(60);
         }
       } else {
         const pw=$('pw').value;

@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=track5"></script>
+<script src="/i18n.js?v=hints1"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -88,6 +88,7 @@
   <button class="btn btn-ghost btn-sm" id="bellBtn" style="display:none" aria-label="تنبيهات الطلبات" title="تنبيهات الطلبات"><svg class="vi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9.2a6 6 0 1 0-12 0c0 4.1-1.6 5.3-1.6 5.3h15.2S18 13.3 18 9.2Z"/><path d="M10.3 18.4a1.9 1.9 0 0 0 3.4 0"/></svg></button>
   <a class="btn btn-ghost btn-sm" id="openSite" target="_blank" rel="noopener">افتح الموقع ↗</a>
 </div></div></div>
+<div id="bellHint" style="display:none;font-size:.78rem;color:#475569;padding:.4rem 1rem;text-align:center;background:#f4f7f6;border-bottom:1px solid rgba(15,29,24,.08)"></div>
 
 <main class="wrap" id="main">
   <div class="center"><div><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--p);width:26px;height:26px"></span><p class="muted">بنجهز الداشبورد...</p></div></div>
@@ -471,7 +472,17 @@ function startPolling(){
       bell.setAttribute('aria-label', PUSH_OK?'تنبيهات الطلبات':'تنبيهات الطلبات — مش مفعّلة على السيرفر');
       bell.setAttribute('title', PUSH_OK?'تنبيهات الطلبات':'التنبيهات على الموبايل لسه مش مفعّلة على السيرفر');
     }
+    bellHint();
   })();
+  /* سطر واحد بيقول الجرس بيعمل إيه، وبيختفي أول ما الإذن يتحدد. مفيش طلب إذن تلقائي:
+     المتصفحات بترفضه من غير لمسة، والقرار لازم يبقى بضغطة صاحب المحل. */
+  function bellHint(){
+    const h=document.getElementById('bellHint'); if(!h) return;
+    const ask=PUSH_OK && typeof Notification!=='undefined' && Notification.permission==='default';
+    h.textContent=ask?(window.RS_T?RS_T('bell.hint'):''):'';
+    h.style.display=ask?'':'none';
+  }
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bellHint(); });
   if(bell) bell.onclick=async()=>{
     if(!PUSH_OK) return toast('التنبيهات على الموبايل لسه مش مفعّلة على السيرفر — دلوقتي بتوصلك شارة في اسم التاب وانت فاتح الداشبورد');
     if(!('Notification' in window)) return toast('المتصفح ده مش بيدعم تنبيهات');
