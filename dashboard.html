@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=c7082ee3"></script>
+<script src="/i18n.js?v=checkoutretry1"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -498,14 +498,14 @@ function startPolling(){
   };
 }
 async function pollNew(){
-  if(document.hidden) return;
+  if(document.hidden || moveUncertain || RMOVE!==null) return;
   try{
     let fresh=[];
     if(isSlot()){
       const r=await SB.bookingAdmin(SLUG); const nb=(r&&r.bookings)||[];
       fresh=nb.filter(x=>x.status==='new').map(x=>String(x.id));
       BOOKINGS=nb; if(r&&r.settings) BSET=r.settings; if(r&&r.services) BSERVICES=r.services;
-      if(tab==='orders') paintSlotBookings();
+      if(tab==='orders'&&!moveUncertain?.checking) paintSlotBookings();
     } else {
       const r=await SB.admin(SLUG); const no=(r&&r.orders)||[];
       fresh=no.filter(x=>x.status==='new').map(x=>String(x.id));
@@ -1036,6 +1036,19 @@ function paintProducts(){
 }
 
 let RMOVE=null;
+let moveUncertain=null;
+function moveMatches(b,m){return b && String(b.id)===String(m.id) && String(b.b_date)===m.date && String(b.b_time).slice(0,5)===m.time && String(b.staff_id||'')===m.staff;}
+async function readMove(m){
+  const a=await SB.bookingAdmin(SLUG);
+  if(!Array.isArray(a?.bookings)) throw new Error('Could not read bookings');
+  BOOKINGS=a.bookings;
+  const row=BOOKINGS.find(b=>String(b.id)===String(m.id));
+  if(!row || moveMatches(row,m) || !moveMatches(row,m.original)){
+    moveUncertain=null; RMOVE=null; paintSlotBookings(); paintStats();
+    toast(RS_T(!row?'dh.moveMissing':moveMatches(row,m)?'dh.moveDone':'dh.moveChanged')); return;
+  }
+  moveUncertain=null; paintSlotBookings(); toast(RS_T('dh.moveUnchanged'));
+}
 function bkSet(){
   const d=(window.BOOK_DEFAULTS||{})[SHOP.template]||{};
   const x=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[]},d,BSET||{});
@@ -1152,7 +1165,7 @@ function paintSlotBookings(){
         <div><label>اليوم</label><input type="date" id="mvD" value="${esc(b.b_date)}" min="${todayISO()}"></div>
         <div><label>الساعة (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="mvT" value="${esc(b.b_time)}" placeholder="14:30"></div>
         ${s.staff.length?`<div><label>الموظف</label><select id="mvS"><option value="">أي حد</option>${s.staff.map(x=>`<option value="${esc(x.id)}" ${String(b.staff_id)===String(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
-        <button class="btn btn-primary btn-sm" id="mvGo" data-id="${b.id}">حفظ</button>
+        <button class="btn btn-primary btn-sm" id="mvGo" data-id="${b.id}" ${moveUncertain?.checking?'disabled':''}>${moveUncertain?.id===b.id?esc(RS_T('dh.moveCheck')):'حفظ'}</button>
         <button class="btn btn-ghost btn-sm" id="mvX">إلغاء</button></div>`:''}
     </div>`;
   };
@@ -1210,22 +1223,35 @@ function paintSlotBookings(){
     try{ needOk(await SB.bookingDelete(SLUG,+b.dataset.del),'booking delete'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintSlotBookings(); paintStats(); toast('اتحذف'); }
     catch(e){ toast('مش عارفين نحذف'); }
   });
-  el.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{ RMOVE=+b.dataset.move; paintSlotBookings(); });
+  el.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{ if(moveUncertain && +b.dataset.move!==moveUncertain.id){toast(RS_T('dh.moveCheckFirst'));return;} RMOVE=+b.dataset.move; paintSlotBookings(); });
   /* أيام مقفولة: الشرائح دي كانت بتترسم من غير أي معالج، فكانت بتتحفظ فاضية مهما دوست */
   el.querySelectorAll('.chip-cd').forEach(b=>b.onclick=()=>{ b.classList.toggle('on'); });
-  const mvx=el.querySelector('#mvX'); if(mvx) mvx.onclick=()=>{ RMOVE=null; paintSlotBookings(); };
+  const mvx=el.querySelector('#mvX'); if(mvx) mvx.onclick=()=>{ if(moveUncertain){toast(RS_T('dh.moveCheckFirst'));return;} RMOVE=null; paintSlotBookings(); };
   const mvg=el.querySelector('#mvGo');
   if(mvg) mvg.onclick=async()=>{
     const id=+mvg.dataset.id;
+    async function reconcile(m){
+      m.checking=true; mvg.disabled=true;
+      try{ await readMove(m); }
+      catch(e){ console.error(e); toast(RS_T('dh.moveCheckFirst')); }
+      finally{m.checking=false;if(moveUncertain)paintSlotBookings();}
+    }
+    if(moveUncertain){ if(!moveUncertain.checking) await reconcile(moveUncertain); return; }
+    const original=BOOKINGS.find(b=>String(b.id)===String(id));
+    if(!original) return;
     const d=el.querySelector('#mvD').value, tRaw=normTime(el.querySelector('#mvT').value), stf=(el.querySelector('#mvS')||{}).value||'';
     if(!tRaw){ toast('الوقت لازم يكون بالشكل 14:30 (٢٤ ساعة)'); return; }
     const t=tRaw;
     mvg.disabled=true; mvg.innerHTML='<span class="spin"></span>';
+    const m={id,date:d,time:t,staff:stf,original:{id,date:String(original.b_date),time:String(original.b_time).slice(0,5),staff:String(original.staff_id||'')},checking:true};
+    moveUncertain=m;
     try{
       const r=await SB.bookingMove(SLUG,id,d,t,stf);
-      if(!r||r.ok!==true){ toast(r&&r.error==='closed'?'المحل مقفول في الوقت ده':(r&&r.error==='full'?'الميعاد ده مشغول':'مش عارفين نغير')); }
-      else { const a=await SB.bookingAdmin(SLUG); BOOKINGS=(a&&a.bookings)||BOOKINGS; RMOVE=null; paintSlotBookings(); toast('اتغير الميعاد'); return; }
-    }catch(e){ console.error(e); toast('مش عارفين نغير'); }
+      if(!r || typeof r.ok!=='boolean') throw new Error('No booking result');
+      if(r.ok===true){ await reconcile(m); return; }
+      moveUncertain=null;
+      toast(r.error==='closed'?'المحل مقفول في الوقت ده':(r.error==='full'?'الميعاد ده مشغول':'مش عارفين نغير'));
+    }catch(e){ console.error(e); await reconcile(m); return; }
     mvg.disabled=false; mvg.textContent='حفظ';
   };
   el.querySelector('#sSave').onclick=async()=>{

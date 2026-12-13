@@ -4,8 +4,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=6f988445">
-<script src="/app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=c7082ee3"></script>
+<script src="/app.js?v=checkoutretry1"></script>
+<script src="/i18n.js?v=checkoutretry1"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -248,6 +248,21 @@ function toast(m){const t=document.getElementById('toast');
 function cartKey(){return 'rs_cart_'+slug;}
 function loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey())||'{}');cart=c&&typeof c==='object'?c:{}}catch(e){cart={}}}
 function saveCart(){if(STARTER) return; try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}
+let checkoutPending=null, checkoutSending=false;
+function attemptStorage(){return 'rs_attempt_'+slug;}
+function pendingAttempt(){
+  if(checkoutPending?.slug===slug) return checkoutPending;
+  try{
+    const a=JSON.parse(sessionStorage.getItem(attemptStorage())||'null');
+    if(a?.slug===slug&&a.payload?.attempt) checkoutPending=a;
+  }catch(e){}
+  return checkoutPending?.slug===slug?checkoutPending:null;
+}
+function rememberAttempt(a){
+  if(a) sessionStorage.setItem(attemptStorage(),JSON.stringify(a));
+  else sessionStorage.removeItem(attemptStorage());
+  checkoutPending=a;
+}
 function count(){return Object.values(cart).reduce((a,b)=>a+b,0);}
 function total(){return Object.entries(cart).reduce((s,[k,q])=>{const l=lineOf(k);return s+(l?l.price*q:0)},0);}
 const areas=()=> (Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).filter(a=>a&&a.name);
@@ -972,9 +987,10 @@ function paintCount(){
   try{ paintAria(); }catch(e){}
   const c=count(); const tt=document.getElementById('cartTxt');
   if(tt) tt.innerHTML = c?`<span class="badge">${arNum(c)}</span>`:'';
-  cartbar.classList.toggle('on', c>0 && !sheet.classList.contains('on'));
-  document.body.classList.toggle('has-bar', c>0);
-  cartbar.innerHTML = c?`<span class="cb-n">${arNum(c)}</span><span>${isBook()?tx('cart.book'):tx('cart.view')}</span><span class="pr cb-t" style="color:inherit"><b>${grp(total())}</b><small style="color:inherit;opacity:.8">${esc(CURTXT(cur()))}</small></span>`:'';
+  const pending=!STARTER&&pendingAttempt();
+  cartbar.classList.toggle('on', (c>0||!!pending) && !sheet.classList.contains('on'));
+  document.body.classList.toggle('has-bar', c>0||!!pending);
+  cartbar.innerHTML = pending?`<span>${tx('attempt.title')}</span>`:c?`<span class="cb-n">${arNum(c)}</span><span>${isBook()?tx('cart.book'):tx('cart.view')}</span><span class="pr cb-t" style="color:inherit"><b>${grp(total())}</b><small style="color:inherit;opacity:.8">${esc(CURTXT(cur()))}</small></span>`:'';
 }
 cartbar.onclick=()=>openSheet();
 /* أقصى كمية للصنف الواحد: رقم ثابت، مش إعداد — القصد إن غلطة إصبع ماتبقاش طلب */
@@ -1278,7 +1294,7 @@ async function bkRefresh(){
   try{ const r=await SB.bookingPublic(slug); if(r){ if(r.services) products=r.services; bbusy=r.busy||[]; bset=r.settings||bset; } }catch(e){}
 }
 
-async function openSheet(){ step='cart'; clearToast(); if(!isSlotBook()) await refreshShopAreas(); sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); }
+async function openSheet(){ step='cart'; clearToast(); if(!isSlotBook()&&!pendingAttempt()) await refreshShopAreas(); sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); }
 function closeSheet(){ sheet.classList.remove('on'); bg.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); paintCount(); }
 document.getElementById('closeSheet').onclick=closeSheet; bg.onclick=closeSheet;
 
@@ -1298,6 +1314,12 @@ function renderSheet(){
   sheet.classList.toggle('tall', step==='form'||step==='done');
   paintSheetTitle();
   const entries = Object.entries(cart).map(([k,q])=>({l:lineOf(k),q,k})).filter(e=>e.l);
+  if(step!=='done' && !STARTER && !isRental() && pendingAttempt()){
+    sheetBody.innerHTML=`<div class="sect" role="status"><h2>${tx('attempt.title')}</h2><p>${tx('attempt.help')}</p></div>`;
+    sheetFoot.innerHTML=`<button type="button" class="btn btn-primary btn-block" id="send" ${checkoutSending?'disabled':''}>${tx(checkoutSending?'sending':'attempt.retry')}</button>`;
+    document.getElementById('send').onclick=submitOrder;
+    return;
+  }
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success${(!bk&&lastOrder.pay==='transfer')?' compact':''}"><div class="ok">✓</div><h2>${bk?tx('done.booked'):tx('done.placed')}</h2>
       <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${checkoutTotal()}: <b>${money(lastOrder.total,shop.currency)}</b></p>${laundryEstimateNote()}`:''}
@@ -1542,27 +1564,28 @@ function orderMsg(o,bk){
 async function submitOrder(){
   if(STARTER) return starterNote();
   if(isRental()) return submitRental();
-  readForm();
+  if(checkoutSending) return;
   const bk=isBook();
-  if(!cust.name){ toast(tx('err.name')); return; }
-  if(!/^[0-9+\-\s]{7,}$/.test(cust.phone)){ toast(tx('err.phone')); return; }
-  let addr='', table='';
-  if(!bk){
-    if(mode==='dinein'){
-      table=(cust.table||'').replace(/\D/g,'');
-      if(!table){ toast(tx('err.table')); const f=document.getElementById('fTable'); if(f) f.focus(); return; }
+  let pending=pendingAttempt();
+  if(!pending){
+    readForm();
+    if(!cust.name){ toast(tx('err.name')); return; }
+    if(!/^[0-9+\-\s]{7,}$/.test(cust.phone)){ toast(tx('err.phone')); return; }
+    let addr='', table='';
+    if(!bk){
+      if(mode==='dinein'){
+        table=(cust.table||'').replace(/\D/g,'');
+        if(!table){ toast(tx('err.table')); const f=document.getElementById('fTable'); if(f) f.focus(); return; }
+      }
+      else if(mode==='pickup'){ addr='استلام من الفرع'; }
+      else{
+        if(!validAddr(cust.addr)){ toast(tx('addr.detail')); const f=document.getElementById('fAddr'); if(f) f.focus(); return; }
+        addr=cust.addr;
+      }
     }
-    else if(mode==='pickup'){ addr='استلام من الفرع'; }
-    else{
-      if(!validAddr(cust.addr)){ toast(tx('addr.detail')); const f=document.getElementById('fAddr'); if(f) f.focus(); return; }
-      addr=cust.addr;
-    }
-  }
-  if(isLaundry()&&!(laundryCalendar||[]).includes(cust.when)){toast(tx('laundry.chooseTime'));document.getElementById('fWhen')?.focus();return;}
-  const items = Object.entries(cart).map(([k,q])=>{const l=lineOf(k);return l?{id:l.p.id,qty:q,variant:l.vk||undefined}:null;}).filter(Boolean);
-  if(!items.length){ toast(tx('cart.emptyOrder')); return; }
-  const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('sending');
-  try{
+    if(isLaundry()&&!(laundryCalendar||[]).includes(cust.when)){toast(tx('laundry.chooseTime'));document.getElementById('fWhen')?.focus();return;}
+    const items = Object.entries(cart).map(([k,q])=>{const l=lineOf(k);return l?{id:l.p.id,qty:q,variant:l.vk||undefined}:null;}).filter(Boolean);
+    if(!items.length){ toast(tx('cart.emptyOrder')); return; }
     const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
     /* الطريقة اللي بتتبعت للسيرفر: كاش أو تحويل، ومش بنبعت تحويل لمحل مفيهوش رقم متظبط */
     const ps=payList();
@@ -1570,7 +1593,25 @@ async function submitOrder(){
       : (ps.has('transfer') && payM==='transfer') ? 'transfer'
       : ps.has('cod') ? 'cod'
       : ps.has('transfer') ? 'transfer' : 'cod');
-    const r = await SB.createOrder(slug,{customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items:items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:paySend,mode:(bk?null:mode),table:table});
+    try{
+      pending={slug,cart:JSON.stringify(cart),payload:{attempt:crypto.randomUUID(),customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:paySend,mode:bk?null:mode,table}};
+      rememberAttempt(pending);
+    }catch(e){ toast(tx('attempt.storage')); return; }
+  }
+  checkoutSending=true;
+  const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('sending');
+  const {phone,address:addr,pay_method:paySend,pickup,mode:submittedMode,table}=pending.payload;
+  try{
+    const r=await withTimeout(SB.createOrder(slug,pending.payload),18000);
+    if(r?.error==='attempt_mismatch'||r?.error==='attempt_invalid'){toast(tx('attempt.check'));return;}
+    if(r?.error||r?.code) rememberAttempt(null);
+    if(r?.error==='attempt_removed'){step='cart';renderSheet();toast(tx('attempt.removed'));return;}
+    if(r?.error && step==='cart'){
+      cust.name=pending.payload.customer; cust.phone=phone; cust.addr=addr; cust.notes=pending.payload.notes;
+      cust.area=pending.payload.area||''; cust.when=pending.payload.when||''; cust.table=table;
+      if(!bk) mode=submittedMode;
+      step='form';renderSheet();
+    }
     if(r?.error==='laundry_estimate'){toast(tx('laundry.estimateNote'));renderSheet();return;}
     if(r?.error==='laundry_slot'){cust.when='';await refreshLaundryCalendar();renderSheet();toast(tx('laundry.slotChanged'));return;}
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
@@ -1588,14 +1629,17 @@ async function submitOrder(){
     if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='wrong_kind'){ toast(tx('err.wrongKind')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(!r){ refreshShop(); toast(tx('err.changed')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r?.error){toast(tx('err.send'));renderSheet();return;}
+    if(!r) throw new Error('No order result');
     if(!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone:cust.phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr:addr,pickup:(!bk&&mode==='pickup'),mode:(r.mode||(bk?'':mode)),table:(r.table||table||''),when_text:(r.when_at?(isLaundry()?pickupFormat(r.when_at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'')};
+    lastOrder={code:r.code,phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr,pickup,mode:(r.mode||submittedMode||''),table:(r.table||table||''),when_text:(r.when_at?(isLaundry()?pickupFormat(r.when_at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'')};
     /* cap-reset: الكوبون بيتشال بعد الطلب — الكود المستهلك مايفضلش معروض على الطلب اللي بعده */
-    cart={}; saveCart(); cp=null; cust.coupon=''; step='done'; renderSheet();
+    if(JSON.stringify(cart)===pending.cart){cart={};saveCart();}
+    cp=null; cust.coupon=''; step='done'; renderSheet();
     /* وقّظ جهاز صاحب المحل: الدالة على الاستضافة هي اللي بتبعت Web Push، ولو مش مفعّلة بترجع 501 وخلاص */
-    try{ SB.notifyOwner(r.code, cust.phone, shop.slug, tx('push.title'), tx('push.body').replace('{x}', r.code)); }catch(e){}
-  }catch(e){ console.error(e); toast(tx('err.send')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); }
+    try{ SB.notifyOwner(r.code, phone, shop.slug, tx('push.title'), tx('push.body').replace('{x}', r.code)); }catch(e){}
+  }catch(e){ console.error(e); toast(tx('attempt.check')); }
+  finally{checkoutSending=false;if(pendingAttempt()&&sheet.classList.contains('on'))renderSheet();}
 }
 function starterBoot(){
   let trade='', lang='';
