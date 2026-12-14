@@ -577,6 +577,7 @@ function shell(){
       <button class="tab on" data-t="orders">${isSlot()?'المواعيد':(rt?'الحجوزات':'الطلبات')}</button>
       <button class="tab" data-t="products">${isSlot()?'الخدمات':(rt?'الوحدات':'المنتجات')}</button>
       ${(!isSlot()&&!rt)?'<button class="tab" data-t="reports">تقارير</button><button class="tab" data-t="customers">العملاء</button>':''}
+      ${isSlot()?'<button class="tab" data-t="week">تقرير الأسبوع</button>':''}
       <button class="tab" data-t="design">التصميم</button>
       ${SITE_KIND==='present'?'<button class="tab" data-t="sreq">طلبات الموقع</button>':''}
       <button class="tab" data-t="info">بيانات المحل</button>
@@ -585,6 +586,7 @@ function shell(){
     <section class="panel" id="p-products"></section>
     <section class="panel" id="p-reports"></section>
     <section class="panel" id="p-customers"></section>
+    <section class="panel" id="p-week"></section>
     <section class="panel" id="p-design"></section>
     <section class="panel" id="p-sreq"></section>
     <section class="panel" id="p-info"></section>`;
@@ -595,8 +597,9 @@ function shell(){
     paintChecklist();
     if(tab==='sreq') paintSiteRequests();
     if(tab==='customers') paintCustomers();
+    if(tab==='week') paintWeek();
   });
-  paintStats(); paintOrders(); paintProducts(); paintReports(); paintCustomers(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintBars();
+  paintStats(); paintOrders(); paintProducts(); paintReports(); paintCustomers(); paintWeek(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintBars();
 }
 let _seenNew=null, _pollTimer=null, _titleTimer=null;
 function startPolling(){
@@ -2131,6 +2134,12 @@ function paintCustomers(){
   if(inp){
     inp.oninput=()=>{ CSEARCH=inp.value; const pos=inp.selectionStart; paintCustomers(); const i2=document.getElementById('cSearch'); if(i2){ i2.focus(); try{ i2.setSelectionRange(pos,pos); }catch(e){} } };
   }
+}
+/* محل مواعيد مالوش تاب تقارير قبل كده، فالتقرير الأسبوعي ماكانش موجود عنده أصلًا.
+   التاب ده بيعرض نفس التقرير، وسطور المواعيد جواه. */
+function paintWeek(){
+  const el=document.getElementById('p-week'); if(!el) return;
+  el.innerHTML=weeklyReport();
 }
 function paintReports(){
   const el=document.getElementById('p-reports'); if(!el) return;
