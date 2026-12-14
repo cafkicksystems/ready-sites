@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الداشبورد — ريدِي سايتس</title>
+<meta name="description" content="الداشبورد اللي بتمسك بيه شغل محلك: طلبات، حجوزات، منيو بصور، عملاء، تقارير، مواعيد فتح وقفل، وتقييمات بترد عليها.">
+<link rel="canonical" href="https://readysites-eg.pages.dev/admin.html">
+<script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
+/* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="site.css?v=mk4">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:image" content="https://readysites-eg.pages.dev/og-readysite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ريدِي سايتس">
+</head>
+<body class="home">
+<div class="home-glow" aria-hidden="true"></div>
+<!-- الافتتاحية: الرسم والضغط مش مستنيين السكربت ده. لو التخزين مش متاح، بتتخطى. -->
+<script>try{if(!sessionStorage.getItem('rs-split-v1')){sessionStorage.setItem('rs-split-v1','1');document.documentElement.classList.add('rs-split')}}catch(e){}</script>
+<div class="splasher" aria-hidden="true"><div class="panel"></div><div class="panel"></div>
+<div class="splash-stack"><img class="splash-logo" src="readysite-lockup.svg" alt="" width="196" height="130"><!-- سطر الافتتاحية: ده المكان الوحيد للنص. غيّره هنا وبس. -->
+<p class="splash-line">من برّه واجهة، ومن جوّه نظام</p></div></div>
+<div class="wrap">
+<header><div class="bar">
+  <a class="mark" href="index.html" aria-label="ريدِي سايتس" style="display:flex;align-items:center"><img src="readysite-lockup.svg" alt="ريدِي سايتس" height="64" style="display:block"></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="admin.html" aria-current="page">الداشبورد</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+  <div class="head-r">
+    <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
+    <a class="btn" href="begin.html">ابدأ محلك</a>
+  </div>
+</div>
+<nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="admin.html" aria-current="page">الداشبورد</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+</header>
+</div>
+<main class="wrap about">
+  <section id="who" aria-labelledby="whoTitle">
+    <p class="lbl"><b>٠١</b> الداشبورد</p>
+    <h1 id="whoTitle">الشغل كله في مكان واحد، على الموبايل.</h1>
+    <p class="lead2">الطلبات والحجوزات بتوصلك في داشبورد خاص بمحلك، بلينك سري إنت وحدك اللي معاك. من هناك بتغيّر المنيو والأسعار، وبتتابع العملاء، وبتقفل المحل لما تحتاج.</p>
+    <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a><a class="btn-ghost" href="work.html">شوف محلات شغّالة</a></div>
+  </section>
+
+  <section class="mk-sec" aria-labelledby="doTitle">
+    <p class="lbl"><b>٠٢</b> اللي بتعمله من الداشبورد</p>
+    <h2 class="page-h" id="doTitle">كل حاجة بتتغيّر من غير ما تحتاج حد.</h2>
+    <div class="mk-grid">
+      <article class="mk-card"><h3>الطلبات</h3><p>الطلب بيوصل بكوده وأصنافه وعنوانه، وبتنقله من جديد لتحت التحضير لمستلم. زرار واتساب بيفتحلك محادثة العميل برسالة الحالة جاهزة، وفيه طباعة للفاتورة.</p></article>
+      <article class="mk-card"><h3>الحجوزات</h3><p>المواعيد بتيجي بالخدمة والموظف، وبتأكدها أو تأجلها أو تلغيها، والميعاد الملغي بيرجع متاح تاني.</p></article>
+      <article class="mk-card"><h3>المنيو والأسعار والصور</h3><p>تضيف صنف بصورة من موبايلك، تحدد سعره وقسمه، وتعلّمه «خلص» فيختفي من الطلب، وتضيف خيارات زي الحجم.</p></article>
+      <article class="mk-card"><h3>العملاء</h3><p>كل عميل بطلباته وآخر مرة طلب فيها، ولو غاب فترة بيظهرلك بلون مختلف عشان تفتكره.</p></article>
+      <article class="mk-card"><h3>التقارير</h3><p>مبيعاتك وعدد طلباتك ومتوسط الطلب وأكثر الأصناف مبيعًا، وكله على حسب الفترة اللي تختارها.</p></article>
+      <article class="mk-card"><h3>إعدادات المحل</h3><p>الموبايل والعنوان ومواعيد الفتح والقفل والتوصيل والحد الأدنى والمناطق والكوبونات — كله من نفس المكان.</p></article>
+    </div>
+  </section>
+
+  <section class="mk-sec" aria-labelledby="safeTitle">
+    <p class="lbl"><b>٠٣</b> حاجات متعمولة تريّحك</p>
+    <h2 class="page-h" id="safeTitle">حاجات صغيرة بتوفر عليك مشاكل كبيرة.</h2>
+    <div class="mk-grid">
+      <article class="mk-card"><h3>المحل بيقفل لوحده</h3><p>بره مواعيدك الصفحة بتقول للعميل قفل وامتى بيفتح، والطلب ما بيتمش، وسلته بتفضل زي ما هي.</p></article>
+      <article class="mk-card"><h3>الطلب ما بيتمسحش من عند العميل</h3><p>لو شلت طلب من قايمتك هو بيفضل شايف حالته على لينك المتابعة، وتقدر ترجّعه للقايمة في أي وقت.</p></article>
+      <article class="mk-card"><h3>صوت لما يجيلك طلب</h3><p>الداشبورد بيرن لما يوصل طلب جديد — مرة واحدة، حتى لو فاتحه في أكتر من تاب.</p></article>
+    </div>
+    <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a></div>
+  </section>
+</main>
+<div class="wrap foot">
+<footer>
+  <span>ريدِي سايتس · مواقع جاهزة للمشاريع الصغيرة في مصر</span>
+  <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
+<span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
+</div>
+<script>(function(){var r=document.documentElement;function stop(){r.classList.remove('rs-split')}
+['pointerdown','keydown','wheel','focusin'].forEach(function(t){addEventListener(t,stop,{passive:true,capture:true})});
+var fx=document.querySelector('.splasher');
+if(fx)fx.addEventListener('animationend',function(e){if(e.animationName==='rs-retire')stop()});})();</script>
+<script src="assets/lang.js?v=about-draft1" defer></script>
+</body></html>
