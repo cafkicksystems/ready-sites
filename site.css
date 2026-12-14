@@ -349,3 +349,12 @@ html.rs-split .splasher{display:block;animation:rs-retire 1ms step-end 519ms for
 .mk-steps b{display:block;font-size:15.5px;margin-bottom:4px}
 .mk-steps span{font-size:13.5px;color:#a8a39b;line-height:1.8}
 body.home>main.about{display:block;align-content:normal;padding-block:clamp(28px,4vw,56px) clamp(40px,6vw,80px)}
+
+/* توحيد الشكل: خطوات صفحة «ابدأ محلك» بنفس معالجة كروت الرئيسية، مش بأرقام ضخمة وخطوط فاصلة */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:0}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--edge);border-radius:14px;padding:18px 18px 20px;background:#0f0f0e;border-inline-start:1px solid var(--edge)}
+.step:first-child{border-inline-start:1px solid var(--edge);padding-inline-start:18px}
+.step b{font-size:13px;color:var(--or);font-family:var(--serif);line-height:1}
+.step h3{font-size:15.5px;margin:10px 0 6px;font-weight:700}
+.step p{margin:0;color:#a8a39b;font-size:13.5px;line-height:1.85}
