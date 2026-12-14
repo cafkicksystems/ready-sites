@@ -1561,8 +1561,11 @@ function paintSlotBookings(){
     }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
-  el.querySelectorAll('[data-padd]').forEach(b=>b.onclick=async()=>{
-    b.disabled=true;
+  /* الميعاد المليان = صاحب المحل واقف قدام عميل عايز يزوّد فرد. بدل «مش ممكن»،
+     بنعرض أقرب ميعاد فيه مكان للفرد الزيادة وننقله بضغطة واحدة. */
+  async function bkAddOne(b){
+    if(b.dataset.busy==='1') return;
+    b.dataset.busy='1'; b.disabled=true;
     try{ const r=await SB.bookingPartyAdd(SLUG,b.dataset.padd,1);
       if(r&&r.ok===true){
         /* الكارت والشرايط بيقروا من BOOKINGS المحلي: من غير ما نحدّثه بيفضل يعرض العدد القديم
@@ -1571,12 +1574,51 @@ function paintSlotBookings(){
         if(row) row.party_size=Number(r.party)||(Number(row.party_size||1)+1);
         toast('زوّدنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); paintStats();
       }
-      else if(r&&r.error==='full'){ toast('الميعاد ده مليان — الفرد الزيادة محتاج ميعاد تاني'); }
+      else if(r&&r.error==='full'){
+        const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.padd));
+        const want=Object.assign({},row||{},{party_size:(Number(row&&row.party_size)||1)+1});
+        const free=freeSlotsFor(BDAY,bkSet(),want);
+        const card=b.closest('.ord')||b.parentNode;
+        const prev=card.querySelector('.bk-offer'); if(prev) prev.remove();
+        const box=document.createElement('div');
+        box.className='bk-move bk-offer';
+        if(!free.length){
+          box.innerHTML='<div style="font-weight:700">الميعاد ده مليان، ومفيش ميعاد فاضي النهاردة يستوعب الفرد الزيادة.</div>';
+          const x=document.createElement('button'); x.type='button'; x.className='btn btn-ghost btn-sm'; x.textContent='تمام';
+          x.onclick=()=>box.remove(); box.appendChild(x);
+          card.appendChild(box); box.scrollIntoView({block:'center'});
+        } else {
+          const t0=free[0];
+          box.innerHTML='<div><b>الميعاد ده مليان.</b> أقرب ميعاد فيه مكان للفرد الزيادة: <b dir="ltr">'+esc(t0)+'</b></div>';
+          const go=document.createElement('button');
+          go.type='button'; go.className='btn btn-primary btn-sm'; go.style.marginTop='.4rem';
+          go.textContent='انقل الحجز لـ '+t0+' وزوّد الفرد';
+          go.onclick=async()=>{
+            go.disabled=true;
+            try{
+              const mv=await SB.bookingMove(SLUG,b.dataset.padd,BDAY,t0,(row&&row.staff_id)||'');
+              if(mv&&mv.ok===false){ toast(mv.error==='full'?'الميعاد ده امتلا في اللحظة دي — جرّب ميعاد تاني':'مش عارفين ننقل الحجز'); go.disabled=false; return; }
+              const add=await SB.bookingPartyAdd(SLUG,b.dataset.padd,1);
+              if(add&&add.ok===true){ toast('اتنقل لـ '+t0+' واتزوّد فرد'); box.remove(); await paintSlotBookings(); paintStats(); }
+              else { toast('اتنقل لـ '+t0+'، والفرد الزيادة محتاج ميعاد تاني'); box.remove(); await paintSlotBookings(); }
+            }catch(e){ console.error(e); toast('مش عارفين ننقل الحجز'); go.disabled=false; }
+          };
+          box.appendChild(go);
+          card.appendChild(box); box.scrollIntoView({block:'center'});
+        }
+      }
       else if(r&&r.error==='party'){ toast('الحجز لحد ٢٠ فرد — مينفعش نزوّد أكتر'); }
       else { toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
     }catch(e){ console.error(e); toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
-    b.disabled=false;
-  });
+    b.dataset.busy=''; b.disabled=false;
+  }
+  /* الأزرار بتترسم من جديد مع كل paint، فالربط المباشر على الزرار ممكن يتوه لو الشاشة
+     اتعاد رسمها في نص الضغطة. التفويض على الحاوية بيمسك الزرار اللي موجود في اللحظة. */
+  el.onclick=async(ev)=>{
+    const b=ev.target&&ev.target.closest?ev.target.closest('[data-padd]'):null;
+    if(!b||!el.contains(b)) return;
+    await bkAddOne(b);
+  };
   /* المواعيد الجاية كانت للقراءة بس: صاحب المحل لازم يمشي بالتقويم لحد يوم الحجز
      عشان يأكّد. دلوقتي الضغط على أي واحد فيهم بيفتح يومه */
   el.querySelectorAll('[data-jump]').forEach(c=>{
