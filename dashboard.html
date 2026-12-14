@@ -1812,6 +1812,20 @@ function paintBookings(){
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    /* وحدة متأجرة: مسح الصف بيمسح كود العميل من الصفحة اللي بيدور بيها، وبيرجّع
+       التواريخ متاحة من غير ما حد يعرف. بنلغي بدل ما نمسح، والصف بيفضل في القايمة. */
+    const _r=BOOKINGS.find(z=>String(z.id)===String(b.dataset.del));
+    if(_r&&_r.status==='confirmed'){
+      if(!confirm('الوحدة دي متأجرة — هنلغي الحجز ونسيبه في القايمة، والتواريخ ترجع متاحة. نكمل؟')) return;
+      b.disabled=true;
+      try{
+        const r=await SB.rentalStatus(SLUG,+b.dataset.del,'cancelled');
+        if(r!==true&&!(r&&r.ok===true)){ toast('مش عارفين نلغي'); b.disabled=false; return; }
+        try{ const a=await SB.rentalAdmin(SLUG); if(a&&Array.isArray(a.bookings)) BOOKINGS=a.bookings; }catch(e){ console.error(e); }
+        paintBookings(); paintStats(); toast('اتلغى — والكود لسه شغال للعميل');
+      }catch(e){ console.error(e); toast('مش عارفين نلغي'); b.disabled=false; }
+      return;
+    }
     if(!confirm(RS_T('dh.s131'))) return;
     try{ needOk(await SB.rentalDelete(SLUG,+b.dataset.del),'rental delete'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintBookings(); paintStats(); toast('اتحذف'); }
     catch(e){ console.error(e); toast('مش عارفين نحذف'); }
