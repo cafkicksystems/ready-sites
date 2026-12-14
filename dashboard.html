@@ -1414,7 +1414,7 @@ function paintSlotBookings(){
         <div class="spacer"></div><span class="tiny muted">${window.RS_count?RS_count(day.length,'appt'):day.length}</span>
       </div>
       <div id="remState" class="rem"></div>
-      <div class="tiny muted" style="margin:.2rem 0 .35rem">اليوم كله مرة واحدة — الوقت وتحته عدد الحجوزات من السعة</div>
+      <div class="tiny muted" style="margin:.2rem 0 .35rem">اليوم كله مرة واحدة — الوقت وتحته عدد الأفراد من السعة</div>
       ${dayStrip(day,s)}
       <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
     </div>
