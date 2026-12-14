@@ -1373,7 +1373,9 @@ function paintSlotBookings(){
      لغة الداشبورد. عملاء المحلات هنا بيتكلموا عربي، فالرسالة بتفضل عربي مهما كانت لغة الشاشة.
      لو محل احتاج عملاء بالإنجليزي، ده إعداد للمحل نفسه وموضوع لوحده. */
   /* اليوم والساعة أرقام جوه نص عربي: معزولين LTR عشان ما يتقلبوش */
-  const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+'\u2066'+fmtDay(b.b_date)+'\u2069'+' الساعة '+'\u2066'+fmtTime(b.b_time)+'\u2069'+(Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':'');
+  /* العنوان جوه التذكير: العميل الجديد مش عارف المحل فين، والعنوان عند المحل بالفعل */
+  const addr=String(SHOP.address||'').trim();
+  const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+'\u2066'+fmtDay(b.b_date)+'\u2069'+' الساعة '+'\u2066'+fmtTime(b.b_time)+'\u2069'+(Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':'')+(addr?'\nالعنوان: '+addr:'');
     const acts = b.status==='cancelled'
       ? `<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه</button>`
       : `${b.status==='new'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
@@ -1737,7 +1739,9 @@ function ordersCSV(){
   const rows=ORDERS.filter(o=>RPERIOD===0?true:(now-new Date(o.created_at).getTime())<=RPERIOD*864e5)
     .slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   const ST={new:'جديد',preparing:'بيتحضر',ready:'جاهز',done:'اتسلم',cancelled:'ملغي'};
-  const head=['كود الطلب','التاريخ','الحالة','العميل','الموبايل','العنوان','المنطقة','الأصناف',SHOP.template==='laundry'?'الإجمالي التقديري':'الإجمالي','التوصيل','الخصم','الكوبون','ملاحظات'];
+  /* طريقة الدفع وحالته في التصدير: الطلب اللي اتدفع وبعدين اتلغى لازم يفضل باين إن فلوسه دخلت */
+  const PAYST={confirmed:'متأكد',awaiting:'بانتظار التأكيد',rejected:'الإيصال مرفوض',chosen:'اتحدد، لسه ما اتدفعش'};
+  const head=['كود الطلب','التاريخ','الحالة','العميل','الموبايل','العنوان','المنطقة','الأصناف',SHOP.template==='laundry'?'الإجمالي التقديري':'الإجمالي','التوصيل','الخصم','الكوبون','طريقة الدفع','حالة الدفع','ملاحظات'];
   const lines=[head.map(csvCell).join(',')];
   rows.forEach(o=>{
     const d=new Date(o.created_at);
@@ -1749,7 +1753,10 @@ function ordersCSV(){
       csvCell(o.code||''), csvCell(when), csvCell(ST[o.status]||o.status||''), csvCell(o.customer||''),
       phone?'="'+phone+'"':'""',
       csvCell(o.address||''), csvCell(o.area||''), csvCell(items),
-      csvCell(Number(o.total)||0), csvCell(Number(o.fee)||0), csvCell(Number(o.discount)||0), csvCell(o.coupon||''), csvCell(o.notes||'')
+      csvCell(Number(o.total)||0), csvCell(Number(o.fee)||0), csvCell(Number(o.discount)||0), csvCell(o.coupon||''),
+      csvCell(o.pay_method?(PAYNAME[o.pay_method]||o.pay_method):'غير مسجّل'),
+      csvCell(o.pay_method?(PAYST[o.pay_state||'awaiting']||o.pay_state||'بانتظار التأكيد'):'غير مسجّل'),
+      csvCell(o.notes||'')
     ].join(','));
   });
   return {text:'\ufeff'+lines.join('\r\n'), count:rows.length};
