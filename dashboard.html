@@ -1456,6 +1456,13 @@ function paintSlotBookings(){
     }catch(e){ console.error(e); toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
     b.disabled=false;
   });
+  el.querySelectorAll('[data-paid]').forEach(b=>b.onclick=async()=>{
+    const to=(b.dataset.toval==='1');
+    try{ const r=await SB.bookingPaid(SLUG,b.dataset.paid,to);
+      if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.paid)); if(x) x.paid=to; paintSlotBookings(); paintStats(); toast(to?'اتعلّمت مدفوعة':'اتعلّمت لم تُدفع'); }
+      else toast('مش عارفين نحفظ');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+  });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm(RS_T('dh.s58'))) return;
     try{ needOk(await SB.bookingDelete(SLUG,+b.dataset.del),'booking delete'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintSlotBookings(); paintStats(); toast('اتحذف'); }
@@ -1578,13 +1585,6 @@ function paintBookings(){
     const id=+b.dataset.id, next=b.dataset.st;
     try{ needOk(await SB.rentalStatus(SLUG,id,next),'rental status'); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=next; paintBookings(); paintStats(); toast('اتحدث'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
-  });
-  el.querySelectorAll('[data-paid]').forEach(b=>b.onclick=async()=>{
-    const to=(b.dataset.toval==='1');
-    try{ const r=await SB.bookingPaid(SLUG,b.dataset.paid,to);
-      if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.paid)); if(x) x.paid=to; paintSlotBookings(); paintStats(); toast(to?'اتعلّمت مدفوعة':'اتعلّمت لم تُدفع'); }
-      else toast('مش عارفين نحفظ');
-    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm(RS_T('dh.s131'))) return;
