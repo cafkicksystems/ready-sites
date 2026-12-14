@@ -2077,7 +2077,7 @@ function weeklyReport(){
     const startedInWeek=b=>String(b.d_from)>=wkFrom&&String(b.d_from)<=today&&b.status!=='blocked';
     const inW=BOOKINGS.filter(startedInWeek);
     const m=rtMoneyRows();
-    const got=m.collected.reduce((a,b)=>a+(Number(b.total)||0),0);
+    const got=m.collected.filter(startedInWeek).reduce((a,b)=>a+(Number(b.total)||0),0);
     // Refunds are still an all-date view so older amounts due don't disappear in an empty week.
     const ow=m.owedBack.reduce((a,b)=>a+(Number(b.total)||0),0);
     const rf=m.refunded.reduce((a,b)=>a+(Number(b.total)||0),0);
