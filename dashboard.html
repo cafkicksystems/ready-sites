@@ -1822,8 +1822,10 @@ function weeklyReport(){
   const cur=esc(curLabel(SHOP.currency));
   const line=(k,v)=>`<div class="wk-line"><span>${k}</span><b>${v}</b></div>`;
   /* نفس تقسيمة كارت الفلوس فوق: المحصّل فلوس وصلت، والباقي متوقع لسه */
-  const _unconf=o=>o.pay_method==='transfer'&&(o.pay_state||'awaiting')!=='confirmed';
-  const _gotSum=live.filter(o=>o.status==='done'&&!_unconf(o)).reduce((a,o)=>a+(Number(o.total)||0),0);
+  /* المحصّل = تحويل متأكد (الفلوس وصلت ولو الطلب لسه بيتجهز) أو كاش اتسلّم.
+     قبل كده كان بيشترط «اتسلّم» على التحويل المتأكد كمان، فالتقرير كان بيقلّل فلوس وصلت فعلًا */
+  const _collected=o=>(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+  const _gotSum=live.filter(_collected).reduce((a,o)=>a+(Number(o.total)||0),0);
   /* واحد واتنين ليهم شكلهم في العربي، مش رقم ملزوق في كلمة */
   const countWord=(n,one,few)=>(n===1?one:RS_count(n,few));
   const cancelLine=line('الملغي', cancelled.length?countWord(cancelled.length,'طلب واحد','order'):'مفيش حاجة اتلغت');
