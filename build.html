@@ -8,7 +8,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=money1">
-<script src="app.js?v=paid5"></script>
+<script src="app.js?v=paid7"></script>
 <script src="/i18n.js?v=party14"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -185,6 +185,7 @@ body{background:#fff}
         <input id="shopHours" maxlength="40" placeholder="مثال: ١١ ص - ٩ م">
         <p class="tiny muted" style="margin:.35rem 0 0">موقع تعريفي: العميل بيشوف الخدمات والصور، وبيبعت حجز أو سؤال.</p>
       </div>
+      <div id="cap1" class="capbox" aria-label="تحقق إنك مش روبوت"></div>
       <div style="margin-top:.9rem"><button class="btn btn-primary btn-block btn-lg" id="create">اعمل الموقع</button></div>
       <p id="buildErr" class="tiny" role="alert" hidden style="color:#e5484d;margin:.6rem 0 0"></p>
       <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر، فاللينك بيفتح من أي جهاز.</p>
@@ -322,7 +323,19 @@ document.getElementById('create').onclick = async function(){
       try{ await AuthUI.open({mode:'up',cancel:true,note:note,noteKey:had?'au.noteExpired':'au.noteSignup'}); }catch(e){ btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); return; }
       btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
     }
-    const created = await SB.createShop(chosenTpl, name, theme);
+    /* الكابتشا بتتركّب في لحظة الضغط: صفحة طويلة بتعيد رسم خطواتها، والودجت المركّب بدري
+       بيضيع مع إعادة الرسم ويفضل من غير توكن. بنستنى التوكن قبل الإرسال والسيرفر بيقرر */
+    btn.innerHTML = '<span class="spin"></span> ' + tx('lp.checking','بنتأكد إنك مش روبوت…');
+    let capTok = '';
+    if (window.RS_CAP) capTok = await RS_CAP.tokenOnce(document.getElementById('cap1'), 25000);
+    let created;
+    try {
+      created = await SB.createShop(chosenTpl, name, theme, capTok);
+    } catch (e) {
+      const m = (e && e.code === 'captcha') ? tx('lp.capFail','مش قادرين نتأكد إنك مش روبوت — جرّب تاني') : tx('lp.buildFail','حصلت مشكلة وإحنا بنعمل الموقع — جرّب تاني');
+      btn.disabled = false; btn.textContent = tx('lp.build','اعمل الموقع');
+      showErr(m); toast(m); return;
+    }
     /* المحل موجود من قبل: السيرفر رجّعه بدل ما يعمل واحد تاني، وبنعرض لينكاته
        بدل ما نكتب فوق محتواه ببيانات القالب الجديد */
     if(created && created.existing){

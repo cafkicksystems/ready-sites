@@ -48,6 +48,25 @@ window.RS_DEMO_WA = '';
       } catch (e) { return () => ''; }
     },
     reset(el) { try { if (el && el.dataset.capId) window.turnstile.reset(el.dataset.capId); } catch (e) {} },
+    /* توكن لمرة واحدة في لحظة الضغط. الودجت اللي بيتركّب مع رسم الصفحة بيضيع لما الصفحة
+       تعيد رسم الجزء اللي فيه، فبنركّب واحد طازه في نفس اللحظة ونشغّله بنفس الضغطة */
+    async tokenOnce(el, ms) {
+      if (!el) return '';
+      try {
+        const ts = await this.load();
+        if (el.dataset.capId) { try { ts.remove(el.dataset.capId); } catch (e) {} el.dataset.capId = ''; }
+        el.dataset.capId = ts.render(el, { sitekey: TS_KEY, language: 'ar', theme: 'dark', execution: 'execute' });
+        try { ts.execute(el.dataset.capId); } catch (e) {}
+        const t0 = Date.now(), hard = ms || 25000;
+        while (Date.now() - t0 < hard) {
+          const i = el.querySelector('input[name="cf-turnstile-response"]');
+          const t = (i && i.value) || ts.getResponse(el.dataset.capId) || '';
+          if (t) return t;
+          await new Promise(r => setTimeout(r, 300));
+        }
+      } catch (e) {}
+      return '';
+    },
     /* التوكن بيوصل بعد ثانية أو اتنين من الرسم، فبنستنى بدل ما نبعت طلب ناقص */
     async wait(getter, ms) {
       /* التوكن بيوصل عادة في أول ثانية. لو الودجت مش بيدي توكن خالص (نطاق مش مسجّل عند
@@ -244,7 +263,18 @@ window.RS_DEMO_WA = '';
       const txt = await res.text();
       return txt ? JSON.parse(txt) : null;
     },
-    createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }, true); },
+    /* إنشاء محل من غير حساب هو اللي بيتفارم بالبوتات، فالبوابة على السيرفر:
+       /api/create-shop بيتحقق من توكن Cloudflare الأول وبعدين بينادي shop_create بتوكن صاحب المحل */
+    async createShop(template, name, theme, capToken) {
+      const bearer = await AUTH.token();
+      if (!bearer) { const e = new Error('login required'); e.status = 401; throw e; }
+      const r = await fetch('/api/create-shop', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + bearer },
+        body: JSON.stringify({ token: capToken || '', template: template || '', name: name || '', theme: theme || {} }) });
+      let j = null; try { j = await r.json(); } catch (e) { j = null; }
+      if (!j) { const e = new Error('create_failed'); throw e; }
+      if (j.error === 'captcha_failed' || j.error === 'captcha_required') { const e = new Error('captcha'); e.code = 'captcha'; throw e; }
+      return j;
+    },
     saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
     /* الأرقام اختيار على المحل نفسه، مش على الثيم: عشان كده ليها نداء لوحدها */
     numStyleSet(slug, style) { return this.rpc('shop_num_style_set', { p_slug: slug, p_style: style }, true); },
