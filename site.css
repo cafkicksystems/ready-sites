@@ -306,6 +306,15 @@ html.rs-split .splasher{display:block;animation:rs-retire 1ms step-end 519ms for
  html.rs-split .splash-logo{animation:rs-brand 150ms cubic-bezier(.2,.65,.3,1) 30ms both}
  html.rs-split .splash-line{animation:rs-line 140ms cubic-bezier(.2,.65,.3,1) 70ms both}
 }
+/* Home: bring the logo in, hold it, then open the curtain. */
+html.rs-split .home-opening .splasher{animation-delay:1899ms}
+@media(prefers-reduced-motion:no-preference){
+ html.rs-split .home-opening .splasher .panel{animation-duration:650ms;animation-delay:1250ms}
+ html.rs-split .home-opening .splash-logo{animation:rs-home-brand 1530ms ease 30ms both}
+ html.rs-split .home-opening .splash-line{animation:rs-home-brand 1450ms ease 110ms both}
+}
+@media(prefers-reduced-motion:reduce){html.rs-split .home-opening .splasher{display:none}}
+@keyframes rs-home-brand{0%{opacity:0}16%,77%{opacity:1}100%{opacity:0}}
 @keyframes rs-slide{to{transform:translate3d(calc(101% * var(--sign)),0,0)}}
 @keyframes rs-brand{0%{opacity:0;transform:scale(.96)}45%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.01)}}
 @keyframes rs-line{0%{opacity:0;transform:translateY(7px)}45%,68%{opacity:1;transform:none}100%{opacity:0;transform:none}}
