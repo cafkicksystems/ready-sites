@@ -837,7 +837,14 @@ function paintStats(){
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (مواعيد جاية)</span></div>
       <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>مدفوع (مواعيد تمّت)</span></div>
       ${unpaidDone.length?wide(`<b>${n(unpaidDone.length)}</b> <span>مواعيد تمّت من غير تحصيل — ${moneyStat(sumOf(unpaidDone,'total'),SHOP.currency)} لسه في المتوقع</span>`):''}
-      ${noShow.length?wide(`<b>${n(noShow.length)}</b> <span>مواعيد لم يحضر — مش محسوبة في المتوقع ولا المحصّل</span>`):''}`;
+      ${noShow.length?wide(`<b>${n(noShow.length)}</b> <span>مواعيد لم يحضر — مش محسوبة في المتوقع ولا المحصّل</span>`):''}
+      ${(()=>{
+        /* موعد اتلغى بعد ما الفلوس اتاخدت: مش محصّل (اتلغى) ومش متوقع (مش جاي) */
+        const canc=BOOKINGS.filter(b=>b.status==='cancelled'&&b.paid===true);
+        const owe=canc.filter(b=>!b.refunded_at), back=canc.filter(b=>b.refunded_at);
+        return (owe.length?wide(`<b>${n(owe.length)}</b> <span>موعد اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} لسه ترجع للعميل</span>`):'')
+          +(back.length?wide(`<b>${n(back.length)}</b> <span>موعد اتلغى وفلوسه رجعت — ${moneyStat(sumOf(back,'total'),SHOP.currency)}</span>`):'');
+      })()}`;
     return;
   }
   if(isRental()){
@@ -1436,8 +1443,10 @@ function paintSlotBookings(){
   /* العنوان جوه التذكير: العميل الجديد مش عارف المحل فين، والعنوان عند المحل بالفعل */
   const addr=String(SHOP.address||'').trim();
   const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+'\u2066'+fmtDay(b.b_date)+'\u2069'+' الساعة '+'\u2066'+fmtTime(b.b_time)+'\u2069'+(Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':'')+(addr?'\nالعنوان: '+addr:'');
+    const cancPaid=b.status==='cancelled'&&b.paid===true;
     const acts = b.status==='cancelled'
       ? `<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه</button>`
+        + (cancPaid?`<button class="btn btn-ghost btn-sm" data-brefund="${b.id}" data-toval="${b.refunded_at?'0':'1'}">${b.refunded_at?'رجّعها «لسه ترجع»':'سجّل إن الفلوس رجعت'}</button>`:'')
       : `${b.status==='new'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
          ${b.status!=='done'?`<button class="btn btn-ghost btn-sm" data-st="done" data-id="${b.id}">تم</button>`:''}
          <button class="btn btn-ghost btn-sm" data-move="${b.id}">تغيير</button>
@@ -1454,6 +1463,7 @@ function paintSlotBookings(){
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
       ${cf?`<div class="bk-conf">⚠️ ${esc(cf)}</div>`:''}
+      ${(b.status==='cancelled'&&b.paid===true)?`<div class="tiny" style="margin-top:.3rem;font-weight:800;color:${b.refunded_at?'#1a7f5a':'#b45309'}">${b.refunded_at?'فلوس الموعد ده رجعت للعميل':'الموعد اتلغى بعد ما اتدفع — الفلوس لسه ترجع للعميل'}</div>`:''}
       <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>`<bdi dir="auto">${esc(i.name)}</bdi>`+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · <bdi dir="auto">'+esc(b.staff_name)+'</bdi>':''}${Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':''} · <bdi>${window.RS_count?RS_count(Number(b.dur_min||30),'minute'):Number(b.dur_min||30)+' دقيقة'}</bdi>${b.notes?'<br>📝 <bdi dir="auto">'+esc(b.notes)+'</bdi>':''}</div>
       <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}${acts}
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
@@ -1559,6 +1569,16 @@ function paintSlotBookings(){
       if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.paid)); if(x) x.paid=to; paintSlotBookings(); paintStats(); toast(to?'اتعلّمت مدفوعة':'اتعلّمت لم تُدفع'); }
       else toast('مش عارفين نحفظ');
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+  });
+  el.querySelectorAll('[data-brefund]').forEach(b=>b.onclick=async()=>{
+    const to=(b.dataset.toval==='1');
+    b.disabled=true;
+    try{
+      const r=await SB.rpc('booking_refunded',{p_slug:SLUG,p_id:+b.dataset.brefund,p_refunded:to},true);
+      if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.brefund)); if(x) x.refunded_at=to?new Date().toISOString():null; paintSlotBookings(); paintStats(); toast(to?'اتسجلت — الفلوس رجعت':'رجعت لـ«لسه ترجع»'); }
+      else toast('مش عارفين نحفظ');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    b.disabled=false;
   });
   el.querySelectorAll('[data-psub]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
