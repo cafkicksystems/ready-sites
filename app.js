@@ -48,6 +48,17 @@ window.RS_DEMO_WA = '';
       } catch (e) { return () => ''; }
     },
     reset(el) { try { if (el && el.dataset.capId) window.turnstile.reset(el.dataset.capId); } catch (e) {} },
+    /* صفحة إنشاء المحل محتاجة توكن حقيقي: التحقق بقى على السيرفر، فالسقف التلات ثواني
+       مش مفيد هناك — بنستنى لحد ما التوكن يوصل أو الوقت يخلص، والزرار بيقول إنه بيتأكد */
+    async waitLong(getter, ms) {
+      const t0 = Date.now(), hard = ms || 20000;
+      while (Date.now() - t0 < hard) {
+        const t = getter();
+        if (t) return t;
+        await new Promise(r => setTimeout(r, 250));
+      }
+      return '';
+    },
     /* التوكن بيوصل بعد ثانية أو اتنين من الرسم، فبنستنى بدل ما نبعت طلب ناقص */
     async wait(getter, ms) {
       /* التوكن بيوصل عادة في أول ثانية. لو الودجت مش بيدي توكن خالص (نطاق مش مسجّل عند
@@ -244,7 +255,18 @@ window.RS_DEMO_WA = '';
       const txt = await res.text();
       return txt ? JSON.parse(txt) : null;
     },
-    createShop(template, name, theme) { return this.rpc('shop_create', { p_template: template, p_name: name, p_theme: theme }, true); },
+    /* إنشاء محل من غير حساب هو اللي بيتفارم بالبوتات، فالبوابة على السيرفر:
+       /api/create-shop بيتحقق من توكن Cloudflare الأول وبعدين بينادي shop_create بتوكن صاحب المحل */
+    async createShop(template, name, theme, capToken) {
+      const bearer = await AUTH.token();
+      if (!bearer) { const e = new Error('login required'); e.status = 401; throw e; }
+      const r = await fetch('/api/create-shop', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + bearer },
+        body: JSON.stringify({ token: capToken || '', template: template || '', name: name || '', theme: theme || {} }) });
+      let j = null; try { j = await r.json(); } catch (e) { j = null; }
+      if (!j) { const e = new Error('create_failed'); throw e; }
+      if (j.error === 'captcha_failed' || j.error === 'captcha_required') { const e = new Error('captcha'); e.code = 'captcha'; throw e; }
+      return j;
+    },
     saveShop(slug, shop, products) { return this.rpc('shop_save', { p_slug: slug, p_shop: shop, p_products: products }, true); },
     /* الأرقام اختيار على المحل نفسه، مش على الثيم: عشان كده ليها نداء لوحدها */
     numStyleSet(slug, style) { return this.rpc('shop_num_style_set', { p_slug: slug, p_style: style }, true); },
