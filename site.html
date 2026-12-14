@@ -147,7 +147,10 @@ const shopKind = ()=> (shop && shop.kind) || (isRental()?'rental':isBook()?'book
 const ORDER_GATE_ON = true;
 /* بوابتين مختلفتين: المحل اللي لسه على منيو القالب (menu_confirmed=false) غير المحل اللي رقمه مش حقيقي.
    الاتنين بيقفلوا الطلب، بس الكلام للعميل مختلف. */
-const menuPending = ()=> !STARTER && !!(shop && shop.menu_confirmed === false);
+/* المنيو حاجة محلات الطلبات: محل حجز أو إيجار مالوش منيو يتأكد، وداشبورده ما بيعرضش
+   زرار التأكيد (paintMenuBar بيقف عندهم)، فالبوابة دي كانت بتقفل محل حجز جديد للأبد
+   برسالة عن الطلبات. البوابة بقت على محلات الطلبات بس. */
+const menuPending = ()=> !STARTER && shopKind()==='order' && !!(shop && shop.menu_confirmed === false);
 /* الكلام للعميل بلغة المحل: محل مواعيد مايقولش «الأصناف والأسعار»، ومحل إيجار مايقولش «اطلب» */
 const gateOffKey = ()=> shopKind()==='order' ? 'gate.off' : (shopKind()==='rental' ? 'gate.offRent' : 'gate.offBook');
 const orderGated = ()=> !STARTER && ((ORDER_GATE_ON && !(window.RS_ORDER_GATE_OK ? window.RS_ORDER_GATE_OK(shop) : true)) || menuPending());
