@@ -205,7 +205,6 @@ button{font:inherit;cursor:pointer}
       <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
       ${(st==='rejected'&&o.pay_note)?`<p class="t-pay-note" style="color:#a12222;font-weight:700">${t('t.rejectWhy')} ${esc(o.pay_note)}</p>`:''}
       ${st==='rejected'?`<p class="t-pay-line">${t('t.payAgain')}</p>`:''}
-      ${(o.status==='cancelled'&&o.pay_state==='confirmed')?`<p class="t-pay-line" style="font-weight:800;color:${o.refunded?'#116b3d':'#8a5b00'}">${o.refunded?t('t.refunded'):t('t.refundOwed')}</p>`:''}
       ${set.handle?`<p class="t-pay-line">${t('t.transfer')} <b>${esc(money(o.total, s.currency))}</b> ${t('t.on')} <b dir="ltr">${esc(set.handle)}</b></p>`:''}
       ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
       ${canUpload?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
@@ -267,6 +266,18 @@ button{font:inherit;cursor:pointer}
       return `<li class="t-step ${cls}"><span class="t-dot">${mark}</span>${esc(s2[1])}<small>${esc(s2[2])}${wt?' · <bdi dir="ltr">'+esc(fmt(wt))+'</bdi>':''}</small></li>`;
     }).join('');
     $('cancelNote').classList.toggle('t-hide', o.status!=='cancelled');
+    /* الفلوس على الطلب الملغي بتتقال بره صندوق الدفع كمان: الصندوق بيختفي لو المحل مش
+       حاطط طرق دفع، والعميل اللي دفع لازم يعرف فلوسه رجعت ولا لسه في الحالتين */
+    (()=>{
+      const cn=$('cancelNote');
+      if(!cn) return;
+      let rl=document.getElementById('refundNote');
+      const show=o.status==='cancelled'&&o.pay_state==='confirmed';
+      if(!show){ if(rl) rl.remove(); return; }
+      if(!rl){ rl=document.createElement('div'); rl.id='refundNote'; rl.className='t-cancel'; rl.style.marginTop='.5rem'; cn.parentNode.insertBefore(rl, cn.nextSibling); }
+      rl.style.color=o.refunded?'#116b3d':'#8a5b00';
+      rl.innerHTML='<b>'+esc(o.refunded?t('t.refunded'):t('t.refundOwed'))+'</b>';
+    })();
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" style="width:26px;height:26px;border-radius:6px;object-fit:cover;vertical-align:-8px;margin-inline-end:6px">`:''}<bdi>${esc((EN()&&i.name_en)?i.name_en:i.name)}</bdi> × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.svc_mode==='pickup' || o.address==='استلام من الفرع';
     const dinein = o.svc_mode==='dinein';
