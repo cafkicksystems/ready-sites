@@ -1117,6 +1117,12 @@ function bkSlotFree(start,dur,s){
   if(bkClosedDay(bDate,s) || bkBreakHit(start,dur,s)) return false;
   if(bDate===todayISO() && start < nowMin()+5) return false;
   const hit=day.filter(b=>bkOverlap(b,start,dur));
+  /* السعة بالرؤوس زي السيرفر: حجز فردين في سعة ٣ مايسيبش غير مكان واحد،
+     فالعميل اللي جاي بفردين لازم يشوف الميعاد ده مقفول قبل ما يملا الفورم */
+  if(!s.staff.length){
+    const heads=hit.reduce((a,b)=>a+(Number(b.k)||1),0);
+    return heads + Math.max(1,Number(bParty)||1) <= (Number(s.capacity)||1);
+  }
   if(s.staff.length){
     if(bStaff){
       const st=s.staff.find(x=>String(x.id)===String(bStaff));
@@ -1221,6 +1227,7 @@ function renderBookSheet(){
       /* السقف ٢٠ مش بيقف ساكت: لو العميل طلب أكتر بنقوله ليه بدل ما الزرار يبطّل يستجيب */
       if(nx>20){ toast(tx('bk.errParty')); return; }
       bParty=nx; const n=document.getElementById('bkPartyN'); if(n) n.textContent=arNum(String(bParty));
+      if(bStep==='pick'){ try{ renderBookSheet(); }catch(e){} }
     });
     document.getElementById('bkGo').onclick=submitBooking;
     return;

@@ -1431,7 +1431,7 @@ function paintSlotBookings(){
         <div><label>يفتح (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sOpen" value="${esc(s.open)}" placeholder="10:00"></div>
         <div><label>يقفل (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sClose" value="${esc(s.close)}" placeholder="23:00"></div>
         <div><label>كل (دقايق)</label><input type="text" inputmode="decimal" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
-        <div><label>عدد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"></div>
+        <div><label>عدد الأفراد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"><div class="tiny muted" style="margin-top:.2rem">الحجز بأكتر من فرد بياخد من العدد ده</div></div>
         <div><label>الحجز لحد كام يوم لقدام</label><input type="text" inputmode="decimal" id="sHor" min="1" value="${Number(s.horizon)||21}"><div class="tiny muted" id="sHorHint" style="margin-top:.2rem">${horText(Number(s.horizon)||21)}</div></div>
       </div>
       <label>الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00، والاسم بالإنجليزي بعده: أحمد | 16:00-22:00 | Ahmed)</label>
