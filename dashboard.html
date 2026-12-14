@@ -1418,9 +1418,10 @@ function paintSlotBookings(){
       <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
     </div>
     <div class="sect"><h2>المواعيد الجاية</h2>
-      ${upcoming.length?upcoming.map(b=>`<div class="ord bk-mini"><div class="top"><span class="bk-t">${esc(bkDay(b.b_date))} · ${esc(fmtTime(b.b_time))}</span><span class="who">${esc(b.customer||'')}</span><div class="spacer"></div><span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span></div>
+      ${upcoming.length?upcoming.map(b=>`<div class="ord bk-mini" data-jump="${esc(b.b_date)}" role="button" tabindex="0" style="cursor:pointer"><div class="top"><span class="bk-t">${esc(bkDay(b.b_date))} · ${esc(fmtTime(b.b_time))}</span><span class="who">${esc(b.customer||'')}</span><div class="spacer"></div><span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span></div>
         ${bkConflict(b)?`<div class="bk-conf">⚠️ ${esc(bkConflict(b))}</div>`:''}
-        <div class="items">${esc(b.service_name||'')}${b.staff_name?' · '+esc(b.staff_name):''}${Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':''}</div></div>`).join(''):`<div class="empty tiny">مفيش مواعيد جاية.</div>`}
+        <div class="items">${esc(b.service_name||'')}${b.staff_name?' · '+esc(b.staff_name):''}${Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':''}</div>
+        <div class="tiny muted" style="margin-top:.2rem">دوس تفتح اليوم ده ›</div></div>`).join(''):`<div class="empty tiny">مفيش مواعيد جاية.</div>`}
     </div>
     <div class="sect"><h2>إعدادات المواعيد</h2>
       <p class="tiny muted">دي المواعيد اللي بتظهر للعميل على الموقع: من كام لكام، كل قد إيه، وكام حد في نفس الوقت.</p>
@@ -1480,6 +1481,13 @@ function paintSlotBookings(){
       else { toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
     }catch(e){ console.error(e); toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
     b.disabled=false;
+  });
+  /* المواعيد الجاية كانت للقراءة بس: صاحب المحل لازم يمشي بالتقويم لحد يوم الحجز
+     عشان يأكّد. دلوقتي الضغط على أي واحد فيهم بيفتح يومه */
+  el.querySelectorAll('[data-jump]').forEach(c=>{
+    const go=()=>{ BDAY=c.dataset.jump; RMOVE=null; paintSlotBookings(); const l=el.querySelector('#dayList'); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); };
+    c.onclick=go;
+    c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
   });
   el.querySelectorAll('[data-paid]').forEach(b=>b.onclick=async()=>{
     const to=(b.dataset.toval==='1');
