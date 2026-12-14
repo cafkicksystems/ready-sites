@@ -410,8 +410,10 @@ button{font:inherit;cursor:pointer}
          فاللي العميل بيشوفه واللي صاحب المحل بيتحاسب عليه من مصدر واحد */
       + `<div class="t-row"><span>${EN()?'Payment':'الدفع'}</span><span>${
           b.paid===true
-            ? (b.status==='cancelled'&&b.refunded_at ? (EN()?'Refunded to you':'فلوسك رجعتلك')
-               : (EN()?'Recorded as paid':'متسجل إنه متدفع'))
+            ? (b.status==='cancelled'
+                ? (b.refunded_at ? (EN()?'Refunded to you':'فلوسك رجعتلك')
+                   : (EN()?'Recorded as paid — not refunded yet':'متسجل إنه متدفع — ولسه ما رجعش'))
+                : (EN()?'Recorded as paid':'متسجل إنه متدفع'))
             : (b.paid===false ? (EN()?'Not paid yet':'لسه ما اتدفعش') : (EN()?'Not recorded yet':'لسه ما اتسجّلش'))
         }</span></div>`
       + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(b.total,s.currency))}</span></div>`;
