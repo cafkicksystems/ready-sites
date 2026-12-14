@@ -449,7 +449,11 @@ function paintFeeBar(){
   const parts=[];
   if(fee>0) parts.push('توصيل '+money(fee,SHOP.currency));
   if(min>0) parts.push('حد أدنى '+money(min,SHOP.currency));
-  bar.innerHTML='<b>أرقام التوصيل دي مش اختيارك</b> · العميل بيشوف '+esc(parts.join(' و'))+'، ودي أرقام القالب اللي محلك ابتدى بيها. غيّرها أو أكّدها. <a href="#" id="setFee">رسوم التوصيل ›</a>';
+  /* سطرين بدل جملة واحدة طويلة: العنوان لوحده، والشرح تحته — على الموبايل الجملة كانت
+     بتتلف في بلكة مضغوطة والأرقام جوه العربي بتقلب */
+  bar.innerHTML='<b>أرقام التوصيل دي مش اختيارك</b>'
+    +'<div class="tiny" style="margin-top:.2rem;font-weight:600">العميل بيشوف '+parts.map(x=>'<bdi>'+esc(x)+'</bdi>').join(' و')+' — دي أرقام القالب اللي محلك ابتدى بيها. '
+    +'<a href="#" id="setFee">غيّرها أو أكّدها ›</a></div>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   { const n=barNote('fee'); if(n) bar.insertAdjacentHTML('beforeend', n); }
