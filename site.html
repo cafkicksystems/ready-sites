@@ -551,13 +551,44 @@ function laundryCalendarHtml(){
   return `<label for="pickupDay">${tx('laundry.day')}</label><select id="pickupDay">${[...group.entries()].map(([d,vs])=>`<option value="${esc(d)}" ${d===cust.pickupDay?'selected':''}>${esc(pickupFormat(vs[0],{weekday:'long',day:'numeric',month:'long'}))}</option>`).join('')}</select>
     <label for="fWhen">${tx('laundry.time')} <span class="req" aria-hidden="true">*</span></label><select id="fWhen" required><option value="">${tx('laundry.chooseTime')}</option>${options.map(v=>`<option value="${esc(v)}" ${cust.when===v?'selected':''}>${esc(pickupFormat(v,{hour:'numeric',minute:'2-digit'}))}</option>`).join('')}</select>`;
 }
+/* محل قافل النهاردة أو وقته خلص: بنعرض أول يوم فاتح بعده، وكل اختيار بيقول يومه
+   عشان العميل مايفتكرش إنه بيطلب النهاردة */
+function nextOpenDaySlots(prep){
+  const a=Array.isArray(shop.hours_struct)?shop.hours_struct:[];
+  const now=new Date();
+  for(let i=1;i<=7;i++){
+    const d=new Date(now.getTime()+i*86400000);
+    const dow=d.getDay();
+    let o=null,c=null;
+    if(a.length){
+      const row=a.find(x=>x&&Number(x.d)===dow);
+      if(!row||row.x) continue;
+      o=hmMin(row.o); c=hmMin(row.c);
+    }else{
+      const r2=hoursRange(shop.hours); if(!r2) return [];
+      o=r2.o; c=r2.c;
+    }
+    if(o===null||c===null||o===c) continue;
+    const dayName=d.toLocaleDateString((window.RS_LANG&&RS_LANG()==='en')?'en-GB':'ar-EG',{weekday:'long'});
+    const base=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,0,0);
+    const end=new Date(base.getTime()+(c>o?c:c+1440)*60000);
+    const out=[];
+    let step=30;
+    while(Math.floor(((end-base)/60000-o)/step)+1>20) step+=30;
+    for(let t=new Date(base.getTime()+o*60000); t<end; t=new Date(t.getTime()+step*60000)){
+      out.push({v:t.toISOString(), l:dayName+' · '+arNum(h12p(t.getHours(),t.getMinutes(),(window.RS_LANG&&RS_LANG()==='en')))});
+    }
+    return out;
+  }
+  return [];
+}
 function slots(){
   if(!shop.schedule_on) return [];
   const prep=Number(shop.prep_minutes)||30;
   const out=[]; const now=new Date(); const t0=new Date(now.getTime()+prep*60000);
   t0.setMinutes(Math.ceil(t0.getMinutes()/15)*15, 0, 0);
   const sr=hoursStructRange();
-  if(sr && sr.closed) return [];  /* مقفول النهاردة في البنية، فمفيش مواعيد */
+  if(sr && sr.closed) return nextOpenDaySlots(prep);  /* مقفول النهاردة: أول يوم فاتح بعده */
   const r=sr||hoursRange(shop.hours);
   let end;
   if(!r){ end=new Date(now); end.setHours(23,59,0,0); }
@@ -565,9 +596,9 @@ function slots(){
     end=new Date(now); end.setHours(0,0,0,0);
     end=new Date(end.getTime()+r.c*60000);
     if(r.c<=r.o) end=new Date(end.getTime()+86400000);
-    if(end<=t0) return [];
+    if(end<=t0) return nextOpenDaySlots(prep);
   }
-  if(end<=t0) return [];
+  if(end<=t0) return nextOpenDaySlots(prep);
   const mins=Math.floor((end-t0)/60000);
   let step=30;
   while(Math.floor(mins/step)+1>20) step+=30;  /* keep the whole day selectable instead of hiding the evening */
