@@ -51,3 +51,25 @@ begin
 end $$;
 revoke all on function public.shop_hours_state(text) from public;
 grant execute on function public.shop_hours_state(text) to anon, authenticated;
+
+-- هل الوقت ده جوه ساعات المحل؟ (بيتحسب على يومه هو، بتوقيت القاهرة)
+create or replace function public.shop_open_at(p_slug text, p_at timestamptz) returns boolean
+language plpgsql security definer set search_path to 'public' as $$
+declare s shops; v_loc timestamp; v_d int; v_row jsonb; v_o time; v_c time;
+begin
+  select * into s from shops where slug = p_slug or handle = p_slug limit 1;
+  if s.slug is null then return false; end if;
+  if coalesce(s.closed, false) then return false; end if;
+  if jsonb_array_length(coalesce(s.hours_struct, '[]'::jsonb)) = 0 then return true; end if;
+  v_loc := (p_at at time zone 'Africa/Cairo');
+  v_d := extract(dow from v_loc)::int;
+  select x into v_row from jsonb_array_elements(s.hours_struct) x where coalesce((x->>'d')::int, -1) = v_d limit 1;
+  if v_row is null then return true; end if;
+  if coalesce((v_row->>'x')::boolean, false) then return false; end if;
+  begin v_o := (v_row->>'o')::time; v_c := (v_row->>'c')::time; exception when others then return true; end;
+  if v_o is null or v_c is null or v_o = v_c then return true; end if;
+  if v_c > v_o then return v_loc::time >= v_o and v_loc::time < v_c; end if;
+  return v_loc::time >= v_o or v_loc::time < v_c;
+end $$;
+revoke all on function public.shop_open_at(text,timestamptz) from public;
+grant execute on function public.shop_open_at(text,timestamptz) to anon, authenticated;

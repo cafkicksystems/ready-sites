@@ -1696,6 +1696,7 @@ async function submitOrder(){
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='when_closed'){ cust.when=''; renderSheet(); toast(tx('when.closed')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='coupon'){ cp=null; toast(tx('err.coupon')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='coupon_min'){ cp=null; toast(tx('coupon.min')+money(r.min,shop.currency)+tx('coupon.minUp')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
