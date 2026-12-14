@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { checkI18nKeys } from './check-i18n-keys.mjs';
 import { checkAssetVersions } from './assets-version.mjs';
+import { checkWeeklyReport } from './check-weekly-report.mjs';
 
 const root = process.cwd();
 const errors = [];
@@ -17,7 +18,6 @@ for (const entry of readdirSync(root)) {
 if (!pages.length) errors.push('no html pages found');
 
 const read = f => readFileSync(join(root, f), 'utf8');
-const jsVersion = new Map(), cssVersion = new Map();
 
 for (const page of pages) {
   const html = read(page);
@@ -30,12 +30,6 @@ for (const page of pages) {
   });
   if (!blocks.length) notes.push(page + ': no inline script');
 
-  /* 2. shared asset versions must match across pages */
-  const js = html.match(/app\.js\?v=(\d+)/);
-  const css = html.match(/app\.css\?v=(\d+)/);
-  if (js) jsVersion.set(page, js[1]);
-  if (css) cssVersion.set(page, css[1]);
-
   /* 3. local assets referenced by the page must exist */
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]+|[a-z0-9_-]+\.(?:css|js|png|jpg|svg|webmanifest))"/gi)) {
     const raw = m[1].split('?')[0];
@@ -47,15 +41,7 @@ for (const page of pages) {
     if (!found) errors.push(page + ' references a missing file: ' + raw);
   }
 }
-const same = (map, label) => {
-  const vals = [...new Set(map.values())];
-  if (vals.length > 1) errors.push(label + ' version differs between pages: ' + [...map].map(([p, v]) => p + '=' + v).join(', '));
-  else if (vals.length === 1) notes.push(label + ' version ' + vals[0] + ' on ' + map.size + ' page(s)');
-};
-same(jsVersion, 'app.js');
-same(cssVersion, 'app.css');
-
-/* 2b. the ?v= on every shared asset is the hash of that asset's bytes, so a page can never
+/* Shared assets: the ?v= on every shared asset is the hash of that asset's bytes, so a page can never
    pin a stale URL and quietly serve an old file after a fix is deployed */
 const av = checkAssetVersions(root);
 av.errors.forEach(e => errors.push(e));
@@ -129,6 +115,11 @@ else {
   for (const m of i18n.missingEn) errors.push('i18n.js key ' + m.key + ' has no English entry (line ' + m.line + ')');
   if (!i18n.dups.length && !i18n.missingEn.length) notes.push('i18n dictionary: ' + i18n.ar + ' keys, no duplicates, both languages in step');
 }
+
+try {
+  checkWeeklyReport(root);
+  notes.push('weekly rental and appointment collections stay separate from lifetime totals');
+} catch (e) { errors.push('weekly report: ' + e.message); }
 
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);
