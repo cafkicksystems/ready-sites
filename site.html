@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=6f988445">
 <script src="/app.js?v=checkoutretry1"></script>
-<script src="/i18n.js?v=ordarch3"></script>
+<script src="/i18n.js?v=nofinal1"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -524,7 +524,8 @@ function hoursStructRange(){
 const isLaundry=()=>shop?.template==='laundry' && !isBook() && !isRental();
 const checkoutTotal=()=>tx(isLaundry()?'laundry.estimate':'cart.total');
 const checkoutConfirm=bk=>tx(bk?'checkout.confirmBook':isLaundry()?'laundry.request':'checkout.confirm');
-const laundryEstimateNote=()=>isLaundry()?`<p class="tiny muted" style="margin:.25rem 0 .5rem">${tx('laundry.estimateNote')}</p>`:'';
+/* اللي كان هنا وعد إن السعر النهائي هييجي بعد الوزن — اتشال بقرار مازن، مفيش سعر نهائي في البرنامج */
+const laundryEstimateNote=()=>'';
 let laundryCalendar=null;
 const cairoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'});
 const localPickupDay=v=>{const p=Object.fromEntries(cairoDate.formatToParts(new Date(v)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
@@ -1639,7 +1640,6 @@ async function submitOrder(){
       if(!bk) mode=submittedMode;
       step='form';renderSheet();
     }
-    if(r?.error==='laundry_estimate'){toast(tx('laundry.estimateNote'));renderSheet();return;}
     if(r?.error==='laundry_slot'){cust.when='';await refreshLaundryCalendar();renderSheet();toast(tx('laundry.slotChanged'));return;}
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }

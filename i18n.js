@@ -118,7 +118,7 @@
       'qty.minus': 'نقص', 'qty.plus': 'زود', 'qty.max': 'أقصى كمية للصنف {n}',
       'pickup.fromShop': 'الاستلام من المحل: ', 'pickup.note': 'هنكلمك لتأكيد الاستلام من المحل.',
       'laundry.estimate': 'الإجمالي التقديري',
-      'laundry.estimateNote': 'المغسلة بتأكد السعر النهائي بعد الوزن. مفيش دفع مقدم.',
+     
       'laundry.fee': 'رسوم الاستلام',
       'laundry.from': 'الاستلام من:',
       'laundry.day': 'يوم الاستلام من عندك',
@@ -915,7 +915,7 @@
       'qty.minus': 'Decrease quantity', 'qty.plus': 'Increase quantity', 'qty.max': 'The most for one item is {n}',
       'pickup.fromShop': 'Pick up from the shop: ', 'pickup.note': "We'll call you to confirm pickup from the shop.",
       'laundry.estimate': 'Estimated total',
-      'laundry.estimateNote': 'The laundry confirms the final price after weighing. No payment upfront.',
+     
       'laundry.fee': 'Collection fee',
       'laundry.from': 'Collection from:',
       'laundry.day': 'Collection day',
