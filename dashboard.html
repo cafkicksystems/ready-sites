@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=party1">
+<link rel="stylesheet" href="app.css?v=money1">
 <script src="app.js?v=party4"></script>
 <script src="/i18n.js?v=party5"></script>
 <script src="qr.js?v=e5ded8eb"></script>
@@ -773,39 +773,57 @@ function horText(h){
 }
 function moneyStat(n,cur){ return grp(n)+' <small class="cur">'+esc(curLabel(cur))+'</small>'; }
 function paintStats(){
+  const n=v=>Number(v||0).toLocaleString('ar-EG-u-nu-latn');
+  const sumOf=(rows,k)=>rows.reduce((a,x)=>a+(Number(x[k])||0),0);
+  const wide=(html)=>`<div class="stat" style="grid-column:1/-1">${html}</div>`;
+  /* الرقمين اللي تحت أي كارت فلوس: «المتوقع» فلوس لسه ما اتاخدتش، و«المحصّل» فلوس اتاخدت فعلًا.
+     حجز/طلب ملغي أو لم يحضر مابيدخلش ولا واحد منهم، والتحويل اللي صاحبه ماراجعش الإيصال
+     بيفضل في المتوقع وبيظهر في سطر تحته — عشان ما يختفيش من قدامه. */
   if(isSlot()){
     const today=todayISO();
     const live=BOOKINGS.filter(b=>b.status!=='cancelled');
     const fresh=BOOKINGS.filter(b=>b.status==='new').length;
     const todays=live.filter(b=>String(b.b_date)===today).length;
-    const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
+    const done=live.filter(b=>b.status==='done');
+    const exp=live.filter(b=>b.status!=='done'&&b.status!=='no_show'&&String(b.b_date)>=today);
+    const noShow=live.filter(b=>b.status==='no_show');
     document.getElementById('stats').innerHTML = `
-      <div class="stat"><b>${fresh.toLocaleString('ar-EG-u-nu-latn')}</b><span>مواعيد جديدة</span></div>
-      <div class="stat"><b>${todays.toLocaleString('ar-EG-u-nu-latn')}</b><span>مواعيد النهاردة</span></div>
-      <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الخدمات</span></div>`;
+      <div class="stat"><b>${n(fresh)}</b><span>مواعيد جديدة</span></div>
+      <div class="stat"><b>${n(todays)}</b><span>مواعيد النهاردة</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (مواعيد جاية)</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>المحصّل (مواعيد تمّت)</span></div>
+      ${noShow.length?wide(`<b>${n(noShow.length)}</b> <span>مواعيد لم يحضر — مش محسوبة في المتوقع ولا المحصّل</span>`):''}`;
     return;
   }
   if(isRental()){
     const today=todayISO();
-    const live=BOOKINGS.filter(b=>b.status!=='cancelled' && b.status!=='blocked');
+    const live=BOOKINGS.filter(b=>b.status!=='cancelled'&&b.status!=='blocked');
     const fresh=BOOKINGS.filter(b=>b.status==='new').length;
     const upcoming=live.filter(b=>b.d_to>=today).length;
-    const sum=live.reduce((s,b)=>s+(Number(b.total)||0),0);
+    const done=live.filter(b=>b.status==='done');
+    const exp=live.filter(b=>b.status!=='done'&&b.status!=='no_show'&&String(b.d_to)>=today);
     document.getElementById('stats').innerHTML = `
-      <div class="stat"><b>${fresh.toLocaleString('ar-EG-u-nu-latn')}</b><span>حجوزات جديدة</span></div>
-      <div class="stat"><b>${upcoming.toLocaleString('ar-EG-u-nu-latn')}</b><span>حجوزات جاية</span></div>
-      <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>إجمالي الإيجار</span></div>`;
+      <div class="stat"><b>${n(fresh)}</b><span>حجوزات جديدة</span></div>
+      <div class="stat"><b>${n(upcoming)}</b><span>حجوزات جاية</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (حجوزات جاية)</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>المحصّل (حجوزات خلصت)</span></div>`;
     return;
   }
-  /* العدّاد لازم يطابق اللي في القايمة: كل الطلبات اللي في الجدول، والملغي ظاهر فيها ومكتوب عليه ملغي.
-     المبيعات بتحسب اللي اتباع فعلًا، يعني من غير الملغي — واللافتة بتقول كده بدل ما الرقمين يتناقضوا. */
-  const sold = ORDERS.filter(o=>o.status!=='cancelled');
-  const fresh = ORDERS.filter(o=>o.status==='new'||o.status==='preparing').length;
-  const sum = sold.reduce((s,o)=>s+(Number(o.total)||0),0);
+  /* الطلبات: المحصّل هو اللي اتسلّم والفلوس وصلت — كاش أو كاش عند الاستلام وقت التسليم،
+     أو تحويل صاحبه المحل أكّد إيصاله. أي حاجة تانية لسه متوقع. */
+  const stt=o=>o.status||'new';
+  const live=ORDERS.filter(o=>stt(o)!=='cancelled');
+  const fresh=ORDERS.filter(o=>stt(o)==='new'||stt(o)==='preparing').length;
+  const unconfirmed=o=>o.pay_method==='transfer'&&(o.pay_state||'awaiting')!=='confirmed';
+  const got=live.filter(o=>stt(o)==='done'&&!unconfirmed(o));
+  const exp=live.filter(o=>got.indexOf(o)<0);
+  const awaitO=live.filter(unconfirmed);
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><b>${fresh.toLocaleString('ar-EG-u-nu-latn')}</b><span>محتاجة شغل</span></div>
-    <div class="stat"><b>${ORDERS.length.toLocaleString('ar-EG-u-nu-latn')}</b><span>إجمالي الطلبات</span></div>
-    <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>${SHOP.template==='laundry'?'تقديرات الطلبات (من غير الملغي)':'المبيعات (من غير الملغي)'}</span></div>`;
+    <div class="stat"><b>${n(fresh)}</b><span>محتاجة شغل</span></div>
+    <div class="stat"><b>${n(ORDERS.length)}</b><span>إجمالي الطلبات</span></div>
+    <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (لسه ما اتحصّلش)</span></div>
+    <div class="stat"><b>${moneyStat(sumOf(got,'total'),SHOP.currency)}</b><span>المحصّل</span></div>
+    ${awaitO.length?wide(`<b>${n(awaitO.length)}</b> <span>طلب بانتظار تأكيد الدفع — ${moneyStat(sumOf(awaitO,'total'),SHOP.currency)} لسه في المتوقع لحد ما تتأكد</span>`):''}`;
   paintNewBadge();
 }
 /* الطلب اللي لسه محدش اشتغل عليه بيفضل معلّم بعد أي تحديث للصفحة، مش لما إشعار يوصل بس.
@@ -1736,6 +1754,9 @@ function weeklyReport(){
   const lastAt=ORDERS.length?Math.max.apply(null,ORDERS.map(o=>new Date(o.created_at).getTime())):0;
   const cur=esc(curLabel(SHOP.currency));
   const line=(k,v)=>`<div class="wk-line"><span>${k}</span><b>${v}</b></div>`;
+  /* نفس تقسيمة كارت الفلوس فوق: المحصّل فلوس وصلت، والباقي متوقع لسه */
+  const _unconf=o=>o.pay_method==='transfer'&&(o.pay_state||'awaiting')!=='confirmed';
+  const _gotSum=live.filter(o=>o.status==='done'&&!_unconf(o)).reduce((a,o)=>a+(Number(o.total)||0),0);
   /* واحد واتنين ليهم شكلهم في العربي، مش رقم ملزوق في كلمة */
   const countWord=(n,one,few)=>(n===1?one:RS_count(n,few));
   const cancelLine=line('الملغي', cancelled.length?countWord(cancelled.length,'طلب واحد','order'):'مفيش حاجة اتلغت');
@@ -1744,7 +1765,8 @@ function weeklyReport(){
     body = `<p class="wk-zero">${lastAt?`الأسبوع ده مافيش طلبات. آخر طلب كان ${esc(dmy(lastAt))}.`:'الأسبوع ده مافيش طلبات لسه، وأول طلب هيظهر هنا.'}</p>`+cancelLine;
   } else {
     body = line('الطلبات', countWord(live.length,'طلب واحد','order'))
-      + line(SHOP.template==='laundry'?'مجموع التقديرات':'المبيعات', grp(sum)+' '+cur)
+      + line(SHOP.template==='laundry'?'المحصّل':'المحصّل (فلوس وصلت)', grp(_gotSum)+' '+cur)
+      + line(SHOP.template==='laundry'?'المتوقع (لسه ما اتحصّلش)':'المتوقع (لسه ما اتحصّلش)', grp(sum-_gotSum)+' '+cur)
       + line(SHOP.template==='laundry'?'متوسط التقدير':'متوسط الطلب', grp(avg)+' '+cur)
       + line('أكتر حاجة اتطلبت', esc(topLabel))
       + line('عملاء راجعين', repeat===0?'لسه مفيش':(repeat===1?'عميل واحد':grp(repeat)))
