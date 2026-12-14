@@ -4,8 +4,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=party1">
-<script src="/app.js?v=checkoutretry1"></script>
-<script src="/i18n.js?v=party3"></script>
+<script src="/app.js?v=party4"></script>
+<script src="/i18n.js?v=party4"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1216,7 +1216,12 @@ function renderBookSheet(){
       <button class="btn btn-primary btn-block" id="bkGo">${tx('bk.confirm')}</button>
       <button class="btn btn-ghost btn-block" id="bkBack" style="margin-top:.45rem">${tx('bk.changeTime')}</button>`;
     document.getElementById('bkBack').onclick=()=>{ readBookForm(); bStep='pick'; renderBookSheet(); };
-    document.querySelectorAll('[data-pb]').forEach(b2=>b2.onclick=()=>{ bParty=Math.min(20,Math.max(1,bParty+Number(b2.dataset.pb))); const n=document.getElementById('bkPartyN'); if(n) n.textContent=arNum(String(bParty)); });
+    document.querySelectorAll('[data-pb]').forEach(b2=>b2.onclick=()=>{
+      const nx=Math.max(1,bParty+Number(b2.dataset.pb));
+      /* السقف ٢٠ مش بيقف ساكت: لو العميل طلب أكتر بنقوله ليه بدل ما الزرار يبطّل يستجيب */
+      if(nx>20){ toast(tx('bk.errParty')); return; }
+      bParty=nx; const n=document.getElementById('bkPartyN'); if(n) n.textContent=arNum(String(bParty));
+    });
     document.getElementById('bkGo').onclick=submitBooking;
     return;
   }
@@ -1289,6 +1294,7 @@ async function submitBooking(){
       const err=(r&&r.error)||'';
       if(err==='full'){ toast(tx('bk.errFull')); bStep='pick'; bTime=''; await bkRefresh(); renderBookSheet(); }
       else if(err==='staff'){ toast(tx('bk.errStaff')); bStep='pick'; bStaff=''; await bkRefresh(); renderBookSheet(); }
+      else if(err==='party'){ toast(tx('bk.errParty')); }
       else if(err==='busy'){ toast(tx('bk.errBusy')); }
       else if(err==='wrong_kind'){ toast(tx('bk.errWrongKind')); }
       else if(err==='past'){ toast(tx('bk.errPast')); bStep='pick'; renderBookSheet(); }
