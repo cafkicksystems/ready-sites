@@ -859,7 +859,7 @@ function paintStats(){
       <div class="stat"><b>${n(fresh)}</b><span>مواعيد جديدة</span></div>
       <div class="stat"><b>${n(todays)}</b><span>مواعيد النهاردة</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (مواعيد جاية)</span></div>
-      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>مدفوع (مواعيد تمّت)</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>المحصّل (كل اللي اتدفع لحد النهاردة)</span></div>
       ${unpaidDone.length?wide(`<b>${n(unpaidDone.length)}</b> <span>مواعيد تمّت من غير تحصيل — ${moneyStat(sumOf(unpaidDone,'total'),SHOP.currency)} لسه في المتوقع</span>`):''}
       ${noShow.length?wide(`<b>${n(noShow.length)}</b> <span>مواعيد لم يحضر — مش محسوبة في المتوقع ولا المحصّل</span>`):''}
       ${(()=>{
@@ -884,7 +884,7 @@ function paintStats(){
       <div class="stat"><b>${n(fresh)}</b><span>حجوزات جديدة</span></div>
       <div class="stat"><b>${n(upcoming)}</b><span>حجوزات جاية</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (حجوزات جاية)</span></div>
-      <div class="stat"><b>${moneyStat(sumOf(collected,'total'),SHOP.currency)}</b><span>مدفوع (حجوزات اتدفعت)</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(collected,'total'),SHOP.currency)}</b><span>المحصّل (كل اللي اتدفع لحد النهاردة)</span></div>
       ${(()=>{
         const m=rtMoneyRows();
         const owe=m.owedBack, back=m.refunded;
@@ -2083,7 +2083,7 @@ function weeklyReport(){
     bkBlock='<div class="wk-bk"><h3 class="wk-sub">حجوزات الوحدات</h3>'
       +(inW.length
         ? line('حجوزات بدأت في الأسبوع', w2(inW.length,'حجز واحد','booking'))
-          +line('المحصّل من الحجوزات', grp(got)+' '+cur)
+          +line('المحصّل في الأسبوع (حجوزات بدأت)', grp(got)+' '+cur)
           +(ow>0?line('فلوس لسه ترجع (حجوزات اتلغت بعد الدفع)', grp(ow)+' '+cur):'')
           +(rf>0?line('فلوس رجعت (حجوزات اتلغت بعد الدفع)', grp(rf)+' '+cur):'')
         /* أسبوع مفيهوش حجوزات بدأت بس فيه فلوس لسه ترجع: السطر لازم يقول الاتنين،
@@ -2107,7 +2107,7 @@ function weeklyReport(){
     bkBlock='<div class="wk-bk"><h3 class="wk-sub">المواعيد</h3>'
       +(inW.length
         ? line('المواعيد اللي عدّت في الأسبوع', w2(inW.length,'موعد واحد','appt'))
-          +line('المحصّل من المواعيد', grp(doneW.reduce((a,b)=>a+(Number(b.total)||0),0))+' '+cur)
+          +line('المحصّل في الأسبوع (مواعيد عدّت)', grp(doneW.reduce((a,b)=>a+(Number(b.total)||0),0))+' '+cur)
           +(noShowW.length?line('مواعيد لم يحضر', w2(noShowW.length,'موعد واحد','appt')):'')
         : `<p class="wk-zero">الأسبوع ده مافيش مواعيد عدّت.</p>`)
       +(ow>0?line('فلوس لسه ترجع (مواعيد اتلغت بعد الدفع)', grp(ow)+' '+cur):'')
