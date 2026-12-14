@@ -641,6 +641,8 @@ async function boot(){
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     if(shop){ if(!realNum(shop.phone)) shop.phone=''; if(!realNum(shop.whatsapp)) shop.whatsapp=''; }
     shop.reviews=d.reviews||[]; shop.review_count=d.review_count||0; shop.review_avg=d.review_avg||0;
+    /* حالة الساعات من السيرفر: نفس القاعدة اللي بترفض الطلب، مفيش نسخة تانية منها هنا */
+    if(!STARTER){ SB.rpc('shop_hours_state',{p_slug:shop.slug||slug}).then(function(h){ shopHours=h||null; paintHoursBar(); }).catch(function(){}); }
     try{ shopPolicy=await SB.rpc('shop_policy_get',{p_slug:slug}); }catch(e){ shopPolicy=null; }
     if(shop.slug) slug=shop.slug;  /* the address may be the shop's handle; every call below needs the internal slug */
     if(TPL().rental===true){
@@ -1465,6 +1467,7 @@ function renderSheet(){
   /* سطر في السلة بيخلص بعد ما العميل حطه: بنقولها هنا قبل آخر خطوة بدل ما يتفاجئ عند التأكيد */
   const goneOf=(l)=>!!l.p.sold_out||!!(l.v&&l.v.sold);
   const anyGone=entries.some(({l})=>goneOf(l));
+  paintHoursBar();
   sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;const gone=goneOf(l);return `<div class="ci">
     ${p.image?`<img src="${esc(p.image)}" alt="">`:`<span class="ci-ph" aria-hidden="true">${PH()}</span>`}
     <div><div class="nm">${esc(arNum(pname(p)))}${l.vk?` <span class="vb">${esc(arNum(vname(l.v)))}</span>`:''}</div>${q>1?`<div class="tiny muted">${tx('cart.unitPrice')} ${money(l.price,shop.currency)} × ${grp(q)}</div><div class="ln"><small>${tx('cart.lineTotal')}</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
@@ -1631,6 +1634,26 @@ function fmtOpen(iso){
     return same?d.toLocaleTimeString(loc,{hour:'numeric',minute:'2-digit'})
                :d.toLocaleString(loc,{weekday:'long',hour:'numeric',minute:'2-digit'});
   }catch(e){ return ''; }
+}
+/* ساعات المحل: العميل يشوف «مقفول دلوقتي · بيفتح ١٠ ص» قبل ما يحاول،
+   والسيرفر بيرفض بنفس الجملة لو حاول برضه */
+let shopHours=null;
+function hoursLine(){
+  if(!shopHours||shopHours.open!==false) return '';
+  if(shopHours.reason==='manual') return '';
+  const when=shopHours.next_open?fmtOpen(shopHours.next_open):'';
+  return when?(RS_LANG()==='en'?'Closed now · opens '+when:'مقفول دلوقتي · بيفتح '+when):(RS_LANG()==='en'?'Closed now':'مقفول دلوقتي');
+}
+function paintHoursBar(){
+  const line=hoursLine();
+  let b=document.getElementById('hoursBar');
+  if(!line){ if(b) b.remove(); return; }
+  if(!b){
+    b=document.createElement('div'); b.id='hoursBar'; b.className='closed-bar'; b.setAttribute('dir','auto');
+    const hero=document.querySelector('.hero'); const anchor=hero||document.querySelector('.topbar');
+    if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling);
+  }
+  b.textContent=line;
 }
 /* السطر بيفضل ظاهر تحت زرار الإرسال لحد ما العميل يغيّر حاجة أو يفتح المحل تاني */
 function closedNote(line){
