@@ -2029,9 +2029,9 @@ function weeklyReport(){
     const w2=(n2,one,few)=>(n2===1?one:RS_count(n2,few));
     bkBlock='<div class="wk-bk"><h3 class="wk-sub">المواعيد</h3>'
       +(inW.length
-        ? line('المواعيد اللي عدّت في الأسبوع', w2(inW.length,'موعد واحد','booking'))
+        ? line('المواعيد اللي عدّت في الأسبوع', w2(inW.length,'موعد واحد','appt'))
           +line('المحصّل من المواعيد', grp(doneW.reduce((a,b)=>a+(Number(b.total)||0),0))+' '+cur)
-          +(noShowW.length?line('مواعيد لم يحضر', w2(noShowW.length,'موعد واحد','booking')):'')
+          +(noShowW.length?line('مواعيد لم يحضر', w2(noShowW.length,'موعد واحد','appt')):'')
         : `<p class="wk-zero">الأسبوع ده مافيش مواعيد عدّت.</p>`)
       +(ow>0?line('فلوس لسه ترجع (مواعيد اتلغت بعد الدفع)', grp(ow)+' '+cur):'')
       +(rf>0?line('فلوس رجعت (مواعيد اتلغت بعد الدفع)', grp(rf)+' '+cur):'')
