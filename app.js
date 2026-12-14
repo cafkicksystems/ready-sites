@@ -399,7 +399,6 @@ window.RS_DEMO_WA = '';
     mine() { return this.rpc('shop_mine', {}, true); },
     claim(slug, key) { return this.rpc('shop_claim', { p_slug: slug, p_key: key }, true); },
     /* deleting a shop needs its exact name typed, and only the owner can do it */
-    deleteShop(slug, name) { return this.rpc('shop_delete', { p_slug: slug, p_confirm: name }, true); },
     /* حذف المحل لازم ياخد ملفاته معاه. سياسات الـ bucket بتسمح لصاحب المحل وحده
        بالحذف، والصلاحية دي بتختفي بمجرد ما صف المحل يتمسح - فالصور والإيصالات
        بتتمسح الأول، والمحل ما يتمسحش غير لما نتأكد إن الـ bucket فضي. */
