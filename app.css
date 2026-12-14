@@ -696,6 +696,13 @@ body:not(.has-bar) .wafab{bottom:16px}
 .rvw-top b{font-size:.85rem}
 .rvw-stars{margin-inline-start:auto;color:#f5b301;font-size:.9rem;letter-spacing:.05em}
 .rvw-i p{margin:.3rem 0 0;font-size:.82rem;color:#475569;line-height:1.7}
+/* رد صاحب المحل تحت التقييم: واضح إنه من المحل، مش من العميل */
+.rvw-rp{margin-top:.5rem;padding:.45rem .6rem;border-radius:10px;background:#f1f7f4;border:1px solid #dbeae2}
+.rvw-rp b{font-size:.76rem;color:#0f766e}
+.rvw-rp-d{margin-inline-start:.4rem;font-size:.7rem;color:#6b7d74}
+.rvw-rp p{margin:.2rem 0 0;font-size:.8rem;color:#33463e;line-height:1.65}
+.rv-rp{margin-top:.45rem}
+.rv-rp-in{width:100%;box-sizing:border-box;font:inherit;font-size:.82rem;padding:.45rem .55rem;border-radius:10px;border:1px solid var(--border);background:var(--surface,#fff);color:inherit;resize:vertical}
 @media(max-width:520px){.gal-grid{grid-template-columns:repeat(2,1fr)}}
 
 /* shop page: sold-out product */

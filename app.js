@@ -421,6 +421,7 @@ window.RS_DEMO_WA = '';
     reviewList(slug) { return this.rpc('review_list', { p_slug: slug }, true); },
     reviewSet(slug, id, approved) { return this.rpc('review_set', { p_slug: slug, p_id: id, p_approved: !!approved }, true); },
     reviewDelete(slug, id) { return this.rpc('review_delete', { p_slug: slug, p_id: id }, true); },
+    reviewReply(slug, id, text) { return this.rpc('review_reply', { p_slug: slug, p_id: id, p_text: text || '' }, true); },
     setStatus(slug, id, status) { return this.rpc('order_status', { p_slug: slug, p_order: id, p_status: status }, true); },
     delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); },
     /* customer side: order number + last 4 digits of the phone */
