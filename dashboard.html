@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=money1">
 <script src="app.js?v=paid2"></script>
-<script src="/i18n.js?v=party10"></script>
+<script src="/i18n.js?v=party11"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -442,7 +442,8 @@ function paintPhoneBar(){
   if(shopPhone()||!barTop('phone')) return;
   bar=document.createElement('div');
   bar.id='phoneBar'; bar.className='closed-bar';
-  bar.innerHTML='<b>الطلبات أونلاين واقفة</b> · رقم المحل مش متسجل، فالعميل بيلاقي «الطلب أونلاين مش متاح دلوقتي» على صفحة المحل. <a href="#" id="addPhone">اكتب الرقم ›</a>';
+  const what=isSlot()?'الحجز أونلاين':'الطلبات أونلاين', what2=isSlot()?'الحجز أونلاين مش متاح دلوقتي':'الطلب أونلاين مش متاح دلوقتي';
+  bar.innerHTML='<b>'+what+' واقف'+(isSlot()?'':'ة')+'</b> · رقم المحل مش متسجل، فالعميل بيلاقي «'+what2+'» على صفحة المحل. <a href="#" id="addPhone">اكتب الرقم ›</a>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   { const n=barNote('phone'); if(n) bar.insertAdjacentHTML('beforeend', n); }

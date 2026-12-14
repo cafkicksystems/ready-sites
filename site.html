@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=money1">
 <script src="/app.js?v=paid2"></script>
-<script src="/i18n.js?v=party10"></script>
+<script src="/i18n.js?v=party11"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -148,6 +148,8 @@ const ORDER_GATE_ON = true;
 /* بوابتين مختلفتين: المحل اللي لسه على منيو القالب (menu_confirmed=false) غير المحل اللي رقمه مش حقيقي.
    الاتنين بيقفلوا الطلب، بس الكلام للعميل مختلف. */
 const menuPending = ()=> !STARTER && !!(shop && shop.menu_confirmed === false);
+/* الكلام للعميل بلغة المحل: محل مواعيد مايقولش «الأصناف والأسعار»، ومحل إيجار مايقولش «اطلب» */
+const gateOffKey = ()=> shopKind()==='order' ? 'gate.off' : (shopKind()==='rental' ? 'gate.offRent' : 'gate.offBook');
 const orderGated = ()=> !STARTER && ((ORDER_GATE_ON && !(window.RS_ORDER_GATE_OK ? window.RS_ORDER_GATE_OK(shop) : true)) || menuPending());
 const canOrder = ()=> shopKind()==='order' && !(shop && shop.menu_only) && !orderGated();
 /* the shop says whether people can sit in it; the server checks the same flag before it stores a dine-in order */
@@ -724,7 +726,7 @@ function paint(){
     (!addrIsTemplate()&&shop.address)?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(saddr())}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
-  ${menuPending()?`<div class="gate-bar" dir="auto">${tx('gate.menu')}</div>`:(orderGated()?`<div class="gate-bar" dir="auto">${tx('gate.off')}</div>`:'')}
+  ${menuPending()?`<div class="gate-bar" dir="auto">${tx('gate.menu')}</div>`:(orderGated()?`<div class="gate-bar" dir="auto">${tx(gateOffKey())}</div>`:'')}
   ${shop.closed?`<div class="closed-bar"><b>${tx('closed.t')}</b> — ${tx('closed.p')}${hasHours?' · '+tx('closed.open')+' '+esc(arNum(hrsTxt)):''}</div>`:(shop.open_now===false?`<div class="closed-bar">${shop.next_open?esc(tx('closed.next').replace('{t}',fmtOpen(shop.next_open))):esc(tx('closed.p'))}</div>`:'')}
   <header class="topbar"><div class="wrap"><div class="in">
     <div class="logo">${esc(initial)}</div>
@@ -1061,7 +1063,7 @@ function renderPm(){
       ${hv?`<div class="vrs" role="group" aria-label="${tx('vrs.aria')}">${vs.map(v=>{const out=!!v.sold;return `<button type="button" class="vr${String(v.name)===pmVar&&!out?' on':''}${out?' out':''}" data-vr="${esc(v.name)}"${out?' disabled aria-disabled="true"':''}><span>${esc(vname(v))}</span><b>${moneyHtml(v.price,cur())}</b>${out?`<em class="vr-out">${tx('sold')}</em>`:''}</button>`;}).join('')}</div>`:''}
       <div class="pr pm-price">${moneyHtml(unit,cur())}</div>
       <div class="pm-act">${orderGated()
-        ? `<p class="gate-line" dir="auto">${tx(menuPending()?'gate.menu':'gate.off')}</p>`
+        ? `<p class="gate-line" dir="auto">${tx(menuPending()?'gate.menu':gateOffKey())}</p>`
         : `<div class="stp"><button id="pmM" aria-label="${tx('qty.minus')}">−</button><span>${arNum(pmQty)}</span><button id="pmP" aria-label="${tx('qty.plus')}">+</button></div>
         ${pmOut?`<button class="add" disabled>${tx('soldout')}</button>`:`<button class="add" id="pmAdd">${isBook()?tx('book'):tx('add')} · ${nfmt(unit*pmQty)} ${esc(CURTXT(cur()))}</button>`}`}</div>
       ${askHtml(p)}<p class="ret-line" dir="auto">${esc(polShort())}</p></div>`;
@@ -1083,7 +1085,7 @@ function renderPmRental(p,e){
       <div class="rt-state ${st.cls}">${esc(st.label)}</div>
       ${taken?`<div class="rt-taken"><b>${tx('rt.bookedNear')}</b><ul>${taken}</ul></div>`:''}
       <div class="pm-act">${orderGated()
-        ? `<p class="gate-line" dir="auto">${tx(menuPending()?'gate.menu':'gate.off')}</p>`
+        ? `<p class="gate-line" dir="auto">${tx(menuPending()?'gate.menu':gateOffKey())}</p>`
         : `<button class="add" id="pmAdd" ${st.ok?'':'disabled'}>${st.ok?tx('rt.book')+' '+fmtDay(rFrom)+' - '+fmtDay(rTo):esc(blockedLabel(p,st))}</button>`}</div></div>`;
   document.getElementById('pmX').onclick=closePm;
   const b=document.getElementById('pmAdd'); if(b) b.onclick=()=>{ closePm(); add(p.id); };
@@ -1295,7 +1297,7 @@ function readBookForm(){
 }
 async function submitBooking(){
   if(STARTER) return starterNote();
-  if(orderGated()){ toast(tx(menuPending()?'gate.menu':'gate.off')); return; }
+  if(orderGated()){ toast(tx(menuPending()?'gate.menu':gateOffKey())); return; }
   if(!bSvcIds.length) return;
   readBookForm();
   if(!cust.name){ toast(tx('err.name')); return; }
@@ -1320,7 +1322,7 @@ async function submitBooking(){
       else if(err==='past'){ toast(tx('bk.errPast')); bStep='pick'; renderBookSheet(); }
       else if(err==='far'){ toast(tx('bk.errFar')); bStep='pick'; renderBookSheet(); }
       else if(err==='closed'){ toast(tx('bk.errClosed')); bStep='pick'; renderBookSheet(); }
-      else if(err==='gate'){ toast(tx('gate.off')); }
+      else if(err==='gate'){ toast(tx(gateOffKey())); }
       else if(err==='menu'){ toast(tx('gate.menu')); }
       else if(err==='hours'||err==='slot'){ toast(tx('bk.errSlot')); bStep='pick'; renderBookSheet(); }
       else { toast(tx('bk.errGen')); }
@@ -1532,7 +1534,7 @@ async function refreshBusy(){
 }
 async function submitRental(){
   if(STARTER) return starterNote();
-  if(orderGated()){ toast(tx(menuPending()?'gate.menu':'gate.off')); return; }
+  if(orderGated()){ toast(tx(menuPending()?'gate.menu':gateOffKey())); return; }
   const name=(document.getElementById('fName').value||'').trim();
   const phone=(document.getElementById('fPhone').value||'').trim();
   const notes=(document.getElementById('fNotes').value||'').trim();
@@ -1551,7 +1553,7 @@ async function submitRental(){
       if(err==='booked'){ toast(tx('rt.errBooked')); step='cart'; renderSheet(); paintList(); }
       else if(err==='min_days'){ toast(tx('rt.errMin').replace('{n}',String(r.min_days)).replace('{u}',unitWordN(Number(r.min_days)||1))); }
       else if(err==='past'){ toast(tx('rt.errPast')); }
-      else if(err==='gate'){ toast(tx('gate.off')); }
+      else if(err==='gate'){ toast(tx(gateOffKey())); }
       else if(err==='menu'){ toast(tx('gate.menu')); }
       else if(err==='wrong_kind'){ toast(tx('rt.errWrongKind')); }
       else { toast(tx('bk.errGen')); }
@@ -1685,7 +1687,7 @@ async function submitOrder(){
     if(r&&r.error==='address'){ toast(tx('addr.detail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='mode'){ toast(tx('mode.unavail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='menu'){ toast(tx('gate.menu')); btn.disabled=false; return; }
-    if(r&&r.error==='gate'){ toast(tx('gate.off')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='gate'){ toast(tx(gateOffKey())); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='qty_max'){ qtyNoteId=String(r.item||''); step='cart'; renderSheet(); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='closed'){
       /* السيرفر رفض لأن المحل قفل (ممكن يكون قفل بعد ما العميل فتح الصفحة): بنقول امتى يفتح
