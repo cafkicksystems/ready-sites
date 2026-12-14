@@ -26,3 +26,5 @@ What is already on, without a workflow file:
 `dependabot.yml` stays here for the same reason: with no workflow file in `.github/workflows/`, the
 Dependabot updater run fails with "workflow not found", so it is switched on together with the
 workflows above.
+
+`Ready Sites checks` runs on GitHub, but is not required for merges: requiring it could block direct pushes to `main`, so leave the setting unchanged until the owner approves a different workflow.
