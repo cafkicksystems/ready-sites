@@ -65,3 +65,16 @@ create trigger notify_new_order after insert on public.orders
 drop trigger if exists notify_new_booking on public.bookings;
 create trigger notify_new_booking after insert on public.bookings
   for each row execute function public.notify_new_row();
+
+-- نفس المفتاح لمتصفح العميل: لو الـ trigger سبق، التنبيه التاني بيتسجّل تكرار ومش بيتبعت
+create or replace function public.push_claim_code(p_code text) returns boolean
+language plpgsql security definer set search_path to 'public' as $$
+declare v_id bigint;
+begin
+  select o.id into v_id from orders o where upper(o.code) = upper(trim(coalesce(p_code,'')))
+    and o.created_at > now() - interval '1 day' order by o.created_at desc limit 1;
+  if v_id is null then return true; end if;
+  return public.push_claim('order', v_id);
+end $$;
+revoke all on function public.push_claim_code(text) from public;
+grant execute on function public.push_claim_code(text) to anon, authenticated;

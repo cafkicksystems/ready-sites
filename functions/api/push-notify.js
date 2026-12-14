@@ -126,6 +126,14 @@ export async function onRequestPost({ request, env }) {
     if (!r.ok) return json({ ok: false, error: 'lookup' }, 502);
     subs = await r.json();
     if (!Array.isArray(subs) || !subs.length) return json({ ok: true, sent: 0 });
+    /* نفس الصف ممكن يتبعت مرتين: مرة من المتصفح ومرة من الـ trigger. اللي بيحجز المفتاح
+       الأول هو اللي بيبعت، والتاني بيتسجّل تكرار وخلاص — صاحب المحل مايتزعجش مرتين */
+    const cc = await fetch(SB_URL + '/rest/v1/rpc/push_claim_code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+      body: JSON.stringify({ p_code: code })
+    });
+    if (cc.ok) { const claimed = await cc.json(); if (claimed !== true) return json({ ok: true, sent: 0, dup: true }); }
     key = 'order-' + code;
     payload = JSON.stringify({
       title: body.title || 'طلب جديد',
