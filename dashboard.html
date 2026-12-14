@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=money1">
-<script src="app.js?v=party4"></script>
+<script src="app.js?v=paid1"></script>
 <script src="/i18n.js?v=party5"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -784,14 +784,17 @@ function paintStats(){
     const live=BOOKINGS.filter(b=>b.status!=='cancelled');
     const fresh=BOOKINGS.filter(b=>b.status==='new').length;
     const todays=live.filter(b=>String(b.b_date)===today).length;
-    const done=live.filter(b=>b.status==='done');
-    const exp=live.filter(b=>b.status!=='done'&&b.status!=='no_show'&&String(b.b_date)>=today);
+    const done=live.filter(b=>b.status==='done'&&b.paid!==false);
+    const unpaidDone=live.filter(b=>b.status==='done'&&b.paid===false);
+    /* المتوقع = اللي لسه جاي + اللي تم ومحدش اتأكد إن فلوسه اتاخدت */
+    const exp=live.filter(b=>b.status!=='no_show'&&String(b.b_date)>=today&&!(b.status==='done'&&b.paid!==false));
     const noShow=live.filter(b=>b.status==='no_show');
     document.getElementById('stats').innerHTML = `
       <div class="stat"><b>${n(fresh)}</b><span>مواعيد جديدة</span></div>
       <div class="stat"><b>${n(todays)}</b><span>مواعيد النهاردة</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (مواعيد جاية)</span></div>
       <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>المحصّل (مواعيد تمّت)</span></div>
+      ${unpaidDone.length?wide(`<b>${n(unpaidDone.length)}</b> <span>مواعيد تمّت من غير تحصيل — ${moneyStat(sumOf(unpaidDone,'total'),SHOP.currency)} لسه في المتوقع</span>`):''}
       ${noShow.length?wide(`<b>${n(noShow.length)}</b> <span>مواعيد لم يحضر — مش محسوبة في المتوقع ولا المحصّل</span>`):''}`;
     return;
   }
@@ -1358,6 +1361,7 @@ function paintSlotBookings(){
          <button class="btn btn-ghost btn-sm" data-move="${b.id}">تغيير</button>
          <button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>
          ${w?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}">تذكير</a>`:''}
+         ${b.status==='done'?`<button class="btn btn-ghost btn-sm" data-paid="${b.id}" data-toval="${b.paid===false?'1':'0'}">${b.paid===false?'لم يُدفع':'مدفوع ✓'}</button>`:''}
          <button class="btn btn-ghost btn-sm" data-padd="${b.id}">＋ فرد</button>
          <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
     const cf = bkConflict(b);
@@ -1570,6 +1574,13 @@ function paintBookings(){
     const id=+b.dataset.id, next=b.dataset.st;
     try{ needOk(await SB.rentalStatus(SLUG,id,next),'rental status'); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=next; paintBookings(); paintStats(); toast('اتحدث'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+  });
+  el.querySelectorAll('[data-paid]').forEach(b=>b.onclick=async()=>{
+    const to=(b.dataset.toval==='1');
+    try{ const r=await SB.bookingPaid(SLUG,b.dataset.paid,to);
+      if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.paid)); if(x) x.paid=to; paintSlotBookings(); paintStats(); toast(to?'اتعلّمت مدفوعة':'اتعلّمت لم تُدفع'); }
+      else toast('مش عارفين نحفظ');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm(RS_T('dh.s131'))) return;

@@ -426,6 +426,7 @@ window.RS_DEMO_WA = '';
     delOrder(slug, id) { return this.rpc('order_delete', { p_slug: slug, p_order: id }, true); },
     /* customer side: order number + last 4 digits of the phone */
     trackOrder(code, phone, slug) { return this.rpc('order_track', { p_code: code, p_phone: phone, p_slug: slug || null }); },
+    bookingPaid(slug, id, paid) { return this.rpc('booking_paid', { p_slug: slug, p_id: id, p_paid: !!paid }); },
     bookingTrack(code, phone, slug) { return this.rpc('booking_track', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     bookingCancel(code, phone, slug) { return this.rpc('booking_cancel', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     /* rentals: units booked by date range */
