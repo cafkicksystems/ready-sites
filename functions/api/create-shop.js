@@ -20,8 +20,8 @@ export async function onRequestPost({ request, env }) {
   const form = new FormData();
   form.append('secret', secret);
   form.append('response', token);
-  /* مفيش remoteip هنا بقصد: شبكة الموبايل بتغيّر الآي بي بين حل الكابتشا والإرسال،
-     والتحقق بالآي بي كان هيرفض عميل حقيقي. السر + التوكن هو الفحص القياسي. */
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (ip) form.append('remoteip', ip);
 
   let ok = false;
   try {

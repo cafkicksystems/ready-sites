@@ -8,7 +8,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=money1">
-<script src="app.js?v=paid6"></script>
+<script src="app.js?v=paid5"></script>
 <script src="/i18n.js?v=party14"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -185,7 +185,6 @@ body{background:#fff}
         <input id="shopHours" maxlength="40" placeholder="مثال: ١١ ص - ٩ م">
         <p class="tiny muted" style="margin:.35rem 0 0">موقع تعريفي: العميل بيشوف الخدمات والصور، وبيبعت حجز أو سؤال.</p>
       </div>
-      <div id="cap1" class="capbox" aria-label="تحقق إنك مش روبوت"></div>
       <div style="margin-top:.9rem"><button class="btn btn-primary btn-block btn-lg" id="create">اعمل الموقع</button></div>
       <p id="buildErr" class="tiny" role="alert" hidden style="color:#e5484d;margin:.6rem 0 0"></p>
       <p class="tiny muted" style="margin:.7rem 0 0">الداتا بتتحفظ على سيرفر، فاللينك بيفتح من أي جهاز.</p>
@@ -291,9 +290,6 @@ function clearErr(){ const e=document.getElementById('buildErr'); if(e){ e.hidde
   const el=document.getElementById(id); if(!el) return;
   el.addEventListener('input', function(){ el.classList.remove('bad'); clearErr(); });
 });
-/* تحقق Cloudflare: الودجت بيتركّب مرة واحدة، والتوكن بيتقرا وقت الإنشاء نفسه */
-let capGet = function(){ return ''; };
-(function(){ const el = document.getElementById('cap1'); if (el && window.RS_CAP) RS_CAP.mount(el).then(function(g){ capGet = g; }); })();
 document.getElementById('create').onclick = async function(){
   const btn = this;
   /* ضغطة تانية بعد ما الموقع اتعمل كانت بتعمل محل تاني بنفس الاسم: مفيش حاجة كانت
@@ -326,20 +322,7 @@ document.getElementById('create').onclick = async function(){
       try{ await AuthUI.open({mode:'up',cancel:true,note:note,noteKey:had?'au.noteExpired':'au.noteSignup'}); }catch(e){ btn.disabled=false; btn.textContent=tx('lp.build','اعمل الموقع'); return; }
       btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('lp.ready','بنجهز الموقع...');
     }
-    /* بنستنى توكن الكابتشا قبل الإرسال: السيرفر بيرفض الطلب من غيره، فمفيش معنى نبعت
-       طلب ناقص. الزرار بيقول إنه بيتأكد بدل ما يبان واقف */
-    btn.innerHTML = '<span class="spin"></span> ' + tx('lp.checking','بنتأكد إنك مش روبوت…');
-    let capTok = '';
-    if (window.RS_CAP) capTok = await RS_CAP.waitLong(capGet, 20000);
-    let created;
-    try {
-      created = await SB.createShop(chosenTpl, name, theme, capTok);
-    } catch (e) {
-      if (window.RS_CAP) RS_CAP.reset(document.getElementById('cap1'));
-      btn.disabled = false; btn.textContent = tx('lp.build','اعمل الموقع');
-      const m = (e && e.code === 'captcha') ? tx('lp.capFail','مش قادرين نتأكد إنك مش روبوت — جرّب تاني') : tx('lp.buildFail','حصلت مشكلة وإحنا بنعمل الموقع — جرّب تاني');
-      showErr(m); toast(m); return;
-    }
+    const created = await SB.createShop(chosenTpl, name, theme);
     /* المحل موجود من قبل: السيرفر رجّعه بدل ما يعمل واحد تاني، وبنعرض لينكاته
        بدل ما نكتب فوق محتواه ببيانات القالب الجديد */
     if(created && created.existing){
