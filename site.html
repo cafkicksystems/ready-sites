@@ -1471,8 +1471,7 @@ function renderSheet(){
     <div class="qty stp"><button data-m="${esc(k)}" aria-label="${tx('qty.minus')}">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="${tx('qty.plus')}">+</button></div>
   </div>${gone?`<div class="qty-note" dir="auto" style="color:#b42318">${tx('cart.soldLine')}</div>`:''}${String(p.id)===qtyNoteId?`<div class="qty-note" dir="auto">${tx('qty.max').replace('{n}',arNum(QTY_MAX))}</div>`:''}`}).join('');
   const couponBlock = bk?'':`<div class="sect" style="margin:.7rem 0 0">
-    ${cp?`<div class="sub-r" style="color:#1a7f5a"><span>${tx('discount')} (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>
-      <p class="tiny" id="cpMsgC" style="margin:.2rem 0 0">${tx('coupon.applied').replace('{x}',money(disc(),shop.currency))} · <button type="button" class="cp-link" id="cpBtnC">${tx('cancel')}</button></p>`
+    ${cp?`<p class="tiny" id="cpMsgC" style="margin:.2rem 0 0">${tx('coupon.applied').replace('{x}',money(disc(),shop.currency))} · <button type="button" class="cp-link" id="cpBtnC">${tx('cancel')}</button></p>`
     :`<label for="fCouponC">${tx('coupon.code')}</label>
       <div style="display:flex;gap:.4rem;align-items:center">
         <input id="fCouponC" aria-label="${tx('coupon.ph')}" dir="ltr" placeholder="${tx('coupon.ph')}" value="${esc(cust.coupon||'')}" style="flex:1">
