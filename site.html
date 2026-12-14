@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=money1">
 <script src="/app.js?v=paid2"></script>
-<script src="/i18n.js?v=party9"></script>
+<script src="/i18n.js?v=party10"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1197,6 +1197,7 @@ function renderBookSheet(){
       <p class="muted tiny">${tx('bk.code')}</p><div class="code">${esc(o.code||'')}</div>
       <p class="tiny" style="margin-top:.5rem">${(o.items&&o.items.length?o.items.map(i=>esc(nm(i))).join(' + '):esc(o.service||''))}</p>
       <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(arNum(fmtTime(o.time||'')))}${o.staff_name?' · '+esc(staffName(((bset&&bset.staff)||[]).find(x=>x.name===o.staff_name)||{name:o.staff_name})):''}</p>
+      ${shop.address?`<p class="tiny" style="margin-top:.35rem">${tx('bk.addr')} ${esc(shop.address)}</p>`:''}
       <p class="tiny">${tx('cart.total')}: <b>${money(o.total,shop.currency)}</b></p>
       <p class="tiny muted" style="margin-top:.6rem">${tx('bk.callBefore')} ${esc(o.phone||'')} ${tx('bk.callAfter')}</p></div>`;
     const wa=waNum();
@@ -1364,7 +1365,7 @@ function renderSheet(){
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success${(!bk&&lastOrder.pay==='transfer')?' compact':''}"><div class="ok">✓</div><h2>${bk?tx('done.booked'):tx('done.placed')}</h2>
       <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${checkoutTotal()}: <b>${money(lastOrder.total,shop.currency)}</b></p>${laundryEstimateNote()}`:''}
-      ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.from')+' '+esc(lastOrder.addr):lastOrder.pickup?tx('done.pickup'):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
+      ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.from')+' '+esc(lastOrder.addr):lastOrder.pickup?(tx('done.pickup')+(shop.address?' · '+esc(shop.address):'')):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${isLaundry()?tx('laundry.fee')+': '+money(lastOrder.fee,shop.currency):tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
       ${(!bk&&!lastOrder.when_text)?`<p class="tiny" style="margin-top:.35rem">${tx('menu.prepIn')} <bdi>${arNum(prepMin())}</bdi> ${tx('menu.mins')}</p>`:''}
       ${(lastOrder.pay==='transfer')?payDoneHtml():''}

@@ -91,7 +91,7 @@
       'err.changed': 'حاجة في السلة اتغيرت عند المحل — بنحدث القايمة، جرب تاني',
       'done.ok': 'تمام', 'checkout.confirmBook': 'تأكيد الحجز',
             'bk.titleForm': 'بيانات الحجز', 'bk.titleDone': 'تم الحجز', 'bk.titlePick': 'اختار ميعادك',
-      'bk.doneH': 'تم استلام حجزك', 'bk.code': 'رقم الحجز', 'bk.callBefore': 'هنكلمك على', 'bk.callAfter': 'للتأكيد.',
+      'bk.addr': 'العنوان', 'bk.doneH': 'تم استلام حجزك', 'bk.code': 'رقم الحجز', 'bk.callBefore': 'هنكلمك على', 'bk.callAfter': 'للتأكيد.',
       'bk.wa': 'ابعته واتساب للمحل', 'bk.waMsg': 'حجز رقم {code} من {shop}', 'bk.waAt': 'الساعة',
       'bk.notesAria': 'ملاحظات', 'bk.notesPh': 'أي حاجة تحب تقولها للمحل',
       'bk.party': 'عدد الأفراد', 'bk.partyLess': 'أقل', 'bk.partyMore': 'أكتر', 'bk.partyHint': 'لو جاي معاك حد تاني، زوّد العدد — المحل بيعرف قبلها.',
