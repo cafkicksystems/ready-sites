@@ -1571,37 +1571,7 @@ function paintSlotBookings(){
         if(row) row.party_size=Number(r.party)||(Number(row.party_size||1)+1);
         toast('زوّدنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); paintStats();
       }
-      else if(r&&r.error==='full'){
-        /* ميعاد مليان = صاحب المحل واقف قدام عميل. بدل «مش ممكن»، بنعرض أقرب ميعاد
-           فيه مكان للفرد الزيادة وننقله بضغطة واحدة */
-        const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.padd));
-        const want=Object.assign({},row||{},{party_size:(Number(row&&row.party_size)||1)+1});
-        const free=freeSlotsFor(BDAY,bkSet(),want);
-        if(!free.length){ toast('الميعاد ده مليان، ومفيش ميعاد فاضي النهاردة يستوعب الفرد الزيادة'); }
-        else{
-          const t0=free[0];
-          toast('الميعاد ده مليان — أقرب ميعاد فيه مكان: '+t0);
-          const card=b.closest('.bk')||b.parentNode;
-          const box=document.createElement('div');
-          box.className='warnbox';
-          box.innerHTML='<div>الميعاد ده مليان. أقرب ميعاد فيه مكان للفرد الزيادة: <b>'+esc(t0)+'</b></div>';
-          const go=document.createElement('button');
-          go.type='button'; go.className='btn btn-primary btn-sm'; go.style.marginTop='.4rem';
-          go.textContent='انقل الحجز لـ '+t0+' وزوّد الفرد';
-          go.onclick=async()=>{
-            go.disabled=true;
-            try{
-              const mv=await SB.bookingMove(SLUG,b.dataset.padd,BDAY,t0,(row&&row.staff_id)||'');
-              if(mv&&mv.ok===false){ toast(mv.error==='full'?'الميعاد ده امتلا في اللحظة دي — جرّب ميعاد تاني':'مش عارفين ننقل الحجز'); go.disabled=false; return; }
-              const add=await SB.bookingPartyAdd(SLUG,b.dataset.padd,1);
-              if(add&&add.ok===true){ toast('اتنقل لـ '+t0+' واتزوّد فرد'); box.remove(); await paintSlotBookings(); paintStats(); }
-              else { toast('اتنقل لـ '+t0+'، والفرد الزيادة محتاج ميعاد تاني'); box.remove(); await paintSlotBookings(); }
-            }catch(e){ console.error(e); toast('مش عارفين ننقل الحجز'); go.disabled=false; }
-          };
-          box.appendChild(go);
-          card.appendChild(box);
-        }
-      }
+      else if(r&&r.error==='full'){ toast('الميعاد ده مليان — الفرد الزيادة محتاج ميعاد تاني'); }
       else if(r&&r.error==='party'){ toast('الحجز لحد ٢٠ فرد — مينفعش نزوّد أكتر'); }
       else { toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
     }catch(e){ console.error(e); toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
