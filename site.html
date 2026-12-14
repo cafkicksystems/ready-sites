@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=money1">
 <script src="/app.js?v=paid7"></script>
-<script src="/i18n.js?v=party14"></script>
+<script src="/i18n.js?v=party15"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1477,11 +1477,14 @@ function renderSheet(){
     sheetFoot.innerHTML=''; return;
   }
   const clrRow = `<div class="cart-top"><button type="button" class="cart-clear" id="clrTop">${bk?tx('cart.clearBook'):tx('cart.clearCart')}</button></div>`;
-  sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;return `<div class="ci">
+  /* سطر في السلة بيخلص بعد ما العميل حطه: بنقولها هنا قبل آخر خطوة بدل ما يتفاجئ عند التأكيد */
+  const goneOf=(l)=>!!l.p.sold_out||!!(l.v&&l.v.sold);
+  const anyGone=entries.some(({l})=>goneOf(l));
+  sheetBody.innerHTML = clrRow + entries.map(({l,q,k})=>{const p=l.p;const gone=goneOf(l);return `<div class="ci">
     ${p.image?`<img src="${esc(p.image)}" alt="">`:`<span class="ci-ph" aria-hidden="true">${PH()}</span>`}
     <div><div class="nm">${esc(arNum(pname(p)))}${l.vk?` <span class="vb">${esc(arNum(vname(l.v)))}</span>`:''}</div>${q>1?`<div class="tiny muted">${tx('cart.unitPrice')} ${money(l.price,shop.currency)} × ${grp(q)}</div><div class="ln"><small>${tx('cart.lineTotal')}</small> ${money(Number(l.price)*q,shop.currency)}</div>`:`<div class="ln">${money(l.price,shop.currency)}</div>`}</div>
     <div class="qty stp"><button data-m="${esc(k)}" aria-label="${tx('qty.minus')}">−</button><span>${arNum(q)}</span><button data-p="${esc(k)}" aria-label="${tx('qty.plus')}">+</button></div>
-  </div>${String(p.id)===qtyNoteId?`<div class="qty-note" dir="auto">${tx('qty.max').replace('{n}',arNum(QTY_MAX))}</div>`:''}`}).join('');
+  </div>${gone?`<div class="qty-note" dir="auto" style="color:#b42318">${tx('cart.soldLine')}</div>`:''}${String(p.id)===qtyNoteId?`<div class="qty-note" dir="auto">${tx('qty.max').replace('{n}',arNum(QTY_MAX))}</div>`:''}`}).join('');
   sheetBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setQty(b.dataset.p,(cart[b.dataset.p]||0)+1));
   sheetBody.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setQty(b.dataset.m,(cart[b.dataset.m]||0)-1));
   /* بيتباع معاه: اقتراحات جوه السلة بس — نفس القسم الأول وبعدها الأرخص، واللي في السلة مش بيتكرر */
@@ -1499,7 +1502,7 @@ function renderSheet(){
     ${disc()>0?`<div class="sub-r" style="color:#1a7f5a"><span>${tx('discount')} (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
     <div class="total"><span>${checkoutTotal()}</span><span>${money(grandD(),shop.currency)}</span></div>${laundryEstimateNote()}
     ${short>0?`<div class="minw">${tx('cart.minOrder').replace('{a}',money(mo,shop.currency)).replace('{b}',money(short,shop.currency)).replace('{c}',money(total(),shop.currency))}</div>`:''}
-    <button class="btn btn-primary btn-block" id="next" ${short>0?'disabled':''}>${RS_LANG()==='en'?tx('cart.send'):(TPL().cta||'إتمام الطلب')}</button>`;
+    <button class="btn btn-primary btn-block" id="next" ${(short>0||anyGone)?'disabled':''}>${anyGone?tx('cart.soldCta'):(RS_LANG()==='en'?tx('cart.send'):(TPL().cta||'إتمام الطلب'))}</button>`;
   document.getElementById('next').onclick=async ev=>{if(isLaundry()){ev.currentTarget.disabled=true;mode='delivery';await refreshLaundryCalendar();if(!sheet.classList.contains('on'))return;}step='form';renderSheet();};
   const clrGo=()=>{cp=null;cart={};saveCart();paintCount();paintList();renderSheet();};
   const clrTop=document.getElementById('clrTop'); if(clrTop) clrTop.onclick=clrGo;
