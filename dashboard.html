@@ -2777,6 +2777,7 @@ function ticketHtml(o){
       if(o.svc_mode==='pickup'||o.address==='استلام من الفرع') return '<div style="font-size:.9rem;font-weight:700;margin-top:3px">استلام من المحل</div>';
       return o.address?`<div style="font-size:.78rem;margin-top:2px">${esc(o.address)}</div>`:'';})()}
     ${o.when_text?`<div style="font-size:.85rem;font-weight:700;margin-top:4px">⏰ ${esc(o.when_text)}</div>`:''}
+    ${o.pay_method?`<div style="font-size:.82rem;margin-top:2px">الدفع: ${esc(PAYNAME[o.pay_method]||o.pay_method)}${o.pay_method==='transfer'?(' — '+esc(({confirmed:'متأكد',awaiting:'بانتظار التأكيد',rejected:'الإيصال مرفوض'})[o.pay_state||'awaiting']||'')):''}</div>`:''}
     <div style="border-top:1px dashed #000;margin:8px 0"></div>
     <table style="width:100%;font-size:.82rem;border-collapse:collapse"><thead><tr><th style="text-align:right">الصنف</th><th>عدد</th><th style="text-align:left">السعر</th></tr></thead><tbody>${rows}</tbody></table>
     <div style="border-top:1px dashed #000;margin:8px 0"></div>
