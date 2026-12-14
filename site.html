@@ -109,7 +109,7 @@ function markLang(){const l=window.RS_LANG?RS_LANG():'ar';
 function setLang(l){ if(!window.RS_setLang) return; const was=RS_LANG(); RS_setLang(l);
   try{localStorage.setItem('rs_lang_'+((shop&&shop.slug)||slug),l);}catch(e){}
   markLang();
-  try{ if(shop){ document.title=sname(); setMeta(sname()+' — '+stag()); } }catch(e){}
+  try{ if(shop){ applyTitle(); if(!(pmId||rsDeepProductId())) setMeta(sname()+' — '+stag()); } }catch(e){}
   if(was!==l){ paint(); paintChips(); paintSvc(); if(typeof pm!=='undefined'&&pm&&pm.classList.contains('on')) renderPm(); if(sheet&&sheet.classList.contains('on')){ if(sheet.dataset.mode==='book') renderBookSheet(); else renderSheet(); } } }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b)return;e.preventDefault();setLang(b.dataset.lang);});
 function paintSvc(){
@@ -608,6 +608,17 @@ function slots(){
   return out;
 }
 function byId(id){return products.find(x=>String(x.id)===String(id));}
+/* عنوان الصفحة: السيرفر بيبعت عنوان المنتج الصح على لينك المنتج، والصفحة كانت بتمسحه
+   وترجّعه اسم المحل أول ما ترسم. دالة واحدة بتحسب العنوان من المسار والحالة. */
+function rsDeepProductId(){
+  const m=(location.pathname||'').match(/\/p\/([^\/?#]+)/);
+  return m?decodeURIComponent(m[1]):'';
+}
+function applyTitle(){
+  const pid=pmId||rsDeepProductId();
+  if(pid){ const p=byId(pid); if(p){ document.title=(p.name||'')+' — '+(sname()||''); } return; }
+  document.title=sname();
+}
 function varsOf(p){return (p&&Array.isArray(p.variants))?p.variants.filter(v=>v&&v.name):[];}
 function vKey(id,v){return v?String(id)+'|'+v:String(id);}
 /* اسم الخيار بلغة الصفحة: الخيار بقى له اسم إنجليزي اختياري زي المنتج */
@@ -688,8 +699,8 @@ async function boot(){
     const pv=qs('pv'); if(pv){ try{ th=Object.assign({},th,JSON.parse(pv)); shop.theme=th;
       /* المعاينة بتوصل الأرقام كمان، عشان صاحب المحل يشوف اختياره قبل ما يحفظ */
       if(th.num==='arabic'||th.num==='western') window.RS_NUM_STYLE=th.num; }catch(e){} }
-    applyTheme(th); document.title=sname();
-    if(shop.tagline){ setMeta(sname()+' — '+stag()); }
+    applyTheme(th); applyTitle();
+    if(shop.tagline && !(pmId||rsDeepProductId())){ setMeta(sname()+' — '+stag()); }
     const deepP=(location.pathname.match(/\/s\/[^/]+\/p\/([^/?#]+)/)||[])[1] || (window.__RS_P?String(window.__RS_P):'');
     if(shop.handle && window.top===window && !deepP){ const want='/s/'+shop.handle; if(decodeURIComponent(location.pathname).toLowerCase()!==want){ const pv=qs('pv'); history.replaceState(null,'',want+(pv?'?pv='+encodeURIComponent(pv):'')); } }
     if(th.layout) document.body.setAttribute('data-layout', th.layout);
