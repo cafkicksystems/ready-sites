@@ -138,7 +138,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=party11"></script>
+<script src="/i18n.js?v=party12"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -205,6 +205,7 @@ button{font:inherit;cursor:pointer}
       <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
       ${(st==='rejected'&&o.pay_note)?`<p class="t-pay-note" style="color:#a12222;font-weight:700">${t('t.rejectWhy')} ${esc(o.pay_note)}</p>`:''}
       ${st==='rejected'?`<p class="t-pay-line">${t('t.payAgain')}</p>`:''}
+      ${(o.status==='cancelled'&&o.pay_state==='confirmed')?`<p class="t-pay-line" style="font-weight:800;color:${o.refunded?'#116b3d':'#8a5b00'}">${o.refunded?t('t.refunded'):t('t.refundOwed')}</p>`:''}
       ${set.handle?`<p class="t-pay-line">${t('t.transfer')} <b>${esc(money(o.total, s.currency))}</b> ${t('t.on')} <b dir="ltr">${esc(set.handle)}</b></p>`:''}
       ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
       ${canUpload?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
