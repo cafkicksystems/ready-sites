@@ -76,25 +76,64 @@ export async function onRequestPost({ request, env }) {
 
   let body;
   try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad_body' }, 400); }
-  const code = String(body.code || '').trim();
-  const phone = String(body.phone || '').trim();
-  if (code.length < 4 || phone.replace(/\D/g, '').length < 4) return json({ ok: false, error: 'invalid' }, 400);
 
-  const r = await fetch(SB_URL + '/rest/v1/rpc/push_targets', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
-    body: JSON.stringify({ p_code: code, p_phone: phone })
-  });
-  if (!r.ok) return json({ ok: false, error: 'lookup' }, 502);
-  const subs = await r.json();
-  if (!Array.isArray(subs) || !subs.length) return json({ ok: true, sent: 0 });
+  /* المسار اللي بييجي من السيرفر (trigger على الطلبات والحجوزات) لازم يثبت نفسه بالسر،
+     والمسار القديم اللي بييجي من متصفح العميل بيفضل زي ما هو بالكود والموبايل */
+  const sec = String(request.headers.get('X-Push-Secret') || '');
+  const serverMode = !!(env.PUSH_SECRET && sec && sec === env.PUSH_SECRET);
 
-  const payload = JSON.stringify({
-    title: body.title || 'طلب جديد',
-    body: body.text || ('طلب جديد #' + code),
-    url: body.url || ('/dashboard?site=' + encodeURIComponent(body.slug || '')),
-    tag: 'order-' + code
-  });
+  let subs, payload, key;
+  if (serverMode) {
+    const kind = body.kind === 'booking' ? 'booking' : 'order';
+    const id = Number(body.id);
+    if (!id) return json({ ok: false, error: 'invalid' }, 400);
+    /* صف واحد = تنبيه واحد: أول واحد بيحجز المفتاح، والتاني بيتسجّل كتكرار ومش بيتبعت */
+    const c = await fetch(SB_URL + '/rest/v1/rpc/push_claim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+      body: JSON.stringify({ p_kind: kind, p_id: id })
+    });
+    if (!c.ok) return json({ ok: false, error: 'claim' }, 502);
+    const claimed = await c.json();
+    if (claimed !== true) return json({ ok: true, sent: 0, dup: true });
+    const r = await fetch(SB_URL + '/rest/v1/rpc/push_targets_row', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+      body: JSON.stringify({ p_kind: kind, p_id: id })
+    });
+    if (!r.ok) return json({ ok: false, error: 'lookup' }, 502);
+    const rows = await r.json();
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    if (!row) return json({ ok: true, sent: 0 });
+    subs = row.subs || [];
+    if (!Array.isArray(subs) || !subs.length) return json({ ok: true, sent: 0 });
+    key = kind + '-' + (row.code || id);
+    payload = JSON.stringify({
+      title: kind === 'booking' ? 'حجز جديد' : 'طلب جديد',
+      body: (kind === 'booking' ? 'حجز جديد #' : 'طلب جديد #') + (row.code || ''),
+      url: '/dashboard?site=' + encodeURIComponent(row.slug || ''),
+      tag: key
+    });
+  } else {
+    const code = String(body.code || '').trim();
+    const phone = String(body.phone || '').trim();
+    if (code.length < 4 || phone.replace(/\D/g, '').length < 4) return json({ ok: false, error: 'invalid' }, 400);
+    const r = await fetch(SB_URL + '/rest/v1/rpc/push_targets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+      body: JSON.stringify({ p_code: code, p_phone: phone })
+    });
+    if (!r.ok) return json({ ok: false, error: 'lookup' }, 502);
+    subs = await r.json();
+    if (!Array.isArray(subs) || !subs.length) return json({ ok: true, sent: 0 });
+    key = 'order-' + code;
+    payload = JSON.stringify({
+      title: body.title || 'طلب جديد',
+      body: body.text || ('طلب جديد #' + code),
+      url: body.url || ('/dashboard?site=' + encodeURIComponent(body.slug || '')),
+      tag: key
+    });
+  }
 
   let sent = 0;
   for (const s of subs.slice(0, 10)) {
