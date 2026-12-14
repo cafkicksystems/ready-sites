@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=51bed206"></script>
-<script src="/i18n.js?v=d3bc59c3"></script>
+<script src="/i18n.js?v=1dabee10"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -470,6 +470,7 @@ async function refreshShopAreas(){
     const s2=d&&d.shop; if(!s2||!Array.isArray(s2.delivery_areas)) return;
     const before=JSON.stringify(areas());
     shop.delivery_areas=s2.delivery_areas;
+    ['delivery_fee','cod_fee','min_order','free_ship_over'].forEach(k=>{ if(s2[k]!==undefined) shop[k]=s2[k]; });
     if(cust.area && before!==JSON.stringify(areas())){
       const a=areas().find(x=>x.name===cust.area);
       if(!a){ _pickNote='المنطقة اللي اخترتها بقت مش مغطاة'; }
@@ -484,6 +485,18 @@ const social=()=>SOCIAL.filter(k=>{const v=(shop.social||{})[k]; return typeof v
 const grand=()=> total()+shopFee();
 const disc=()=> (cp&&cp.code)?Math.min(Number(cp.discount)||0,total()):0;
 const grandD=()=> Math.max(0,grand()+codFee()-disc());
+/* الكوبون بيتفحص تاني على أي تغيير في السلة، والإجمالي اللي العميل شايفه بيتحفظ قبل الطلب:
+   لو الرقم اتغيّر ما بيتعملش طلب — بنعرض الرقم الجديد والعميل بيدوس تاني بعد ما يشوفه. */
+let couponNote='', totalMoved=null;
+async function recheckCoupon(){
+  const code=cp&&cp.code; if(!code||STARTER) return;
+  try{
+    const r=await SB.couponCheck(slug,code,total());
+    if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; couponNote=''; }
+    else{ cp=null; cust.coupon=''; couponNote=(r&&r.error==='coupon_min')?tx('coupon.droppedMin').replace('{x}',money(r.min,shop.currency)):tx('coupon.dropped'); }
+  }catch(e){ return; }
+  if(step!=='done') renderSheet();
+}
 /* مواعيد المحل نص حر بيكتبه صاحب المحل، فبنقرا منه ميعاد القفل بس.
    اللي بنفهمه: «8 ص - 1 ص» و«2 م - 10 م» و«8:30 ص - 11:45 م» و«09:00 - 23:00» و«24 ساعة».
    اللي مش بنفهمه مبنخترعش له ميعاد قفل: الطلبات بتفضل مفتوحة لآخر اليوم بدل ما نقول للمحل بيقفل 11 بالغلط. */
@@ -1051,9 +1064,12 @@ cartbar.onclick=()=>openSheet();
 /* أقصى كمية للصنف الواحد: رقم ثابت، مش إعداد — القصد إن غلطة إصبع ماتبقاش طلب */
 const QTY_MAX = 99;
 let qtyNoteId = '';
-function setQty(id,q){ cp=null; qtyNoteId='';
+function setQty(id,q){ qtyNoteId='';
   if(q>QTY_MAX){ q=QTY_MAX; qtyNoteId=String(id).split('|')[0]; }
-  if(q<=0) delete cart[id]; else cart[id]=q; saveCart(); paintCount(); paintList(); renderSheet(); }
+  if(q<=0) delete cart[id]; else cart[id]=q; saveCart(); paintCount(); paintList(); renderSheet();
+  /* الكوبون ما بيتشالش بالسكوت لما الكمية تتغير: بنعيد فحصه على الإجمالي الجديد، ولو ما بقاش ينفع
+     بنشيله وبنقول للعميل السبب — كود في الخانة وخصم مختفي من غير كلمة هي أسوأ حالة. */
+  if(cp) recheckCoupon(); }
 
 /* product modal */
 function productPath(id){ return '/s/'+(shop.handle||slug)+'/p/'+encodeURIComponent(id); }
@@ -1420,7 +1436,7 @@ function renderSheet(){
   }
   if(step==='done'){
     sheetBody.innerHTML = `<div class="success${(!bk&&lastOrder.pay==='transfer')?' compact':''}"><div class="ok">✓</div><h2>${bk?tx('done.booked'):tx('done.placed')}</h2>
-      <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${checkoutTotal()}: <b>${money(lastOrder.total,shop.currency)}</b></p>${laundryEstimateNote()}`:''}
+      <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${checkoutTotal()}: <b>${money(lastOrder.total,shop.currency)}</b></p>${laundryEstimateNote()}`:''}${(lastOrder.total!=null&&lastOrder.seen!=null&&Math.abs(Number(lastOrder.total)-Number(lastOrder.seen))>0.004)?`<p class="tiny" style="margin-top:.35rem;color:#c0392b">${tx('total.after').replace('{a}',money(lastOrder.seen,shop.currency)).replace('{b}',money(lastOrder.total,shop.currency))}</p>`:''}
       ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.from')+' '+esc(lastOrder.addr):lastOrder.pickup?(tx('done.pickup')+(shop.address?' · '+esc(shop.address):'')):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${isLaundry()?tx('laundry.fee')+': '+money(lastOrder.fee,shop.currency):tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
       ${(!bk&&!lastOrder.when_text)?`<p class="tiny" style="margin-top:.35rem">${tx('menu.prepIn')} <bdi>${arNum(prepMin())}</bdi> ${tx('menu.mins')}</p>`:''}
@@ -1494,6 +1510,7 @@ function renderSheet(){
         :`<div class="ship-bar done"><div class="ship-txt">${tx('ship.done')}</div></div>`):''}${(!bk&&disc()>0)?`<div class="sub-r" style="color:#1a7f5a"><span>${tx('discount')} (${esc(cp.code)})</span><span>− ${money(disc(),shop.currency)}</span></div>`:''}
       ${(!bk&&codFee()>0)?`<div class="sub-r"><span>${tx('cod.extra')}</span><span>+ ${money(codFee(),shop.currency)}</span></div>`:''}
       <div class="total"><span>${checkoutTotal()}</span><span>${money(bk&&isRental()?((unitState(byId(Object.keys(cart)[0]))||{}).total||0):grandD(),shop.currency)}</span></div>${laundryEstimateNote()}
+      ${totalMoved?`<div class="minw">${tx('total.moved').replace('{a}',money(totalMoved.from,shop.currency)).replace('{b}',money(totalMoved.to,shop.currency))}</div>`:''}
       ${shop.demo?`<div class="demo-final">${tx('demo.final')}</div>${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}`:`<button class="btn btn-primary btn-block" id="send">${checkoutConfirm(bk)}</button>`}
       <button type="button" class="linkback" id="back">${tx('cart.back')}</button>`;
     const pd=document.getElementById('pickupDay');
@@ -1533,17 +1550,18 @@ function renderSheet(){
         <button type="button" class="btn btn-ghost btn-sm" id="cpBtnC" style="white-space:nowrap">${tx('coupon.apply')}</button>
       </div>
       <p class="tiny muted" id="cpMsgC" style="margin:.3rem 0 0">${tx('coupon.hint')}</p>`}
+    ${(!cp&&couponNote)?`<p class="tiny" style="margin:.3rem 0 0;color:#c0392b">${esc(couponNote)}</p>`:''}
   </div>`;
   sheetBody.insertAdjacentHTML('beforeend', couponBlock);
   const cpBtnC=document.getElementById('cpBtnC');
   if(cpBtnC) cpBtnC.onclick=async()=>{
-    if(cp){ cp=null; cust.coupon=''; renderSheet(); return; }
+    if(cp){ cp=null; cust.coupon=''; couponNote=''; renderSheet(); return; }
     const inp=document.getElementById('fCouponC'); const code=((inp&&inp.value)||'').trim();
     if(!code){ if(inp) inp.focus(); return; }
     cpBtnC.disabled=true; cpBtnC.textContent='...';
     try{
       const r=STARTER ? null : await SB.couponCheck(slug, code, total());
-      if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; cust.coupon=r.code; renderSheet(); return; }
+      if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; cust.coupon=r.code; couponNote=''; totalMoved=null; renderSheet(); return; }
       const msg=document.getElementById('cpMsgC');
       if(msg){ msg.textContent = (r&&r.error==='coupon_min') ? tx('coupon.min').replace('{x}',money(r.min,shop.currency)) : tx('coupon.bad'); msg.style.color='#c0392b'; }
       cpBtnC.disabled=false; cpBtnC.textContent=tx('coupon.apply');
@@ -1728,13 +1746,27 @@ async function submitOrder(){
       : (ps.has('transfer') && payM==='transfer') ? 'transfer'
       : ps.has('cod') ? 'cod'
       : ps.has('transfer') ? 'transfer' : 'cod');
+    /* الرقم اللي العميل شايفه هو اللي بيتعمل عليه الطلب. قبل الإنشاء بنقرا إعدادات المحل من
+       السيرفر تاني ونعيد فحص الكوبون، ولو الإجمالي اتغيّر ما بنعملش طلب: بنعرض الرقم الجديد،
+       والدوسة التانية بتبقى نظرة جديدة على الرقم. */
+    const seenTotal=grandD();
+    await refreshShopAreas();
+    if(cp) await recheckCoupon();
+    const nowTotal=grandD();
+    if(Math.abs(nowTotal-seenTotal)>0.004){
+      totalMoved={from:seenTotal,to:nowTotal};
+      renderSheet();
+      return;
+    }
+    totalMoved=null;
     try{
-      pending={slug,cart:JSON.stringify(cart),payload:{attempt:crypto.randomUUID(),customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:paySend,mode:bk?null:mode,table}};
+      pending={slug,cart:JSON.stringify(cart),seen:seenTotal,payload:{attempt:crypto.randomUUID(),customer:cust.name,phone:cust.phone,address:addr,notes:cust.notes,items,pickup:(!bk&&mode==='pickup'),area:areaName,when:(!bk&&cust.when)?cust.when:null,coupon:(!bk&&cp)?cp.code:null,pay_method:paySend,mode:bk?null:mode,table}};
       rememberAttempt(pending);
     }catch(e){ toast(tx('attempt.storage')); return; }
   }
   checkoutSending=true;
   const btn=document.getElementById('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tx('sending');
+  pending.seen=grandD(); rememberAttempt(pending);
   const {phone,address:addr,pay_method:paySend,pickup,mode:submittedMode,table}=pending.payload;
   try{
     const r=await withTimeout(SB.createOrder(slug,pending.payload),18000);
@@ -1775,7 +1807,7 @@ async function submitOrder(){
     if(r?.error){toast(tx('err.send'));renderSheet();return;}
     if(!r) throw new Error('No order result');
     if(!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr,pickup,mode:(r.mode||submittedMode||''),table:(r.table||table||''),when_text:(r.when_at?(isLaundry()?pickupFormat(r.when_at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'')};
+    lastOrder={code:r.code,phone,total:r.total,seen:(pending.seen!=null?pending.seen:null),fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr,pickup,mode:(r.mode||submittedMode||''),table:(r.table||table||''),when_text:(r.when_at?(isLaundry()?pickupFormat(r.when_at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'')};
     /* cap-reset: الكوبون بيتشال بعد الطلب — الكود المستهلك مايفضلش معروض على الطلب اللي بعده */
     if(JSON.stringify(cart)===pending.cart){cart={};saveCart();}
     cp=null; cust.coupon=''; step='done'; renderSheet();
