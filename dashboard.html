@@ -1342,6 +1342,22 @@ function bkConflict(b){
   }
   return '';
 }
+/* الأوقات الفاضية في يوم معيّن — صاحب المحل بيكتب وقت التغيير بإيده،
+   فالسطر ده بيوريه اللي فاضي فعلًا قبل ما يحفظ، بدل ما يخبط في «الميعاد مشغول» */
+function freeSlotsFor(dateStr,s){
+  if(!dateStr||!s) return [];
+  const step=Math.max(5,Number(s.step)||30), cap=Math.max(1,Number(s.capacity)||1);
+  const open=bkMinutes(s.open), closeRaw=bkMinutes(s.close);
+  const close=closeRaw<=open?closeRaw+1440:closeRaw;
+  const dayB=BOOKINGS.filter(b=>String(b.b_date)===dateStr && b.status!=='cancelled' && b.status!=='no_show');
+  const out=[];
+  for(let t=open;t<close;t+=step){
+    const heads=dayB.filter(b=>{ const bs=bkMinutes(b.b_time), be=bs+Math.max(5,Number(b.dur_min)||step); return bs<t+step && be>t; })
+      .reduce((a,b)=>a+Math.max(1,Number(b.party_size)||1),0);
+    if(heads<cap) out.push(bkHM(t));
+  }
+  return out;
+}
 function paintSlotBookings(){
   const el=document.getElementById('p-orders'); if(!el) return;
   const s=bkSet();
@@ -1380,7 +1396,8 @@ function paintSlotBookings(){
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
       ${RMOVE===b.id?`<div class="bk-move">
         <div><label>اليوم</label><input type="date" id="mvD" value="${esc(b.b_date)}" min="${todayISO()}"></div>
-        <div><label>الساعة (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="mvT" value="${esc(b.b_time)}" placeholder="14:30"></div>
+        <div><label>الساعة (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="mvT" value="${esc(b.b_time)}" placeholder="14:30">
+          <div class="tiny muted" id="mvFree" style="margin-top:.25rem"></div></div>
         ${s.staff.length?`<div><label>الموظف</label><select id="mvS"><option value="">أي حد</option>${s.staff.map(x=>`<option value="${esc(x.id)}" ${String(b.staff_id)===String(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
         <button class="btn btn-primary btn-sm" id="mvGo" data-id="${b.id}" ${moveUncertain?.checking?'disabled':''}>${moveUncertain?.id===b.id?esc(RS_T('dh.moveCheck')):'حفظ'}</button>
         <button class="btn btn-ghost btn-sm" id="mvX">إلغاء</button></div>`:''}
@@ -1427,6 +1444,14 @@ function paintSlotBookings(){
       <div style="margin-top:.6rem"><button class="btn btn-primary btn-block" id="sSave">حفظ الإعدادات</button></div>
     </div>`;
   const setDay=d=>{ BDAY=d; RMOVE=null; paintSlotBookings(); };
+  { const mvd=el.querySelector('#mvD'), freeBox=el.querySelector('#mvFree');
+    if(mvd&&freeBox){
+      const paintFree=()=>{
+        const list=freeSlotsFor(mvd.value,bkSet());
+        freeBox.textContent=list.length?('فاضي في اليوم ده: '+list.slice(0,14).join(' · ')+(list.length>14?' …':'')):'مفيش أوقات فاضية في اليوم ده';
+      };
+      mvd.onchange=paintFree; paintFree();
+    } }
   el.querySelector('#dPrev').onclick=()=>setDay(addDays(BDAY,-1));
   el.querySelector('#dNext').onclick=()=>setDay(addDays(BDAY,1));
   el.querySelector('#dToday').onclick=()=>setDay(todayISO());
@@ -1485,6 +1510,7 @@ function paintSlotBookings(){
     const original=BOOKINGS.find(b=>String(b.id)===String(id));
     if(!original) return;
     const d=el.querySelector('#mvD').value, tRaw=normTime(el.querySelector('#mvT').value), stf=(el.querySelector('#mvS')||{}).value||'';
+    const mvd0=el.querySelector('#mvD');
     if(!tRaw){ toast('الوقت لازم يكون بالشكل 14:30 (٢٤ ساعة)'); return; }
     const t=tRaw;
     mvg.disabled=true; mvg.innerHTML='<span class="spin"></span>';
@@ -1495,7 +1521,7 @@ function paintSlotBookings(){
       if(!r || typeof r.ok!=='boolean') throw new Error('No booking result');
       if(r.ok===true){ await reconcile(m); return; }
       moveUncertain=null;
-      toast(r.error==='closed'?'المحل مقفول في الوقت ده':(r.error==='full'?'الميعاد ده مشغول':'مش عارفين نغير'));
+      toast(r.error==='closed'?'المحل مقفول في الوقت ده':(r.error==='full'?'الميعاد ده مشغول — الأوقات الفاضية مكتوبة تحت':'مش عارفين نغير'));
     }catch(e){ console.error(e); await reconcile(m); return; }
     mvg.disabled=false; mvg.textContent='حفظ';
   };
