@@ -1316,3 +1316,8 @@ body[data-structure="f"] .p-card .nm{font-weight:800}
  body[data-hero="image"] .hero .media>img{animation:rs-hero-drift 12s ease-out both}
  @keyframes rs-hero-drift{from{transform:scale(1.01)}to{transform:scale(1.045) translate3d(.7%,.35%,0)}}
 }
+/* عدد الأفراد في الحجز: زرار − و+ ورقم في النص */
+.bk-party{display:flex;align-items:center;gap:10px;margin:.45rem 0 .2rem;flex-wrap:wrap}
+.bk-pbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface,#fff);color:inherit;font-size:17px;line-height:1;cursor:pointer}
+.bk-pbtn:hover{border-color:var(--p,#0f766e)}
+.bk-party b{min-width:26px;text-align:center;font-size:16px}
