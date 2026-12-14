@@ -889,7 +889,7 @@
       'err.changed': 'Something in your cart changed at the shop — we are refreshing the menu, try again',
       'done.ok': 'Done', 'checkout.confirmBook': 'Confirm booking',
             'bk.titleForm': 'Your details', 'bk.titleDone': 'Booked', 'bk.titlePick': 'Pick your time',
-      'bk.doneH': 'Booking received', 'bk.code': 'Booking number', 'bk.callBefore': "We'll call you on", 'bk.callAfter': 'to confirm.',
+      'bk.addr': 'Address', 'bk.doneH': 'Booking received', 'bk.code': 'Booking number', 'bk.callBefore': "We'll call you on", 'bk.callAfter': 'to confirm.',
       'bk.wa': 'Send it to the shop on WhatsApp', 'bk.waMsg': 'Booking {code} from {shop}', 'bk.waAt': 'at',
       'bk.notesAria': 'Notes', 'bk.notesPh': 'Anything you want the shop to know',
       'bk.party': 'Number of people', 'bk.partyLess': 'Fewer', 'bk.partyMore': 'More', 'bk.partyHint': 'Bringing someone with you? Raise the count so the shop knows in advance.',
