@@ -1476,7 +1476,7 @@ function paintSlotBookings(){
          ${b.status==='done'?`<button class="btn btn-ghost btn-sm" data-paid="${b.id}" data-toval="${b.paid===false?'1':'0'}">${b.paid===false?'لم يُدفع':'مدفوع ✓'}</button>`:''}
          ${Number(b.party_size)>1?`<button class="btn btn-ghost btn-sm" data-psub="${b.id}">− فرد</button>`:''}
          <button class="btn btn-ghost btn-sm" data-padd="${b.id}">＋ فرد</button>
-         <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
+         ${b.paid===true?'':`<button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`}`;
     const cf = bkConflict(b);
     return `<div class="ord${cf?' bk-warn':''}">
       <div class="top"><span class="bk-t">${esc(fmtTime(b.b_time))}</span>
@@ -1659,6 +1659,20 @@ function paintSlotBookings(){
     b.disabled=false;
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    /* حجز متدفوع: مسحه بيمسح معاه الدليل إن فلوس اتاخدت. بنلغيه بدل ما نمسحه،
+       والصف والدفعة بيفضلوا في القايمة — نفس فكرة أرشيف الطلبات. */
+    const _row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.del));
+    if(_row&&_row.paid===true){
+      if(!confirm('الحجز ده متدفوع — هنلغيه ونسيبه في القايمة، والدفعة تفضل مسجلة. نكمل؟')) return;
+      b.disabled=true;
+      try{
+        const r=await SB.bookingStatus(SLUG,+b.dataset.del,'cancelled');
+        if(r&&r.ok!==true){ toast('مش عارفين نلغي'); b.disabled=false; return; }
+        try{ const a=await SB.bookingAdmin(SLUG); if(Array.isArray(a&&a.bookings)) BOOKINGS=a.bookings; }catch(e){ console.error(e); }
+        paintSlotBookings(); paintStats(); toast('اتلغى — والدفعة محفوظة في القايمة');
+      }catch(e){ console.error(e); toast('مش عارفين نلغي'); b.disabled=false; }
+      return;
+    }
     if(!confirm(RS_T('dh.s58'))) return;
     try{ needOk(await SB.bookingDelete(SLUG,+b.dataset.del),'booking delete'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintSlotBookings(); paintStats(); toast('اتحذف'); }
     catch(e){ toast('مش عارفين نحذف'); }
