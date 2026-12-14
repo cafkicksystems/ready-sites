@@ -59,6 +59,8 @@
 .wk .wk-line{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--border,#eee);font-size:.95rem}
 .wk .wk-line:last-child{border-bottom:0}
 .wk .wk-line span{color:var(--muted,#777)}
+.wk .wk-bk{margin-top:.9rem;padding-top:.7rem;border-top:2px solid var(--border,#eee)}
+.wk .wk-sub{margin:.1rem 0 .35rem;font-size:.95rem;font-weight:800}
 .wk .wk-line b{font-weight:700}
 .wk .wk-zero{margin:.2rem 0 .6rem;font-size:.95rem;line-height:1.7}
   /* رسالة التقليم لازم تتقري: سطرين، وتحت الهيدر مش وراه */
@@ -814,6 +816,16 @@ function horText(h){
   return 'العميل ما يقدرش يحجز أبعد من '+h+' يوم لقدام من النهاردة.';
 }
 function moneyStat(n,cur){ return grp(n)+' <small class="cur">'+esc(curLabel(cur))+'</small>'; }
+/* فلوس المواعيد بتتقرا من مكان واحد، وبيقرا منها كارت الفلوس وتقرير الأسبوع.
+   لو الرقم اتحسب في مكانين، أول تعديل في واحد منهم بيخلّي الرقمين يختلفوا —
+   وصاحب المحل بيشوف رقمين متناقضين على نفس الشاشة. */
+function bkMoneyRows(){
+  const cancPaid=BOOKINGS.filter(b=>b.status==='cancelled'&&b.paid===true);
+  return { cancPaid,
+    paidDone: BOOKINGS.filter(b=>b.status==='done'&&b.paid!==false),
+    owedBack: cancPaid.filter(b=>!b.refunded_at),
+    refunded: cancPaid.filter(b=>b.refunded_at) };
+}
 function paintStats(){
   const n=v=>Number(v||0).toLocaleString('ar-EG-u-nu-latn');
   const sumOf=(rows,k)=>rows.reduce((a,x)=>a+(Number(x[k])||0),0);
@@ -840,8 +852,8 @@ function paintStats(){
       ${noShow.length?wide(`<b>${n(noShow.length)}</b> <span>مواعيد لم يحضر — مش محسوبة في المتوقع ولا المحصّل</span>`):''}
       ${(()=>{
         /* موعد اتلغى بعد ما الفلوس اتاخدت: مش محصّل (اتلغى) ومش متوقع (مش جاي) */
-        const canc=BOOKINGS.filter(b=>b.status==='cancelled'&&b.paid===true);
-        const owe=canc.filter(b=>!b.refunded_at), back=canc.filter(b=>b.refunded_at);
+        const m=bkMoneyRows();
+        const owe=m.owedBack, back=m.refunded;
         return (owe.length?wide(`<b>${n(owe.length)}</b> <span>موعد اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} لسه ترجع للعميل</span>`):'')
           +(back.length?wide(`<b>${n(back.length)}</b> <span>موعد اتلغى وفلوسه رجعت — ${moneyStat(sumOf(back,'total'),SHOP.currency)}</span>`):'');
       })()}`;
@@ -1999,8 +2011,34 @@ function weeklyReport(){
   const oweW=cancPaid.filter(o=>!o.refunded_at).reduce((a,o)=>a+(Number(o.total)||0),0);
   const backW=cancPaid.filter(o=>o.refunded_at).reduce((a,o)=>a+(Number(o.total)||0),0);
   const refundLine=(oweW>0?line('فلوس لسه ترجع (طلبات اتلغت بعد الدفع)', grp(oweW)+' '+cur):'')+(backW>0?line('فلوس رجعت (طلبات اتلغت بعد الدفع)', grp(backW)+' '+cur):'');
+  /* المواعيد ليها سطورها في التقرير، منفصلة عن الطلبات: محل حلاقة أو عيادة كان
+     بيقرا «الأسبوع ده مافيش طلبات» بعد أسبوع كامل من المواعيد — ده رقم غلط عن فلوسه */
+  let bkBlock='';
+  if(isSlot()){
+    const today=todayISO();
+    const wkFrom=new Date(now-W).toISOString().slice(0,10);
+    const inW=BOOKINGS.filter(b=>String(b.b_date)>=wkFrom&&String(b.b_date)<=today&&b.status!=='blocked');
+    const doneW=inW.filter(b=>b.status==='done'&&b.paid!==false);
+    const noShowW=inW.filter(b=>b.status==='no_show');
+    const m=bkMoneyRows();
+    const ow=m.owedBack.reduce((a,b)=>a+(Number(b.total)||0),0);
+    const rf=m.refunded.reduce((a,b)=>a+(Number(b.total)||0),0);
+    const w2=(n2,one,few)=>(n2===1?one:RS_count(n2,few));
+    bkBlock='<div class="wk-bk"><h3 class="wk-sub">المواعيد</h3>'
+      +(inW.length
+        ? line('المواعيد اللي عدّت في الأسبوع', w2(inW.length,'موعد واحد','booking'))
+          +line('المحصّل من المواعيد', grp(doneW.reduce((a,b)=>a+(Number(b.total)||0),0))+' '+cur)
+          +(noShowW.length?line('مواعيد لم يحضر', w2(noShowW.length,'موعد واحد','booking')):'')
+        : `<p class="wk-zero">الأسبوع ده مافيش مواعيد عدّت.</p>`)
+      +(ow>0?line('فلوس لسه ترجع (مواعيد اتلغت بعد الدفع)', grp(ow)+' '+cur):'')
+      +(rf>0?line('فلوس رجعت (مواعيد اتلغت بعد الدفع)', grp(rf)+' '+cur):'')
+      +'</div>';
+  }
+  /* محل مواعيد من غير ولا طلب: سطر «مافيش طلبات» مالوش معنى جنب المواعيد */
+  const showOrders=!isSlot()||ORDERS.length>0;
   let body;
-  if(!live.length){
+  if(!showOrders){ body=''; }
+  else if(!live.length){
     body = `<p class="wk-zero">${lastAt?`الأسبوع ده مافيش طلبات. آخر طلب كان ${esc(dmy(lastAt))}.`:'الأسبوع ده مافيش طلبات لسه، وأول طلب هيظهر هنا.'}</p>`+cancelLine+refundLine;
   } else {
     body = line('الطلبات', countWord(live.length,'طلب واحد','order'))
@@ -2011,7 +2049,7 @@ function weeklyReport(){
       + line('عملاء راجعين', repeat===0?'لسه مفيش':(repeat===1?'عميل واحد':grp(repeat)))
       + cancelLine + refundLine;
   }
-  return `<div class="sect wk"><h2>تقرير الأسبوع</h2>${body}</div>`;
+  return `<div class="sect wk"><h2>تقرير الأسبوع</h2>${body}${bkBlock}</div>`;
 }
 /* العملاء: نفس الأرقام اللي كانت مدفونة جوه التقرير، بس بشكل يقدر صاحب المحل يتصرف عليه —
    مين بيرجع، مين بقاله فترة مجاش، وتليفونه جنبه. مفيش عمود جديد ولا استعلام جديد: الطلبات اللي عنده. */
