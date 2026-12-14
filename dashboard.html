@@ -1411,17 +1411,38 @@ function bkConflict(b){
 }
 /* الأوقات الفاضية في يوم معيّن — صاحب المحل بيكتب وقت التغيير بإيده،
    فالسطر ده بيوريه اللي فاضي فعلًا قبل ما يحفظ، بدل ما يخبط في «الميعاد مشغول» */
-function freeSlotsFor(dateStr,s){
+function freeSlotsFor(dateStr,s,moving){
   if(!dateStr||!s) return [];
   const step=Math.max(5,Number(s.step)||30), capRaw=Math.max(1,Number(s.capacity)||1), cap=(Array.isArray(s.staff)&&s.staff.length)?Math.min(capRaw,s.staff.length):capRaw;
-  const open=bkMinutes(s.open), closeRaw=bkMinutes(s.close);
+  /* يوم مقفول أو ساعات يوم من البنية: نفس القاعدة اللي السيرفر بيقفل بيها،
+     عشان مايتعرضش وقت والشاشة نفسها بتقول «يوم مقفول» */
+  const dow=new Date(dateStr+'T12:00:00').getDay();
+  const hs=Array.isArray(s.hours_struct)?s.hours_struct:[];
+  const row=hs.find(x=>x&&Number(x.d)===dow);
+  let open=bkMinutes(s.open), closeRaw=bkMinutes(s.close);
+  if(row){
+    if(row.x) return [];
+    const ro=/^\d{1,2}:\d{2}$/.test(String(row.o||''))?bkMinutes(row.o):null;
+    const rc=/^\d{1,2}:\d{2}$/.test(String(row.c||''))?bkMinutes(row.c):null;
+    if(ro!==null&&rc!==null&&ro!==rc){ open=ro; closeRaw=rc; }
+  }
+  if(open===null||closeRaw===null) return [];
   const close=closeRaw<=open?closeRaw+1440:closeRaw;
-  const dayB=BOOKINGS.filter(b=>String(b.b_date)===dateStr && b.status!=='cancelled' && b.status!=='no_show');
+  /* فترات الراحة جزء من اليوم: وقت جوه الراحة مش وقت فاضي */
+  const brs=Array.isArray(s.breaks)?s.breaks:[];
+  const inBreak=t=>brs.some(br=>{ const a=bkMinutes(br&&br.from), z=bkMinutes(br&&br.to); if(a===null||z===null) return false; const zz=z<=a?z+1440:z; return t>=a&&t<zz; });
+  /* الحجز اللي بيتنقل بيتشال من عدّ اليوم وبيتضاف على الوقت الجديد،
+     وإلا حجزة ٣ أفراد كانت بتتحط في مكان فاضي لفرد واحد */
+  const mvId=moving?String(moving.id):'';
+  const dayB=BOOKINGS.filter(b=>String(b.b_date)===dateStr && String(b.id)!==mvId && b.status!=='cancelled' && b.status!=='no_show');
+  const mvParty=moving?Math.max(1,Number(moving.party_size)||1):0;
   const out=[];
   for(let t=open;t<close;t+=step){
+    if(inBreak(t)) continue;
     const heads=dayB.filter(b=>{ const bs=bkMinutes(b.b_time), be=bs+Math.max(5,Number(b.dur_min)||step); return bs<t+step && be>t; })
       .reduce((a,b)=>a+Math.max(1,Number(b.party_size)||1),0);
-    if(heads<cap) out.push(bkHM(t));
+    const fits = moving ? (heads + mvParty <= cap) : (heads < cap);
+    if(fits) out.push(bkHM(t));
   }
   return out;
 }
@@ -1522,7 +1543,7 @@ function paintSlotBookings(){
   { const mvd=el.querySelector('#mvD'), freeBox=el.querySelector('#mvFree');
     if(mvd&&freeBox){
       const paintFree=()=>{
-        const list=freeSlotsFor(mvd.value,bkSet());
+        const list=freeSlotsFor(mvd.value,bkSet(),BOOKINGS.find(b=>String(b.id)===String(RMOVE)));
         freeBox.textContent=list.length?('فاضي في اليوم ده: '+list.slice(0,14).join(' · ')+(list.length>14?' …':'')):'مفيش أوقات فاضية في اليوم ده';
       };
       mvd.onchange=paintFree; paintFree();
