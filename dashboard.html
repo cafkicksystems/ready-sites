@@ -1905,6 +1905,7 @@ function paintCustomers(){
         <div class="cust-nums">
           <span><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b> طلب</span>
           <span><b>${money0(c)}</b></span>
+          ${(c.pending||0)>0?`<span class="tiny" style="color:#b45309">منها ${moneyStat(c.pending,SHOP.currency)} لسه ما اتحصّلوش</span>`:''}
           <span class="tiny muted">آخر طلب ${esc(day(c))}${days===null?'':' · '+sinceTxt(days)}</span>
           ${c.lastItems?`<span class="tiny muted" dir="auto">${esc(c.lastItems)}</span>`:''}
           ${c.cancel?`<span class="tiny" style="color:#b42318">${c.cancel.toLocaleString('ar-EG-u-nu-latn')} ملغي</span>`:''}
