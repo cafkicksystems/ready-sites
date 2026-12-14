@@ -340,14 +340,6 @@ button{font:inherit;cursor:pointer}
       + (b.staff_name?`<div class="t-row"><span>${t('t.with')}</span><span dir="auto">${esc(b.staff_name)}</span></div>`:'')
       + (s.address?`<div class="t-row" style="color:#66756e"><span>${t('t.shopAddr')}</span><a href="https://maps.google.com/?q=${encodeURIComponent(s.address)}" target="_blank" rel="noopener" dir="auto" style="color:inherit;text-decoration:underline">${esc(s.address)}</a></div>`:'')
       + (b.notes?`<div class="t-row" style="color:#66756e"><span>${t('t.notes')}</span><span dir="auto">${esc(b.notes)}</span></div>`:'')
-      /* حالة الدفع للعميل: نفس العمود اللي كارت فلوس صاحب المحل بيقرا منه،
-         فاللي العميل بيشوفه واللي صاحب المحل بيتحاسب عليه من مصدر واحد */
-      + `<div class="t-row"><span>${EN()?'Payment':'الدفع'}</span><span>${
-          b.paid===true
-            ? (b.status==='cancelled'&&b.refunded_at ? (EN()?'Refunded to you':'فلوسك رجعتلك')
-               : (EN()?'Recorded as paid':'متسجل إنه متدفع'))
-            : (b.paid===false ? (EN()?'Not paid yet':'لسه ما اتدفعش') : (EN()?'Not recorded yet':'لسه ما اتسجّلش'))
-        }</span></div>`
       + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(b.total,s.currency))}</span></div>`;
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
@@ -414,6 +406,14 @@ button{font:inherit;cursor:pointer}
       + `<div class="t-row"><span>${t('t.dates')}</span><span>${esc(span)}</span></div>`
       + (nights?`<div class="t-row"><span>${t('t.duration')}</span><span>${esc(window.RS_unitWordN?RS_unitWordN(nights,w):(nights+' '+w))}</span></div>`:'')
       + (b.notes?`<div class="t-row" style="color:#66756e"><span>${t('t.notes')}</span><span dir="auto">${esc(b.notes)}</span></div>`:'')
+      /* حالة الدفع للعميل: نفس العمود اللي كارت فلوس صاحب المحل بيقرا منه،
+         فاللي العميل بيشوفه واللي صاحب المحل بيتحاسب عليه من مصدر واحد */
+      + `<div class="t-row"><span>${EN()?'Payment':'الدفع'}</span><span>${
+          b.paid===true
+            ? (b.status==='cancelled'&&b.refunded_at ? (EN()?'Refunded to you':'فلوسك رجعتلك')
+               : (EN()?'Recorded as paid':'متسجل إنه متدفع'))
+            : (b.paid===false ? (EN()?'Not paid yet':'لسه ما اتدفعش') : (EN()?'Not recorded yet':'لسه ما اتسجّلش'))
+        }</span></div>`
       + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(b.total,s.currency))}</span></div>`;
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
