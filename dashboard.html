@@ -2073,7 +2073,7 @@ function weeklyReport(){
   let bkBlock='';
   if(isRental()){
     const today=todayISO();
-    const wkFrom=new Date(now-W).toISOString().slice(0,10);
+    const wkFrom=addDays(today,-7);
     const startedInWeek=b=>String(b.d_from)>=wkFrom&&String(b.d_from)<=today&&b.status!=='blocked';
     const inW=BOOKINGS.filter(startedInWeek);
     const m=rtMoneyRows();
@@ -2093,7 +2093,7 @@ function weeklyReport(){
   }
   else if(isSlot()){
     const today=todayISO();
-    const wkFrom=new Date(now-W).toISOString().slice(0,10);
+    const wkFrom=addDays(today,-7);
     const inW=BOOKINGS.filter(b=>String(b.b_date)>=wkFrom&&String(b.b_date)<=today&&b.status!=='blocked');
     const doneW=inW.filter(b=>b.status==='done'&&b.paid===true);
     const noShowW=inW.filter(b=>b.status==='no_show');

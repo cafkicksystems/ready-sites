@@ -11,12 +11,18 @@ export function checkWeeklyReport(root) {
     assert.ok(match, `dashboard function not found: ${name}`);
     return match[0];
   };
+  let clock = '2026-12-14T12:00:00Z', localDate = '2026-12-14';
   const runtime = vm.createContext({
-    Date: class extends Date { static now() { return Date.parse('2026-12-14T12:00:00Z'); } },
-    todayISO: () => '2026-12-14', ORDERS: [], BOOKINGS: [], SHOP: {currency:'EGP'},
+    Date: class extends Date { static now() { return Date.parse(clock); } },
+    todayISO: () => localDate, window: {}, ORDERS: [], BOOKINGS: [], SHOP: {currency:'EGP'},
     isRental: () => runtime.rental, isSlot: () => !runtime.rental,
     curLabel: () => 'EGP', grp: String, esc: String, RS_count: String,
   });
+  const app = readFileSync(join(root, 'app.js'), 'utf8');
+  const addDays = app.match(/window\.addDays = function \(iso, n\) \{[\s\S]*?^  \};/m);
+  assert.ok(addDays, 'shared calendar-day helper not found');
+  vm.runInContext(addDays[0], runtime);
+  runtime.addDays = runtime.window.addDays;
   vm.runInContext(['rtMoneyRows','bkMoneyRows','weeklyReport'].map(body).join('\n'), runtime);
   const row = (date, total, paid, status='confirmed', refunded_at=null) =>
     ({ d_from: date, b_date: date, total, paid, status, refunded_at });
@@ -50,4 +56,21 @@ export function checkWeeklyReport(root) {
     row('2026-12-14',52,false,'done'), row('2026-12-14',63,null,'done'), row('2026-12-14',46,true,'no_show')];
   line(report(),'المحصّل في الأسبوع (مواعيد عدّت)','170 EGP');
   assert.equal(total('bkMoneyRows'),290,'appointment lifetime total still includes prior paid appointments');
+
+  // Cairo's midnight and midday have the same local date but different UTC dates.
+  localDate = '2026-12-15';
+  for (const rentalMode of [true,false]) {
+    runtime.rental = rentalMode;
+    const state = rentalMode ? 'confirmed' : 'done';
+    runtime.BOOKINGS = [row('2026-12-07',700,true,state), row('2026-12-08',80,true,state)];
+    const label = rentalMode ? 'المحصّل (حجوزات بدأت في الأسبوع)' : 'المحصّل في الأسبوع (مواعيد عدّت)';
+    const readings = [];
+    for (clock of ['2026-12-15T00:30:00+02:00','2026-12-15T12:00:00+02:00']) {
+      const result = report();
+      line(result,label,'80 EGP');
+      readings.push(result);
+    }
+    assert.equal(readings[0],readings[1],'weekly report changed within the same Cairo date');
+  }
+
 }
