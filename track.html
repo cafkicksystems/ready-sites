@@ -317,6 +317,16 @@ button{font:inherit;cursor:pointer}
     $('changed').classList.add('t-hide');
     $('cancelNote').classList.toggle('t-hide', b.status!=='cancelled');
     const cn=$('cancelNote'); if(cn && b.status==='cancelled') cn.firstElementChild.textContent=t('t.cancelNoteB');
+    /* موعد اتلغى بعد ما اتدفع: نفس سطر الطلب، عشان العميل مايسألش المحل عن فلوسه */
+    (()=>{
+      const c=$('cancelNote'); if(!c) return;
+      let rl=document.getElementById('refundNote');
+      const show=b.status==='cancelled'&&b.paid!==false;
+      if(!show){ if(rl) rl.remove(); return; }
+      if(!rl){ rl=document.createElement('div'); rl.id='refundNote'; rl.className='t-cancel'; rl.style.marginTop='.5rem'; c.parentNode.insertBefore(rl, c.nextSibling); }
+      rl.style.color=b.refunded?'#116b3d':'#8a5b00';
+      rl.innerHTML='<b>'+esc(b.refunded?t('t.refunded'):t('t.refundOwed'))+'</b>';
+    })();
     const svc=(b.items&&b.items.length? b.items.map(i=>(EN()&&i.name_en)?i.name_en:i.name).join(' + ') : ((EN()&&b.service_name_en)?b.service_name_en:(b.service_name||'')));
     /* الميعاد ١٢ ساعة زي صفحة المحل: العميل شاف 2:30 PM وقت الحجز، مش 14:30 هنا */
     const when=bkDay(b.date)+' · '+(b.time?(window.fmtTime?window.fmtTime(b.time):arNum(b.time)):'')+(b.dur_min?' · '+num(b.dur_min)+' '+t('t.min'):'');
