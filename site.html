@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=money1">
 <script src="/app.js?v=paid5"></script>
-<script src="/i18n.js?v=party13"></script>
+<script src="/i18n.js?v=party14"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1405,7 +1405,7 @@ function renderSheet(){
       ${payFormHtml(bk)}
       <div id="addrBox"${mode!=='delivery'?' style="display:none"':''}>
         ${(!bk&&areas().length)?`<label for="fArea">${tx('form.area')} <span class="req" aria-hidden="true">*</span></label>
-        <select id="fArea" aria-label="${tx('form.area')}">${areas().map(a=>`<option value="${esc(a.name)}" ${cust.area===a.name?'selected':''}>${esc(a.name)} — ${money(Number(a.fee)||0,shop.currency)}</option>`).join('')}</select>`:''}
+        <select id="fArea" aria-label="${tx('form.area')}"><option value="" ${cust.area?'':'selected'}>${tx('form.areaPick')}</option>${areas().map(a=>`<option value="${esc(a.name)}" ${cust.area===a.name?'selected':''}>${esc(a.name)} — ${money(Number(a.fee)||0,shop.currency)}</option>`).join('')}</select>`:''}
         <label for="fAddr">${tx('shop.address')} <span class="req" aria-hidden="true">*</span></label>
         <textarea id="fAddr" aria-label="${tx('shop.address')}" aria-required="true" rows="2" placeholder="${tx('form.addrPh')}">${esc(cust.addr)}</textarea>
         <div class="addr-tools"><button type="button" class="btn btn-ghost btn-sm" id="locBtn">${I.pin.replace('<svg','<svg class="ic"')} ${tx('form.useLoc')}</button></div>
@@ -1446,7 +1446,6 @@ function renderSheet(){
     const reload=document.getElementById('reloadLaundry');
     if(reload) reload.onclick=async()=>{readForm();reload.disabled=true;await refreshLaundryCalendar();renderSheet();};
     const arSel=document.getElementById('fArea');
-    if(arSel && !cust.area){ cust.area=arSel.value; }
     if(arSel) arSel.onchange=()=>{ readForm(); renderSheet(); };
     document.getElementById('back').onclick=()=>{readForm();step='cart';renderSheet();};
     const sendBtn=document.getElementById('send'); if(sendBtn) sendBtn.onclick=submitOrder;
@@ -1644,6 +1643,7 @@ async function submitOrder(){
       }
       else if(mode==='pickup'){ addr='استلام من الفرع'; }
       else{
+        if(areaPending()){ toast(tx('err.areaNeed')); const box=document.getElementById('areaPick'); if(box&&!box.hidden) box.scrollIntoView({block:'center'}); const fa=document.getElementById('fArea'); if(fa) fa.focus(); return; }
         if(!validAddr(cust.addr)){ toast(tx('addr.detail')); const f=document.getElementById('fAddr'); if(f) f.focus(); return; }
         addr=cust.addr;
       }
@@ -1651,7 +1651,7 @@ async function submitOrder(){
     if(isLaundry()&&!(laundryCalendar||[]).includes(cust.when)){toast(tx('laundry.chooseTime'));document.getElementById('fWhen')?.focus();return;}
     const items = Object.entries(cart).map(([k,q])=>{const l=lineOf(k);return l?{id:l.p.id,qty:q,variant:l.vk||undefined}:null;}).filter(Boolean);
     if(!items.length){ toast(tx('cart.emptyOrder')); return; }
-    const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||areas()[0].name):'';
+    const areaName=(!bk&&mode==='delivery'&&areas().length)?(cust.area||''):'';
     /* الطريقة اللي بتتبعت للسيرفر: كاش أو تحويل، ومش بنبعت تحويل لمحل مفيهوش رقم متظبط */
     const ps=payList();
     const paySend = isLaundry() || bk ? 'cash' : (mode==='dinein' ? 'cash'
