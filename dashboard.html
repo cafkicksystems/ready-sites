@@ -2882,6 +2882,11 @@ function ticketHtml(o){
       return o.address?`<div style="font-size:.78rem;margin-top:2px">${esc(o.address)}</div>`:'';})()}
     ${o.when_text?`<div style="font-size:.85rem;font-weight:700;margin-top:4px">⏰ ${esc(o.when_text)}</div>`:''}
     ${o.pay_method?`<div style="font-size:.82rem;margin-top:2px">الدفع: ${esc(PAYNAME[o.pay_method]||o.pay_method)}${o.pay_method==='transfer'?(' — '+esc(({confirmed:'متأكد',awaiting:'بانتظار التأكيد',rejected:'الإيصال مرفوض'})[o.pay_state||'awaiting']||'')):''}</div>`:''}
+    ${/* حالة الطلب على الورقة: الفاتورة اللي بتتطبع بعد الإلغاء لازم تقول إنها ملغية،
+         وإلا الورقة اللي في إيد المندوب بتقول «الدفع متأكد» وتسكت عن الإلغاء */''}
+    <div style="font-size:.85rem;margin-top:2px">الحالة: ${o.status==='cancelled'
+      ? '<span style="display:inline-block;border:2px solid #000;border-radius:4px;padding:0 6px;font-weight:900;font-size:1rem">ملغي</span>'
+      : '<b>'+esc(OCHIP[o.status]||o.status||'جديد')+'</b>'}</div>
     <div style="border-top:1px dashed #000;margin:8px 0"></div>
     <table style="width:100%;font-size:.82rem;border-collapse:collapse"><thead><tr><th style="text-align:right">الصنف</th><th>عدد</th><th style="text-align:left">السعر</th></tr></thead><tbody>${rows}</tbody></table>
     <div style="border-top:1px dashed #000;margin:8px 0"></div>
