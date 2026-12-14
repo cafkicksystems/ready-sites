@@ -1414,6 +1414,7 @@ function paintSlotBookings(){
     try{ const r=await SB.bookingPartyAdd(SLUG,b.dataset.padd,1);
       if(r&&r.ok===true){ toast('زوّدنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); }
       else if(r&&r.error==='full'){ toast('الميعاد ده مليان — الفرد الزيادة محتاج ميعاد تاني'); }
+      else if(r&&r.error==='party'){ toast('الحجز لحد ٢٠ فرد — مينفعش نزوّد أكتر'); }
       else { toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
     }catch(e){ console.error(e); toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
     b.disabled=false;
