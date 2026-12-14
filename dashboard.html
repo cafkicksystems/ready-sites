@@ -1382,6 +1382,7 @@ function paintSlotBookings(){
          <button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>
          ${w?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}">تذكير</a>`:''}
          ${b.status==='done'?`<button class="btn btn-ghost btn-sm" data-paid="${b.id}" data-toval="${b.paid===false?'1':'0'}">${b.paid===false?'لم يُدفع':'مدفوع ✓'}</button>`:''}
+         ${Number(b.party_size)>1?`<button class="btn btn-ghost btn-sm" data-psub="${b.id}">− فرد</button>`:''}
          <button class="btn btn-ghost btn-sm" data-padd="${b.id}">＋ فرد</button>
          <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
     const cf = bkConflict(b);
@@ -1495,6 +1496,15 @@ function paintSlotBookings(){
       if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.paid)); if(x) x.paid=to; paintSlotBookings(); paintStats(); toast(to?'اتعلّمت مدفوعة':'اتعلّمت لم تُدفع'); }
       else toast('مش عارفين نحفظ');
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+  });
+  el.querySelectorAll('[data-psub]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{ const r=await SB.bookingPartyAdd(SLUG,b.dataset.psub,-1);
+      if(r&&r.ok===true){ const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.psub)); if(row) row.party_size=Number(r.party)||Math.max(1,Number(row.party_size||1)-1); toast('قلّلنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); paintStats(); }
+      else if(r&&r.error==='min'){ toast('الحجز لازم يفضل فرد واحد على الأقل'); }
+      else { toast('مش عارفين نقلّل — مفيش حاجة اتغيرت'); }
+    }catch(e){ console.error(e); toast('مش عارفين نقلّل — مفيش حاجة اتغيرت'); }
+    b.disabled=false;
   });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm(RS_T('dh.s58'))) return;
