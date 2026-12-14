@@ -1599,8 +1599,14 @@ function paintSlotBookings(){
               const mv=await SB.bookingMove(SLUG,b.dataset.padd,BDAY,t0,(row&&row.staff_id)||'');
               if(mv&&mv.ok===false){ toast(mv.error==='full'?'الميعاد ده امتلا في اللحظة دي — جرّب ميعاد تاني':'مش عارفين ننقل الحجز'); go.disabled=false; return; }
               const add=await SB.bookingPartyAdd(SLUG,b.dataset.padd,1);
-              if(add&&add.ok===true){ toast('اتنقل لـ '+t0+' واتزوّد فرد'); box.remove(); await paintSlotBookings(); paintStats(); }
-              else { toast('اتنقل لـ '+t0+'، والفرد الزيادة محتاج ميعاد تاني'); box.remove(); await paintSlotBookings(); }
+              /* الشاشة بتقرا من السيرفر بعد النقل، مش من نسخة محلية: صاحب المحل بيشوف
+                 الكارت والليستة بنفس اللي في قاعدة البيانات، وإلا التوست يقول «اتنقل»
+                 والليستة تحته لسه بتقول الوقت القديم */
+              try{ const a=await SB.bookingAdmin(SLUG); if(Array.isArray(a&&a.bookings)) BOOKINGS=a.bookings; }
+              catch(e){ console.error(e); }
+              if(add&&add.ok===true){ toast('اتنقل لـ '+t0+' واتزوّد فرد'); }
+              else { toast('اتنقل لـ '+t0+'، والفرد الزيادة محتاج ميعاد تاني'); }
+              box.remove(); await paintSlotBookings(); paintStats();
             }catch(e){ console.error(e); toast('مش عارفين ننقل الحجز'); go.disabled=false; }
           };
           box.appendChild(go);
