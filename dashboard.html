@@ -380,6 +380,9 @@ function paintClosedBar(){
 function pendingBarKeys(){
   const out=[];
   if(!SHOP||SHOP.retired_at) return out;
+  /* «منيو بس» اختيار صاحب المحل، وبيسكّت السلة كلها: العميل بيشوف الأصناف من غير زرار طلب.
+     أهم من أي حاجة تانية على الشاشة، لأنه الحاجة الوحيدة اللي هو عملها بإيده ونسيها */
+  if(!isSlot()&&!isRental()&&SHOP.menu_only&&!foodFixed()) out.push('menoonly');
   if(!shopPhone()) out.push('phone');
   if(SHOP.menu_confirmed===false) out.push('menu');
   if(!isSlot()&&!isRental()&&!SHOP.delivery_set&&((Number(SHOP.delivery_fee)||0)>0||(Number(SHOP.min_order)||0)>0)) out.push('fee');
@@ -397,7 +400,39 @@ function barNote(k){
 /* سطر واحد فوق الداشبورد لما رقم المحل يكون ناقص: العملاء بيشوفوا "الطلب أونلاين مش متاح"
    وصاحب المحل مش عارف ليه. مش علامة في تشيك ليست — سطر بيقوله الحاجة نفسها والتصرف. */
 /* كل السطور بتترسم مع بعض: اللي بيخلص بيختفي واللي بعده بيظهر في نفس اللحظة */
-function paintBars(){ paintPhoneBar(); paintMenuBar(); paintFeeBar(); paintAddrBar(); }
+function paintBars(){ paintMenuOnlyBar(); paintPhoneBar(); paintMenuBar(); paintFeeBar(); paintAddrBar(); }
+/* المحل اللي على «منيو بس»: الصفحة شغالة والأسعار ظاهرة، وأزرار الطلب مش موجودة.
+   صاحب المحل مش شايف حاجة على شاشته، فمش عارف إن مفيش طلبات داخلة. السطر بيقول السبب والخطوة. */
+function paintMenuOnlyBar(){
+  let bar=document.getElementById('menuOnlyBar'); if(bar) bar.remove();
+  if(!SHOP||SHOP.retired_at||isSlot()||isRental()) return;
+  if(!SHOP.menu_only||foodFixed()||!barTop('menoonly')) return;
+  bar=document.createElement('div');
+  bar.id='menuOnlyBar'; bar.className='closed-bar';
+  bar.innerHTML='<b>محلك على «منيو بس» — مفيش طلبات داخلة</b>'
+    +'<div class="tiny" style="margin-top:.2rem;font-weight:600">صفحتك بتعرض الأصناف والأسعار من غير سلة ولا زرار طلب، فالعميل بيطلب على واتساب. '
+    +'<button type="button" id="cartBack" style="margin-inline-start:.4rem;padding:.25rem .6rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;font:inherit;font-weight:800;cursor:pointer">رجّع السلة</button> '
+    +'<a href="#" id="goMenuMode">أو شوف الإعداد ›</a></div>';
+  const head=document.querySelector('header')||document.body.firstChild;
+  head.parentNode.insertBefore(bar, head);
+  { const n=barNote('menoonly'); if(n) bar.insertAdjacentHTML('beforeend', n); }
+  const b=document.getElementById('cartBack');
+  if(b) b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      const r=await SB.setMenu(SLUG,false);
+      if(r&&r.ok){ SHOP.menu_only=false; paintBars(); toast('السلة رجعت — المحل بياخد طلبات'); }
+      else toast('مش عارفين نرجّع السلة');
+    }catch(e){ console.error(e); toast('مش عارفين نرجّع السلة'); }
+    b.disabled=false;
+  };
+  const a=document.getElementById('goMenuMode');
+  if(a) a.onclick=(e)=>{
+    e.preventDefault();
+    const t=main.querySelector('.tab[data-t="info"]'); if(t) t.click();
+    setTimeout(()=>{ const i=document.getElementById('iMenu'); if(i){ i.focus(); i.scrollIntoView({behavior:'smooth',block:'center'}); } },80);
+  };
+}
 function paintPhoneBar(){
   let bar=document.getElementById('phoneBar'); if(bar) bar.remove();
   if(!SHOP||SHOP.retired_at) return;
