@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=ordarch2"></script>
+<script src="/i18n.js?v=ordarch3"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -817,6 +817,8 @@ function paintOrders(){
   if(isRental()) return paintBookings();
   if(isSlot()) return paintSlotBookings();
   const el=document.getElementById('p-orders');
+  /* المحذوف من القايمة لسه في ORDERS: التقارير والإجماليات والعملاء بيحسبوه، والقايمة بس هي اللي بتخفيه */
+  const live=ORDERS.filter(o=>!o.archived_at), arch=ORDERS.filter(o=>o.archived_at);
   if(!live.length && !arch.length){
     /* first run: the one thing a new owner needs next is their own link to hand out */
     el.innerHTML=`<div class="sect empty">مفيش طلبات لسه.<br><span class="tiny">جرّب تعمل طلب من الموقع وشوفه هنا.</span>
@@ -829,8 +831,6 @@ function paintOrders(){
     return;
   }
   const stt=o=>o.status||'new';
-  /* المحذوف من القايمة لسه في ORDERS: التقارير والإجماليات والعملاء بيحسبوه، والقايمة بس هي اللي بتخفيه */
-  const live=ORDERS.filter(o=>!o.archived_at), arch=ORDERS.filter(o=>o.archived_at);
   const isOpen=o=>['new','preparing','ready'].indexOf(stt(o))>=0;
   const groups={all:()=>true,open:isOpen,done:o=>stt(o)==='done'};
   const counts={all:live.length,open:live.filter(isOpen).length,done:live.filter(groups.done).length};
