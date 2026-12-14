@@ -26,7 +26,8 @@ begin
     exception when others then continue; end;
     continue when v_o is null or v_c is null or v_o = v_c;
     if i = 0 and v_now::time >= v_o then continue; end if;
-    v_next := to_char(v_now::date + i + v_o, 'YYYY-MM-DD"T"HH24:MI');
+    /* الوقت بتوقيت القاهرة زي ما صاحب المحل كتبه، مش UTC */
+    v_next := to_char(((v_now::date + i + v_o) at time zone 'Africa/Cairo'), 'YYYY-MM-DD"T"HH24:MI:SSOF');
     exit scan;
   end loop;
 
