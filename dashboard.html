@@ -835,7 +835,7 @@ function paintStats(){
       <div class="stat"><b>${n(fresh)}</b><span>مواعيد جديدة</span></div>
       <div class="stat"><b>${n(todays)}</b><span>مواعيد النهاردة</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (مواعيد جاية)</span></div>
-      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>المحصّل (مواعيد تمّت)</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>مدفوع (مواعيد تمّت)</span></div>
       ${unpaidDone.length?wide(`<b>${n(unpaidDone.length)}</b> <span>مواعيد تمّت من غير تحصيل — ${moneyStat(sumOf(unpaidDone,'total'),SHOP.currency)} لسه في المتوقع</span>`):''}
       ${noShow.length?wide(`<b>${n(noShow.length)}</b> <span>مواعيد لم يحضر — مش محسوبة في المتوقع ولا المحصّل</span>`):''}`;
     return;
@@ -851,7 +851,7 @@ function paintStats(){
       <div class="stat"><b>${n(fresh)}</b><span>حجوزات جديدة</span></div>
       <div class="stat"><b>${n(upcoming)}</b><span>حجوزات جاية</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (حجوزات جاية)</span></div>
-      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>المحصّل (حجوزات خلصت)</span></div>`;
+      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>مدفوع (حجوزات خلصت)</span></div>`;
     return;
   }
   /* الطلبات: المحصّل هو اللي اتسلّم والفلوس وصلت — كاش أو كاش عند الاستلام وقت التسليم،
@@ -868,7 +868,16 @@ function paintStats(){
     <div class="stat"><b>${n(ORDERS.length)}</b><span>إجمالي الطلبات</span></div>
     <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (لسه ما اتحصّلش)</span></div>
     <div class="stat"><b>${moneyStat(sumOf(got,'total'),SHOP.currency)}</b><span>المحصّل</span></div>
-    ${awaitO.length?wide(`<b>${n(awaitO.length)}</b> <span>طلب بانتظار تأكيد الدفع — ${moneyStat(sumOf(awaitO,'total'),SHOP.currency)} لسه في المتوقع لحد ما تتأكد</span>`):''}`;
+    ${awaitO.length?wide(`<b>${n(awaitO.length)}</b> <span>طلب بانتظار تأكيد الدفع — ${moneyStat(sumOf(awaitO,'total'),SHOP.currency)} لسه في المتوقع لحد ما تتأكد</span>`):''}
+  ${(()=>{
+    /* الفلوس اللي اتدفعت وبعدين اتلغى الطلب: مش محصّل (اتلغى) ومش متوقع (مش جاي) —
+       فبياخد سطره لوحده، وصاحب المحل هو اللي بيقول رجعت ولا لسه */
+    const paid=(o)=>!!o.pay_method&&o.pay_state==='confirmed';
+    const canc=ORDERS.filter(o=>stt(o)==='cancelled'&&paid(o));
+    const owe=canc.filter(o=>!o.refunded_at), back=canc.filter(o=>o.refunded_at);
+    return (owe.length?wide(`<b>${n(owe.length)}</b> <span>طلب اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} لسه ترجع للعميل</span>`):'')
+      +(back.length?wide(`<b>${n(back.length)}</b> <span>طلب اتلغى وفلوسه رجعت — ${moneyStat(sumOf(back,'total'),SHOP.currency)}</span>`):'');
+  })()}`;
   paintNewBadge();
 }
 /* الطلب اللي لسه محدش اشتغل عليه بيفضل معلّم بعد أي تحديث للصفحة، مش لما إشعار يوصل بس.
@@ -960,6 +969,7 @@ function paintOrders(){
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">${SHOP.template==='laundry'?'ميعاد الاستلام من العميل:':'⏰ مطلوب'} <bdi dir="ltr">${esc(o.when_text)}</bdi></div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 <bdi dir="auto">'+esc(o.notes)+'</bdi></div>':''}</div>
+        ${(stt(o)==='cancelled'&&o.pay_method&&o.pay_state==='confirmed')?`<div class="tiny" style="margin-top:.35rem;font-weight:800;color:${o.refunded_at?'#1a7f5a':'#b45309'}">${o.refunded_at?'فلوس الطلب ده رجعت للعميل':'الطلب اتلغى بعد ما اتدفع — الفلوس لسه ترجع للعميل'}</div>`:''}
         <div class="pay-line">${o.pay_method?(o.pay_state==='chosen'?`<span class="pay-chip">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`:`<span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`):`<span class="tiny muted">غير مسجّل</span>`}<div class="spacer"></div><b class="pay-total">${moneyStat(o.total,SHOP.currency)}</b></div>
         <div class="acts">
           ${payAwait?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:(nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:'')}
@@ -970,6 +980,7 @@ function paintOrders(){
               ${(nx&&payAwait)?`<button type="button" data-nx="${o.id}">${nx[1]}</button>`:''}
               ${wa?`<a target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(waStatus(o))}">واتساب</a>`:''}
               <a href="tel:${esc(o.phone)}">اتصل <bdi dir="ltr">${esc(o.phone)}</bdi></a>
+              ${(stt(o)==='cancelled'&&o.pay_method&&o.pay_state==='confirmed')?`<button type="button" data-refund="${o.id}" data-to="${o.refunded_at?'0':'1'}">${o.refunded_at?'رجّعها «لسه ترجع»':'سجّل إن الفلوس رجعت'}</button>`:''}
               ${stt(o)==='cancelled'?`<button type="button" data-nx="${o.id}" data-to="new">رجّعه جديد</button>`:`<button type="button" data-cx="${o.id}">إلغاء الطلب</button>`}
               <button type="button" data-print="${o.id}">اطبع الفاتورة</button>
               <button type="button" data-del="${o.id}">حذف</button>
@@ -999,6 +1010,17 @@ function paintOrders(){
     b.disabled=true;
     try{ needOk(await SB.setStatus(SLUG,o.id,next),'order status'); o.status=next; paintOrders(); paintStats(); toast('اتحدث — زرار واتساب بقى فيه رسالة الحالة'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); b.disabled=false; }
+  });
+  el.querySelectorAll('[data-refund]').forEach(b=>b.onclick=async()=>{
+    const o=ORDERS.find(x=>String(x.id)===b.dataset.refund); if(!o) return;
+    const on=b.dataset.to==='1';
+    b.disabled=true;
+    try{
+      needOk(await SB.rpc('order_refunded',{p_slug:SLUG,p_id:+b.dataset.refund,p_refunded:on},true),'refund');
+      o.refunded_at=on?new Date().toISOString():null;
+      paintOrders(); paintStats();
+      toast(on?'اتسجلت — الفلوس رجعت':'رجعت لـ«لسه ترجع»');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); b.disabled=false; }
   });
   el.querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{
     const o=ORDERS.find(x=>String(x.id)===b.dataset.cx); if(!o) return;
