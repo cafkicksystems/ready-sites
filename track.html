@@ -138,7 +138,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=party16"></script>
+<script src="/i18n.js?v=party17"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -196,21 +196,24 @@ button{font:inherit;cursor:pointer}
     const set=await loadPay(s.slug||'');
     const methods=(set.methods||[]).filter(Boolean);
     const box=payBoxEl();
-    if(!methods.length){ box.innerHTML=''; box.classList.add('t-hide'); return; }
+    /* الصندوق بيفضل ظاهر دايمًا: العميل اللي حوّل ومستني المراجعة لازم يشوف فلوسه فين.
+       اللي بيتشال هو زرار الرفع بس، لما يبقى مفيش طريقة دفع متظبطة يرفع عليها */
     box.classList.remove('t-hide');
     const st=o.pay_state||'';
     const chipTxt=st?PAY_LBL()[st]||st:t('t.pickPay');
     const canUpload = st==='' || st==='rejected' || st==='chosen';
+    const canTake = canUpload && methods.length>0;
     box.innerHTML = `<h3>${t('t.pay')}</h3>
       <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
+      ${st==='awaiting'?`<p class="t-pay-line">${t('t.payWait')}</p>`:''}
       ${(st==='rejected'&&o.pay_note)?`<p class="t-pay-note" style="color:#a12222;font-weight:700">${t('t.rejectWhy')} ${esc(o.pay_note)}</p>`:''}
       ${st==='rejected'?`<p class="t-pay-line">${t('t.payAgain')}</p>`:''}
       ${set.handle?`<p class="t-pay-line">${t('t.transfer')} <b>${esc(money(o.total, s.currency))}</b> ${t('t.on')} <b dir="ltr">${esc(set.handle)}</b></p>`:''}
       ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
-      ${canUpload?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      ${canTake?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
       <label class="t-pay-file">${t('t.receipt')}<input type="file" id="payFile" accept="image/jpeg,image/png,image/webp" hidden></label>
       <button type="button" class="t-btn p" id="payGo" disabled>${t('t.upload')}</button>
-      <p class="t-pay-note" id="payMsg"></p>`:''}`;
+      <p class="t-pay-note" id="payMsg"></p>`:(canUpload&&!methods.length?`<p class="t-pay-note">${t('t.payNoMethods')}</p>`:'')}`;
     box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ PAYMETHOD=b.dataset.m; box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); const g=document.getElementById('payGo'); if(g) g.disabled=!(document.getElementById('payFile').files[0]); /* التحذير بيختفي أول ما يختار */ const mg=document.getElementById('payMsg'); if(mg&&mg.textContent===t('t.pickFirst')) mg.textContent=''; });
     const fileIn=document.getElementById('payFile'), go=document.getElementById('payGo'), msg=document.getElementById('payMsg');
     if(fileIn) fileIn.onchange=async()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
