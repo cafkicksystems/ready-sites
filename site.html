@@ -626,6 +626,9 @@ async function boot(){
   try{
     if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
     shop=d.shop; products=d.products||[];
+    /* محل بمنطقة توصيل واحدة: مفيش اختيار حقيقي، فالمنطقة بتتحط قبل أول رسم
+       عشان الإجمالي يطلع برسومها من أول لحظة — والخانة تفضل قابلة للتغيير */
+    try{ if(!cust.area){ const _a1=(Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).filter(a=>a&&a.name); if(_a1.length===1) cust.area=_a1[0].name; } }catch(e){}
     payCfg=(shop.pay&&typeof shop.pay==='object')?shop.pay:{methods:[],handle:'',note:''};
     /* اختيار الأرقام بيتقرا من المحل قبل أي رسم، والإنجليزي بيتحول لاتيني في الهوك نفسه */
     window.RS_NUM_STYLE = (shop.num_style==='arabic') ? 'arabic' : 'western';
