@@ -1476,7 +1476,7 @@ function paintSlotBookings(){
          ${b.status==='done'?`<button class="btn btn-ghost btn-sm" data-paid="${b.id}" data-toval="${b.paid===false?'1':'0'}">${b.paid===false?'لم يُدفع':'مدفوع ✓'}</button>`:''}
          ${Number(b.party_size)>1?`<button class="btn btn-ghost btn-sm" data-psub="${b.id}">− فرد</button>`:''}
          <button class="btn btn-ghost btn-sm" data-padd="${b.id}">＋ فرد</button>
-         ${b.paid===true?'':`<button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`}`;
+         <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
     const cf = bkConflict(b);
     return `<div class="ord${cf?' bk-warn':''}">
       <div class="top"><span class="bk-t">${esc(fmtTime(b.b_time))}</span>
