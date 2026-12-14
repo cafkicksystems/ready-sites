@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=money1">
 <script src="/app.js?v=paid2"></script>
-<script src="/i18n.js?v=party7"></script>
+<script src="/i18n.js?v=party8"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1137,6 +1137,7 @@ function bkSlotFree(start,dur,s){
   }
   return hit.length < (Number(s.capacity)||1);
 }
+function bkMaxHeads(){ const s=bkSettings(); const cap=Math.max(1,Number(s.capacity)||1); return (Array.isArray(s.staff)&&s.staff.length)?Math.min(cap,s.staff.length):cap; }
 function bkDays(){
   const out=[]; const base=todayISO();
   const n=Math.max(1,Math.min(60,Number(bkSettings().horizon)||21));
@@ -1266,7 +1267,7 @@ function renderBookSheet(){
       ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(staffName(st))}</button>`).join('')}
     </div></div>`:''}
     <div class="bk-sec"><label>${tx('bk.slot')}</label>${!dur?`<div class="empty tiny">${tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
-      :`<div class="empty tiny">${tx('bk.noSlots')}</div>`)}</div>`;
+      :`<div class="empty tiny">${bParty>bkMaxHeads()?tx('bk.partyTooBig').replace('{n}',arNum(String(bkMaxHeads()))):tx('bk.noSlots')}</div>`)}</div>`;
   sheetFoot.innerHTML = `<div class="bk-foot"><div><small>${tx('cart.total')}</small><b>${money(T.price,shop.currency)}</b></div>
     <button class="btn btn-primary" id="bkNext" ${(bTime&&dur)?'':'disabled'}>${bTime?tx('bk.next'):tx('bk.pickSlotBtn')}</button></div>`;
   const chg=document.getElementById('bkChange');
