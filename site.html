@@ -1206,9 +1206,15 @@ function bkCard(p){
   </article>`;
 }
 function bkSel(){ return bSvcIds.map(x=>byId(x)).filter(Boolean); }
-function bkTotals(){ const sel=bkSel(); return { n:sel.length,
+/* سعر المجموعة بيتبع نوع النشاط: 'per_head' يعني السعر لكل فرد، و'once' يعني سعر واحد للحجز.
+   الشيت والسيرفر بيقروا نفس الإعداد، فالرقم اللي العميل بيشوفه هو اللي بيتحاسب عليه. */
+function bkPartyPricing(){ const s=bkSettings(); return (s&&s.party_pricing)==='per_head'?'per_head':'once'; }
+function bkTotals(){ const sel=bkSel();
+  const base=sel.reduce((s,p)=>s+Number(p.price||0),0);
+  const per=bkPartyPricing()==='per_head';
+  return { n:sel.length, perHead:per,
   dur: sel.reduce((s,p)=>s+Math.max(5,Number(p.dur_min)||30),0),
-  price: sel.reduce((s,p)=>s+Number(p.price||0),0) }; }
+  price: per ? base*Math.max(1,Number(bParty)||1) : base }; }
 function openBooking(id){
   const p=byId(id); if(!p) return;
   if(sheet.classList.contains('on') && bStep==='pick'){

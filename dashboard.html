@@ -1554,6 +1554,7 @@ function paintSlotBookings(){
         <div><label>يفتح (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sOpen" value="${esc(s.open)}" placeholder="10:00"></div>
         <div><label>يقفل (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sClose" value="${esc(s.close)}" placeholder="23:00"></div>
         <div><label>كل (دقايق)</label><input type="text" inputmode="decimal" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
+        <div><label>سعر المجموعة</label><select id="sPartyPricing"><option value="once" ${s.party_pricing==='per_head'?'':'selected'}>سعر واحد للحجز</option><option value="per_head" ${s.party_pricing==='per_head'?'selected':''}>السعر لكل فرد</option></select><div class="tiny muted" style="margin-top:.2rem">بيتحكم في إجمالي الحجز لما العميل يختار أكتر من فرد</div></div>
         <div><label>عدد الأفراد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"><div class="tiny muted" style="margin-top:.2rem" id="sCapHint">${(s.staff||[]).length?'العدد ده بيتحسب لما مفيش موظفين — مع الموظفين كل موظف بياخد حجز واحد في الميعاد':'الحجز بأكتر من فرد بياخد من العدد ده'}</div></div>
         <div><label>الحجز لحد كام يوم لقدام</label><input type="text" inputmode="decimal" id="sHor" min="1" value="${Number(s.horizon)||21}"><div class="tiny muted" id="sHorHint" style="margin-top:.2rem">${horText(Number(s.horizon)||21)}</div></div>
       </div>
@@ -1766,7 +1767,8 @@ function paintSlotBookings(){
     const breaks=(bf&&bto)?[{from:bf,to:bto}]:[];
     const horEl=el.querySelector('#sHor');
     if(horEl && !horEl.dataset.wired){ horEl.dataset.wired='1'; horEl.addEventListener('input',function(){ const h=Math.max(1,Math.min(60,numOf(this.value)||21)); const hint=el.querySelector('#sHorHint'); if(hint) hint.textContent=horText(h); }); }
-    const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff,closed_days:cd,breaks:breaks,horizon:Math.max(1,Math.min(60,numOf(el.querySelector('#sHor').value)||21))};
+    const ppEl=el.querySelector('#sPartyPricing');
+    const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff,closed_days:cd,breaks:breaks,horizon:Math.max(1,Math.min(60,numOf(el.querySelector('#sHor').value)||21)),party_pricing:(ppEl&&ppEl.value==='per_head')?'per_head':'once'};
     try{
       const r=await SB.bookingSettings(SLUG,patch);
       if(r&&r.ok){ BSET=r.settings||patch; toast('اتحفظت الإعدادات'); paintSlotBookings(); }
