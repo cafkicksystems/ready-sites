@@ -1417,7 +1417,13 @@ function paintSlotBookings(){
   el.querySelectorAll('[data-padd]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     try{ const r=await SB.bookingPartyAdd(SLUG,b.dataset.padd,1);
-      if(r&&r.ok===true){ toast('زوّدنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); }
+      if(r&&r.ok===true){
+        /* الكارت والشرايط بيقروا من BOOKINGS المحلي: من غير ما نحدّثه بيفضل يعرض العدد القديم
+           والرسالة بتقول إن الزيادة تمت — نفس فكرة إن الشاشة تقول حاجة والحقيقة حاجة تانية */
+        const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.padd));
+        if(row) row.party_size=Number(r.party)||(Number(row.party_size||1)+1);
+        toast('زوّدنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); paintStats();
+      }
       else if(r&&r.error==='full'){ toast('الميعاد ده مليان — الفرد الزيادة محتاج ميعاد تاني'); }
       else if(r&&r.error==='party'){ toast('الحجز لحد ٢٠ فرد — مينفعش نزوّد أكتر'); }
       else { toast('مش عارفين نزوّد — مفيش حاجة اتغيرت'); }
