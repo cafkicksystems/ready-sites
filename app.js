@@ -50,10 +50,13 @@ window.RS_DEMO_WA = '';
     reset(el) { try { if (el && el.dataset.capId) window.turnstile.reset(el.dataset.capId); } catch (e) {} },
     /* التوكن بيوصل بعد ثانية أو اتنين من الرسم، فبنستنى بدل ما نبعت طلب ناقص */
     async wait(getter, ms) {
-      const t0 = Date.now();
-      while (Date.now() - t0 < (ms || 12000)) {
+      const t0 = Date.now(), hard = ms || 12000;
+      while (Date.now() - t0 < hard) {
         const t = getter();
         if (t) return t;
+        /* مفيش Turnstile متحمّل خالص (زي الحالة الحالية): مفيش توكن هييجي أبدًا،
+           فاستناه ٢٥ ثانية معناه زرار معطّل و«...» من غير سبب. بنستنى ثانيتين للأمان وبنمشي. */
+        if (!window.turnstile && Date.now() - t0 > 2000) return '';
         await new Promise(r => setTimeout(r, 250));
       }
       return '';
