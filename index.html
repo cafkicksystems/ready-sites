@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=about-draft1">
+<link rel="stylesheet" href="site.css?v=mk1">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -40,16 +40,33 @@
 </div>
 <main class="wrap about">
   <section id="who" aria-labelledby="whoTitle">
-    <p class="lbl">إحنا مين</p>
-    <h1 id="whoTitle">بنبني كل حاجة شغلك محتاجها، من أول الموقع لحد النظام اللي بيمسك الشغل.</h1>
-    <p class="who-services">
-      <span>مواقع شخصية</span>
-      <span>متاجر أونلاين</span>
-      <span>تطبيقات</span>
-      <span>أنظمة ERP</span>
-    </p>
-    <p class="who-erp-detail">لكل نشاط لوحده: كافيهات ومطاعم، سوبر ماركت، صيدليات، عيادات ومراكز طبية، أسنان، معامل تحاليل، مدارس وحضانات، فنادق، مخازن وتوزيع، مصانع، مقاولات وعقارات، نقل وشحن، ورش سيارات، صالونات وجيمات، مغاسل</p>
-    <p class="lead who-closing">اللي الناس بتشوفه، واللي إنت بتمسك بيه الشغل.</p>
+    <p class="lbl"><b>٠١</b> المنتج</p>
+    <h1 id="whoTitle">موقع لمحلك جاهز في دقايق، وداشبورد بتمسك بيه الشغل.</h1>
+    <p class="lead2">اختار نشاطك، اختار شكل موقعك، واكتب اسم المحل. الصفحة بتطلع بمنتجات وأسعار جاهزة تقدر تغيّرها، والطلبات والحجوزات توصلك في داشبورد واحد على الموبايل.</p>
+    <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a><a class="btn-ghost" href="work.html">شوف محلات شغّالة</a></div>
+  </section>
+
+  <section class="mk-sec" aria-labelledby="getsTitle">
+    <p class="lbl"><b>٠٢</b> اللي بتاخده</p>
+    <h2 class="page-h" id="getsTitle">الصفحة اللي الزبون بيشوفها، والنظام اللي إنت بتمسك بيه الشغل.</h2>
+    <div class="mk-grid">
+      <article class="mk-card"><h3>صفحة محل بصور وأسعار وسلة</h3><p>تفتح على أي موبايل بلينك واحد، فيها المنيو أو الخدمات وأسعارها وصورها، والسلة بتكمّل لو الزبون قفل الصفحة ورجع.</p></article>
+      <article class="mk-card"><h3>طلبات على الداشبورد</h3><p>كل طلب بكوده وعنوانه وأصنافه، وحالة بتتغيّر من جديد لتحت التحضير لمستلم، وزرار واتساب يفتحلك محادثة العميل برسالة جاهزة.</p></article>
+      <article class="mk-card"><h3>حجوزات بميعاد وموظف</h3><p>العميل يختار الخدمة واليوم والساعة والموظف، والميعاد اللي اتحجز ما يتكررش على حد تاني.</p></article>
+      <article class="mk-card"><h3>لينك متابعة للعميل</h3><p>الزبون يفتح بكوده ورقمه ويشوف حالة طلبه وحجزه من غير ما يسأل حد، ولو إنت شلت الطلب من قايمتك هو بيفضل شايفه.</p></article>
+      <article class="mk-card"><h3>تقييمات ورد من المحل</h3><p>العميل يقيّم بعد ما يستلم، وإنت تنشر التقييم وتكتب ردك تحته باسم المحل.</p></article>
+      <article class="mk-card"><h3>مواعيد فتح وقفل</h3><p>بره مواعيد المحل الصفحة بتقوله قفل وامتى بيفتح، والطلب ما بيتمش لو المحل مقفول — من غير ما يضيع اللي في سلته.</p></article>
+    </div>
+  </section>
+
+  <section class="mk-sec" aria-labelledby="howTitle">
+    <p class="lbl"><b>٠٣</b> إزاي تبدأ</p>
+    <h2 class="page-h" id="howTitle">تلات خطوات، ومن غير ما تدفع حاجة قبل ما تشوفه.</h2>
+    <ol class="mk-steps">
+      <li><b>اختار نشاطك</b><span>١٧ نشاط، وكل واحد جاي بمنتجاته وأسعاره المبدئية.</span></li>
+      <li><b>اختار شكل موقعك</b><span>٢١ شكل، وتقدر تغيّر الألوان والترتيب بعدين من الداشبورد.</span></li>
+      <li><b>اكتب اسم المحل</b><span>وتاخد لينك صفحتك ولينك الداشبورد، وتبدأ تستقبل.</span></li>
+    </ol>
     <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a></div>
   </section>
 </main>

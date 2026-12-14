@@ -331,3 +331,20 @@ html.rs-split .splasher{display:block;animation:rs-retire 1ms step-end 519ms for
  .preview-device-screen{border-radius:24px}
  .home-glow::before{animation:none;inset:75px -18% auto auto;width:100vw;height:100vw}
 }
+
+/* الصفحة الرئيسية: أقسام المنتج — سطور هادية وكروت بإطار رفيع، مش بلوكات ألوان */
+.mk-sec{max-width:1096px;margin:clamp(56px,7vw,96px) auto 0}
+.mk-sec .page-h{font-size:clamp(24px,2.6vw,36px);max-width:24ch;text-wrap:balance}
+.mk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+@media(max-width:900px){.mk-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.mk-grid{grid-template-columns:1fr}}
+.mk-card{border:1px solid var(--edge);border-radius:14px;padding:18px 18px 20px;background:#0f0f0e}
+.mk-card h3{margin:0 0 8px;font-size:15.5px;font-weight:700;color:var(--cream)}
+.mk-card p{margin:0;font-size:13.5px;line-height:1.85;color:#a8a39b}
+.mk-steps{list-style:none;counter-reset:mk;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.mk-steps{grid-template-columns:1fr}}
+.mk-steps li{counter-increment:mk;border-top:2px solid var(--or);padding-top:14px}
+.mk-steps li:before{content:"٠" counter(mk);display:block;font-family:var(--serif);font-size:13px;color:var(--or);margin-bottom:6px}
+.mk-steps b{display:block;font-size:15.5px;margin-bottom:4px}
+.mk-steps span{font-size:13.5px;color:#a8a39b;line-height:1.8}
+body.home>main.about{display:block;align-content:normal;padding-block:clamp(28px,4vw,56px) clamp(40px,6vw,80px)}
