@@ -40,3 +40,33 @@ Order of operations, standing:
 
 5. **Push.** A local commit is lost when a workspace resets; `git push` to `main` is
    the only thing that keeps it.
+
+## Paid default change (14 Dec 2026, 8d2d757 and f651861)
+
+`bookings.paid` and `rental_bookings.paid` defaulted to TRUE until 14 Dec 2026
+12:44 UTC, so every row created before that carried `paid = true` whether or not
+money was taken. A default change does not rewrite existing rows, so the rows
+created before it had to be counted rather than assumed.
+
+Counted against the live database on 14 Dec 2026, 3:13pm EET (cutoff
+`created_at < '2026-12-14 12:44:00+00'`):
+
+| table | rows before cutoff | paid = true | of those cancelled | paid = null | paid = false |
+|---|---|---|---|---|---|
+| bookings | 0 | 0 | 0 | 0 | 0 |
+| rental_bookings | 0 | 0 | 0 | 0 | 0 |
+
+Both tables were empty at the time of the check (0 rows in total), so no backfill
+was needed and no customer was being told he had paid when he had not.
+
+The query, for the next person:
+
+```sql
+select count(*) as total,
+       count(*) filter (where paid is true) as paid_true,
+       count(*) filter (where paid is true and status = 'cancelled') as paid_true_cancelled,
+       count(*) filter (where paid is null) as paid_null,
+       count(*) filter (where paid is false) as paid_false
+  from bookings          -- and the same against rental_bookings
+ where created_at < '2026-12-14 12:44:00+00';
+```
