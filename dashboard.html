@@ -2074,24 +2074,21 @@ function weeklyReport(){
   if(isRental()){
     const today=todayISO();
     const wkFrom=new Date(now-W).toISOString().slice(0,10);
-    const inW=BOOKINGS.filter(b=>String(b.d_from)>=wkFrom&&String(b.d_from)<=today&&b.status!=='blocked');
+    const startedInWeek=b=>String(b.d_from)>=wkFrom&&String(b.d_from)<=today&&b.status!=='blocked';
+    const inW=BOOKINGS.filter(startedInWeek);
     const m=rtMoneyRows();
-    const got=m.collected.reduce((a,b)=>a+(Number(b.total)||0),0);
+    const got=m.collected.filter(startedInWeek).reduce((a,b)=>a+(Number(b.total)||0),0);
+    // Refunds are still an all-date view so older amounts due don't disappear in an empty week.
     const ow=m.owedBack.reduce((a,b)=>a+(Number(b.total)||0),0);
     const rf=m.refunded.reduce((a,b)=>a+(Number(b.total)||0),0);
     const w2=(n2,one,few)=>(n2===1?one:RS_count(n2,few));
     bkBlock='<div class="wk-bk"><h3 class="wk-sub">حجوزات الوحدات</h3>'
       +(inW.length
         ? line('حجوزات بدأت في الأسبوع', w2(inW.length,'حجز واحد','booking'))
-          +line('المحصّل (كل اللي اتدفع لحد النهاردة)', grp(got)+' '+cur)
-          +(ow>0?line('فلوس لسه ترجع (حجوزات اتلغت بعد الدفع)', grp(ow)+' '+cur):'')
-          +(rf>0?line('فلوس رجعت (حجوزات اتلغت بعد الدفع)', grp(rf)+' '+cur):'')
-        /* أسبوع مفيهوش حجوزات بدأت بس فيه فلوس لسه ترجع: السطر لازم يقول الاتنين،
-           وإلا صاحب المحل يقرا «مافيش حجوزات» ويفتكر رقم الفلوس غلط */
-        : `<p class="wk-zero">الأسبوع ده مافيش حجوزات بدأت`
-          +(ow>0?` — وفيه ${grp(ow)} ${cur} لسه ترجع للعميل (حجوزات اتلغت بعد الدفع)`:'')
-          +(rf>0?`، و${grp(rf)} ${cur} رجعت للعملاء`:'')
-          +'.</p>')
+          +line('المحصّل (حجوزات بدأت في الأسبوع)', grp(got)+' '+cur)
+        : '<p class="wk-zero">الأسبوع ده مافيش حجوزات بدأت.</p>')
+      +(ow>0?line('فلوس لسه ترجع (حجوزات ملغية من كل التواريخ)', grp(ow)+' '+cur):'')
+      +(rf>0?line('فلوس رجعت (حجوزات ملغية من كل التواريخ)', grp(rf)+' '+cur):'')
       +'</div>';
   }
   else if(isSlot()){
