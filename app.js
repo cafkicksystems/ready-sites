@@ -544,7 +544,12 @@ window.RS_DEMO_WA = '';
               await SB.auth.recover(email, await CAP.wait(capTok, 25000));
               paint(TT('au.linkSent','بعتنالك لينك على {e} — افتحه وحدد باسورد جديد').replace('{e}', email));
               const e2 = wrap.querySelector('#aErr'); if (e2) e2.style.color = '#15803d';
-            } catch (e) { paint(msgs[e.code] || TT('au.linkFail','مش عارفين نبعت اللينك دلوقتي — جرب تاني')); }
+            } catch (e) {
+              /* الطلب التاني في نفس الدقيقة بيرجع 429، واللينك الأول بيكون اتبعت فعلًا —
+                 فالكلام لازم يقول كده بدل «جرّب تاني» اللي بيخلي صاحب المحل يدوس تاني وتالت */
+              if (e && e.code === 'over_email_send_rate_limit') paint(TT('au.linkAlready','بعتنالك لينك قبل شوية — استنى دقيقة، وبص في بريدك (وجرب السبام) قبل ما تطلب واحد تاني'));
+              else paint(msgs[e.code] || TT('au.linkFail','مش عارفين نبعت اللينك دلوقتي — جرب تاني'));
+            }
           };
           const x = wrap.querySelector('#aX'); if (x) x.onclick = function () { wrap.remove(); reject(new Error('cancelled')); };
           wrap.querySelector('#authForm').onsubmit = async function (e) {
