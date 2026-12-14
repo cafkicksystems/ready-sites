@@ -1281,7 +1281,10 @@ function dayStrip(day,s){
   const live=(day||[]).filter(b=>b.status!=='cancelled'&&b.status!=='blocked');
   let cells='';
   for(let t=open;t<close;t+=step){
-    const n=live.filter(b=>{ const bs=bkMinutes(b.b_time), be=bs+Math.max(5,Number(b.dur_min)||step); return bs<t+step && be>t; }).length;
+    /* السعة بتتعد بالرؤوس (نفس اللي السيرفر بيحسبه) مش بعدد الحجوزات،
+       عشان حجز فردين في سعة ٣ يبان ٢/٣ ما يبانش ١/٣ ويوهم إن فيه مكانين فاضيين */
+    const n=live.filter(b=>{ const bs=bkMinutes(b.b_time), be=bs+Math.max(5,Number(b.dur_min)||step); return bs<t+step && be>t; })
+      .reduce((a,b)=>a+Math.max(1,Number(b.party_size)||1),0);
     const cls=n>=cap?'full':(n>0?'part':'free');
     cells+=`<div class="ds ${cls}"><b>${bkHM(t)}</b><span>${n}/${cap}</span></div>`;
   }
