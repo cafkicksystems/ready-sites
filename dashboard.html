@@ -1373,7 +1373,7 @@ function paintSlotBookings(){
      لغة الداشبورد. عملاء المحلات هنا بيتكلموا عربي، فالرسالة بتفضل عربي مهما كانت لغة الشاشة.
      لو محل احتاج عملاء بالإنجليزي، ده إعداد للمحل نفسه وموضوع لوحده. */
   /* اليوم والساعة أرقام جوه نص عربي: معزولين LTR عشان ما يتقلبوش */
-  const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+'\u2066'+fmtDay(b.b_date)+'\u2069'+' الساعة '+'\u2066'+fmtTime(b.b_time)+'\u2069';
+  const msg='تذكير بموعدك في '+SHOP.name+'\n'+names+'\n'+'\u2066'+fmtDay(b.b_date)+'\u2069'+' الساعة '+'\u2066'+fmtTime(b.b_time)+'\u2069'+(Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':'');
     const acts = b.status==='cancelled'
       ? `<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه</button>`
       : `${b.status==='new'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
@@ -1423,6 +1423,7 @@ function paintSlotBookings(){
         ${bkConflict(b)?`<div class="bk-conf">⚠️ ${esc(bkConflict(b))}</div>`:''}
         <div class="items">${esc(b.service_name||'')}${b.staff_name?' · '+esc(b.staff_name):''}${Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':''}</div>
         <div class="tiny muted" style="margin-top:.2rem">دوس تفتح اليوم ده ›</div></div>`).join(''):`<div class="empty tiny">مفيش مواعيد جاية.</div>`}
+      ${BOOKINGS.filter(b=>b.b_date>=todayISO() && b.status!=='cancelled').length>15?`<div class="tiny muted" style="margin-top:.4rem">فاضل ${arN(BOOKINGS.filter(b=>b.b_date>=todayISO() && b.status!=='cancelled').length-15)} مواعيد جاية كمان — شوفهم في التقويم فوق</div>`:''}
     </div>
     <div class="sect"><h2>إعدادات المواعيد</h2>
       <p class="tiny muted">دي المواعيد اللي بتظهر للعميل على الموقع: من كام لكام، كل قد إيه، وكام حد في نفس الوقت.</p>
