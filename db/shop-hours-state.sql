@@ -2,7 +2,7 @@
 -- مفيش ساعات متظبطة = مفيش قيد، والمفتاح اليدوي بيفضل هو الحاكم.
 create or replace function public.shop_hours_state(p_slug text) returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
-declare s shops; v_now timestamp; v_d int; v_row jsonb; v_o time; v_c time; v_next text;
+declare s shops; v_now timestamp; v_d int; v_row jsonb; v_today jsonb; v_o time; v_c time; v_next text;
 begin
   select * into s from shops where slug = p_slug or handle = p_slug limit 1;
   if s.slug is null then return jsonb_build_object('open', false, 'reason', 'missing'); end if;
@@ -13,6 +13,7 @@ begin
   v_now := (now() at time zone 'Africa/Cairo');
   v_d := extract(dow from v_now)::int;
   select x into v_row from jsonb_array_elements(s.hours_struct) x where coalesce((x->>'d')::int, -1) = v_d limit 1;
+  v_today := v_row;   /* صف النهاردة بيتحفظ قبل ما البحث عن أول فتحة يكتب فوق v_row */
 
   /* أول فتحة جاية في السبع أيام اللي بعدها (النهاردة لو لسه فيه وقت) */
   <<scan>> for i in 0..7 loop
@@ -29,6 +30,7 @@ begin
     exit scan;
   end loop;
 
+  v_row := v_today;
   if v_row is null then return jsonb_build_object('open', true, 'reason', ''); end if;
   if coalesce((v_row->>'x')::boolean, false) then
     return jsonb_build_object('open', false, 'reason', 'day_off', 'next_open', v_next);
