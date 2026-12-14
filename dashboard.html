@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=6f988445">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=nofinal1"></script>
+<script src="/i18n.js?v=ordersound1"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -651,8 +651,52 @@ async function pollNew(){
     _seenNew=fresh;
   }catch(e){ /* silent: a failed poll must not disturb the owner */ }
 }
+/* صوت الطلب الجديد: نغمتين قصيرتين من غير أي ملف صوتي.
+   المتصفح مش بيسمح بصوت قبل لمسة من صاحب المحل، فبنفتح المشغّل أول لمسة وبعدها يشتغل لوحده.
+   ولو فاتح الداشبورد في كذا تاب، اللي بيرن تاب واحد بس — التاني بيسكت. */
+let _ac=null, _ringCount=0;
+function primeSound(){
+  try{ if(!_ac){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return; _ac=new C(); } if(_ac.state==='suspended') _ac.resume(); }catch(e){}
+}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,primeSound,{once:true,passive:true}));
+function chime(){
+  if(!_ac) return;
+  try{
+    if(_ac.state==='suspended') _ac.resume();
+    const t0=_ac.currentTime+0.01;
+    [[880,0],[1174.7,0.16]].forEach(([hz,off])=>{
+      const o=_ac.createOscillator(), g=_ac.createGain();
+      o.type='sine'; o.frequency.value=hz;
+      /* مش عالي ومش حاد: بيقى مسموع في مكان فيه دوشة، وبيرن مرة واحدة */
+      g.gain.setValueAtTime(0.0001,t0+off);
+      g.gain.exponentialRampToValueAtTime(0.22,t0+off+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+off+0.30);
+      o.connect(g); g.connect(_ac.destination);
+      o.start(t0+off); o.stop(t0+off+0.32);
+    });
+    _ringCount++; window.__rsRing=_ringCount;
+  }catch(e){}
+}
+function ringOnce(){
+  const KEY='rs_ring_'+SLUG;
+  const ring=()=>{
+    let last=0; try{ last=Number(localStorage.getItem(KEY)||0)||0; }catch(e){}
+    const now=Date.now();
+    if(now-last<8000) return;                 /* تاب تاني رن قبل كده بلحظة */
+    try{ localStorage.setItem(KEY,String(now)); }catch(e){}
+    chime();
+  };
+  try{
+    if(navigator.locks&&navigator.locks.request){
+      navigator.locks.request('rs-ring-'+SLUG,{ifAvailable:true},lock=>{ if(lock) ring(); });
+      return;
+    }
+  }catch(e){}
+  ring();
+}
 function alertNew(n){
   const what=isSlot()?'ميعاد جديد':'طلب جديد';
+  ringOnce();
   toast(what+(n>1?' ('+n+')':''));
   const base=document.title.replace(/^\(\d+\)\s*/,'');
   let i=0;
