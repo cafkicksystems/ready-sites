@@ -833,7 +833,7 @@ function rtMoneyRows(){
 function bkMoneyRows(){
   const cancPaid=BOOKINGS.filter(b=>b.status==='cancelled'&&b.paid===true);
   return { cancPaid,
-    paidDone: BOOKINGS.filter(b=>b.status==='done'&&b.paid!==false),
+    paidDone: BOOKINGS.filter(b=>b.status==='done'&&b.paid===true),
     owedBack: cancPaid.filter(b=>!b.refunded_at),
     refunded: cancPaid.filter(b=>b.refunded_at) };
 }
@@ -849,10 +849,11 @@ function paintStats(){
     const live=BOOKINGS.filter(b=>b.status!=='cancelled');
     const fresh=BOOKINGS.filter(b=>b.status==='new').length;
     const todays=live.filter(b=>String(b.b_date)===today).length;
-    const done=live.filter(b=>b.status==='done'&&b.paid!==false);
-    const unpaidDone=live.filter(b=>b.status==='done'&&b.paid===false);
+    /* مش مسجّل ≠ متدفع: المحصّل بيعدّ اللي صاحبه علّمه مدفوع بس */
+    const done=live.filter(b=>b.status==='done'&&b.paid===true);
+    const unpaidDone=live.filter(b=>b.status==='done'&&b.paid!==true);
     /* المتوقع = اللي لسه جاي + اللي تم ومحدش اتأكد إن فلوسه اتاخدت */
-    const exp=live.filter(b=>b.status!=='no_show'&&String(b.b_date)>=today&&!(b.status==='done'&&b.paid!==false));
+    const exp=live.filter(b=>b.status!=='no_show'&&String(b.b_date)>=today&&!(b.status==='done'&&b.paid===true));
     const noShow=live.filter(b=>b.status==='no_show');
     document.getElementById('stats').innerHTML = `
       <div class="stat"><b>${n(fresh)}</b><span>مواعيد جديدة</span></div>
@@ -1502,7 +1503,7 @@ function paintSlotBookings(){
          <button class="btn btn-ghost btn-sm" data-move="${b.id}">تغيير</button>
          <button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>
          ${w?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}">تذكير</a>`:''}
-         ${b.status==='done'?`<button class="btn btn-ghost btn-sm" data-paid="${b.id}" data-toval="${b.paid===false?'1':'0'}">${b.paid===false?'لم يُدفع':'مدفوع ✓'}</button>`:''}
+         ${b.status==='done'?`<button class="btn btn-ghost btn-sm" data-paid="${b.id}" data-toval="${b.paid===true?'0':'1'}">${b.paid===true?'مدفوع ✓':(b.paid===false?'لم يُدفع':'علّم مدفوع')}</button>`:''}
          ${Number(b.party_size)>1?`<button class="btn btn-ghost btn-sm" data-psub="${b.id}">− فرد</button>`:''}
          <button class="btn btn-ghost btn-sm" data-padd="${b.id}">＋ فرد</button>
          <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
@@ -1789,7 +1790,7 @@ function paintBookings(){
       ? `<button class="btn btn-ghost btn-sm" data-unblock="${b.id}">فك الحجز</button>`
       : `${st!=='confirmed'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
          ${st!=='cancelled'?`<button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>`:`<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه جديد</button>`}
-         ${st==='confirmed'?`<button class="btn btn-ghost btn-sm" data-rpaid="${b.id}" data-toval="${b.paid===false?'1':'0'}">${b.paid===false?'لم يُدفع':'مدفوع ✓'}</button>`:''}
+         ${st==='confirmed'?`<button class="btn btn-ghost btn-sm" data-rpaid="${b.id}" data-toval="${b.paid===true?'0':'1'}">${b.paid===true?'مدفوع ✓':(b.paid===false?'لم يُدفع':'علّم مدفوع')}</button>`:''}
          ${(st==='cancelled'&&b.paid===true)?`<button class="btn btn-ghost btn-sm" data-rrefund="${b.id}" data-toval="${b.refunded_at?'0':'1'}">${b.refunded_at?'رجّعها «لسه ترجع»':'سجّل إن الفلوس رجعت'}</button>`:''}
          <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
     return `<div class="ord">
@@ -2093,7 +2094,7 @@ function weeklyReport(){
     const today=todayISO();
     const wkFrom=new Date(now-W).toISOString().slice(0,10);
     const inW=BOOKINGS.filter(b=>String(b.b_date)>=wkFrom&&String(b.b_date)<=today&&b.status!=='blocked');
-    const doneW=inW.filter(b=>b.status==='done'&&b.paid!==false);
+    const doneW=inW.filter(b=>b.status==='done'&&b.paid===true);
     const noShowW=inW.filter(b=>b.status==='no_show');
     const m=bkMoneyRows();
     const ow=m.owedBack.reduce((a,b)=>a+(Number(b.total)||0),0);
