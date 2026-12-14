@@ -1302,7 +1302,7 @@ async function paintReminderState(){
 function dayStrip(day,s){
   const open=bkMinutes(s.open), closeRaw=bkMinutes(s.close);
   const close=closeRaw<=open?closeRaw+1440:closeRaw;
-  const step=Math.max(5,Number(s.step)||30), cap=Math.max(1,Number(s.capacity)||1);
+  const step=Math.max(5,Number(s.step)||30), capRaw=Math.max(1,Number(s.capacity)||1), cap=(Array.isArray(s.staff)&&s.staff.length)?Math.min(capRaw,s.staff.length):capRaw;
   const live=(day||[]).filter(b=>b.status!=='cancelled'&&b.status!=='blocked');
   let cells='';
   for(let t=open;t<close;t+=step){
@@ -1346,7 +1346,7 @@ function bkConflict(b){
    فالسطر ده بيوريه اللي فاضي فعلًا قبل ما يحفظ، بدل ما يخبط في «الميعاد مشغول» */
 function freeSlotsFor(dateStr,s){
   if(!dateStr||!s) return [];
-  const step=Math.max(5,Number(s.step)||30), cap=Math.max(1,Number(s.capacity)||1);
+  const step=Math.max(5,Number(s.step)||30), capRaw=Math.max(1,Number(s.capacity)||1), cap=(Array.isArray(s.staff)&&s.staff.length)?Math.min(capRaw,s.staff.length):capRaw;
   const open=bkMinutes(s.open), closeRaw=bkMinutes(s.close);
   const close=closeRaw<=open?closeRaw+1440:closeRaw;
   const dayB=BOOKINGS.filter(b=>String(b.b_date)===dateStr && b.status!=='cancelled' && b.status!=='no_show');

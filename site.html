@@ -1124,12 +1124,16 @@ function bkSlotFree(start,dur,s){
     return heads + Math.max(1,Number(bParty)||1) <= (Number(s.capacity)||1);
   }
   if(s.staff.length){
+    /* مع الموظفين الكراسي بعدد الموظفين، والمجموعة بتاخد كرسي لكل فرد — نفس حساب السيرفر */
+    const capStaff=Math.min(Number(s.capacity)||1, s.staff.length);
+    const headsStaff=hit.reduce((a,b)=>a+(Number(b.k)||1),0);
+    if(headsStaff + Math.max(1,Number(bParty)||1) > capStaff) return false;
     if(bStaff){
       const st=s.staff.find(x=>String(x.id)===String(bStaff));
       if(st && !bkStaffCovers(st,start,dur)) return false;
       return !hit.some(b=>String(b.s)===String(bStaff));
     }
-    return s.staff.some(st=>bkStaffCovers(st,start,dur) && !hit.some(b=>String(b.s)===String(st.id)));
+    return true;
   }
   return hit.length < (Number(s.capacity)||1);
 }
