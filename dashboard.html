@@ -577,7 +577,7 @@ function shell(){
       <button class="tab on" data-t="orders">${isSlot()?'المواعيد':(rt?'الحجوزات':'الطلبات')}</button>
       <button class="tab" data-t="products">${isSlot()?'الخدمات':(rt?'الوحدات':'المنتجات')}</button>
       ${(!isSlot()&&!rt)?'<button class="tab" data-t="reports">تقارير</button><button class="tab" data-t="customers">العملاء</button>':''}
-      ${isSlot()?'<button class="tab" data-t="week">تقرير الأسبوع</button>':''}
+      ${(isSlot()||isRental())?'<button class="tab" data-t="week">تقرير الأسبوع</button>':''}
       <button class="tab" data-t="design">التصميم</button>
       ${SITE_KIND==='present'?'<button class="tab" data-t="sreq">طلبات الموقع</button>':''}
       <button class="tab" data-t="info">بيانات المحل</button>
@@ -822,6 +822,14 @@ function moneyStat(n,cur){ return grp(n)+' <small class="cur">'+esc(curLabel(cur
 /* فلوس المواعيد بتتقرا من مكان واحد، وبيقرا منها كارت الفلوس وتقرير الأسبوع.
    لو الرقم اتحسب في مكانين، أول تعديل في واحد منهم بيخلّي الرقمين يختلفوا —
    وصاحب المحل بيشوف رقمين متناقضين على نفس الشاشة. */
+/* فلوس الإيجار من نفس المكان اللي كارت الفلوس والتقرير بيقروا منه */
+function rtMoneyRows(){
+  const cancPaid=BOOKINGS.filter(b=>b.status==='cancelled'&&b.paid===true);
+  return { cancPaid,
+    collected: BOOKINGS.filter(b=>b.status!=='cancelled'&&b.paid===true),
+    owedBack: cancPaid.filter(b=>!b.refunded_at),
+    refunded: cancPaid.filter(b=>b.refunded_at) };
+}
 function bkMoneyRows(){
   const cancPaid=BOOKINGS.filter(b=>b.status==='cancelled'&&b.paid===true);
   return { cancPaid,
@@ -873,7 +881,13 @@ function paintStats(){
       <div class="stat"><b>${n(fresh)}</b><span>حجوزات جديدة</span></div>
       <div class="stat"><b>${n(upcoming)}</b><span>حجوزات جاية</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (حجوزات جاية)</span></div>
-      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>مدفوع (حجوزات خلصت)</span></div>`;
+      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>مدفوع (حجوزات خلصت)</span></div>
+      ${(()=>{
+        const m=rtMoneyRows();
+        const owe=m.owedBack, back=m.refunded;
+        return (owe.length?wide(`<b>${n(owe.length)}</b> <span>حجز اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} لسه ترجع للعميل</span>`):'')
+          +(back.length?wide(`<b>${n(back.length)}</b> <span>حجز اتلغى وفلوسه رجعت — ${moneyStat(sumOf(back,'total'),SHOP.currency)}</span>`):'');
+      })()}`;
     return;
   }
   /* الطلبات: المحصّل هو اللي اتسلّم والفلوس وصلت — كاش أو كاش عند الاستلام وقت التسليم،
@@ -1775,11 +1789,14 @@ function paintBookings(){
       ? `<button class="btn btn-ghost btn-sm" data-unblock="${b.id}">فك الحجز</button>`
       : `${st!=='confirmed'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
          ${st!=='cancelled'?`<button class="btn btn-ghost btn-sm" data-st="cancelled" data-id="${b.id}">إلغاء</button>`:`<button class="btn btn-ghost btn-sm" data-st="new" data-id="${b.id}">رجّعه جديد</button>`}
+         ${st==='confirmed'?`<button class="btn btn-ghost btn-sm" data-rpaid="${b.id}" data-toval="${b.paid===false?'1':'0'}">${b.paid===false?'لم يُدفع':'مدفوع ✓'}</button>`:''}
+         ${(st==='cancelled'&&b.paid===true)?`<button class="btn btn-ghost btn-sm" data-rrefund="${b.id}" data-toval="${b.refunded_at?'0':'1'}">${b.refunded_at?'رجّعها «لسه ترجع»':'سجّل إن الفلوس رجعت'}</button>`:''}
          <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
     return `<div class="ord">
       <div class="top"><span class="who">${esc(b.customer||'محجوز لصاحب المحل')}</span>
         <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'محجوز'}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}<bdi dir="ltr">${esc(when)}</bdi></span></div>
+      ${(st==='cancelled'&&b.paid===true)?`<div class="tiny" style="margin-top:.3rem;font-weight:800;color:${b.refunded_at?'#1a7f5a':'#b45309'}">${b.refunded_at?'فلوس الحجز ده رجعت للعميل':'الحجز اتلغى بعد ما اتدفع — الفلوس لسه ترجع للعميل'}</div>`:''}
       <div class="items">${esc(unitName(b.product_id))}<br>📅 <span dir="${(window.RS_LANG&&RS_LANG()==='en')?'ltr':'rtl'}">${RS_T('dh.s145')} <bdi>${fmtDay(b.d_from)}</bdi> ${RS_T('dh.s140')} <bdi>${fmtDay(b.d_to)}</bdi></span> · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">
         ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}
@@ -1829,6 +1846,24 @@ function paintBookings(){
     if(!confirm(RS_T('dh.s131'))) return;
     try{ needOk(await SB.rentalDelete(SLUG,+b.dataset.del),'rental delete'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.del); paintBookings(); paintStats(); toast('اتحذف'); }
     catch(e){ console.error(e); toast('مش عارفين نحذف'); }
+  });
+  el.querySelectorAll('[data-rpaid]').forEach(b=>b.onclick=async()=>{
+    const to=(b.dataset.toval==='1');
+    b.disabled=true;
+    try{ const r=await SB.rentalPaid(SLUG,+b.dataset.rpaid,to);
+      if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.rpaid)); if(x) x.paid=to; paintBookings(); paintStats(); toast(to?'اتعلّم مدفوع':'اتعلّم لم يُدفع'); }
+      else toast('مش عارفين نحفظ');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    b.disabled=false;
+  });
+  el.querySelectorAll('[data-rrefund]').forEach(b=>b.onclick=async()=>{
+    const to=(b.dataset.toval==='1');
+    b.disabled=true;
+    try{ const r=await SB.rentalRefunded(SLUG,+b.dataset.rrefund,to);
+      if(r&&r.ok===true){ const x=BOOKINGS.find(z=>String(z.id)===String(b.dataset.rrefund)); if(x) x.refunded_at=to?new Date().toISOString():null; paintBookings(); paintStats(); toast(to?'اتسجلت — الفلوس رجعت':'رجعت لـ«لسه ترجع»'); }
+      else toast('مش عارفين نحفظ');
+    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
+    b.disabled=false;
   });
   el.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=async()=>{
     try{ needOk(await SB.rentalUnblock(SLUG,+b.dataset.unblock),'rental unblock'); BOOKINGS=BOOKINGS.filter(z=>String(z.id)!==b.dataset.unblock); paintBookings(); toast('اتفك'); }
@@ -2031,7 +2066,25 @@ function weeklyReport(){
   /* المواعيد ليها سطورها في التقرير، منفصلة عن الطلبات: محل حلاقة أو عيادة كان
      بيقرا «الأسبوع ده مافيش طلبات» بعد أسبوع كامل من المواعيد — ده رقم غلط عن فلوسه */
   let bkBlock='';
-  if(isSlot()){
+  if(isRental()){
+    const today=todayISO();
+    const wkFrom=new Date(now-W).toISOString().slice(0,10);
+    const inW=BOOKINGS.filter(b=>String(b.d_from)>=wkFrom&&String(b.d_from)<=today&&b.status!=='blocked');
+    const m=rtMoneyRows();
+    const got=m.collected.reduce((a,b)=>a+(Number(b.total)||0),0);
+    const ow=m.owedBack.reduce((a,b)=>a+(Number(b.total)||0),0);
+    const rf=m.refunded.reduce((a,b)=>a+(Number(b.total)||0),0);
+    const w2=(n2,one,few)=>(n2===1?one:RS_count(n2,few));
+    bkBlock='<div class="wk-bk"><h3 class="wk-sub">حجوزات الوحدات</h3>'
+      +(inW.length
+        ? line('حجوزات بدأت في الأسبوع', w2(inW.length,'حجز واحد','booking'))
+          +line('المحصّل من الحجوزات', grp(got)+' '+cur)
+        : `<p class="wk-zero">الأسبوع ده مافيش حجوزات بدأت.</p>`)
+      +(ow>0?line('فلوس لسه ترجع (حجوزات اتلغت بعد الدفع)', grp(ow)+' '+cur):'')
+      +(rf>0?line('فلوس رجعت (حجوزات اتلغت بعد الدفع)', grp(rf)+' '+cur):'')
+      +'</div>';
+  }
+  else if(isSlot()){
     const today=todayISO();
     const wkFrom=new Date(now-W).toISOString().slice(0,10);
     const inW=BOOKINGS.filter(b=>String(b.b_date)>=wkFrom&&String(b.b_date)<=today&&b.status!=='blocked');
@@ -2052,7 +2105,7 @@ function weeklyReport(){
       +'</div>';
   }
   /* محل مواعيد من غير ولا طلب: سطر «مافيش طلبات» مالوش معنى جنب المواعيد */
-  const showOrders=!isSlot()||ORDERS.length>0;
+  const showOrders=(!isSlot()&&!isRental())||ORDERS.length>0;
   let body;
   if(!showOrders){ body=''; }
   else if(!live.length){

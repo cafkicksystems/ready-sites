@@ -482,7 +482,10 @@ window.RS_DEMO_WA = '';
     bookingPartyAdd(slug, id, extra) { return this.rpc('booking_party_add', { p_slug: slug, p_id: id, p_extra: extra || 1 }, true); },
     bookingDelete(slug, id) { return this.rpc('booking_delete', { p_slug: slug, p_id: id }, true); },
     bookingSettings(slug, settings) { return this.rpc('booking_settings_save', { p_slug: slug, p_settings: settings }, true); },
-    rentalUnblock(slug, id) { return this.rpc('rental_unblock', { p_slug: slug, p_id: id }, true); }
+    rentalUnblock(slug, id) { return this.rpc('rental_unblock', { p_slug: slug, p_id: id }, true); },
+    /* حالة الدفع في الإيجار بنفس شكل المواعيد، عشان الشاشتين يبقوا حاجة واحدة */
+    rentalPaid(slug, id, paid) { return this.rpc('rental_paid', { p_slug: slug, p_id: id, p_paid: paid }, true); },
+    rentalRefunded(slug, id, refunded) { return this.rpc('rental_refunded', { p_slug: slug, p_id: id, p_refunded: refunded }, true); }
   };
   window.SB = SB;
   /* the session died under the owner: drop it and tell the page, so it can ask for a fresh login
