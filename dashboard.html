@@ -1889,9 +1889,14 @@ function weeklyReport(){
   /* واحد واتنين ليهم شكلهم في العربي، مش رقم ملزوق في كلمة */
   const countWord=(n,one,few)=>(n===1?one:RS_count(n,few));
   const cancelLine=line('الملغي', cancelled.length?countWord(cancelled.length,'طلب واحد','order'):'مفيش حاجة اتلغت');
+  /* طلب اتدفع واتلغى في نفس الأسبوع: فلوس لسه ترجع، بتاخد سطرها في التقرير زي ما خدته في الكارت */
+  const cancPaid=cancelled.filter(o=>o.pay_method&&o.pay_state==='confirmed');
+  const oweW=cancPaid.filter(o=>!o.refunded_at).reduce((a,o)=>a+(Number(o.total)||0),0);
+  const backW=cancPaid.filter(o=>o.refunded_at).reduce((a,o)=>a+(Number(o.total)||0),0);
+  const refundLine=(oweW>0?line('فلوس لسه ترجع (طلبات اتلغت بعد الدفع)', grp(oweW)+' '+cur):'')+(backW>0?line('فلوس رجعت (طلبات اتلغت بعد الدفع)', grp(backW)+' '+cur):'');
   let body;
   if(!live.length){
-    body = `<p class="wk-zero">${lastAt?`الأسبوع ده مافيش طلبات. آخر طلب كان ${esc(dmy(lastAt))}.`:'الأسبوع ده مافيش طلبات لسه، وأول طلب هيظهر هنا.'}</p>`+cancelLine;
+    body = `<p class="wk-zero">${lastAt?`الأسبوع ده مافيش طلبات. آخر طلب كان ${esc(dmy(lastAt))}.`:'الأسبوع ده مافيش طلبات لسه، وأول طلب هيظهر هنا.'}</p>`+cancelLine+refundLine;
   } else {
     body = line('الطلبات', countWord(live.length,'طلب واحد','order'))
       + line(SHOP.template==='laundry'?'المحصّل':'المحصّل (فلوس وصلت)', grp(_gotSum)+' '+cur)
@@ -1899,7 +1904,7 @@ function weeklyReport(){
       + line(SHOP.template==='laundry'?'متوسط التقدير':'متوسط الطلب', grp(avg)+' '+cur)
       + line('أكتر حاجة اتطلبت', esc(topLabel))
       + line('عملاء راجعين', repeat===0?'لسه مفيش':(repeat===1?'عميل واحد':grp(repeat)))
-      + cancelLine;
+      + cancelLine + refundLine;
   }
   return `<div class="sect wk"><h2>تقرير الأسبوع</h2>${body}</div>`;
 }
