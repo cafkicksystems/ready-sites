@@ -876,13 +876,15 @@ function paintStats(){
     const live=BOOKINGS.filter(b=>b.status!=='cancelled'&&b.status!=='blocked');
     const fresh=BOOKINGS.filter(b=>b.status==='new').length;
     const upcoming=live.filter(b=>b.d_to>=today).length;
-    const done=live.filter(b=>b.status==='done');
-    const exp=live.filter(b=>b.status!=='done'&&b.status!=='no_show'&&String(b.d_to)>=today);
+    /* الإيجار مالوش حالة «تم» أصلًا (new/confirmed/cancelled/blocked)، فالسطر ده كان بيعدّ
+       صفر دايمًا ومش بيقرا paid خالص. المحصّل بقى اللي صاحبه علّمه مدفوع، زي المواعيد. */
+    const collected=rtMoneyRows().collected;
+    const exp=live.filter(b=>b.paid!==true&&String(b.d_to)>=today);
     document.getElementById('stats').innerHTML = `
       <div class="stat"><b>${n(fresh)}</b><span>حجوزات جديدة</span></div>
       <div class="stat"><b>${n(upcoming)}</b><span>حجوزات جاية</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (حجوزات جاية)</span></div>
-      <div class="stat"><b>${moneyStat(sumOf(done,'total'),SHOP.currency)}</b><span>مدفوع (حجوزات خلصت)</span></div>
+      <div class="stat"><b>${moneyStat(sumOf(collected,'total'),SHOP.currency)}</b><span>مدفوع (حجوزات اتدفعت)</span></div>
       ${(()=>{
         const m=rtMoneyRows();
         const owe=m.owedBack, back=m.refunded;
