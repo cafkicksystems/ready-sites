@@ -1406,7 +1406,12 @@ function paintSlotBookings(){
   el.querySelector('#dToday').onclick=()=>setDay(todayISO());
   el.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
     const id=+b.dataset.id, st=b.dataset.st;
-    try{ needOk(await SB.bookingStatus(SLUG,id,st),'booking status'); const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=st; paintSlotBookings(); paintStats(); toast('اتحدث'); }
+    try{
+      const r=await SB.bookingStatus(SLUG,id,st);
+      /* رجوع حجز ملغي والميعاد بقى مليان: بنقول السبب بدل رسالة عامة */
+      if(r&&r.ok!==true){ toast(r.error==='full'?'الميعاد ده مليان — مفيش مكان لرجوع الحجز ده':'مش عارفين نحفظ'); paintSlotBookings(); return; }
+      const x=BOOKINGS.find(z=>z.id===id); if(x) x.status=st; paintSlotBookings(); paintStats(); toast('اتحدث');
+    }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
   el.querySelectorAll('[data-padd]').forEach(b=>b.onclick=async()=>{
