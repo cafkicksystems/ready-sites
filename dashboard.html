@@ -1853,7 +1853,12 @@ function custRows(){
     if(!c.first||t<new Date(c.first).getTime()) c.first=o.created_at;
     if(t>new Date(c.last||0).getTime()){ c.last=o.created_at; if(o.customer) c.name=o.customer; }
     else if(!c.name&&o.customer) c.name=o.customer;
-    if(o.status==='cancelled') c.cancel++; else { c.orders++; c.total+=Number(o.total)||0; }
+    if(o.status==='cancelled') c.cancel++;
+    else {
+      c.orders++; c.total+=Number(o.total)||0;
+      const collected=(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+      if(!collected) c.pending=(c.pending||0)+(Number(o.total)||0);
+    }
     if(t>=new Date(c.lastT||0).getTime()){ c.lastT=o.created_at; c.lastItems=(o.items||[]).map(i=>i.name+' × '+i.qty).join(' · '); }
   });
   /* الترتيب بآخر طلب: صاحب المحل بيسأل «مين لسه بيجي» مش «مين صرف أكتر» */
@@ -1923,6 +1928,9 @@ function paintReports(){
   const inRange=o=>RPERIOD===0?true:(now-new Date(o.created_at).getTime())<=RPERIOD*864e5;
   const live=ORDERS.filter(o=>o.status!=='cancelled'&&inRange(o));
   const sum=live.reduce((s,o)=>s+(Number(o.total)||0),0);
+  /* نفس قاعدة أرقام اللوحة: المحصّل = تحويل متأكد أو كاش اتسلّم، والباقي متوقع */
+  const isCollected=o=>(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+  const gotSum=live.filter(isCollected).reduce((s,o)=>s+(Number(o.total)||0),0);
   const avg=live.length?Math.round(sum/live.length):0;
   const prod={};
   live.forEach(o=>(o.items||[]).forEach(i=>{ const k=i.name||'—'; prod[k]=prod[k]||{qty:0,rev:0}; prod[k].qty+=Number(i.qty)||0; prod[k].rev+=(Number(i.price)||0)*(Number(i.qty)||0); }));
@@ -1934,7 +1942,12 @@ function paintReports(){
     const c=cust[k]||(cust[k]={name:o.customer||'عميل',phone:o.phone||'',orders:0,total:0,last:'',cancel:0});
     const t=new Date(o.created_at).getTime();
     if(t>new Date(c.last||0).getTime()){ c.last=o.created_at; if(o.customer) c.name=o.customer; }
-    if(o.status==='cancelled') c.cancel++; else { c.orders++; c.total+=Number(o.total)||0; }
+    if(o.status==='cancelled') c.cancel++;
+    else {
+      c.orders++; c.total+=Number(o.total)||0;
+      const collected=(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+      if(!collected) c.pending=(c.pending||0)+(Number(o.total)||0);
+    }
   });
   const customers=Object.values(cust).filter(c=>c.orders>0).sort((a,b)=>b.total-a.total);
   const repeat=customers.filter(c=>c.orders>1).length;
@@ -1949,7 +1962,8 @@ function paintReports(){
       </div>
       <div class="stats rep-stats" style="margin:0 0 .8rem">
         <div class="stat"><b>${live.length.toLocaleString('ar-EG-u-nu-latn')}</b><span>${RS_count(live.length,'order').replace(/^[0-9]+\s*/,'')}</span></div>
-        <div class="stat"><b>${moneyStat(sum,SHOP.currency)}</b><span>${SHOP.template==='laundry'?'مجموع التقديرات':'مبيعات'}</span></div>
+        <div class="stat"><b>${moneyStat(gotSum,SHOP.currency)}</b><span>${SHOP.template==='laundry'?'المحصّل':'المحصّل (فلوس وصلت)'}</span></div>
+        <div class="stat"><b>${moneyStat(sum-gotSum,SHOP.currency)}</b><span>${SHOP.template==='laundry'?'لسه ما اتحصّلش':'المتوقع (لسه ما اتحصّلش)'}</span></div>
         <div class="stat"><b>${moneyStat(avg,SHOP.currency)}</b><span>${SHOP.template==='laundry'?'متوسط التقدير':'متوسط الطلب'}</span></div>
         <div class="stat"><b>${repeat.toLocaleString('ar-EG-u-nu-latn')}</b><span>عملاء راجعين</span></div>
       </div>
@@ -1966,7 +1980,7 @@ function paintReports(){
         return `<div class="cust">
           <div class="cust-n"><b><bdi dir="auto">${esc(c.name)}</bdi></b><small><bdi dir="ltr">${esc(c.phone||'')}</bdi></small></div>
           <div class="cust-v"><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b><small>${RS_count(c.orders,'order').replace(/^[0-9]+\s*/,'')}</small></div>
-          <div class="cust-v"><b>${money(c.total,SHOP.currency)}</b><small><bdi dir="ltr">${esc(when)}</bdi></small></div>
+          <div class="cust-v"><b>${money(c.total,SHOP.currency)}</b>${(c.pending||0)>0?`<small style="color:#b45309">منها ${moneyStat(c.pending,SHOP.currency)} لسه ما اتحصّلوش</small>`:''}<small><bdi dir="ltr">${esc(when)}</bdi></small></div>
           <div class="cust-a">${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">📞</a><a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}</div>
         </div>`;
       }).join(''):'<div class="empty tiny">لسه مفيش عملاء — أول طلب هيظهر هنا.</div>'}
