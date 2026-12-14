@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=rvreply1">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=rvreply1"></script>
+<script src="/i18n.js?v=onelook1"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 :root{--p:#1f6f5c;--p2:#2f9c8a;--bg:#fff;--surface:#f3f6f6;--text:#0f172a;--muted:#5b6770;--border:rgba(15,23,42,.09)}
@@ -167,11 +167,7 @@ body{background:#fff}
     <div class="tpls" id="tpls"></div>
   </section>
   <section class="sec">
-    <h2><span class="num">٢</span>اختار التصميم</h2><p class="sub">معاينة حية على نشاطك، وتقدر تغيره بعدين من الداشبورد</p>
-    <div class="looks2" id="looks"></div>
-  </section>
-  <section class="sec">
-    <h2><span class="num">٣</span>اسم المحل</h2>
+    <h2><span class="num">٢</span>اسم المحل</h2>
     <div class="nm-box">
       <label for="shopName">اسم المحل</label>
       <input id="shopName" placeholder="مثال: صالون الأناقة">
@@ -206,7 +202,7 @@ let chosenTpl = Object.hasOwn(TEMPLATES,startTrade) ? startTrade : 'barber';
 let chosenPreset = TEMPLATES[chosenTpl].preset;
 const ownerResult = document.getElementById('ownerResult'), buildJourney = document.getElementById('buildJourney');
 const buildLoading = document.getElementById('buildLoading');
-const tplsEl = document.getElementById('tpls'), looksEl = document.getElementById('looks'), out = document.getElementById('out');
+const tplsEl = document.getElementById('tpls'), out = document.getElementById('out');
 const small = u => String(u).replace(/w=\d+&h=\d+/, 'w=260&h=260');
 const isStore = t => t.cta !== 'احجز موعد' && /^اطلب/.test(t.cta || '');
 /* النوع بيتحدد من القالب، زي ما الداتابيز بتعمله في shop_site_type */
@@ -241,7 +237,7 @@ function renderTpls(){
   }).join('');
   tplsEl.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{
     chosenTpl = b.dataset.k; chosenPreset = TEMPLATES[chosenTpl].preset;
-    renderTpls(); renderLooks();
+    renderTpls();
     setPlaceholder(); syncPresentFields();
   });
   if(window.__paintT) __paintT();
@@ -256,14 +252,6 @@ function mini(presetId){
     <div class="mb">${esc(t.defaults.name)}</div>
     <div class="mh"><img src="${small(t.hero).replace('w=260&h=260','w=420&h=240')}" alt=""><span>${esc(t.defaults.name)}</span></div>
     <div class="mg">${cards}</div></div>`;
-}
-function renderLooks(){
-  looksEl.innerHTML = Object.keys(PRESETS).map(k=>{
-    const p = PRESETS[k];
-    return `<button class="lk ${k===chosenPreset?'on':''}" data-k="${k}">${mini(k)}<b>${p.name}</b><span class="sw" aria-label="ألوان التصميم"><i style="background:${p.primary}"></i><i style="background:${p.surface}"></i><i style="background:${p.bg}"></i><em>ألوان التصميم</em></span><small>${esc(p.desc||'')}</small></button>`;
-  }).join('');
-  looksEl.querySelectorAll('.lk').forEach(b=>b.onclick=()=>{ chosenPreset=b.dataset.k; renderLooks(); });
-  if(window.__paintT) __paintT();
 }
 let toastT=0;
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on');
@@ -509,7 +497,7 @@ async function bootBuilder(){
     }
   }
   buildLoading.hidden=true; buildJourney.hidden=false;
-  renderTpls(); renderLooks(); paintAll();
+  renderTpls(); paintAll();
   if(location.hash==='#build') document.getElementById('build').scrollIntoView();
 }
 bootBuilder();
