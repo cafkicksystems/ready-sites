@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=rvreply1">
 <script src="app.js?v=2f16a404"></script>
-<script src="/i18n.js?v=onelook1"></script>
+<script src="/i18n.js?v=onepick2"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -1995,7 +1995,7 @@ function paintDesign(){
     <div class="sect"><h2>الخط والأرقام</h2>
       <p class="tiny muted">اختيارين مستقلين: غيّر الخط وهتشوف السطرين بيتغيروا مع بعض، وغيّر الأرقام والسطر اللي عليه ✓ هو اللي هيظهر في موقعك. الإنجليزي بيظهر 123 على طول.</p>
       <div id="typePrev"></div></div>
-    <div class="sect"><h2>معاينة حية</h2><p class="tiny muted">دي صفحة موقعك الحقيقية بالتصميم اللي اخترته (لسه ما اتحفظش).</p>
+    <div class="sect"><h2>معاينة حية</h2><p class="tiny muted">دي صفحة موقعك الحقيقية بتصميم مجالك (لسه ما اتحفظش).</p>
       <div class="phone"><iframe id="prev" title="معاينة" loading="lazy"></iframe></div></div>
     <div class="savebar"><button class="btn btn-primary btn-block" id="saveDesign">حفظ التصميم</button></div>`;
   const fromPreset=(k)=>{const p=PRESETS[k];return {preset:k,primary:p.primary,bg:p.bg,surface:p.surface,text:p.text,muted:p.muted,hero:p.hero,layout:p.layout,card:p.card,font:p.font,radius:p.radius,dark:!!p.dark,ratio:p.ratio||'1 / 1',price:p.price||'plain',btn:p.btn||'round',display:p.display||'',structure:p.structure||''};};
