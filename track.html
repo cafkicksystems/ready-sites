@@ -4,7 +4,7 @@
 <title>متابعة الطلب أو الحجز — Readysite</title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<script src="/app.js?v=9d6a6e6e"></script>
+<script src="/app.js?v=a6031fdf"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
@@ -48,6 +48,9 @@ button{font:inherit;cursor:pointer}
 .t-step.done .t-dot{background:#dcfce7;color:#166534}
 .t-step small{display:block;font-size:.72rem;font-weight:600;color:#98a29c;margin-top:2px}
 .t-cancel{background:#fee2e2;color:#991b1b;border-radius:14px;padding:.8rem .9rem;font-size:.85rem;font-weight:700;margin:12px 0 0}
+  .t-contacts{margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb}
+  .t-cf-h{font-size:.8rem;color:#66756e;font-weight:700;margin-bottom:.4rem}
+  .t-in{width:100%;margin:.4rem 0;padding:.6rem;border:1px solid #e5e7eb;border-radius:10px;font:inherit}
 .t-items{border-top:1px solid rgba(15,29,24,.08);margin-top:14px;padding-top:12px;font-size:.85rem;color:#334155}
 .t-row{display:flex;justify-content:space-between;gap:.6rem;padding:.2rem 0}
 .t-total{display:flex;justify-content:space-between;font-weight:900;margin-top:.5rem;font-size:.95rem}
@@ -138,7 +141,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=500b3cbf"></script>
+<script src="/i18n.js?v=98335fb7"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -358,15 +361,18 @@ button{font:inherit;cursor:pointer}
     const tel=realNum(s.phone);
     $('acts').innerHTML =
       (b.cancellable?`<button class="t-btn" id="bkCancel" style="color:#991b1b;border-color:#fecaca;background:#fff5f5">${t('t.cancelBk')}</button>`:'')
-      + (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAskB')+' '+b.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
-      + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
+    /* التواصل بلوك لوحده تحت تفاصيل الحجز، بعيد عن سطر الفلوس: جنب الفلوس بيقرأ كأنه
+       «كلم الرقم ده عشان فلوسك ترجع»، وده وعد محدش وعد بيه */
+    paintContacts((wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAskB')+' '+b.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
+      + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:''));
     const cb=$('bkCancel');
     if(cb) cb.onclick=()=>{
       /* التأكيد في الصفحة نفسها، مش نافذة confirm بتاعة المتصفح: نافذة المتصفح بتتوقف في
          متصفحات ومواقع كتير، والعميل بيدوس إلغاء ومايحصلش أي حاجة فيفتكر الزرار بايظ. */
       const acts=$('acts');
       acts.innerHTML = `<div class="t-cf"><p id="cfMsg">${esc(t('t.cancelConfirm'))}</p>
+        <input id="cfReason" class="t-in" maxlength="200" placeholder="${esc(t('t.reasonOpt'))}">
         <button class="t-btn" id="cfYes" style="color:#991b1b;border-color:#fecaca;background:#fff5f5">${esc(t('t.cancelYes'))}</button>
         <button class="t-btn" id="cfNo">${esc(t('t.cancelNo'))}</button></div>`;
       $('cfNo').onclick=()=>paintBooking(b);
@@ -374,7 +380,7 @@ button{font:inherit;cursor:pointer}
         const yes=$('cfYes'), no=$('cfNo');
         yes.disabled=true; no.disabled=true; yes.textContent=t('t.cancelling');
         try{
-          const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '', ((b.shop&&b.shop.slug)||SHOP));
+          const r=await SB.bookingCancel(b.code, ($('ph').value||'').trim() ? arDigits($('ph').value).replace(/\D/g,'') : '', ((b.shop&&b.shop.slug)||SHOP), (($('cfReason')||{}).value||'').trim());
           if(r && r.ok){ b.status='cancelled'; b.cancellable=false; paintBooking(b); return; }
           const m=$('cfMsg'); if(m){ m.textContent=(r&&r.error==='past')?t('t.pastTime'):t('t.cancelFail'); m.className='t-cf-err'; }
           yes.disabled=false; no.disabled=false; yes.textContent=t('t.cancelYes');
@@ -387,7 +393,14 @@ button{font:inherit;cursor:pointer}
     showReview(b,'book');
   }
 
-  /* ---- rental booking: unit + dates, read-only (no customer-side cancel) ---- */
+  /* بلوك التواصل: عنوان محايد وفوقه خط فاصل، بعيد عن سطر الفلوس */
+  function paintContacts(html){
+    const acts=$('acts'); if(!acts||!acts.parentNode) return;
+    let cb=document.getElementById('contactBlock');
+    if(!cb){ cb=document.createElement('div'); cb.id='contactBlock'; cb.className='t-contacts'; acts.parentNode.insertBefore(cb, acts.nextSibling); }
+    cb.innerHTML = `<div class="t-cf-h">${esc(t('t.askHeading'))}</div>` + (html||'');
+  }
+  /* ---- rental booking: unit + dates ---- */
   const RTST=()=>({new:[t('t.bNew'),'new'],confirmed:[t('t.bConfirmed'),'ready'],cancelled:[t('t.bCancel'),'cancelled']});
   function rtUnitWord(){
     const s=(RTCUR&&RTCUR.shop)||{};
@@ -433,9 +446,9 @@ button{font:inherit;cursor:pointer}
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
     const tel=realNum(s.phone);
     $('acts').innerHTML =
-      (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAskB')+' '+b.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
-      + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
-      + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
+      (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
+    paintContacts((wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAskB')+' '+b.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
+      + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:''));
     /* إلغاء حجز الوحدة للعميل: زي المواعيد بالظبط، وبيظهر بس قبل ما الحجز يبدأ */
     (function(){
       const d=new Date();
@@ -448,13 +461,14 @@ button{font:inherit;cursor:pointer}
         btn.textContent=t('t.cancelBooking');
         btn.onclick=()=>{
           $('acts').innerHTML=`<div class="t-cf"><p id="cfMsg">${esc(t('t.rtCancelConfirm'))}</p>
+            <input id="cfReason" class="t-in" maxlength="200" placeholder="${esc(t('t.reasonOpt'))}">
             <button class="t-btn" id="cfYes" style="color:#991b1b;border-color:#fecaca;background:#fff5f5">${esc(t('t.cancelYes'))}</button>
             <button class="t-btn" id="cfNo">${esc(t('t.cancelNo'))}</button></div>`;
           $('cfNo').onclick=()=>paintRental(b);
           $('cfYes').onclick=async()=>{
             const yes=$('cfYes'), no=$('cfNo'); yes.disabled=true; no.disabled=true; yes.textContent=t('t.cancelling');
             try{
-              const r=await SB.rentalCancel(b.code, ($('ph').value||'').trim()?arDigits($('ph').value).replace(/\D/g,''):'', (b.shop&&b.shop.slug)||SHOP);
+              const r=await SB.rentalCancel(b.code, ($('ph').value||'').trim()?arDigits($('ph').value).replace(/\D/g,''):'', (b.shop&&b.shop.slug)||SHOP, (($('cfReason')||{}).value||'').trim());
               if(r&&r.ok){ b.status='cancelled'; paintRental(b); return; }
               const m=$('cfMsg'); if(m){ m.textContent=(r&&r.error==='started')?t('t.rtStarted'):((r&&r.error==='busy')?t('t.busy'):t('t.cancelFail')); m.className='t-cf-err'; }
               yes.disabled=false; no.disabled=false; yes.textContent=t('t.cancelYes');
@@ -470,7 +484,7 @@ button{font:inherit;cursor:pointer}
         const note=document.createElement('div');
         note.className='t-cancel'; note.style.marginTop='.6rem';
         note.innerHTML=`<span>${esc(t('t.paidCancelNote'))}</span>`;
-        $('acts').appendChild(note);
+        const items=$('items'); if(items) items.appendChild(note);
       }
     })();
     const pb=document.getElementById('payBox'); if(pb){ pb.innerHTML=''; pb.classList.add('t-hide'); }
