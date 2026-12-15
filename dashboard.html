@@ -5,8 +5,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=ece66bb6">
-<script src="app.js?v=b136edc9"></script>
-<script src="/i18n.js?v=8952371e"></script>
+<script src="app.js?v=537072c9"></script>
+<script src="/i18n.js?v=afd354f4"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -968,6 +968,31 @@ function orderWhere(o){
   return `<div class="o-addr">📍 <bdi dir="auto">${esc(o.address)}</bdi>${map}</div>`;
 }
 let BLOCKEDN = 0, BLOCKEDQ = 0;
+/* «ملغي بعد الدفع»: حجز مدفوع اتلغى من العميل، والفلوس محتاجة قرار من صاحب المحل.
+   العدد بيبان فوق قايمة الحجوزات، وكل واحد ليه زرار «تم» لما يتحل. */
+async function paintPaidCancels(){
+  const host=document.getElementById('p-orders'); if(!host) return;
+  const old=document.getElementById('paidCancelCard'); if(old) old.remove();
+  let list=null;
+  try{ list=await SB.paidCancels(SLUG); }catch(e){ return; }
+  if(!Array.isArray(list)||!list.length) return;
+  const card=document.createElement('div');
+  card.id='paidCancelCard'; card.className='sect';
+  const head=n=>`<h2>ملغي بعد الدفع (${n})</h2><p class="tiny muted">حجوزات مدفوعة اتلغت من العميل — المبلغ محتاج قرار منك.</p>`;
+  card.innerHTML=head(list.length)+list.map(x=>`<div class="ord"><div class="items"><b dir="ltr">${esc(x.code||'')}</b> · ${esc(x.customer||'')}<br>📅 <bdi>${esc(fmtDay(x.date))}</bdi> ${esc(String(x.time||'').slice(0,5))} · ${moneyStat(x.total,SHOP.currency)}</div><div class="acts">${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(x.phone)}">📞 <bdi dir="ltr">${esc(x.phone)}</bdi></a>`:''}<button class="btn btn-ghost btn-sm" data-pcd="${x.id}">تم</button></div></div>`).join('');
+  host.insertBefore(card, host.firstChild);
+  card.querySelectorAll('[data-pcd]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      await SB.paidCancelDone(SLUG, +b.dataset.pcd);
+      const row=b.closest('.ord'); if(row) row.remove();
+      const left=card.querySelectorAll('[data-pcd]').length;
+      if(!left){ card.remove(); return; }
+      const h=card.querySelector('h2'); if(h) h.textContent='ملغي بعد الدفع ('+left+')';
+    }catch(e){ console.error(e); b.disabled=false; }
+  });
+}
+
 function paintOrders(){
   if(isRental()) return paintBookings();
   if(isSlot()) return paintSlotBookings();
@@ -1096,6 +1121,7 @@ function paintOrders(){
     catch(e){ console.error(e); toast('مش عارفين نفتح الإيصال'); }
     b.disabled=false;
   });
+  try{ paintPaidCancels(); }catch(e){}
 }
 /* returns the reason text, or null when the owner backs out */
 function rejectReason(o){

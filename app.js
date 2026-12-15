@@ -461,6 +461,9 @@ window.RS_DEMO_WA = '';
     bookingPaid(slug, id, paid) { return this.rpc('booking_paid', { p_slug: slug, p_id: id, p_paid: !!paid }, true); },
     bookingTrack(code, phone, slug) { return this.rpc('booking_track', { p_code: code, p_phone: phone, p_slug: slug || null }); },
     bookingCancel(code, phone, slug) { return this.rpc('booking_cancel', { p_code: code, p_phone: phone, p_slug: slug || null }); },
+    /* حجز مدفوع اتلغى من العميل: قايمة لصاحب المحل لحد ما يقرر، وعلامة إنه شافه واتصرف */
+    paidCancels(slug) { return this.rpc('booking_paid_cancels', { p_slug: slug }, true); },
+    paidCancelDone(slug, id) { return this.rpc('booking_paid_cancel_done', { p_slug: slug, p_id: id }, true); },
     /* rentals: units booked by date range */
     rentalPublic(slug) { return this.rpc('rental_public', { p_slug: slug }); },
     rentalTrack(code, phone, slug) { return this.rpc('rental_track', { p_code: code, p_phone: phone, p_slug: slug || null }); },
