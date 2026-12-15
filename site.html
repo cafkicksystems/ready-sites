@@ -4,7 +4,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
-<script src="/app.js?v=ab779101"></script>
+<script src="/app.js?v=b136edc9"></script>
 <script src="/i18n.js?v=2417c2e5"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -496,7 +496,7 @@ function couponErrText(r, minOverride){
   if(e==='coupon_paused') return tx('coupon.errPaused');
   if(e==='coupon_expired') return tx('coupon.errExpired');
   if(e==='coupon_used_up') return tx('coupon.errUsedUp');
-  if(e==='coupon_used_before') return tx('coupon.errUsedBefore');
+  if(e==='coupon_unavailable') return tx('coupon.bad');
   if(e==='coupon_min'){
     /* الحد الأدنى بيتقال بالرقم: عميل اتقاله «فيه حد أدنى» من غير الرقم ما يقدرش يعمل حاجة */
     const v=(r&&typeof r==='object'&&r.min!=null)?r.min:minOverride;
@@ -1583,7 +1583,7 @@ function renderSheet(serverTotal=null){
     if(!code){ if(inp) inp.focus(); return; }
     cpBtnC.disabled=true; cpBtnC.textContent='...';
     try{
-      const r=STARTER ? null : await SB.couponCheck(slug, code, total(), cust.phone||'');
+      const r=STARTER ? null : await SB.couponCheck(slug, code, total());
       if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; cust.coupon=r.code; couponNote=''; totalMoved=null; renderSheet(); return; }
       cp=null; cust.coupon=code; renderSheet();
       const msg=document.getElementById('cpMsgC');
@@ -1820,7 +1820,7 @@ async function submitOrder(){
     if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_closed'){ cust.when=''; renderSheet(); toast(tx('when.closed')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(r&&['coupon','coupon_min','coupon_missing','coupon_paused','coupon_expired','coupon_used_up','coupon_used_before'].includes(r.error)){
+    if(r&&['coupon','coupon_min','coupon_missing','coupon_paused','coupon_expired','coupon_used_up','coupon_unavailable'].includes(r.error)){
       const why=couponErrText(r);
       cp=null; cust.coupon=(pending.payload&&pending.payload.coupon)||cust.coupon||''; couponNote=why; renderSheet(); toast(why);
       btn.disabled=false; btn.textContent=checkoutConfirm(bk); return;

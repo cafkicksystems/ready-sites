@@ -7,6 +7,7 @@ begin;
 
 drop function if exists public.coupon_eval(text, text, numeric);
 drop function if exists public.coupon_check(text, text, numeric);
+drop function if exists public.coupon_check(text, text, numeric, text);
 
 CREATE OR REPLACE FUNCTION public.coupon_eval(p_slug text, p_code text, p_sub numeric, p_phone text DEFAULT NULL::text)
  RETURNS jsonb
@@ -41,14 +42,13 @@ begin
   return jsonb_build_object('ok',true,'code',upper(c.code),'kind',c.kind,'value',c.value,'discount',v_disc);
 end $function$;
 
-CREATE OR REPLACE FUNCTION public.coupon_check(p_slug text, p_code text, p_sub numeric DEFAULT 0, p_phone text DEFAULT NULL::text)
- RETURNS jsonb
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  select coupon_eval(p_slug, p_code, p_sub, p_phone);
-$function$;
+revoke all on function public.coupon_eval(text,text,numeric,text) from public, anon, authenticated;
+create or replace function public.coupon_check(p_slug text, p_code text, p_sub numeric default 0)
+returns jsonb language sql security definer set search_path to 'public' as $f$
+  select public.coupon_eval(p_slug, p_code, p_sub, null::text);
+$f$;
+revoke all on function public.coupon_check(text,text,numeric) from public, anon, authenticated;
+grant execute on function public.coupon_check(text,text,numeric) to anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.order_create_ungated(p_slug text, p_customer text, p_phone text, p_address text, p_notes text, p_items jsonb, p_pickup boolean DEFAULT false, p_area text DEFAULT NULL::text, p_when timestamp with time zone DEFAULT NULL::timestamp with time zone, p_coupon text DEFAULT NULL::text, p_pay_method text DEFAULT 'cash'::text, p_mode text DEFAULT NULL::text, p_table text DEFAULT NULL::text)
  RETURNS jsonb
@@ -283,6 +283,9 @@ begin
   if nullif(trim(coalesce(p_coupon,'')),'') is not null then
     perform 1 from coupons where slug=p_slug and upper(code)=upper(trim(p_coupon)) for update;
     v_cj := coupon_eval(p_slug, p_coupon, v_sub, p_phone);
+    if v_cj->>'error' = 'coupon_used_before' then
+      return jsonb_build_object('ok',false,'error','coupon_unavailable');
+    end if;
     if not coalesce((v_cj->>'ok')::boolean,false) then
       v_coupon_error := coalesce(v_cj->>'error','coupon');
     else
