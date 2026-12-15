@@ -440,7 +440,7 @@ window.RS_DEMO_WA = '';
       return this.rpc(o.seen_total==null?'order_create_attempt':'order_create_attempt_v2', { ...(o.seen_total==null?{}:{p_seen_total:o.seen_total}), p_attempt:o.attempt, p_slug: slug, p_customer: o.customer, p_phone: o.phone, p_address: o.address, p_notes: o.notes, p_items: o.items, p_pickup: !!o.pickup, p_area: o.area || null, p_when: o.when || null, p_coupon: o.coupon || null, p_pay_method: o.pay_method || 'cash', p_mode: o.mode || null, p_table: o.table || null, p_hp: HP() });
     },
     /* discount codes: the browser only sends the code, the server prices the discount */
-    couponCheck(slug, code, sub) { return this.rpc('coupon_check', { p_slug: slug, p_code: code, p_sub: sub }); },
+    couponCheck(slug, code, sub, phone) { return this.rpc('coupon_check', { p_slug: slug, p_code: code, p_sub: sub, p_phone: phone || null }); },
     coupons(slug) { return this.rpc('coupon_list', { p_slug: slug }, true); },
     couponSave(slug, c) { return this.rpc('coupon_save', { p_slug: slug, p: c }, true); },
     couponDelete(slug, id) { return this.rpc('coupon_delete', { p_slug: slug, p_id: id }, true); },

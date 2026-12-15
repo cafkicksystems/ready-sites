@@ -4,8 +4,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
-<script src="/app.js?v=b136edc9"></script>
-<script src="/i18n.js?v=814ca6be"></script>
+<script src="/app.js?v=ab779101"></script>
+<script src="/i18n.js?v=03c08e92"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -489,6 +489,17 @@ const grandD=()=> Math.max(0,grand()+codFee()-disc());
 /* الكوبون بيتفحص تاني على أي تغيير في السلة، والإجمالي اللي العميل شايفه بيتحفظ قبل الطلب:
    لو الرقم اتغيّر ما بيتعملش طلب — بنعرض الرقم الجديد والعميل بيدوس تاني بعد ما يشوفه. */
 let couponNote='', totalMoved=null, displayedCheckoutTotal=null, couponCheckSeq=0;
+/* سبب فشل الكود بيتقال زي ما هو: مش موجود، موقوف عند المحل، انتهت مدته، خلص عدده، اتستخدم
+   قبل كده، أو الطلب أقل من الحد الأدنى. العميل ما بيتقالوش إنه غلط لما السبب من عند المحل. */
+function couponErrText(r){
+  const e=(typeof r==='string'?r:((r&&r.error)||'coupon_missing'));
+  if(e==='coupon_paused') return tx('coupon.errPaused');
+  if(e==='coupon_expired') return tx('coupon.errExpired');
+  if(e==='coupon_used_up') return tx('coupon.errUsedUp');
+  if(e==='coupon_used_before') return tx('coupon.errUsedBefore');
+  if(e==='coupon_min') return tx('coupon.errMin');
+  return tx('coupon.errMissing');
+}
 const checkoutCents=n=>Math.round((Number(n)+Number.EPSILON)*100);
 async function recheckCoupon(repaint=true){
   const code=cp&&cp.code; if(!code||STARTER) return true;
@@ -497,7 +508,7 @@ async function recheckCoupon(repaint=true){
     const r=await withTimeout(SB.couponCheck(slug,code,sub),8000);
     if(seq!==couponCheckSeq || cp?.code!==code || sub!==total()) return false;
     if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; couponNote=''; }
-    else{ cp=null; cust.coupon=''; couponNote=(r&&r.error==='coupon_min')?tx('coupon.droppedMin').replace('{x}',money(r.min,shop.currency)):tx('coupon.dropped'); }
+    else{ cp=null; cust.coupon=code; couponNote=couponErrText(r); }
   }catch(e){ return false; }
   if(repaint && step==='cart') renderSheet();
   return true;
@@ -1568,10 +1579,11 @@ function renderSheet(serverTotal=null){
     if(!code){ if(inp) inp.focus(); return; }
     cpBtnC.disabled=true; cpBtnC.textContent='...';
     try{
-      const r=STARTER ? null : await SB.couponCheck(slug, code, total());
+      const r=STARTER ? null : await SB.couponCheck(slug, code, total(), cust.phone||'');
       if(r&&r.ok){ cp={code:r.code,discount:Number(r.discount)||0}; cust.coupon=r.code; couponNote=''; totalMoved=null; renderSheet(); return; }
+      cp=null; cust.coupon=code; renderSheet();
       const msg=document.getElementById('cpMsgC');
-      if(msg){ msg.textContent = (r&&r.error==='coupon_min') ? tx('coupon.min').replace('{x}',money(r.min,shop.currency)) : tx('coupon.bad'); msg.style.color='#c0392b'; }
+      if(msg){ msg.textContent=couponErrText(r); msg.style.color='#c0392b'; }
       cpBtnC.disabled=false; cpBtnC.textContent=tx('coupon.apply');
     }catch(e){ console.error(e); cpBtnC.disabled=false; cpBtnC.textContent=tx('coupon.apply'); }
   };
@@ -1791,7 +1803,7 @@ async function submitOrder(){
     }
     if(r?.error==='checkout_refresh'){step='cart';renderSheet();toast(tx('total.refresh'));return;}
     if(r?.error==='total_mismatch'){
-      if(!r.coupon && (cp || pending.payload.coupon)){cp=null;cust.coupon='';couponNote=r.coupon_error==='coupon_min'?tx('coupon.droppedMin').replace('{x}',money(r.coupon_min,shop.currency)):tx('coupon.dropped');}
+      if(!r.coupon && (cp || pending.payload.coupon)){cp=null;cust.coupon=pending.payload.coupon||'';couponNote=couponErrText(r.coupon_error||'coupon_missing');}
       if(r.coupon) cp={code:r.coupon,discount:Number(r.discount)||0};
       totalMoved={from:Number(pending.payload.seen_total),to:Number(r.total)};
       if(sheet.classList.contains('on')) readForm();
@@ -1804,8 +1816,11 @@ async function submitOrder(){
     if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_closed'){ cust.when=''; renderSheet(); toast(tx('when.closed')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(r&&r.error==='coupon'){ cp=null; cust.coupon=''; couponNote=tx('coupon.dropped'); renderSheet(); toast(tx('err.coupon')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(r&&r.error==='coupon_min'){ cp=null; cust.coupon=''; couponNote=tx('coupon.droppedMin').replace('{x}',money(r.min,shop.currency)); renderSheet(); toast(tx('coupon.min')+money(r.min,shop.currency)+tx('coupon.minUp')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&['coupon','coupon_min','coupon_missing','coupon_paused','coupon_expired','coupon_used_up','coupon_used_before'].includes(r.error)){
+      const why=couponErrText(r);
+      cp=null; cust.coupon=(pending.payload&&pending.payload.coupon)||cust.coupon||''; couponNote=why; renderSheet(); toast(why);
+      btn.disabled=false; btn.textContent=checkoutConfirm(bk); return;
+    }
     if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='address'){ toast(tx('addr.detail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='mode'){ toast(tx('mode.unavail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
