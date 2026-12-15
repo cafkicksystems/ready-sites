@@ -988,12 +988,12 @@ async function paintPaidCancels(tries){
     ? `📅 <bdi>${esc(fmtDay(x.date))}</bdi> — <bdi>${esc(fmtDay(x.to||x.date))}</bdi>`
     : `📅 <bdi>${esc(fmtDay(x.date))}</bdi> ${esc(String(x.time||'').slice(0,5))}`;
   const svcOf=x=> x.service?` · ${esc(x.service)}`:'';
-  card.innerHTML=head(list.length)+list.map(x=>`<div class="ord"><div class="items">${kindChip(x.kind)} <b dir="ltr">${esc(x.code||'')}</b> · ${esc(x.customer||'')}${svcOf(x)}<br>${whenOf(x)} · ${moneyStat(x.total,SHOP.currency)}</div><div class="acts">${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(x.phone)}">📞 <bdi dir="ltr">${esc(x.phone)}</bdi></a>`:''}<button class="btn btn-ghost btn-sm" data-pcd="${x.id}">تم</button></div></div>`).join('');
+  card.innerHTML=head(list.length)+list.map(x=>`<div class="ord"><div class="items">${kindChip(x.kind)} <b dir="ltr">${esc(x.code||'')}</b> · ${esc(x.customer||'')}${svcOf(x)}<br>${whenOf(x)} · ${moneyStat(x.total,SHOP.currency)}</div><div class="acts">${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(x.phone)}">📞 <bdi dir="ltr">${esc(x.phone)}</bdi></a>`:''}<button class="btn btn-ghost btn-sm" data-pcd="${x.id}" data-pck="${esc(x.kind||'booking')}">تم</button></div></div>`).join('');
   host.insertBefore(card, host.firstChild);
   card.querySelectorAll('[data-pcd]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     try{
-      await SB.paidCancelDone(SLUG, +b.dataset.pcd);
+      await SB.paidCancelDone(SLUG, +b.dataset.pcd, b.dataset.pck||'booking');
       const row=b.closest('.ord'); if(row) row.remove();
       const left=card.querySelectorAll('[data-pcd]').length;
       if(!left){ card.remove(); return; }
