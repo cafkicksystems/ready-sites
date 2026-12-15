@@ -866,7 +866,7 @@ function paintStats(){
         /* موعد اتلغى بعد ما الفلوس اتاخدت: مش محصّل (اتلغى) ومش متوقع (مش جاي) */
         const m=bkMoneyRows();
         const owe=m.owedBack, back=m.refunded;
-        return (owe.length?wide(`<b>${n(owe.length)}</b> <span>موعد اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} لسه ترجع للعميل</span>`):'')
+        return (owe.length?wide(`<b>${n(owe.length)}</b> <span>موعد اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} محتاج قرار منك</span>`):'')
           +(back.length?wide(`<b>${n(back.length)}</b> <span>موعد اتلغى وفلوسه رجعت — ${moneyStat(sumOf(back,'total'),SHOP.currency)}</span>`):'');
       })()}`;
     return;
@@ -888,7 +888,7 @@ function paintStats(){
       ${(()=>{
         const m=rtMoneyRows();
         const owe=m.owedBack, back=m.refunded;
-        return (owe.length?wide(`<b>${n(owe.length)}</b> <span>حجز اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} لسه ترجع للعميل</span>`):'')
+        return (owe.length?wide(`<b>${n(owe.length)}</b> <span>حجز اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} محتاج قرار منك</span>`):'')
           +(back.length?wide(`<b>${n(back.length)}</b> <span>حجز اتلغى وفلوسه رجعت — ${moneyStat(sumOf(back,'total'),SHOP.currency)}</span>`):'');
       })()}`;
     return;
@@ -914,7 +914,7 @@ function paintStats(){
     const paid=(o)=>!!o.pay_method&&o.pay_state==='confirmed';
     const canc=ORDERS.filter(o=>stt(o)==='cancelled'&&paid(o));
     const owe=canc.filter(o=>!o.refunded_at), back=canc.filter(o=>o.refunded_at);
-    return (owe.length?wide(`<b>${n(owe.length)}</b> <span>طلب اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} لسه ترجع للعميل</span>`):'')
+    return (owe.length?wide(`<b>${n(owe.length)}</b> <span>طلب اتلغى بعد ما اتدفع — ${moneyStat(sumOf(owe,'total'),SHOP.currency)} محتاج قرار منك</span>`):'')
       +(back.length?wide(`<b>${n(back.length)}</b> <span>طلب اتلغى وفلوسه رجعت — ${moneyStat(sumOf(back,'total'),SHOP.currency)}</span>`):'');
   })()}`;
   paintNewBadge();
@@ -1033,7 +1033,7 @@ function paintOrders(){
         ${o.when_text?`<div class="tiny" style="color:#0f766e;font-weight:800;margin-top:.2rem">${SHOP.template==='laundry'?'ميعاد الاستلام من العميل:':'⏰ مطلوب'} <bdi dir="ltr">${esc(o.when_text)}</bdi></div>`:''}
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 <bdi dir="auto">'+esc(o.notes)+'</bdi></div>':''}</div>
-        ${(stt(o)==='cancelled'&&o.pay_method&&o.pay_state==='confirmed')?`<div class="tiny" style="margin-top:.35rem;font-weight:800;color:${o.refunded_at?'#1a7f5a':'#b45309'}">${o.refunded_at?'فلوس الطلب ده رجعت للعميل':'الطلب اتلغى بعد ما اتدفع — الفلوس لسه ترجع للعميل'}</div>`:''}
+        ${(stt(o)==='cancelled'&&o.pay_method&&o.pay_state==='confirmed')?`<div class="tiny" style="margin-top:.35rem;font-weight:800;color:${o.refunded_at?'#1a7f5a':'#b45309'}">${o.refunded_at?'فلوس الطلب ده رجعت للعميل':'الطلب اتلغى بعد ما اتدفع — الفلوس محتاجة قرار منك'}</div>`:''}
         <div class="pay-line">${o.pay_method?(o.pay_state==='chosen'?`<span class="pay-chip">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`:`<span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`):`<span class="tiny muted">غير مسجّل</span>`}<div class="spacer"></div><b class="pay-total">${moneyStat(o.total,SHOP.currency)}</b></div>
         <div class="acts">
           ${payAwait?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:(nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:'')}
@@ -1542,7 +1542,7 @@ function paintSlotBookings(){
         <span class="rt-chip ${esc(b.status)}">${esc(chip(b.status))}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code):''}</span></div>
       ${cf?`<div class="bk-conf">⚠️ ${esc(cf)}</div>`:''}
-      ${(b.status==='cancelled'&&b.paid===true)?`<div class="tiny" style="margin-top:.3rem;font-weight:800;color:${b.refunded_at?'#1a7f5a':'#b45309'}">${b.refunded_at?'فلوس الموعد ده رجعت للعميل':'الموعد اتلغى بعد ما اتدفع — الفلوس لسه ترجع للعميل'}</div>`:''}
+      ${(b.status==='cancelled'&&b.paid===true)?`<div class="tiny" style="margin-top:.3rem;font-weight:800;color:${b.refunded_at?'#1a7f5a':'#b45309'}">${b.refunded_at?'فلوس الموعد ده رجعت للعميل':'الموعد اتلغى بعد ما اتدفع — الفلوس محتاجة قرار منك'}</div>`:''}
       <div class="items">${(Array.isArray(b.items)&&b.items.length? b.items : [{name:b.service_name||'',price:b.total}]).map(i=>`<bdi dir="auto">${esc(i.name)}</bdi>`+(Number(i.price)?' — '+money(i.price,SHOP.currency):'')).join(' · ')}${b.staff_name?' · <bdi dir="auto">'+esc(b.staff_name)+'</bdi>':''}${Number(b.party_size)>1?' · '+arN(Number(b.party_size))+' أفراد':''} · <bdi>${window.RS_count?RS_count(Number(b.dur_min||30),'minute'):Number(b.dur_min||30)+' دقيقة'}</bdi>${b.notes?'<br>📝 <bdi dir="auto">'+esc(b.notes)+'</bdi>':''}</div>
       <div class="acts">${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}${acts}
         <div class="spacer"></div><b>${moneyStat(b.total,SHOP.currency)}</b></div>
@@ -1828,7 +1828,7 @@ function paintBookings(){
       <div class="top"><span class="who">${esc(b.customer||'محجوز لصاحب المحل')}</span>
         <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'محجوز'}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}<bdi dir="ltr">${esc(when)}</bdi></span></div>
-      ${(st==='cancelled'&&b.paid===true)?`<div class="tiny" style="margin-top:.3rem;font-weight:800;color:${b.refunded_at?'#1a7f5a':'#b45309'}">${b.refunded_at?'فلوس الحجز ده رجعت للعميل':'الحجز اتلغى بعد ما اتدفع — الفلوس لسه ترجع للعميل'}</div>`:''}
+      ${(st==='cancelled'&&b.paid===true)?`<div class="tiny" style="margin-top:.3rem;font-weight:800;color:${b.refunded_at?'#1a7f5a':'#b45309'}">${b.refunded_at?'فلوس الحجز ده رجعت للعميل':'الحجز اتلغى بعد ما اتدفع — الفلوس محتاجة قرار منك'}</div>`:''}
       <div class="items">${esc(unitName(b.product_id))}<br>📅 <span dir="${(window.RS_LANG&&RS_LANG()==='en')?'ltr':'rtl'}">${RS_T('dh.s145')} <bdi>${fmtDay(b.d_from)}</bdi> ${RS_T('dh.s140')} <bdi>${fmtDay(b.d_to)}</bdi></span> · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
       <div class="acts">
         ${b.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(b.phone)}">📞 <bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}
@@ -2016,7 +2016,7 @@ function ordersCSV(){
       csvCell(o.pay_method?(PAYNAME[o.pay_method]||o.pay_method):'غير مسجّل'),
       csvCell(o.pay_method?(PAYST[o.pay_state||'awaiting']||o.pay_state||'بانتظار التأكيد'):'غير مسجّل'),
       /* الطلب اللي اتدفع واتلغى: المحاسب لازم يعرف الفلوس رجعت ولا لسه */
-      csvCell((o.status==='cancelled'&&o.pay_method&&o.pay_state==='confirmed')?(o.refunded_at?'رجعت للعميل':'لسه ترجع للعميل'):''),
+      csvCell((o.status==='cancelled'&&o.pay_method&&o.pay_state==='confirmed')?(o.refunded_at?'رجعت للعميل':'محتاج قرار منك'):''),
       csvCell(o.notes||'')
     ].join(','));
   });
