@@ -970,11 +970,14 @@ function orderWhere(o){
 let BLOCKEDN = 0, BLOCKEDQ = 0;
 /* «ملغي بعد الدفع»: حجز مدفوع اتلغى من العميل، والفلوس محتاجة قرار من صاحب المحل.
    العدد بيبان فوق قايمة الحجوزات، وكل واحد ليه زرار «تم» لما يتحل. */
-async function paintPaidCancels(){
+async function paintPaidCancels(tries){
   const host=document.getElementById('p-orders'); if(!host) return;
-  const old=document.getElementById('paidCancelCard'); if(old) old.remove();
   let list=null;
-  try{ list=await SB.paidCancels(SLUG); }catch(e){ return; }
+  try{ list=await SB.paidCancels(SLUG); }
+  catch(e){ list=null; }
+  /* الصفحة بترسم قبل ما الجلسة تخلص أحيانًا: الدالة بترجع null ساعتها، فبنعيد بمحاولات محدودة */
+  if(list===null){ if((tries||0)<3) setTimeout(()=>paintPaidCancels((tries||0)+1),1200); return; }
+  const old=document.getElementById('paidCancelCard'); if(old) old.remove();
   if(!Array.isArray(list)||!list.length) return;
   const card=document.createElement('div');
   card.id='paidCancelCard'; card.className='sect';
