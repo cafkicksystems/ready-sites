@@ -1805,6 +1805,7 @@ function paintSlotBookings(){
     btn.disabled=false; btn.textContent='حفظ الإعدادات';
   };
   paintReminderState();
+  try{ paintPaidCancels(); }catch(e){}
 }
 
 function paintBookings(){
