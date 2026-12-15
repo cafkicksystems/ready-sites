@@ -7,7 +7,6 @@ begin;
 
 drop function if exists public.coupon_eval(text, text, numeric);
 drop function if exists public.coupon_check(text, text, numeric);
-drop function if exists public.coupon_check(text, text, numeric, text);
 
 CREATE OR REPLACE FUNCTION public.coupon_eval(p_slug text, p_code text, p_sub numeric, p_phone text DEFAULT NULL::text)
  RETURNS jsonb
@@ -43,12 +42,15 @@ begin
 end $function$;
 
 revoke all on function public.coupon_eval(text,text,numeric,text) from public, anon, authenticated;
-create or replace function public.coupon_check(p_slug text, p_code text, p_sub numeric default 0)
+/* p_phone stays in the signature only so a page that still sends it keeps working; it is
+   never read. A typed number is not proof of control, so the anonymous preview answers
+   coupon-wide reasons only (null phone) and reuse is enforced inside the order write. */
+create or replace function public.coupon_check(p_slug text, p_code text, p_sub numeric default 0, p_phone text default null::text)
 returns jsonb language sql security definer set search_path to 'public' as $f$
   select public.coupon_eval(p_slug, p_code, p_sub, null::text);
 $f$;
-revoke all on function public.coupon_check(text,text,numeric) from public, anon, authenticated;
-grant execute on function public.coupon_check(text,text,numeric) to anon, authenticated;
+revoke all on function public.coupon_check(text,text,numeric,text) from public, anon, authenticated;
+grant execute on function public.coupon_check(text,text,numeric,text) to anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.order_create_ungated(p_slug text, p_customer text, p_phone text, p_address text, p_notes text, p_items jsonb, p_pickup boolean DEFAULT false, p_area text DEFAULT NULL::text, p_when timestamp with time zone DEFAULT NULL::timestamp with time zone, p_coupon text DEFAULT NULL::text, p_pay_method text DEFAULT 'cash'::text, p_mode text DEFAULT NULL::text, p_table text DEFAULT NULL::text)
  RETURNS jsonb
