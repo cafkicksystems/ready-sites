@@ -1017,6 +1017,7 @@ function paintOrders(){
       const tb=main.querySelector('.tab[data-t="design"]'); if(tb) tb.click();
       const pd=document.getElementById('p-design'); if(pd) pd.scrollIntoView({behavior:'smooth',block:'start'});
     };
+    try{ paintPaidCancels(); }catch(e){}
     return;
   }
   const stt=o=>o.status||'new';
@@ -1921,6 +1922,7 @@ function paintBookings(){
     }catch(e){ console.error(e); toast('مش عارفين نقفل'); }
     go.disabled=false; go.textContent='اقفل التواريخ دي';
   };
+  try{ paintPaidCancels(); }catch(e){}
 }
 function paintUnits(){
   const el=document.getElementById('p-products');
