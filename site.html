@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=c7605d89"></script>
-<script src="/i18n.js?v=81d45850"></script>
+<script src="/i18n.js?v=e57a4ea0"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1496,6 +1496,16 @@ function renderSheet(serverTotal=null){
     return;
   }
   if(step==='form'){
+    /* محل ديمو: الرسالة بتقف مكان الفورم من الأول. مفيش فورم ولا زر تأكيد خالص،
+       عشان العميل مايكتبش بياناته في محل محدش هيرد عليه */
+    if(shop.demo){
+      sheetBody.innerHTML = `<div class="demo-final">${tx('demo.final')}</div>
+        <p class="tiny muted" style="margin:.4rem 0 0">${tx('demo.upB')}</p>`;
+      sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}
+        <button type="button" class="linkback" id="back">${tx('cart.back')}</button>`;
+      document.getElementById('back').onclick=()=>{step='cart';renderSheet();};
+      return;
+    }
     /* الميعاد جنب اختيار التوصيل/الاستلام: العميل لازم يشوف الوقت اللي هيتأكد عليه
        قبل ما يدوس تأكيد، مش بعد ما الطلب يتم. نفس الحقل بيفضل طريقة التغيير. */
     const whenHtml=(!bk&&slots().length)?`<label for="fWhen">${mode!=='delivery'?tx('when.pickup'):tx('when.delivery')}</label>
