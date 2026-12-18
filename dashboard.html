@@ -993,6 +993,9 @@ async function paintPaidCancels(tries){
   /* المراجعة مش بتخلص بالضغط: صاحب المحل بيقول الفلوس رجعت ولا لأ، والإجابة بتتسجل بوقتها */
   card.querySelectorAll('[data-pcd]').forEach(b=>b.onclick=()=>{
     const acts=b.parentNode; if(!acts) return;
+    /* الصف بيتقفل قبل ما الأزرار تتغيّر: الزرار b بيتشال من الصفحة مع الاستبدال،
+       وclosest('.ord') بعد كده بيرجع فاضي — فيفضل الصف في القايمة رغم إن القرار اتسجل */
+    const row=b.closest('.ord');
     acts.innerHTML=`<span class="tiny" style="font-weight:700">${RS_T('dh.pc.question')}</span>
       <button class="btn btn-ghost btn-sm" data-pcr="1">${RS_T('dh.pc.yes')}</button>
       <button class="btn btn-ghost btn-sm" data-pcr="0">${RS_T('dh.pc.no')}</button>`;
@@ -1000,7 +1003,7 @@ async function paintPaidCancels(tries){
       acts.querySelectorAll('button').forEach(x=>x.disabled=true);
       try{
         await SB.paidCancelDone(SLUG, +b.dataset.pcd, b.dataset.pck||'booking', y.dataset.pcr==='1');
-        const row=b.closest('.ord'); if(row) row.remove();
+        if(row) row.remove();
         const left=card.querySelectorAll('[data-pcd]').length;
         if(!left){ card.remove(); } else { const h=card.querySelector('h2'); if(h) h.textContent='ملغي بعد الدفع ('+left+')'; }
         paintPaidHandled();
