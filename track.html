@@ -131,6 +131,7 @@ button{font:inherit;cursor:pointer}
   <div class="t-card t-hide" id="res">
     <div class="t-shop" id="shopName" dir="auto"></div>
     <div class="t-head"><span class="t-big" id="code"></span><span class="t-pill" id="pill"></span></div>
+    <p class="tiny muted t-hide" id="waitNote" style="margin:.35rem 0 0"></p>
     <div class="t-changed t-hide" id="changed"></div>
     <ol class="t-steps" id="steps"></ol>
     <p class="t-live" id="liveNote"><i></i><span data-t="t.live">الصفحة بتتحدّث لوحدها — سيبها مفتوحة.</span></p>
@@ -320,11 +321,7 @@ button{font:inherit;cursor:pointer}
     pill.textContent=map[0]; pill.className='t-pill '+map[1];
     /* الحجز الجديد لسه مستني صاحب المحل يأكده: بنقوله ده تحت الحالة على طول */
     (()=>{
-      let wn=document.getElementById('waitNote');
-      if(!wn){ wn=document.createElement('p'); wn.id='waitNote'; wn.className='tiny muted';
-        wn.style.margin='.35rem 0 0';
-        const head=document.querySelector('.t-head');
-        if(head&&head.parentNode) head.parentNode.insertBefore(wn, head.nextSibling); }
+      const wn=document.getElementById('waitNote'); if(!wn) return;
       wn.textContent=t('t.waitConfirm');
       wn.classList.toggle('t-hide', b.status!=='new');
     })();
