@@ -808,6 +808,15 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .demo-bar .demo-qr canvas{width:52px;height:52px;border-radius:5px;display:block;image-rendering:pixelated}
 .demo-bar .demo-qr small{font-size:9px;font-weight:600;opacity:.7;white-space:nowrap;line-height:1}
 
+/* على الموبايل الشريط بياخد أول شاشة من المحل، والمحل هو اللي المفروض يبان الأول.
+   الكود نفسه مالوش لازمة على تليفون (مش هيمسح شاشته)، والنص الطويل بيتقصّر. */
+@media(max-width:640px){
+  .demo-bar{flex-wrap:nowrap;gap:.4rem;padding:.34rem .6rem;font-size:.74rem;line-height:1.25;justify-content:space-between}
+  .demo-bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+  .demo-bar .demo-qr{display:none}
+  .demo-cta{font-size:.72rem;padding:.28rem .6rem;white-space:nowrap}
+}
+
 /* owner payment settings + the receipt line on an order */
 .pay-methods{display:flex;flex-wrap:wrap;gap:.4rem}
 .pay-m{display:flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.35rem .7rem;font-size:.85rem;font-weight:700;cursor:pointer;background:var(--card,#fff)}
