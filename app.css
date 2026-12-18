@@ -786,6 +786,10 @@ button.add[disabled]{opacity:.55;cursor:not-allowed;transform:none}
   font-size:.82rem;line-height:1.5;padding:.5rem .9rem;
   border-bottom:1px solid color-mix(in srgb, currentColor 16%, transparent)}
 .demo-bar b{font-weight:700;opacity:.9}
+/* كود صغير جوه الشريط: اللي على اللابتوب بيمسحه فيفتح النموذج على موبايله */
+.demo-bar .demo-qr{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.demo-bar .demo-qr canvas{width:52px;height:52px;border-radius:5px;display:block;image-rendering:pixelated}
+.demo-bar .demo-qr small{font-size:9px;font-weight:600;opacity:.7;white-space:nowrap;line-height:1}
 
 /* owner payment settings + the receipt line on an order */
 .pay-methods{display:flex;flex-wrap:wrap;gap:.4rem}

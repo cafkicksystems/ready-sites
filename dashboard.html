@@ -4,9 +4,9 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=ece66bb6">
+<link rel="stylesheet" href="app.css?v=1cdfef5e">
 <script src="app.js?v=a7f8f784"></script>
-<script src="/i18n.js?v=1f75c3ea"></script>
+<script src="/i18n.js?v=e891c39f"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -534,7 +534,9 @@ function paintSiteRequests(){
   const box=document.getElementById('p-sreq');
   if(!box) return;
   if(!SREQS.length){
-    box.innerHTML='<div class="empty">مفيش طلبات لسه. الطلبات اللي بتوصل من صفحة الموقع بتظهر هنا.</div>';
+    box.innerHTML='<div class="empty">'+(window.RS_LANG&&RS_LANG()==='en'
+      ? 'No orders yet. Send the shop link on WhatsApp to the customers who ask you — the first order lands here.'
+      : 'مفيش طلبات لسه. ابعت لينك المحل على واتساب للزباين اللي بيسألوك — أول طلب هيظهر هنا.')+'</div>';
     return;
   }
   box.innerHTML=SREQS.map(r=>{
@@ -1319,9 +1321,9 @@ function paintProducts(){
           </div>
         </div>
         <button class="btn btn-ghost btn-sm" data-rm="${i}" aria-label="${(window.RS_LANG&&RS_LANG()==='en')?'Remove this item':'احذف العنصر ده'}" title="${(window.RS_LANG&&RS_LANG()==='en')?'Remove':'احذف'}">✕</button>
-      </div>`;}).join('') || `<div class="empty tiny">${(window.RS_LANG&&RS_LANG()==='en')
-        ? (enOnly?'No '+kindWords().many+' are missing English':'No '+kindWords().many+' yet — press "Add a '+kindWords().one+'"')
-        : (enOnly?'مفيش '+kindWords().many+' ناقصة إنجليزي':'مفيش '+kindWords().many+' — اضغط "أضف '+kindWords().one+'"')}</div>`;
+      </div>`;}).join('') || `<div class="empty">${(window.RS_LANG&&RS_LANG()==='en')
+        ? (enOnly?'Nothing here is missing an English version.':'No '+kindWords().many+' yet. Press "Add a '+kindWords().one+'", type the name and the price, and save — it shows on the shop page right away.')
+        : (enOnly?'مفيش حاجة ناقصة إنجليزي هنا.':'لسه مفيش '+kindWords().many+'. اضغط «أضف '+kindWords().one+'»، اكتب الاسم والسعر، واحفظ — وهتلاقيه على صفحة المحل.')}</div>`;
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ if(!confirm(deleteAsk())) return; readProds(); PRODUCTS.splice(+b.dataset.rm,1); rows(); });
     list.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=()=>{ readProds(); const p=PRODUCTS[+b.dataset.vadd]; if(!p) return; p.variants=Array.isArray(p.variants)?p.variants:[]; if(p.variants.length>=10){ toast('الحد الأقصى 10 خيارات للمنتج الواحد'); return; } p.variants.push({name:'',price:Number(p.price)||0}); rows(); });
     list.querySelectorAll('[data-vrm]').forEach(b=>b.onclick=()=>{ readProds(); const q=b.dataset.vrm.split(':').map(Number); const p=PRODUCTS[q[0]]; if(!p||!Array.isArray(p.variants)) return; p.variants.splice(q[1],1); if(!p.variants.length) delete p.variants; rows(); });
@@ -1886,7 +1888,9 @@ function paintBookings(){
   };
   el.innerHTML = `<div class="sect">
       <h2>${window.RS_count?RS_count(book.length,'booking'):book.length}</h2>
-      <div id="bkList">${book.length?book.map(row).join(''):`<div class="empty tiny">مفيش حجوزات لسه. جرّب تحجز من الموقع وشوفه هنا.</div>`}</div>
+      <div id="bkList">${book.length?book.map(row).join(''):`<div class="empty">${(window.RS_LANG&&RS_LANG()==='en')
+        ? 'No bookings yet. Send the shop link, and the first booking lands here with its time and the customer name.'
+        : 'مفيش حجوزات لسه. ابعت لينك المحل، وأول حجز هيظهر هنا بموعده واسم صاحبه.'}</div>`}</div>
     </div>
     <div class="sect">
       <h2>تواريخ مقفولة</h2>

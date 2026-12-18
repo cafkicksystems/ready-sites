@@ -576,9 +576,6 @@ body.x-scrolled .mark img{height:46px}
 .bk-demo:hover{color:var(--ember)}
 .bk-demo[hidden]{display:none}
 .x-more{margin:18px 0 0}
-.demo-qr{display:inline-flex;flex-direction:column;align-items:center;gap:3px;margin-inline-start:auto}
-.demo-qr canvas{width:56px;height:56px;border-radius:6px;display:block;image-rendering:pixelated}
-.demo-qr small{font-size:9.5px;font-weight:600;opacity:.75;white-space:nowrap}
 .bk-custom-in span{display:block;font-size:10.5px;letter-spacing:.1em;color:#8b8271;margin-bottom:4px}
 .bk-custom-in input{width:100%;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid rgba(23,20,15,.22);
   background:rgba(255,255,255,.6);font:inherit;font-size:14px;color:#17140f}
