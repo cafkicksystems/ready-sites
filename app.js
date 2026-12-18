@@ -463,7 +463,8 @@ window.RS_DEMO_WA = '';
     bookingCancel(code, phone, slug, reason) { return this.rpc('booking_cancel', { p_code: code, p_phone: phone, p_slug: slug || null, p_reason: reason || null }); },
     /* حجز مدفوع اتلغى من العميل: قايمة لصاحب المحل لحد ما يقرر، وعلامة إنه شافه واتصرف */
     paidCancels(slug) { return this.rpc('booking_paid_cancels', { p_slug: slug }, true); },
-    paidCancelDone(slug, id, kind) { return this.rpc('booking_paid_cancel_done', { p_slug: slug, p_id: id, p_kind: kind || 'booking' }, true); },
+    paidCancelDone(slug, id, kind, refunded) { return this.rpc('booking_paid_cancel_done', { p_slug: slug, p_id: id, p_kind: kind || 'booking', p_refunded: refunded === true ? true : (refunded === false ? false : null) }, true); },
+    paidCancelsHandled(slug) { return this.rpc('booking_paid_cancels_handled', { p_slug: slug }, true); },
     /* إلغاء حجز الوحدة من العميل — نفس حق المواعيد */
     rentalCancel(code, phone, slug, reason) { return this.rpc('rental_cancel', { p_code: code, p_phone: phone, p_slug: slug || null, p_reason: reason || null }); },
     /* rentals: units booked by date range */
