@@ -4,6 +4,7 @@
    tagline_en is that trade's starter tagline in English. */
 window.STARTER_EN = {
   barber: {
+    categories: {},
     tagline_en: 'Cuts, beards and grooming — every service priced.',
     items: {
       'قص شعر': 'Haircut',
@@ -17,6 +18,7 @@ window.STARTER_EN = {
     }
   },
   cafe: {
+    categories: {},
     tagline_en: 'Coffee, sandwiches and desserts — everything priced.',
     items: {
       'قهوة تركي': 'Turkish coffee',
@@ -30,6 +32,7 @@ window.STARTER_EN = {
     }
   },
   shop: {
+    categories: {},
     tagline_en: 'Groceries, produce and dairy — everything priced.',
     items: {
       'أرز 1 كجم': 'Rice, 1 kg',
@@ -43,6 +46,7 @@ window.STARTER_EN = {
     }
   },
   clothes: {
+    categories: {},
     tagline_en: 'Clothes for men and women, every piece priced.',
     items: {
       'فستان صيفي': 'Summer dress',
@@ -56,6 +60,7 @@ window.STARTER_EN = {
     }
   },
   elec: {
+    categories: {},
     tagline_en: 'Phones and accessories — everything priced.',
     items: {
       'موبايل ذكي': 'Smartphone',
@@ -69,6 +74,7 @@ window.STARTER_EN = {
     }
   },
   bakery: {
+    categories: {},
     tagline_en: 'Bread, cakes and desserts — everything priced.',
     items: {
       'تورتة عيد ميلاد': 'Birthday cake',
@@ -82,6 +88,7 @@ window.STARTER_EN = {
     }
   },
   flowers: {
+    categories: {},
     tagline_en: 'Bouquets and gifts for every occasion, with the price in plain sight.',
     items: {
       'بوكيه ورد أحمر': 'Red rose bouquet',
@@ -95,6 +102,7 @@ window.STARTER_EN = {
     }
   },
   pharmacy: {
+    categories: {},
     tagline_en: 'Medicines and care products — everything priced.',
     items: {
       'فيتامينات متعددة': 'Multivitamins',
@@ -108,6 +116,7 @@ window.STARTER_EN = {
     }
   },
   beauty: {
+    categories: {},
     tagline_en: 'Care and beauty — every service priced.',
     items: {
       'قص وتصفيف': 'Cut and style',
@@ -121,6 +130,7 @@ window.STARTER_EN = {
     }
   },
   gym: {
+    categories: {},
     tagline_en: 'Memberships and training sessions, for every level.',
     items: {
       'اشتراك شهري': 'Monthly membership',
@@ -134,6 +144,7 @@ window.STARTER_EN = {
     }
   },
   dental: {
+    categories: {},
     tagline_en: 'Check-ups, treatment and cosmetic work, with the price written down.',
     items: {
       'كشف وفحص': 'Check-up and examination',
@@ -147,6 +158,7 @@ window.STARTER_EN = {
     }
   },
   carwash: {
+    categories: {},
     tagline_en: 'Washing, polishing and servicing — every job priced.',
     items: {
       'غسيل خارجي': 'Exterior wash',
@@ -160,6 +172,7 @@ window.STARTER_EN = {
     }
   },
   laundry: {
+    categories: {},
     tagline_en: 'Washing, pressing and dry cleaning — every item priced.',
     items: {
       'قميص مكوي': 'Pressed shirt',
@@ -173,6 +186,7 @@ window.STARTER_EN = {
     }
   },
   tailor: {
+    categories: {},
     tagline_en: 'Tailoring and alterations, to your measurements.',
     items: {
       'تفصيل بدلة': 'Made-to-measure suit',
@@ -186,6 +200,7 @@ window.STARTER_EN = {
     }
   },
   apt: {
+    categories: {},
     tagline_en: 'Apartments and villas for rent, with the price written down.',
     items: {
       'شقة غرفتين، المهندسين': 'Two-bedroom flat, Mohandessin',
@@ -199,6 +214,7 @@ window.STARTER_EN = {
     }
   },
   car: {
+    categories: {},
     tagline_en: 'Cars for hire, with the price written down.',
     items: {
       'BMW 320i موديل 2022': 'BMW 320i, 2022 model',
@@ -212,6 +228,7 @@ window.STARTER_EN = {
     }
   },
   studio: {
+    categories: {},
     tagline_en: 'Portrait and family sessions, in the studio.',
     items: {
       'جلسة بورتريه': 'Portrait session',
@@ -230,6 +247,12 @@ window.RS_starterEn = function (trade, ar) {
   const t = (window.STARTER_EN || {})[String(trade || '')];
   if (!t || !t.items) return '';
   return t.items[String(ar || '').trim()] || '';
+};
+/* أقسام القالب بالإنجليزي (شرائح الفلترة في صفحة المحل)، نفس فكرة البنود */
+window.RS_starterCategoryEn = function (trade, ar) {
+  const t = (window.STARTER_EN || {})[String(trade || '')];
+  if (!t || !t.categories) return '';
+  return t.categories[String(ar || '').trim()] || '';
 };
 window.RS_starterTaglineEn = function (trade) {
   const t = (window.STARTER_EN || {})[String(trade || '')];

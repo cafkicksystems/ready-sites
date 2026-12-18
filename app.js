@@ -1106,6 +1106,9 @@ window.RS_templateContent = function (template, name, theme, phone, lang) {
       /* وصف البند لسه عربي بس؛ في الواجهة الإنجليزية بنشيله بدل ما نعرض عربي
          تحت اسم إنجليزي، لحد ما وصف البنود بالإنجليزي يوصل من المكتب */
       if (en && !p.descr_en) p.descr = '';
+      /* شرائح الأقسام كمان: بتتترجم لما يبقى لها اسم إنجليزي، وإلا بتفضل زي ما هي */
+      const catEn = window.RS_starterCategoryEn ? window.RS_starterCategoryEn(template, p.category) : '';
+      if (en && catEn) { p.category_ar = p.category; p.category = catEn; }
     });
   }
   return {shop, products};
