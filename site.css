@@ -571,6 +571,10 @@ body.x-scrolled .mark img{height:46px}
 .bk-other:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 .bk-custom-in{display:block;margin:2px 0 6px}
 .bk-custom-in[hidden]{display:none}
+.bk-demo{display:inline-block;margin:2px 0 10px;font-size:12.5px;font-weight:600;color:#8a4a24;
+  border-bottom:1px solid currentColor;text-decoration:none}
+.bk-demo:hover{color:var(--ember)}
+.bk-demo[hidden]{display:none}
 .bk-custom-in span{display:block;font-size:10.5px;letter-spacing:.1em;color:#8b8271;margin-bottom:4px}
 .bk-custom-in input{width:100%;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid rgba(23,20,15,.22);
   background:rgba(255,255,255,.6);font:inherit;font-size:14px;color:#17140f}

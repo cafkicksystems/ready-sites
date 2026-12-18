@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=1efd7e78">
+<link rel="stylesheet" href="site.css?v=b016de1d">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -69,6 +69,7 @@
         <iframe id="bkPreview" title="معاينة الموقع" src="/site?starter=1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
       </div></div>
       <p class="bk-hint" id="bkHint">ده موقع حقيقي من المنصة، بيتغيّر مع كل مجال تختاره.</p>
+      <a class="bk-demo" id="bkDemo" href="#" target="_blank" rel="noopener" hidden>افتح النموذج الحقيقي بتاع المجال ده ↗</a>
       <div class="bk-actions">
         <label class="bk-name" for="bkName"><span>اسم المحل (تشوفه في المعاينة)</span><input id="bkName" maxlength="40" dir="auto" autocomplete="off" placeholder="اكتب الاسم وتشوفه في المعاينة"></label>
         <a class="btn bk-go" id="bkGo" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل معانا على واتساب</a>
@@ -142,6 +143,9 @@
       desc=document.getElementById('bkDesc'), preview=document.getElementById('bkPreview'),
       go=document.getElementById('bkGo'), nameEl=document.getElementById('bkName'),
       right=document.getElementById('bkRight'), screen=document.getElementById('bkScreen'),
+      /* النموذج الحقيقي لكل مجال: صفحة شغالة على النت مش صورة. اللي مالوش نموذج
+         مبيتعرضش عليه لينك، عشان ما نوعدش بحاجة مش موجودة. */
+      demo=document.getElementById('bkDemo'),
       find=document.getElementById('bkFind'), findNote=document.getElementById('bkFindNote'),
       other=document.getElementById('bkOther'), customBox=document.getElementById('bkCustomBox'),
       custom=document.getElementById('bkCustom');
@@ -204,6 +208,11 @@
     });
     findNote.hidden=shown>0;
   }
+  /* slug النموذج لكل مجال، من اللي شغالين على النت دلوقتي */
+  var DEMO={barber:'shop-e9197',cafe:'caf-f5ed2',shop:'demo-shop',clothes:'shop-726b4',elec:'shop-95c48',
+    bakery:'shop-5f313',flowers:'shop-d0e79',pharmacy:'shop-76689',beauty:'shop-5c44f',gym:'shop-f5490',
+    dental:'shop-68234',carwash:'shop-165e9',studio:'demo-studio',laundry:'demo-laundry',tailor:'demo-tailor',
+    apt:'demo-apt',car:'demo-car'};
   function pick(k,user){
     if(!T[k]) return;
     var changed=k!==cur; cur=k; lastTpl=k;
@@ -213,6 +222,7 @@
     });
     field.textContent=label(k);
     desc.textContent=describe(k);
+    if(demo){ var d=DEMO[k]; demo.hidden=!d; if(d){ demo.href='/s/'+d; } }
     waGo();
     if(changed && right && window.requestAnimationFrame){
       right.classList.remove('turn'); void right.offsetWidth; right.classList.add('turn');
@@ -221,6 +231,7 @@
   }
   /* مجال مش في الفهرس: بنسمعه من الزائر زي ما هو، وبيمشي في رسالة واتساب */
   function useCustom(v){
+    if(demo){ demo.hidden=true; }
     customText=(v||'').trim();
     if(!customText){ pick(lastTpl,false); return; }
     cur=null;
