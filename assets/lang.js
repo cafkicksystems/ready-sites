@@ -96,6 +96,9 @@
   var D5={"دوّر على مجالك": "Search your trade", "مفيش مجال بالاسم ده في الفهرس — اكتبه تحت وإحنا نعمله.": "No trade by that name in the index — type it below and we will build it.", "مجالي مش هنا — اكتبه": "My trade is not here — type it", "اكتب مجال شغلك": "Type your trade", "مثال: محل سمك، مكتب محاماة، حضانة": "For example: fish shop, law office, nursery", "اللي مش هنا بنعمله من الصفر، بنفس الطريقة.": "What is not here we build from scratch, the same way.", "مش في الفهرس — بنبنيه من الصفر بنفس الطريقة.": "Not in the index — we build it from scratch the same way."};
   for(var d5k in D5) D[d5k]=D5[d5k];
 
+  var D6={"أربع محلات نموذجية شغّالة — افتحها من موبايلك.": "Four demo shops, running — open them on your phone.", "دي مواقع عملناها بنفسنا على المنصة، مش مواقع عملاء. كل واحد بيتفتح، فيه منتجات وأسعار وصور، وألوان وتصميم مختلف. دوس على أي واحد وشوفه في تاب لوحده.": "These are sites we built ourselves on the platform, not client sites. Each one opens, with products, prices and photos, in its own colours and layout. Open any of them in its own tab.", "أربع محلات نموذجية شغالة على المنصة، افتح أي واحد منهم وشوفه من موبايلك.": "Four demo shops running on the platform. Open any of them on your phone.", "أربع مواقع نموذجية شغالة على النت، مش صور في بورتفوليو.": "Four demo sites running live, not pictures in a portfolio.", "شوف الأول،": "Look first,", "وبعدين ابدأ.": "then start.", "اتفرج على الأنواع في الفهرس، اختار اللي يشبه شغلك، وشوف شكله حي على تليفونك. وبعد كده بس تكتب اسم محلك وتبعتهولنا.": "Browse the trades in the index, pick the one closest to your work, and see it live on your phone. Only then do you type your shop name and send it to us."};
+  for(var d6k in D6) D[d6k]=D6[d6k];
+
   var ATTR = {'placeholder':'','aria-label':''};
   var DK={}; for(var kk in D) DK[kk.trim()]=D[kk];
   var lang='ar';
