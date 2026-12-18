@@ -1089,12 +1089,23 @@ window.RS_templateTheme = function (template, preset) {
           hero:p.hero, font:p.font, layout:p.layout, card:p.card, dark:p.dark, ratio:p.ratio,
           price:p.price, btn:p.btn};
 };
-window.RS_templateContent = function (template, name, theme, phone) {
+window.RS_templateContent = function (template, name, theme, phone, lang) {
   const t=TEMPLATES[template];
   /* عنوان القالب مش عنوان المحل: بنسيبه فاضي عشان صاحب المحل يكتب عنوانه،
      وما ينشرش عنوان حد تاني على صفحته */
-  return {shop:Object.assign({},t.defaults,{address:'',name,phone,whatsapp:phone,theme,hero:t.hero,currency:'ج.م'}),
-          products:t.products.map((p,i)=>Object.assign({},p,{sort:i,active:true,minDays:p.minDays||1,fromTemplate:true}))};
+  const shop=Object.assign({},t.defaults,{address:'',name,phone,whatsapp:phone,theme,hero:t.hero,currency:'ج.م'});
+  const products=t.products.map((p,i)=>Object.assign({},p,{sort:i,active:true,minDays:p.minDays||1,fromTemplate:true}));
+  /* معاينة إنجليزي: بنود القالب وأسماء الخدمات بالإنجليزي من assets/starter-en.js.
+     اللي المكتب ما بعتش له ترجمة بيفضل عربي، ومفيش سطر فاضي. */
+  if (lang === 'en') {
+    const tag = window.RS_starterTaglineEn ? window.RS_starterTaglineEn(template) : '';
+    if (tag) shop.tagline = tag;
+    products.forEach(p => {
+      const en = window.RS_starterEn ? window.RS_starterEn(template, p.name) : '';
+      if (en) { p.name_ar = p.name; p.name = en; }
+    });
+  }
+  return {shop, products};
 };
 
 /* رقم المحل الحقيقي: القوالب بتحط 01000000000، وده مش رقم.

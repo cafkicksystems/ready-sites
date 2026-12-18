@@ -224,7 +224,8 @@ footer a{color:var(--ink-2)}
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=a7f8f784"></script>
+<script src="assets/starter-en.js?v=1"></script>
+<script src="app.js?v=c7f1a8c2"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -388,14 +389,34 @@ footer a{color:var(--ink-2)}
   }
 
   /* ---------- خطوة ٤: المعاينة ---------- */
+  /* بنود القالب ومعايرة السطر بالإنجليزي من assets/starter-en.js،
+     واللي لسه مفيش له ترجمة بيفضل عربي بدل سطر فاضي */
+  function starterItemName(trade, ar){
+    if((window.__rsL||'ar')!=='en') return ar;
+    return (window.RS_starterEn && window.RS_starterEn(trade, ar)) || ar;
+  }
+  function starterTagline(trade, ar){
+    if((window.__rsL||'ar')!=='en') return ar;
+    return (window.RS_starterTaglineEn && window.RS_starterTaglineEn(trade)) || ar;
+  }
+  /* ساعات القالب مكتوبة عربي ('10 ص - 11 م')، وبنقراها إنجليزي في الواجهة الإنجليزية */
+  function starterHours(s){
+    if((window.__rsL||'ar')!=='en') return s;
+    var t=String(s||'');
+    if(/24\s*ساعة/.test(t)) return 'Open 24 hours';
+    return t.replace(/(\d+)\s*ص/g,'$1 AM').replace(/(\d+)\s*م/g,'$1 PM').replace(/\s*-\s*/g,' – ');
+  }
   function previewHtml(){
     var t=tplNow(), p=presetNow(), f=fontNow();
     var name=(S.name||((t.defaults||{}).name)||'محلك');
-    var tag=(t.defaults||{}).tagline||'';
+    var tag=starterTagline(S.tpl,(t.defaults||{}).tagline||'');
     var cta=t.cta||'اطلب على واتساب';
     if((window.__rsL||'ar')==='en') cta=CTA_EN[cta]||cta;
-    var hours=(t.defaults||{}).hours||'';
-    var prods=(t.products||[]).slice(0,6);
+    var hours=starterHours((t.defaults||{}).hours||'');
+    var prods=(t.products||[]).slice(0,6).map(function(x){
+      var en=starterItemName(S.tpl, x.name||'');
+      return en===(x.name||'') ? x : Object.assign({},x,{name:en});
+    });
     var bg=p.bg||'#fff', tx=p.text||'#111', pr=p.primary||'#1a6b56', su=p.surface||'#fff', mu=p.muted||'#666', rad=(isFinite(Number(p.radius))?Number(p.radius):12);
     var line='1px solid rgba(0,0,0,.08)';
     var wrapS='background:'+esc(bg)+';color:'+esc(tx)+';font-family:\''+f.f+'\',sans-serif;min-height:100%;display:flex;flex-direction:column';
@@ -424,7 +445,7 @@ footer a{color:var(--ink-2)}
     return '<div style="'+wrapS+'">'+h+'</div>';
   }
   function paintPreview(){
-    var pn=(tplNow().products||[]).slice(0,3).map(function(x){ return x.name||''; }).filter(Boolean);
+    var pn=(tplNow().products||[]).slice(0,3).map(function(x){ return starterItemName(S.tpl, x.name||''); }).filter(Boolean);
     var en=(window.__rsL||'ar')==='en';
     var itemsTxt=pn.length?pn.join(en?' and ':' و'):(en?'items from your trade':'أصناف من نشاطك');
     $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
