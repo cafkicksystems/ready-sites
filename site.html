@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=2a4dcdba"></script>
-<script src="/i18n.js?v=0810d683"></script>
+<script src="/i18n.js?v=9b699da2"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1317,7 +1317,7 @@ function renderBookSheet(){
       <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(arNum(fmtTime(o.time||'')))}${o.staff_name?' · '+esc(staffName(((bset&&bset.staff)||[]).find(x=>x.name===o.staff_name)||{name:o.staff_name})):''}</p>
       ${shop.address?`<p class="tiny" style="margin-top:.35rem">${tx('bk.addr')} ${esc(shop.address)}</p>`:''}
       <p class="tiny">${tx('cart.total')}: <b>${money(o.total,shop.currency)}</b></p>
-      ${shop.claimed===false?`<p class="tiny" style="margin-top:.6rem;font-weight:700">${tx('send.waT')}</p>`:''}
+      ${shop.claimed===false?`<p class="tiny" style="margin-top:.6rem;font-weight:700">${tx('send.waTBk')}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">${tx('bk.callBefore')} ${esc(o.phone||'')} ${tx('bk.callAfter')}</p></div>`;
     const wa=waNum();
     const list = (o.items&&o.items.length? o.items.map(i=>nm(i)).join(' + ') : (o.service||''));
