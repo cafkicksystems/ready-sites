@@ -1323,7 +1323,7 @@ function renderBookSheet(){
     const list = (o.items&&o.items.length? o.items.map(i=>nm(i)).join(' + ') : (o.service||''));
     const msg = tx('bk.waMsg').replace('{code}',o.code||'').replace('{shop}',shop.name)+'\n'+list+'\n'+fmtDay(o.date||'')+' '+tx('bk.waAt')+' '+arNum(fmtTime(o.time||''));
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}>${shop.claimed===false?tx('send.waBtn'):tx('bk.wa')}</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${shop.claimed===false?tx('send.waBtn'):tx('bk.wa')}</a>`:''}
       <a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(o.code||'')}&phone=${encodeURIComponent(String(o.phone||'').replace(/\D/g,''))}&s=${encodeURIComponent(shop.handle||shop.slug)}">${tx('done.trackBk')} ↗</a>
       <button class="btn btn-ghost btn-block" id="bkDone">${tx('done.ok')}</button></div>`;
     document.getElementById('bkDone').onclick=()=>{ closeSheet(); };
@@ -1505,7 +1505,7 @@ function renderSheet(serverTotal=null){
     const payWait = lastOrder.pay==='transfer';
     const trackHref = ((!bk||lastOrder.from)&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.handle||shop.slug)) : '';
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+fmtDay(lastOrder.from)+' '+tx('msg.to')+' '+fmtDay(lastOrder.to)):orderMsg(lastOrder,bk))}>${shop.claimed===false?tx('send.waBtn'):tx('bk.wa')}</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+fmtDay(lastOrder.from)+' '+tx('msg.to')+' '+fmtDay(lastOrder.to)):orderMsg(lastOrder,bk))}">${shop.claimed===false?tx('send.waBtn'):tx('bk.wa')}</a>`:''}
       ${(payWait||trackHref)?`<div style="display:flex;gap:.5rem">
         ${payWait?`<label class="btn btn-ghost" for="proofFile" id="proofLbl" style="flex:1;justify-content:center">${tx('pay.upload')}</label>`:''}
         ${trackHref?`<a class="btn btn-ghost" style="flex:1;justify-content:center" href="${trackHref}">${tx(lastOrder.from?'done.trackBk':'done.track')} ↗</a>`:''}
