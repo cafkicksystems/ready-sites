@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=2a4dcdba"></script>
-<script src="/i18n.js?v=49612720"></script>
+<script src="/i18n.js?v=0810d683"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1323,7 +1323,7 @@ function renderBookSheet(){
     const list = (o.items&&o.items.length? o.items.map(i=>nm(i)).join(' + ') : (o.service||''));
     const msg = tx('bk.waMsg').replace('{code}',o.code||'').replace('{shop}',shop.name)+'\n'+list+'\n'+fmtDay(o.date||'')+' '+tx('bk.waAt')+' '+arNum(fmtTime(o.time||''));
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${shop.claimed===false?tx('send.waBtn'):tx('bk.wa')}</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${shop.claimed===false?tx('send.waBtnBk'):tx('bk.wa')}</a>`:''}
       <a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(o.code||'')}&phone=${encodeURIComponent(String(o.phone||'').replace(/\D/g,''))}&s=${encodeURIComponent(shop.handle||shop.slug)}">${tx('done.trackBk')} ↗</a>
       <button class="btn btn-ghost btn-block" id="bkDone">${tx('done.ok')}</button></div>`;
     document.getElementById('bkDone').onclick=()=>{ closeSheet(); };
