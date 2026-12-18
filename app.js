@@ -1106,7 +1106,9 @@ window.RS_templateContent = function (template, name, theme, phone, lang) {
       /* وصف البند: لو له ترجمة من المكتب بنحطها في descr_en، واللي لسه من غير
          ترجمة بيتشال في الواجهة الإنجليزية بدل ما نعرض عربي تحت اسم إنجليزي */
       const dEn = window.RS_starterDescrEn ? window.RS_starterDescrEn(template, p.descr) : '';
-      if (en) { if (dEn) p.descr_en = dEn; else p.descr = ''; }
+      /* بنكتب الاثنين: descr_en لصفحة المحل، و descr نفسه للنُسخ اللي بتترسم
+         قبل ما الحقل الإنجليزي يوصلها — وإلا سطر عربي بيفضل تحت اسم إنجليزي */
+      if (en) { if (dEn) { p.descr_ar = p.descr; p.descr = dEn; p.descr_en = dEn; } else p.descr = ''; }
       /* شرائح الأقسام: بنحطّ الاسم الإنجليزي جنب العربي على البند نفسه، وصفحة المحل
          بتقراه من category_en (نفس اللي بيعمله الداشبورد). القسم العربي بيفضل زي ما هو
          لأنه مفتاح التجميع والفلترة. */
