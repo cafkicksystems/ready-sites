@@ -404,15 +404,17 @@ footer a{color:var(--ink-2)}
   function waText(){
     var f=fontNow(), en=(window.__rsL==='en');
     var T=function(v){ if(!en||!v) return v; try{ return (window.__rsTr&&window.__rsTr(v))||v; }catch(e){ return v; } };
-    var nums=(S.num==='arabic'?'١٢٣':'123');
-    var rows = en
-      ? [['Look',T(structNow().n)],['Theme',T(presetNow().name||'—')],['Font',T(f.n)],['Numbers',nums],
-         ['Shop name',S.name||'—'],['Owner name',S.owner||'—'],['Mobile',S.phone||'—'],['Email',S.email||'—']]
-      : [['الشكل',structNow().n],['الثيم',(presetNow().name||'—')],['الخط',f.n],['الأرقام',nums],
-         ['اسم المحل',S.name||'—'],['اسم صاحب المحل',S.owner||'—'],['الموبايل',S.phone||'—'],['الإيميل',S.email||'—']];
-    var head = en ? 'Hello, I want to build a site for my shop ('+T(tplNow().label||'—')+').'
-                  : 'السلام عليكم، عايز أعمل موقع لمحلي ('+(tplNow().label||'—')+').';
-    return head+'\n'+rows.map(function(r){ return r[0]+': '+r[1]; }).join('\n');
+    var trade=tplNow().label||'—', look=structNow().n, theme=presetNow().name||'—', font=f.n;
+    var shop=S.name||'—', ph=S.phone||'—';
+    var nums = en ? (S.num==='arabic'?'Arabic':'Western') : (S.num==='arabic'?'عربي':'إنجليزي');
+    /* الجملة الأولى بني آدمي بيقراها صاحب المحل واحدة واحدة؛ الاختيارات بتقع في سطر واحد تحتها */
+    var head = en
+      ? 'Hi, I want to build a site for my '+T(trade)+' shop called '+shop+'. I liked the '+T(look)+' look. What is the next step?'
+      : 'السلام عليكم، عايز أعمل موقع لمحل '+trade+' اسمه '+shop+'. عجبني شكل '+look+'. إيه الخطوة اللي بعدها؟';
+    var foot = en
+      ? 'My picks: '+T(look)+' · '+T(theme)+' · '+T(font)+' · '+nums+' numerals · my mobile '+ph
+      : 'اختياراتي: '+look+' · '+theme+' · '+font+' · أرقام '+nums+' · موبايلي '+ph;
+    return head+'\n'+foot;
   }
   function paintHandoff(){
     $('step').innerHTML='<div class="card"><h2>ابعت الاختيارات على واتساب</h2><p class="hint">الرسالة بتوصل جاهزة باللي اخترته. مفيش أي دفع على الصفحة دي، والسعر بنتفق عليه في المحادثة.</p>'

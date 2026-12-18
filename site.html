@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=2a4dcdba"></script>
-<script src="/i18n.js?v=9b699da2"></script>
+<script src="/i18n.js?v=185e7121"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -383,6 +383,8 @@ const minOrder=()=> (isBook()||isRental()) ? 0 : (Number(shop.min_order)||0);
 /* المنطقة بتتختار في الشيت؛ قبل كده الرسوم مش رقم حقيقي — منعرضش رقم ممكن يتغير */
 /* رقم واتساب الديمو في مكان واحد (app.js: RS_DEMO_WA). فاضي = مفيش زر، مش لينك ميت */
 const demoWa=()=>String((window.RS_DEMO_WA||'')).replace(/\D/g,'');
+/* رسالة الديمو بتحمل اسم النموذج ونشاطه، عشان اللي بيقراها يعرف هو فاتح إيه بالظبط */
+const demoMsg=()=>{const t=(window.TEMPLATES||{})[shop&&shop.template]||{};return tx('demo.msg').replace('{shop}',sname()||'').replace('{trade}',t.label||'');};
 const areaPending=()=> mode==='delivery' && areas().length>0 && !cust.area;
 /* سعر التوصيل لمنطقتك من غير تسجيل: المنطقة بس. العنوان بيتكتب في الشيت زي ما هو،
    والمحل اللي ماعندهوش مناطق مابيشوفش الخانة دي خالص — بيفضل على الرسم الثابت */
@@ -837,7 +839,7 @@ function paint(){
     ${waNum()?`<a class="cart-top wa-top" id="waTop" href="https://wa.me/${waNum()}" target="_blank" rel="noopener" aria-label="${tx('wa.orderAria')}">${I.wa}</a>`:''}
     ${canOrder()?`<button class="cart-top" id="cartBtn" aria-label="${tx('cart.btnAria')}">${I.cart}<span id="cartTxt"></span></button>`:''}
   </div></div></header>
-  ${shop.demo?`<div class="demo-bar"><b>${tx('demo.strip')}</b>${demoWa()?`<a class="demo-cta" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}</div>`:''}
+  ${shop.demo?`<div class="demo-bar"><b>${tx('demo.strip')}</b>${demoWa()?`<a class="demo-cta" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}</div>`:''}
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(sname())}">`:''}
     <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
       <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
@@ -1334,7 +1336,7 @@ function renderBookSheet(){
     if(shop.demo){
       sheetBody.innerHTML = `<div class="demo-final">${tx('demo.final')}</div>
         <p class="tiny muted" style="margin:.4rem 0 0">${tx('demo.upB')}</p>`;
-      sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}
+      sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}
         <button type="button" class="linkback" id="bkBack">${tx('bk.changeTime')}</button>`;
       document.getElementById('bkBack').onclick=()=>{ bStep='pick'; renderBookSheet(); };
       return;
@@ -1524,7 +1526,7 @@ function renderSheet(serverTotal=null){
     if(shop.demo){
       sheetBody.innerHTML = `<div class="demo-final">${tx('demo.final')}</div>
         <p class="tiny muted" style="margin:.4rem 0 0">${tx('demo.upB')}</p>`;
-      sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}
+      sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}
         <button type="button" class="linkback" id="back">${tx('cart.back')}</button>`;
       document.getElementById('back').onclick=()=>{step='cart';renderSheet();};
       return;
@@ -1581,7 +1583,7 @@ function renderSheet(serverTotal=null){
       ${(!bk&&codFee()>0)?`<div class="sub-r"><span>${tx('cod.extra')}</span><span>+ ${money(codFee(),shop.currency)}</span></div>`:''}
       <div class="total"><span>${checkoutTotal()}</span><span>${money(formTotal,shop.currency)}</span></div>${laundryEstimateNote()}
       ${totalMoved?`<div class="minw">${tx('total.moved').replace('{a}',money(totalMoved.from,shop.currency)).replace('{b}',money(totalMoved.to,shop.currency))}</div>`:''}
-      ${shop.demo?`<div class="demo-final">${tx('demo.final')}</div>${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}`:`<button class="btn btn-primary btn-block" id="send" ${checkoutSending?'disabled':''}>${checkoutConfirm(bk)}</button>`}
+      ${shop.demo?`<div class="demo-final">${tx('demo.final')}</div>${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}`:`<button class="btn btn-primary btn-block" id="send" ${checkoutSending?'disabled':''}>${checkoutConfirm(bk)}</button>`}
       <button type="button" class="linkback" id="back">${tx('cart.back')}</button>`;
     const pd=document.getElementById('pickupDay');
     if(pd) pd.onchange=()=>{readForm();cust.pickupDay=pd.value;cust.when='';renderSheet();document.getElementById('fWhen')?.focus();};
