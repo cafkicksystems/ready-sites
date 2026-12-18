@@ -390,19 +390,31 @@ let _pickQ='', _pickFee=null, _pickNote='', _pickOpen=false, _pickNoMatch=false,
 /* معاينة الموبايل: الفريم بيتحمّل لما يقرب من الشاشة، ومابيتحمّلش جوه نفسه
    (الصفحة اللي جوّه الفريم بتفتح بـpreview=1 فمابتـعملش فريم تاني) */
 let _ppDone=false;
-/* الفريم بيعرض محل من مجال تاني: صفحة بتحط نفسها جوّه فريم بتبقى مراية مش ديمو */
-function phoneShowcase(){
+/* الفريم بيعرض محل من مجال قريب، مش مجال مضاد: كافيه جوّه بوتيك ملابس بيلخبط الزائر،
+   وكافيه جنب مخبز هو اللي بيحصل في الشارع فعلاً. صفحة بتحط نفسها جوّه فريم بتبقى مراية مش ديمو */
+const PP_NEIGHBOUR={
+  cafe:     ['hlwyat-alsaada','حلويات السعادة','Sweet Happiness'],
+  bakery:   ['caf','Caf','Caf'],
+  barber:   ['mrkz-lmsa-jmal','مركز لمسة جمال','Touch Beauty Centre'],
+  beauty:   ['salwn-alanaqa','صالون الأناقة','Elegance Salon'],
+  dental:   ['sydlya-alsfa','صيدلية الشفاء','Al-Shifa Pharmacy'],
+  pharmacy: ['ayada-d-ahmd-llasnan','عيادة د. أحمد للأسنان','Dr. Ahmed Dental Clinic'],
+  clothes:  ['wrd-alyasmyn','ورد الياسمين','Al-Yasmin Flowers'],
+  flowers:  ['bwtyk-lmsa','بوتيك لمسة','Touch Boutique'],
+  carwash:  ['jym-alqwa','جيم القوة','Power Gym'],
+  gym:      ['mgsla-alnkba-2','مغسلة النخبة','Elite Laundry'],
+  elec:     ['caf','Caf','Caf']
+};
+function ppPick(){
   const t=String(shop.template||'');
   const cur=String(shop.handle||slug||'');
-  if(t==='clothes' || cur==='bwtyk-lmsa') return 'hlwyat-alsaada';
-  return 'bwtyk-lmsa';
+  const row=PP_NEIGHBOUR[t]||PP_NEIGHBOUR.cafe;
+  /* محل مايعرضش نفسه جوّه نفسه: لو الصف رجّع نفس المحل، بناخد مخبز أو ورد بدالهم */
+  if(row[0]===cur) return cur==='hlwyat-alsaada'?PP_NEIGHBOUR.flowers:PP_NEIGHBOUR.cafe;
+  return row;
 }
-function phoneShowcaseName(){
-  /* اسم المحل اللي في المعاينة بيتكتب بلغة الصفحة، زي أسماء المحلات في صفحة شغلنا */
-  const en=isEn();
-  if(phoneShowcase()==='hlwyat-alsaada') return en?'Sweet Happiness':'حلويات السعادة';
-  return en?'Touch Boutique':'بوتيك لمسة';
-}
+function phoneShowcase(){ return ppPick()[0]; }
+function phoneShowcaseName(){ const r=ppPick(); return isEn()?r[2]:r[1]; }
 function initPhonePreview(){
   if(_ppDone) return;
   const sec=document.getElementById('phonePrev'); if(!sec) return;
