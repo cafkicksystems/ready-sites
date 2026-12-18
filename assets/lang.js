@@ -93,6 +93,9 @@
   var D4={"كمّل معانا على واتساب": "Finish with us on WhatsApp", "اسم المحل (تشوفه في المعاينة)": "Shop name (you will see it in the preview)", "المعاينة مش بتنشر حاجة. لو الشكل عجبك، بنبني الموقع ونسلمهولك على إيميلك.": "The preview publishes nothing. If you like the look, we build the site and hand it to you on your email.", "تكمّل وتستلم": "Talk to us on WhatsApp", "بنبني الموقع ونسلمهولك على إيميلك، وتعدّل المنتجات والأسعار بنفسك بعد كده.": "We build the site and hand it to you on your email; after that you edit products and prices yourself."};
   for(var d4k in D4) D[d4k]=D4[d4k];
 
+  var D5={"دوّر على مجالك": "Search your trade", "مفيش مجال بالاسم ده في الفهرس — اكتبه تحت وإحنا نعمله.": "No trade by that name in the index — type it below and we will build it.", "مجالي مش هنا — اكتبه": "My trade is not here — type it", "اكتب مجال شغلك": "Type your trade", "مثال: محل سمك، مكتب محاماة، حضانة": "For example: fish shop, law office, nursery", "اللي مش هنا بنعمله من الصفر، بنفس الطريقة.": "What is not here we build from scratch, the same way.", "مش في الفهرس — بنبنيه من الصفر بنفس الطريقة.": "Not in the index — we build it from scratch the same way."};
+  for(var d5k in D5) D[d5k]=D5[d5k];
+
   var ATTR = {'placeholder':'','aria-label':''};
   var DK={}; for(var kk in D) DK[kk.trim()]=D[kk];
   var lang='ar';

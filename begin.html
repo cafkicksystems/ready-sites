@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=eb06a239">
+<link rel="stylesheet" href="site.css?v=9b7e8a10">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -25,13 +25,13 @@
 <div class="wrap">
 <header><div class="bar">
   <a class="mark" href="index.html" aria-label="Readysite"><img src="readysite-lockup.svg" alt="Readysite" height="60"></a>
-  <nav class="nav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">الكتالوج</a><a href="contact.html">كلمنا</a></nav>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">اتفرج على الأنواع</a><a href="contact.html">كلمنا</a></nav>
   <div class="head-r">
     <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
-    <a class="btn" href="#book">افتح الكتالوج</a>
+    <a class="btn" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل على واتساب</a>
   </div>
 </div>
-<nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">الكتالوج</a><a href="contact.html">كلمنا</a></nav>
+<nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">اتفرج على الأنواع</a><a href="contact.html">كلمنا</a></nav>
 </header>
 </div>
 
@@ -47,11 +47,19 @@
   <div class="bk" id="bkBook">
     <div class="bk-page bk-page-l">
       <p class="bk-cap">الفهرس</p>
+      <div class="bk-find">
+        <input id="bkFind" type="search" autocomplete="off" dir="auto" placeholder="دوّر على مجالك" aria-label="دوّر على مجالك">
+        <p class="bk-find-note" id="bkFindNote" hidden>مفيش مجال بالاسم ده في الفهرس — اكتبه تحت وإحنا نعمله.</p>
+      </div>
       <div class="bk-index" id="bkIndex" role="group" aria-label="المجالات">
         <!-- بيتولّد من القوالب نفسها اللي المنصة بتشغّلها -->
       </div>
+      <div class="bk-custom">
+        <button type="button" class="bk-other" id="bkOther"><b>+</b><span>مجالي مش هنا — اكتبه</span></button>
+        <label class="bk-custom-in" id="bkCustomBox" hidden><span>اكتب مجال شغلك</span><input id="bkCustom" maxlength="40" dir="auto" autocomplete="off" placeholder="مثال: محل سمك، مكتب محاماة، حضانة"></label>
+      </div>
       <span class="bk-pg">١</span>
-      <p class="bk-note">١٧ مجال. اللي مش هنا بنعمله من الصفر — <a href="https://wa.me/201501015999">كلمنا</a>.</p>
+      <p class="bk-note">اللي مش هنا بنعمله من الصفر، بنفس الطريقة.</p>
     </div>
     <div class="bk-page bk-page-r" id="bkRight">
       <p class="bk-cap">المجال المختار</p>
@@ -79,7 +87,7 @@
   <ol class="x-steps">
     <li><b>٠١</b><h3>تختار من الفهرس</h3><p>كل مجال له شكل جاهز بمنتجاته وأسعاره المبدئية، وتقدر تغيّر كل حاجة فيه.</p></li>
     <li><b>٠٢</b><h3>تحط اسمك وتشوفه</h3><p>الاسم بيظهر في اللوجو والعنوان وسطر الطلب في نفس اللحظة.</p></li>
-    <li><b>٠٣</b><h3>تكلمنا على واتساب</h3><p>بنبني الموقع ونسلمهولك على إيميلك، وتعدّل المنتجات والأسعار بنفسك بعد كده.</p></li>
+    <li><b>٠٣</b><h3>تكلمنا على واتساب</h3><p>بنبني الموقع ونسلمهولك على إيميلك. ولو عايز تعدّل بنفسك بعد كده، بنفعّلهولك.</p></li>
   </ol>
 </section>
 </main>
@@ -92,11 +100,13 @@
 </div>
 
 <script src="/app.js?v=a6031fdf"></script>
-<script src="assets/lang.js?v=v3" defer></script>
+<script src="assets/lang.js?v=v4" defer></script>
 <script>
 /* الكتالوج: الفهرس بيتولّد من القوالب نفسها اللي المنصة بتشغّلها (window.TEMPLATES)،
    فمستحيل الكتالوج يعرض مجال مش موجود. المعاينة هي صفحة الموقع الحقيقية في iframe،
-   وبتتغيّر بالـpostMessage من غير ما الصفحة تتحمّل تاني. */
+   وبتتغيّر بالـpostMessage من غير ما الصفحة تتحمّل تاني.
+   الفهرس مش مقفول على اللي عندنا: فيه خانة بحث بكلام الزائر، وبند أخير بيكتب فيه
+   مجاله لو مش موجود، والمجال اللي يكتبه بيمشي في رسالة واتساب. مفيش طريق مسدود. */
 (function(){
   var META={
     cafe:{en:'Café and restaurant',d:'منيو بصور وأسعار وأقسام.',de:'A menu with photos, prices and sections.'},
@@ -113,8 +123,8 @@
     apt:{en:'Apartments and villas',d:'وحدات بالليلة وتقويم حجز.',de:'Units by the night with a booking calendar.'},
     car:{en:'Cars for rent',d:'عربيات وأيام متاحة وحجز.',de:'Cars, available days, and booking.'},
     carwash:{en:'Car wash and services',d:'خدمات وباقات ومواعيد.',de:'Services, packages, and appointments.'},
-    laundry:{en:'Laundry and dry clean',d:'استلام من البيت ومواعيد وسعر.',de:'Pickup from home, slots, and pricing.'},
-    tailor:{en:'Tailoring',d:'قياسات وتفصيل وطلبات.',de:'Measurements, tailoring, and orders.'},
+    laundry:{en:'Laundry and dry clean',d:'استلام من البيت ومواعيد.',de:'Pickup from home and time slots.'},
+    tailor:{en:'Tailoring',d:'قياسات وتفصيل.',de:'Measurements and tailoring.'},
     studio:{en:'Photo studio',d:'معرض شغل وجلسات وحجز.',de:'A gallery, sessions, and booking.'}
   };
   var ORDER=['cafe','bakery','shop','clothes','elec','flowers','pharmacy','barber','beauty','gym','dental','apt','car','carwash','laundry','tailor','studio'];
@@ -132,57 +142,108 @@
       desc=document.getElementById('bkDesc'), preview=document.getElementById('bkPreview'),
       go=document.getElementById('bkGo'), nameEl=document.getElementById('bkName'),
       right=document.getElementById('bkRight'), screen=document.getElementById('bkScreen'),
-      hint=document.getElementById('bkHint');
+      find=document.getElementById('bkFind'), findNote=document.getElementById('bkFindNote'),
+      other=document.getElementById('bkOther'), customBox=document.getElementById('bkCustomBox'),
+      custom=document.getElementById('bkCustom');
   var num=['٠١','٠٢','٠٣','٠٤','٠٥','٠٦','٠٧','٠٨','٠٩','١٠','١١','١٢','١٣','١٤','١٥','١٦','١٧'];
   var keys=ORDER.filter(function(k){return !!T[k]}).concat(Object.keys(T).filter(function(k){return ORDER.indexOf(k)<0}));
   var lang=function(){return (window.RSLANG&&window.RSLANG.lang)||'ar';};
-  var cur=null, ready=false, picked=false;
+  var cur=null, lastTpl='cafe', customText='', groups=[];
+
   function label(k){var t=T[k]||{};return lang()==='en'?((META[k]&&META[k].en)||t.label||k):(t.label||k);}
   function describe(k){var m=META[k];if(!m)return '';return lang()==='en'?m.de: m.d;}
+  /* تطبيع بسيط: الهمزات والتاء المربوطة والتشكيل مش بتفرق في البحث */
+  function norm(s){
+    return String(s||'').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+      .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+      .replace(/\s+/g,' ').trim();
+  }
   function build(){
-    index.textContent='';
+    index.textContent=''; groups=[];
     var n=0;
     GROUPS.forEach(function(g){
       var ks=g.k.filter(function(k){return !!T[k]});
       if(!ks.length) return;
-      var h=document.createElement('p'); h.className='bk-g'; h.textContent=lang()==='en'?g.en:g.t; index.appendChild(h);
-      ks.forEach(function(k){ n++; index.appendChild(row(k,n)); });
+      var h=document.createElement('p'); h.className='bk-g'; h.textContent=lang()==='en'?g.en:g.t;
+      index.appendChild(h);
+      var rows=[];
+      ks.forEach(function(k){ n++; var r=row(k,n); rows.push(r); index.appendChild(r); });
+      groups.push({el:h,rows:rows});
     });
     var rest=keys.filter(function(k){var inG=GROUPS.some(function(g){return g.k.indexOf(k)>-1});return !inG});
-    if(rest.length){var h2=document.createElement('p');h2.className='bk-g';h2.textContent=lang()==='en'?'More':'كمان';index.appendChild(h2);
-      rest.forEach(function(k){n++;index.appendChild(row(k,n));});}
+    if(rest.length){
+      var h2=document.createElement('p'); h2.className='bk-g'; h2.textContent=lang()==='en'?'More':'كمان';
+      index.appendChild(h2);
+      var rows2=[]; rest.forEach(function(k){n++;var r=row(k,n);rows2.push(r);index.appendChild(r);});
+      groups.push({el:h2,rows:rows2});
+    }
   }
   function row(k,n){
     var b=document.createElement('button');
     b.type='button'; b.className='bk-row'; b.dataset.k=k; b.setAttribute('aria-pressed','false');
+    b.dataset.s=norm((T[k]&&T[k].label)||'')+' '+norm((META[k]&&META[k].en)||'')+' '+norm(k);
     var i=document.createElement('b'); i.textContent=(lang()==='en')?String(n):(num[n-1]||String(n));
-    var s=document.createElement('span'); s.textContent=label(k);
+    var s=document.createElement('span');
+    var t1=document.createElement('b'); t1.className='bk-row-n'; t1.textContent=label(k);
+    var t2=document.createElement('i'); t2.className='bk-row-d'; t2.textContent=describe(k);
+    s.appendChild(t1); s.appendChild(t2);
     b.appendChild(i); b.appendChild(s);
     b.addEventListener('click',function(){pick(k,true);});
     return b;
   }
+  function filter(){
+    var q=norm(find.value), shown=0;
+    groups.forEach(function(g){
+      var vis=0;
+      g.rows.forEach(function(r){
+        var on=!q||r.dataset.s.indexOf(q)>-1;
+        r.hidden=!on; if(on){vis++;shown++;}
+      });
+      g.el.hidden=!vis;
+    });
+    findNote.hidden=shown>0;
+  }
   function pick(k,user){
     if(!T[k]) return;
-    var changed=k!==cur; cur=k; if(user) picked=true;
+    var changed=k!==cur; cur=k; lastTpl=k;
+    if(user){ customText=''; if(custom) custom.value=''; if(customBox) customBox.hidden=true; other.classList.remove('on'); }
     [].forEach.call(index.querySelectorAll('.bk-row'),function(b){
       var on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
     });
     field.textContent=label(k);
     desc.textContent=describe(k);
-    waGo(k);
+    waGo();
     if(changed && right && window.requestAnimationFrame){
       right.classList.remove('turn'); void right.offsetWidth; right.classList.add('turn');
     }
-    if(preview.contentWindow) preview.contentWindow.postMessage({type:'rs:starter:update',trade:k,name:nm,lang:lang()},location.origin);
+    post(k);
+  }
+  /* مجال مش في الفهرس: بنسمعه من الزائر زي ما هو، وبيمشي في رسالة واتساب */
+  function useCustom(v){
+    customText=(v||'').trim();
+    if(!customText){ pick(lastTpl,false); return; }
+    cur=null;
+    [].forEach.call(index.querySelectorAll('.bk-row'),function(b){b.classList.remove('on');b.setAttribute('aria-pressed','false');});
+    field.textContent=customText;
+    desc.textContent=lang()==='en'?'Not in the catalog yet — we build it from scratch the same way.':'مش في الفهرس — بنبنيه من الصفر بنفس الطريقة.';
+    waGo();
+  }
+  function post(k){
+    if(!preview.contentWindow) return;
+    preview.contentWindow.postMessage({type:'rs:starter:update',trade:k||lastTpl,name:(nameEl.value||'').trim(),lang:lang()},location.origin);
   }
   /* الزرار بيفتح محادثة واتساب فيها المجال والاسم. الموقع نفسه بيتبني وبيتسلّم في المحادثة،
      مفيش توليد ولا دفع على الصفحة. */
-  function waGo(k){
-    var nm=(nameEl.value||'').trim();
-    var en=lang()==='en';
-    var msg=en
-      ? 'Hi — I picked "'+label(k)+'" in the catalog'+(nm?' for a shop called '+nm:'')+'. Can we build it?'
-      : 'عايز موقع "'+label(k)+'"'+(nm?' لمحل اسمه '+nm:'')+' — شفته في الكتالوج وعجبني الشكل.';
+  function waGo(){
+    var nm=(nameEl.value||'').trim(), en=lang()==='en', msg;
+    if(customText){
+      msg=en?('Hi — I need a site for "'+customText+'", which is not in the catalog'+(nm?' (shop name: '+nm+')':'')+'. Can we build it?')
+            :('عايز موقع لمجال "'+customText+'" — مش لاقيه في الكتالوج'+(nm?'، واسمه '+nm:'')+'. ينفع نعمله؟');
+    }else if(cur){
+      msg=en?('Hi — I picked "'+label(cur)+'" in the catalog'+(nm?' for a shop called '+nm:'')+'. Can we build it?')
+            :('عايز موقع "'+label(cur)+'"'+(nm?' لمحل اسمه '+nm:'')+' — شفته في الكتالوج وعجبني الشكل.');
+    }else{ msg=en?'Hi — I would like a website.':('عايز موقع — ممكن نتكلم؟'); }
     go.href='https://wa.me/201501015999?text='+encodeURIComponent(msg);
   }
   function fit(){ if(screen) screen.style.setProperty('--bk-scale',String(screen.clientWidth/390)); }
@@ -190,27 +251,22 @@
   addEventListener('resize',fit); fit();
   addEventListener('message',function(e){
     if(e.source!==preview.contentWindow || e.origin!==location.origin) return;
-    if(e.data&&e.data.type==='rs:starter:ready'){ready=true; if(cur) pick(cur,false);}
+    if(e.data&&e.data.type==='rs:starter:ready'&&cur) post(cur);
   });
-  preview.addEventListener('load',function(){fit(); if(cur) pick(cur,false);});
-  nameEl.addEventListener('input',function(){
-    if(!cur) return;
-    waGo(cur);
-    if(preview.contentWindow) preview.contentWindow.postMessage({type:'rs:starter:update',trade:cur,name:nameEl.value.trim(),lang:lang()},location.origin);
+  preview.addEventListener('load',function(){fit(); if(cur) post(cur);});
+  nameEl.addEventListener('input',function(){ waGo(); post(cur); });
+  find.addEventListener('input',filter);
+  find.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault();
+    var first=index.querySelector('.bk-row:not([hidden])'); if(first) pick(first.dataset.k,true); } });
+  other.addEventListener('click',function(){ customBox.hidden=false; other.classList.add('on'); custom.focus(); });
+  custom.addEventListener('input',function(){ useCustom(custom.value); });
+  document.addEventListener('rslang',function(){
+    var k=cur, c=customText, v=(custom&&custom.value)||'';
+    build(); filter();
+    if(c){ customText=''; custom.value=v; useCustom(v); } else if(k){ pick(k,false); }
   });
-  document.addEventListener('rslang',function(){var k=cur; build(); if(k) pick(k,false);});
   var want=(new URLSearchParams(location.search).get('field')||'').trim();
   build(); pick(T[want]?want:'cafe',false); fit();
-})();
-</script>
-<script>
-(function(){
-  var motion=matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  var rv=[].slice.call(document.querySelectorAll('.x-rv'));
-  if(!motion||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('x-in')});return;}
-  setTimeout(function(){rv.forEach(function(e){e.classList.add('x-in')})},4000);
-  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('x-in');io.unobserve(en.target);}})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
-  rv.forEach(function(e){io.observe(e)});
 })();
 </script>
 </body></html>
