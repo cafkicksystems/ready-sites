@@ -11,7 +11,7 @@
 -- The test shops: three demo rows are named as tests, and one of them is a byte-for-byte duplicate
 -- of the clothes demo. A demo called "test" undoes everything else, so they are retired, not
 -- deleted: the row and its items stay, and the page they serve is the closed-shop page instead of a
--- shop. Undo is one update setting retired back to false.
+-- shop. Undo is one update setting retired_at back to null.
 --
 -- Only these rows, only where the old value still holds, nothing deleted, safe to run twice.
 
@@ -46,12 +46,12 @@ update shops set tagline = 'بقالة وخضار وألبان، وكل حاجة
  where slug = 'demo-shop' and coalesce(tagline, '') = '';
 
 -- the three that say "test": retired, not deleted
-update shops set retired = true
+update shops set retired_at = now()
  where slug in ('shop-70499','shop-0aa49','salon-test-1f919')
-   and coalesce(retired, false) = false;
+   and retired_at is null;
 
 commit;
 
-select slug, handle, name, coalesce(tagline,'') as tagline, coalesce(retired, false) as retired from shops
+select slug, handle, name, coalesce(tagline,'') as tagline, (retired_at is not null) as retired from shops
  where slug in ('shop-726b4','shop-70499','shop-0aa49','salon-test-1f919','demo-tailor','demo-shop') order by slug;
 select id, name, descr, descr_en from products where slug = 'demo-tailor' order by id;
