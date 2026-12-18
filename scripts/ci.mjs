@@ -116,6 +116,24 @@ else {
   if (!i18n.dups.length && !i18n.missingEn.length) notes.push('i18n dictionary: ' + i18n.ar + ' keys, no duplicates, both languages in step');
 }
 
+/* 9. English starter copy: app.js calls window.RS_starter* helpers that live in
+   assets/starter-en.js. If the data file stops exporting one of them, every English
+   preview silently falls back to Arabic and nothing else notices. */
+try {
+  const starterFile = join(root, 'assets/starter-en.js');
+  const starterText = existsSync(starterFile) ? readFileSync(starterFile, 'utf8') : '';
+  if (!starterText) errors.push('assets/starter-en.js: missing');
+  else {
+    const used = [...new Set([...appText.matchAll(/window\.(RS_starter[A-Za-z]+)/g)].map(m => m[1]))];
+    const missing = used.filter(name => !new RegExp('window\\.' + name + '\\s*=\\s*function').test(starterText));
+    for (const name of missing) errors.push('assets/starter-en.js does not export ' + name + ', which app.js calls');
+    const trades = [...starterText.matchAll(/^  ([a-z]+): \{/gm)].map(m => m[1]);
+    const noTag = trades.filter(t => !new RegExp('\\n  ' + t + ': \\{[\\s\\S]*?tagline_en: \'[^\']').test(starterText));
+    for (const t of noTag) notes.push('starter-en: ' + t + ' has no English tagline yet');
+    if (!missing.length) notes.push('starter-en: exports ' + used.join(', ') + ' for ' + trades.length + ' trades');
+  }
+} catch (e) { errors.push('starter-en check: ' + e.message); }
+
 try {
   checkWeeklyReport(root);
   notes.push('weekly rental and appointment collections stay separate from lifetime totals');

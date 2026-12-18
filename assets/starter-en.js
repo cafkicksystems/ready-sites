@@ -324,6 +324,11 @@ window.RS_starterEn = function (trade, ar) {
   if (!t || !t.items) return '';
   return t.items[String(ar || '').trim()] || '';
 };
+window.RS_starterCategoryEn = function (trade, ar) {
+  const t = (window.STARTER_EN || {})[String(trade || '')];
+  if (!t || !t.categories) return '';
+  return t.categories[String(ar || '').trim()] || '';
+};
 window.RS_starterTaglineEn = function (trade) {
   const t = (window.STARTER_EN || {})[String(trade || '')];
   return (t && t.tagline_en) || '';
