@@ -1317,6 +1317,15 @@ function renderBookSheet(){
     return;
   }
   if(bStep==='form'){
+    /* محل ديمو: الفورم مكانه رسالة الديمو — مفيش بيانات ولا تأكيد، لأن مفيش حد هيستقبل الحجز */
+    if(shop.demo){
+      sheetBody.innerHTML = `<div class="demo-final">${tx('demo.final')}</div>
+        <p class="tiny muted" style="margin:.4rem 0 0">${tx('demo.upB')}</p>`;
+      sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}
+        <button type="button" class="linkback" id="bkBack">${tx('bk.changeTime')}</button>`;
+      document.getElementById('bkBack').onclick=()=>{ bStep='pick'; renderBookSheet(); };
+      return;
+    }
     sheetBody.innerHTML = `${bkSummary(s)}
       <div class="sect" style="margin:.8rem 0 0">
         <label for="bName">${tx('form.name')}</label><input id="bName" aria-label="${tx('form.name')}" placeholder="" value="${esc(cust.name)}">
@@ -1573,16 +1582,6 @@ function renderSheet(serverTotal=null){
     sheetBody.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{readForm();mode=b.dataset.mode;renderSheet();const f=document.getElementById('fAddr');if(f&&mode==='delivery')f.focus();});
     sheetBody.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{readForm();payM=b.dataset.pay;renderSheet();});
     const lb=document.getElementById('locBtn'); if(lb) lb.onclick=useLocation;
-    return;
-  }
-  /* محل ديمو: السلة نفسها بتقف على الرسالة — مفيش اختيار ميعاد، ولا فورم، ولا تأكيد،
-     عشان محدش يكتب بياناته ولا يستنى رد من محل مش هيستقبل حاجة */
-  if(shop.demo){
-    sheetBody.innerHTML = `<div class="demo-final">${tx('demo.final')}</div>
-      <p class="tiny muted" style="margin:.4rem 0 0">${tx('demo.upB')}</p>`;
-    sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}
-      <button type="button" class="linkback" id="closeDemo">${tx('cart.pickMenu')}</button>`;
-    document.getElementById('closeDemo').onclick=closeSheet;
     return;
   }
   if(bk && isRental()){ renderRentalCart(); return; }
