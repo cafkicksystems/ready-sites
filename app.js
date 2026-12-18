@@ -1100,6 +1100,11 @@ window.RS_templateContent = function (template, name, theme, phone, lang) {
   if (lang === 'en') {
     const tag = window.RS_starterTaglineEn ? window.RS_starterTaglineEn(template) : '';
     if (tag) shop.tagline = tag;
+    /* ساعات العمل مكتوبة عربي في القوالب ('10 ص - 11 م' و '24 ساعة')،
+       وفي المعاينة الإنجليزية بتتقرا إنجليزي */
+    const hrs = String(shop.hours || '');
+    if (/24\s*ساعة/.test(hrs)) shop.hours = 'Open 24 hours';
+    else if (/[صم]/.test(hrs)) shop.hours = hrs.replace(/(\d+)\s*ص/g, '$1 AM').replace(/(\d+)\s*م/g, '$1 PM').replace(/\s*-\s*/g, ' – ');
     products.forEach(p => {
       const en = window.RS_starterEn ? window.RS_starterEn(template, p.name) : '';
       if (en) { p.name_ar = p.name; p.name = en; }
