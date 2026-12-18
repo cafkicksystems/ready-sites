@@ -4,8 +4,13 @@
    tagline_en is that trade's starter tagline in English. */
 window.STARTER_EN = {
   barber: {
-    categories: {},
     tagline_en: 'Cuts, beards and grooming — every service priced.',
+    categories: {
+      'قص': 'Cuts',
+      'دقن': 'Beards',
+      'عناية': 'Grooming',
+      'منتجات': 'Products',
+    },
     items: {
       'قص شعر': 'Haircut',
       'قص + دقن': 'Haircut and beard',
@@ -18,8 +23,12 @@ window.STARTER_EN = {
     }
   },
   cafe: {
-    categories: {},
     tagline_en: 'Coffee, sandwiches and desserts — everything priced.',
+    categories: {
+      'مشروبات': 'Drinks',
+      'ساندوتشات': 'Sandwiches',
+      'حلويات': 'Desserts',
+    },
     items: {
       'قهوة تركي': 'Turkish coffee',
       'كابتشينو': 'Cappuccino',
@@ -32,8 +41,13 @@ window.STARTER_EN = {
     }
   },
   shop: {
-    categories: {},
     tagline_en: 'Groceries, produce and dairy — everything priced.',
+    categories: {
+      'بقالة': 'Groceries',
+      'خضار وفاكهة': 'Fruit and veg',
+      'ألبان': 'Dairy',
+      'منظفات': 'Cleaning',
+    },
     items: {
       'أرز 1 كجم': 'Rice, 1 kg',
       'زيت زيتون 1 لتر': 'Olive oil, 1 litre',
@@ -46,8 +60,13 @@ window.STARTER_EN = {
     }
   },
   clothes: {
-    categories: {},
     tagline_en: 'Clothes for men and women, every piece priced.',
+    categories: {
+      'نساء': 'Women',
+      'رجال': 'Men',
+      'أحذية': 'Shoes',
+      'إكسسوار': 'Accessories',
+    },
     items: {
       'فستان صيفي': 'Summer dress',
       'قميص رجالي': 'Men\'s shirt',
@@ -60,8 +79,13 @@ window.STARTER_EN = {
     }
   },
   elec: {
-    categories: {},
     tagline_en: 'Phones and accessories — everything priced.',
+    categories: {
+      'موبايلات': 'Phones',
+      'صوتيات': 'Audio',
+      'إكسسوار': 'Accessories',
+      'كمبيوتر': 'Computers',
+    },
     items: {
       'موبايل ذكي': 'Smartphone',
       'سماعة بلوتوث': 'Bluetooth headphones',
@@ -74,8 +98,13 @@ window.STARTER_EN = {
     }
   },
   bakery: {
-    categories: {},
     tagline_en: 'Bread, cakes and desserts — everything priced.',
+    categories: {
+      'تورتات': 'Cakes',
+      'شرقي': 'Oriental sweets',
+      'معجنات': 'Pastries',
+      'بسكويت': 'Biscuits',
+    },
     items: {
       'تورتة عيد ميلاد': 'Birthday cake',
       'كب كيك': 'Cupcakes',
@@ -88,8 +117,12 @@ window.STARTER_EN = {
     }
   },
   flowers: {
-    categories: {},
     tagline_en: 'Bouquets and gifts for every occasion, with the price in plain sight.',
+    categories: {
+      'بوكيهات': 'Bouquets',
+      'نباتات': 'Plants',
+      'هدايا': 'Gifts',
+    },
     items: {
       'بوكيه ورد أحمر': 'Red rose bouquet',
       'بوكيه توليب': 'Tulip bouquet',
@@ -102,8 +135,13 @@ window.STARTER_EN = {
     }
   },
   pharmacy: {
-    categories: {},
     tagline_en: 'Medicines and care products — everything priced.',
+    categories: {
+      'فيتامينات': 'Vitamins',
+      'عناية بالبشرة': 'Skincare',
+      'عناية شخصية': 'Personal care',
+      'أطفال': 'Baby',
+    },
     items: {
       'فيتامينات متعددة': 'Multivitamins',
       'كريم مرطب للوجه': 'Face moisturiser',
@@ -116,8 +154,13 @@ window.STARTER_EN = {
     }
   },
   beauty: {
-    categories: {},
     tagline_en: 'Care and beauty — every service priced.',
+    categories: {
+      'شعر': 'Hair',
+      'أظافر': 'Nails',
+      'بشرة': 'Skin',
+      'مكياج': 'Makeup',
+    },
     items: {
       'قص وتصفيف': 'Cut and style',
       'مانيكير': 'Manicure',
@@ -130,8 +173,12 @@ window.STARTER_EN = {
     }
   },
   gym: {
-    categories: {},
     tagline_en: 'Memberships and training sessions, for every level.',
+    categories: {
+      'اشتراكات': 'Memberships',
+      'حصص': 'Classes',
+      'مكملات': 'Supplements',
+    },
     items: {
       'اشتراك شهري': 'Monthly membership',
       'تدريب شخصي': 'Personal training',
@@ -144,8 +191,12 @@ window.STARTER_EN = {
     }
   },
   dental: {
-    categories: {},
     tagline_en: 'Check-ups, treatment and cosmetic work, with the price written down.',
+    categories: {
+      'كشف وعلاج': 'Check-ups and treatment',
+      'تجميل': 'Cosmetic',
+      'أطفال': 'Children',
+    },
     items: {
       'كشف وفحص': 'Check-up and examination',
       'تنظيف جير': 'Tartar cleaning',
@@ -158,8 +209,12 @@ window.STARTER_EN = {
     }
   },
   carwash: {
-    categories: {},
     tagline_en: 'Washing, polishing and servicing — every job priced.',
+    categories: {
+      'غسيل': 'Washing',
+      'تلميع وحماية': 'Polish and protection',
+      'صيانة': 'Servicing',
+    },
     items: {
       'غسيل خارجي': 'Exterior wash',
       'تنظيف داخلي': 'Interior clean',
@@ -172,8 +227,12 @@ window.STARTER_EN = {
     }
   },
   laundry: {
-    categories: {},
     tagline_en: 'Washing, pressing and dry cleaning — every item priced.',
+    categories: {
+      'غسيل وكوي': 'Wash and press',
+      'دراي كلين': 'Dry cleaning',
+      'مفروشات': 'Bedding',
+    },
     items: {
       'قميص مكوي': 'Pressed shirt',
       'بنطلون': 'Trousers',
@@ -186,8 +245,12 @@ window.STARTER_EN = {
     }
   },
   tailor: {
-    categories: {},
     tagline_en: 'Tailoring and alterations, to your measurements.',
+    categories: {
+      'تفصيل': 'Tailoring',
+      'تعديل': 'Alterations',
+      'أقمشة': 'Fabrics',
+    },
     items: {
       'تفصيل بدلة': 'Made-to-measure suit',
       'تفصيل قميص': 'Made-to-measure shirt',
@@ -200,8 +263,12 @@ window.STARTER_EN = {
     }
   },
   apt: {
-    categories: {},
     tagline_en: 'Apartments and villas for rent, with the price written down.',
+    categories: {
+      'شقق': 'Flats',
+      'فيلات': 'Villas',
+      'شاليهات': 'Chalets',
+    },
     items: {
       'شقة غرفتين، المهندسين': 'Two-bedroom flat, Mohandessin',
       'شقة 3 غرف، مدينة نصر': 'Three-bedroom flat, Nasr City',
@@ -214,8 +281,13 @@ window.STARTER_EN = {
     }
   },
   car: {
-    categories: {},
     tagline_en: 'Cars for hire, with the price written down.',
+    categories: {
+      'سيدان': 'Sedans',
+      'SUV': 'SUV',
+      'دفع رباعي': '4x4',
+      'سبورت': 'Sports',
+    },
     items: {
       'BMW 320i موديل 2022': 'BMW 320i, 2022 model',
       'مرسيدس C180': 'Mercedes C180',
@@ -228,8 +300,12 @@ window.STARTER_EN = {
     }
   },
   studio: {
-    categories: {},
     tagline_en: 'Portrait and family sessions, in the studio.',
+    categories: {
+      'بورتريه': 'Portraits',
+      'مناسبات': 'Occasions',
+      'فاشون': 'Fashion',
+    },
     items: {
       'جلسة بورتريه': 'Portrait session',
       'جلسة عائلية': 'Family session',
@@ -247,12 +323,6 @@ window.RS_starterEn = function (trade, ar) {
   const t = (window.STARTER_EN || {})[String(trade || '')];
   if (!t || !t.items) return '';
   return t.items[String(ar || '').trim()] || '';
-};
-/* أقسام القالب بالإنجليزي (شرائح الفلترة في صفحة المحل)، نفس فكرة البنود */
-window.RS_starterCategoryEn = function (trade, ar) {
-  const t = (window.STARTER_EN || {})[String(trade || '')];
-  if (!t || !t.categories) return '';
-  return t.categories[String(ar || '').trim()] || '';
 };
 window.RS_starterTaglineEn = function (trade) {
   const t = (window.STARTER_EN || {})[String(trade || '')];
