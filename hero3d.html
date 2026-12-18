@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/site.css?v=7635ab23">
+<link rel="stylesheet" href="/site.css?v=c434d245">
 <style>
   /* صفحة معاينة بس: الهيرو ثلاثي الأبعاد قبل ما يتحط على الرئيسية */
   .pv-bar{position:fixed;inset-block-start:0;inset-inline:0;z-index:50;display:flex;gap:14px;align-items:center;
@@ -26,10 +26,11 @@
   #hero3d-still{transition:opacity .45s ease}
   #hero3d-still.is-out{opacity:0}
   @media(max-width:900px){
-    /* في المعاينة بس: بنورّي الهيرو على الموبايل كمان عشان يتقاس */
-    .x-hero-vis{display:block;justify-self:center;margin-block-start:8px}
-    .x-hero{grid-template-columns:1fr}
-    #hero3d{width:min(74vw,300px)}
+    /* الموبايل أولاً: الجهاز فوق الكلام، زي نسخة CSS بالظبط */
+    .x-hero{grid-template-columns:1fr;gap:18px}
+    .x-hero-vis{display:block;justify-self:center;order:-1;margin-block-end:6px}
+    .x-hero-tx{order:1}
+    #hero3d{width:min(66vw,270px)}
   }
 </style>
 </head>

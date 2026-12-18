@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=7635ab23">
+<link rel="stylesheet" href="site.css?v=c434d245">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -58,7 +58,10 @@
   </ul>
   </div>
   <div class="x-hero-vis" aria-hidden="true">
-    <div class="x-phone"><div class="x-phone-in"><img src="assets/salon2-screen.webp" alt="" loading="lazy"></div></div>
+    <div id="hero3d" data-screen="assets/salon2-screen.webp"></div>
+    <div id="hero3d-still">
+      <div class="x-phone"><div class="x-phone-in"><img src="assets/salon2-screen.webp" alt="" loading="lazy"></div></div>
+    </div>
     <span class="x-phone-tag"><b></b> موقع شغّال دلوقتي</span>
   </div>
 </section>
@@ -182,6 +185,7 @@
 var fx=document.querySelector('.splasher');
 if(fx)fx.addEventListener('animationend',function(e){if(e.animationName==='rs-retire')stop()});})();</script>
 <script src="assets/lang.js?v=v6" defer></script>
+<script src="assets/hero-css3d.js?v=1" defer></script>
 <script>
 /* الحركة: السكشنز بتظهر وهي بتدخل الشاشة، والصور بتمشي أبطأ من الصفحة شوية.
    كل ده بيتقفل لو الجهاز طالب حركة أقل. */

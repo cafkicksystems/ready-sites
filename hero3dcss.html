@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة الهيرو CSS 3D — Readysite</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="/fonts.css?v=45119eed">
+<link rel="stylesheet" href="/site.css?v=c434d245">
+<style>
+  .pv-bar{position:fixed;inset-block-start:0;inset-inline:0;z-index:50;display:flex;gap:12px;align-items:center;
+    padding:8px 14px;background:#0b0a09;color:#f4efe6;font:600 12px/1.4 "Almarai",system-ui,sans-serif;border-bottom:1px solid #2a2520}
+  .pv-bar b{color:#f0713c}.pv-bar .sp{margin-inline-start:auto}.pv-bar .st{opacity:.75;font-weight:500}
+  .pv-bar a{color:#f4efe6;text-decoration:underline;opacity:.8}
+  body{padding-block-start:37px}
+  #hero3d{position:relative;width:clamp(250px,25vw,330px);aspect-ratio:9/17.4}
+  #hero3d-still{transition:opacity .3s ease}
+  #hero3d-still.is-out{opacity:0}
+  @media(max-width:900px){
+    /* الموبايل أولاً: الجهاز فوق الكلام */
+    .x-hero{grid-template-columns:1fr;gap:18px}
+    .x-hero-vis{display:block;justify-self:center;order:-1;margin-block-end:6px}
+    .x-hero-tx{order:1}
+    #hero3d{width:min(66vw,270px)}
+  }
+</style>
+</head>
+<body>
+
+<div class="pv-bar">
+  <b>معاينة</b> <span>الهيرو CSS 3D</span>
+  <span class="st" id="pvState">بيحمّل…</span>
+  <span class="sp"></span>
+  <a href="/hero3d?force=1">نسخة WebGL</a>
+  <a href="/herocmp">مقارنة</a>
+</div>
+
+<section class="x-hero wrap">
+  <div class="x-hero-tx">
+    <p class="x-eyebrow"><b></b> استوديو مواقع · القاهرة</p>
+    <h1 class="x-h1">
+      <span class="x-line">موقعك جاهز،</span>
+      <span class="x-line">وشكله شغل</span>
+      <span class="x-line x-acc">استوديو.</span>
+    </h1>
+    <p class="x-lede">اتفرج على الأنشطة كلها في صفحة واحدة، اختار شكل موقعك، وبعد كده اكتب اسم المحل. الصفحة تطلع بمنيو أو خدمات وأسعار، وتقدر تغيّرها بنفسك.</p>
+    <div class="x-cta"><a class="btn" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل على واتساب</a><a class="btn-ghost" href="work.html">شوف شغلنا</a></div>
+    <ul class="x-facts">
+      <li><b>١٧</b> نوع جاهز، وأي نوع تاني بنعمله</li>
+      <li><b>كل نوع</b> له موقع شغال تفتحه من موبايلك</li>
+      <li><b>عربي وإنجليزي</b> في نفس الموقع</li>
+    </ul>
+  </div>
+
+  <div class="x-hero-vis" aria-hidden="true">
+    <div id="hero3d" data-screen="/assets/salon2-screen.webp"></div>
+    <div id="hero3d-still" hidden>
+      <div class="x-phone"><div class="x-phone-in"><img src="/assets/salon2-screen.webp" alt=""></div></div>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/hero-css3d.js?v=1"></script>
+<script>
+(function(){
+  var host = document.getElementById('hero3d');
+  var state = document.getElementById('pvState');
+  var t0 = performance.now();
+  var r = HeroCss3d.mount(host, { screen: host.dataset.screen });
+  var boot = Math.round(performance.now() - t0);
+  if (!r.ok) { state.textContent = 'المشهد مش جاي — الصورة الثابتة'; return; }
+  setTimeout(function(){
+    window.__heroCss3d.sample(1200).then(function(fps){
+      state.textContent = 'CSS 3D شغّال · ' + fps + ' فريم/ث · ' + boot + 'ms';
+    });
+  }, 800);
+})();
+</script>
+</body>
+</html>

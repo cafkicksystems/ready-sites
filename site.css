@@ -553,7 +553,19 @@ body.x-scrolled .mark img{height:46px}
 .x-phone-tag b{width:6px;height:6px;border-radius:99px;background:#43d17c;box-shadow:0 0 0 4px rgba(67,209,124,.16);animation:pulse 2.8s ease-in-out infinite}
 @media(prefers-reduced-motion:no-preference){.x-phone{animation:rs-phone-float 11s ease-in-out infinite}}
 @keyframes rs-phone-float{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(-2.2deg) translateY(-9px)}}
-@media(max-width:900px){.x-hero-vis{display:none}.x-hero{grid-template-columns:1fr}}
+/* الهيرو ثلاثي الأبعاد: الموبايل نفسه مبني من طبقات (assets/hero-css3d.js).
+   الصورة الثابتة اللي تحته هي الافتراضي، والطبقات بتحل مكانها لما السكربت يشتغل. */
+#hero3d{position:relative;width:clamp(240px,24vw,320px);aspect-ratio:9/17.4}
+#hero3d-still{transition:opacity .35s ease}
+/* لما الطبقات تشتغل، الصورة الثابتة تخرج من التخطيط كلها مش بس تختفي */
+#hero3d-still.is-out{opacity:0;position:absolute;inset:0;pointer-events:none}
+@media(max-width:900px){
+  /* الموبايل أولاً: الجهاز فوق الكلام */
+  .x-hero{grid-template-columns:1fr;gap:18px}
+  .x-hero-vis{display:block;justify-self:center;order:-1;margin-block-end:4px;padding-inline-end:0}
+  /* على الموبايل بنحكم بالطول: الجهاز يبان كامل، والعنوان يبان تحته في نفس الشاشة */
+  #hero3d{height:min(30vh,250px);width:auto}
+}
 
 /* البحث في الفهرس والبند اللي بيكتب فيه الزائر مجاله: الفهرس مفتوح، مش ١٧ مجال وخلاص */
 .bk-find{margin:0 0 10px}
