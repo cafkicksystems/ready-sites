@@ -1046,6 +1046,9 @@ function paintOrders(){
       const pd=document.getElementById('p-design'); if(pd) pd.scrollIntoView({behavior:'smooth',block:'start'});
     };
     try{ paintPaidCancels(); }catch(e){}
+    /* القايمة المعالجة بتترسم مع كل رسم للوحة: الرسم بيمسح اللي جوّهها، فمن غير النداء ده
+       قرار صاحب المحل بيختفي من الشاشة عند أول تحديث */
+    try{ paintPaidHandled(); }catch(e){}
     return;
   }
   const stt=o=>o.status||'new';
@@ -1160,6 +1163,9 @@ function paintOrders(){
     b.disabled=false;
   });
   try{ paintPaidCancels(); }catch(e){}
+    /* القايمة المعالجة بتترسم مع كل رسم للوحة: الرسم بيمسح اللي جوّهها، فمن غير النداء ده
+       قرار صاحب المحل بيختفي من الشاشة عند أول تحديث */
+    try{ paintPaidHandled(); }catch(e){}
 }
 /* returns the reason text, or null when the owner backs out */
 function rejectReason(o){
@@ -1844,6 +1850,9 @@ function paintSlotBookings(){
   };
   paintReminderState();
   try{ paintPaidCancels(); }catch(e){}
+    /* القايمة المعالجة بتترسم مع كل رسم للوحة: الرسم بيمسح اللي جوّهها، فمن غير النداء ده
+       قرار صاحب المحل بيختفي من الشاشة عند أول تحديث */
+    try{ paintPaidHandled(); }catch(e){}
 }
 
 function paintBookings(){
@@ -1951,6 +1960,9 @@ function paintBookings(){
     go.disabled=false; go.textContent='اقفل التواريخ دي';
   };
   try{ paintPaidCancels(); }catch(e){}
+    /* القايمة المعالجة بتترسم مع كل رسم للوحة: الرسم بيمسح اللي جوّهها، فمن غير النداء ده
+       قرار صاحب المحل بيختفي من الشاشة عند أول تحديث */
+    try{ paintPaidHandled(); }catch(e){}
 }
 function paintUnits(){
   const el=document.getElementById('p-products');
