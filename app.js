@@ -665,17 +665,17 @@ window.RS_DEMO_WA = '201501015999';
     barber: {
       cta: 'احجز موعد', needAddr: false,
       label: 'حلاق / صالون', emoji: '✂️', preset: 'modern', accent: '#1f6f5c', hero: px(7518728),
-      defaults: { name: 'صالون الأناقة', tagline: 'قص وتصفيف على أعلى مستوى', phone: '01000000000', hours: '10 ص - 11 م', address: 'شارع الهرم، الجيزة' },
+      defaults: { name: 'صالون الأناقة', tagline: 'قص ودقن وعناية — كل خدمة بسعرها.', phone: '01000000000', hours: '10 ص - 11 م', address: 'شارع الهرم، الجيزة' },
       categories: ['قص', 'دقن', 'عناية', 'منتجات'],
       products: [
-        { name: 'قص شعر', price: 120, category: 'قص', image: px(7447129), descr: 'قص وتصفيف مع تشطيب' },
-        { name: 'قص + دقن', price: 170, category: 'قص', image: px(4625624), descr: 'الباكدج الكامل' },
-        { name: 'حلاقة دقن', price: 60, category: 'دقن', image: px(7518727), descr: 'تحديد وتشطيب بالموس' },
-        { name: 'غسيل وتصفيف', price: 80, category: 'عناية', image: px(7447128), descr: 'غسيل بشامبو + سيشوار' },
-        { name: 'صبغة شعر', price: 250, category: 'قص', image: px(4981479), descr: 'صبغة كاملة بلون من اختيارك' },
-        { name: 'ماسك وتنظيف بشرة', price: 150, category: 'عناية', image: px(3993133), descr: 'تنظيف عميق + ماسك' },
-        { name: 'أدوات حلاقة', price: 320, category: 'منتجات', image: px(7697208), descr: 'طقم أدوات احترافي' },
-        { name: 'زيت شعر', price: 90, category: 'منتجات', image: px(3993311), descr: 'زيت مغذي للشعر' }
+        { name: 'قص شعر', price: 120, category: 'قص', image: px(7447129), descr: 'قص بالمقص والماكينة، وتصفيف في الآخر.' },
+        { name: 'قص + دقن', price: 170, category: 'قص', image: px(4625624), descr: 'قص شعر وحلاقة دقن في زيارة واحدة.' },
+        { name: 'حلاقة دقن', price: 60, category: 'دقن', image: px(7518727), descr: 'تحديد الدقن بالموس وتشطيب.' },
+        { name: 'غسيل وتصفيف', price: 80, category: 'عناية', image: px(7447128), descr: 'غسيل بشامبو وسيشوار.' },
+        { name: 'صبغة شعر', price: 250, category: 'قص', image: px(4981479), descr: 'صبغة بلون تختاره إنت.' },
+        { name: 'ماسك وتنظيف بشرة', price: 150, category: 'عناية', image: px(3993133), descr: 'تنظيف بشرة وماسك.' },
+        { name: 'أدوات حلاقة', price: 320, category: 'منتجات', image: px(7697208), descr: 'طقم أدوات حلاقة.' },
+        { name: 'زيت شعر', price: 90, category: 'منتجات', image: px(3993311), descr: 'زيت مغذّي للشعر.' }
       ]
     },
     cafe: {
