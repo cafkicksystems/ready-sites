@@ -11,6 +11,16 @@ window.STARTER_EN = {
       'عناية': 'Grooming',
       'منتجات': 'Products',
     },
+    descr: {
+      'قص بالمقص والماكينة، وتصفيف في الآخر.': 'Scissor and clipper cut, styled at the end.',
+      'قص شعر وحلاقة دقن في زيارة واحدة.': 'A haircut and a beard trim in one visit.',
+      'تحديد الدقن بالموس وتشطيب.': 'Beard line-up with a razor.',
+      'غسيل بشامبو وسيشوار.': 'Shampoo wash and blow-dry.',
+      'صبغة بلون تختاره إنت.': 'Hair colour in a shade you choose.',
+      'تنظيف بشرة وماسك.': 'A facial cleanse and a mask.',
+      'طقم أدوات حلاقة.': 'A shaving tool set.',
+      'زيت مغذّي للشعر.': 'Nourishing hair oil.',
+    },
     items: {
       'قص شعر': 'Haircut',
       'قص + دقن': 'Haircut and beard',
@@ -48,6 +58,15 @@ window.STARTER_EN = {
       'ألبان': 'Dairy',
       'منظفات': 'Cleaning',
     },
+    descr: {
+      'أرز مصري فاخر': 'Egyptian rice.',
+      'عصرة أولى': 'First press.',
+      'طازة': 'Fresh.',
+      '30 بيضة': '30 eggs.',
+      'طازة يومي': 'Baked fresh daily.',
+      'كيلو': 'Sold by the kilo.',
+      'برائحة الليمون': 'Lemon scented.',
+    },
     items: {
       'أرز 1 كجم': 'Rice, 1 kg',
       'زيت زيتون 1 لتر': 'Olive oil, 1 litre',
@@ -66,6 +85,16 @@ window.STARTER_EN = {
       'رجال': 'Men',
       'أحذية': 'Shoes',
       'إكسسوار': 'Accessories',
+    },
+    descr: {
+      'قماش خفيف بطبعة ورد': 'Light fabric with a floral print.',
+      'قطن مريح بقصة مضبوطة': 'Comfortable cotton, fitted cut.',
+      'جينز أزرق مرن': 'Stretch blue denim.',
+      'جلد صناعي فاخر': 'Faux leather.',
+      'قطن 100%': '100% cotton.',
+      'خفيف ومريح للمشي': 'Light and comfortable for walking.',
+      'تصميم كلاسيك': 'Classic design.',
+      'قماش ناعم بألوان متعددة': 'Soft fabric in several colours.',
     },
     items: {
       'فستان صيفي': 'Summer dress',
@@ -86,6 +115,16 @@ window.STARTER_EN = {
       'إكسسوار': 'Accessories',
       'كمبيوتر': 'Computers',
     },
+    descr: {
+      'شاشة كبيرة وكاميرا قوية': 'Large screen and a strong camera.',
+      'عزل ضوضاء وبطارية طويلة': 'Noise isolation and long battery life.',
+      'تتبع نشاط ورسائل': 'Tracks activity and messages.',
+      'للشغل والدراسة': 'For work and study.',
+      'سعة 20000 mAh': '20,000 mAh capacity.',
+      'شحن سريع وتحمل عالي': 'Fast charging, built to last.',
+      'صوت واضح ومقاوم للمية': 'Clear sound, water resistant.',
+      'حماية كاملة بأشكال متعددة': 'Full protection, several designs.',
+    },
     items: {
       'موبايل ذكي': 'Smartphone',
       'سماعة بلوتوث': 'Bluetooth headphones',
@@ -104,6 +143,16 @@ window.STARTER_EN = {
       'شرقي': 'Oriental sweets',
       'معجنات': 'Pastries',
       'بسكويت': 'Biscuits',
+    },
+    descr: {
+      'كيلو، بتصميم حسب الطلب': 'One kilo, decorated to order.',
+      '6 قطع بنكهات مختلفة': 'Six pieces in different flavours.',
+      'علبة نص كيلو بالفستق': 'Half-kilo box with pistachio.',
+      '3 قطع بالجلايز': 'Three pieces with glaze.',
+      'علبة 8 قطع': 'Box of eight.',
+      'يخرج من الفرن كل ساعة': 'Out of the oven every hour.',
+      'علبة 6 قطع ألوان': 'Box of six, assorted colours.',
+      'طازة وسخنة': 'Fresh and warm.',
     },
     items: {
       'تورتة عيد ميلاد': 'Birthday cake',
@@ -233,6 +282,16 @@ window.STARTER_EN = {
       'دراي كلين': 'Dry cleaning',
       'مفروشات': 'Bedding',
     },
+    descr: {
+      'غسيل وكوي على الاستاند': 'Washed and pressed on the stand.',
+      'غسيل وكوي': 'Washed and pressed.',
+      'تنظيف جاف وكوي': 'Dry cleaned and pressed.',
+      'دراي كلين': 'Dry cleaned.',
+      'غسيل وتجفيف': 'Washed and dried.',
+      'غسيل وتعطير': 'Washed and scented.',
+      'غسيل عادي، استلام وتسليم': 'A regular wash, collected and delivered.',
+      'تنظيف جاف للسجاد': 'Dry cleaning for rugs.',
+    },
     items: {
       'قميص مكوي': 'Pressed shirt',
       'بنطلون': 'Trousers',
@@ -269,6 +328,16 @@ window.STARTER_EN = {
       'فيلات': 'Villas',
       'شاليهات': 'Chalets',
     },
+    descr: {
+      '85م مفروشة، 2 غرفة نوم': '85 m², furnished, two bedrooms.',
+      '120م، صالة كبيرة ومطبخ': '120 m², a large living room and a kitchen.',
+      'استوديو مفروش لشخصين': 'A furnished studio for two.',
+      'قريبة من المترو': 'Close to the metro.',
+      '3 غرف وروف': 'Three bedrooms and a roof.',
+      '4 غرف وحديقة': 'Four bedrooms and a garden.',
+      'عالقرن، على البحر': 'On the beach, sea front.',
+      'غرفة في شقة مشتركة': 'A room in a shared flat.',
+    },
     items: {
       'شقة غرفتين، المهندسين': 'Two-bedroom flat, Mohandessin',
       'شقة 3 غرف، مدينة نصر': 'Three-bedroom flat, Nasr City',
@@ -288,6 +357,15 @@ window.STARTER_EN = {
       'دفع رباعي': '4x4',
       'سبورت': 'Sports',
     },
+    descr: {
+      'أوتوماتيك، بنزين': 'Automatic, petrol.',
+      'سيدان': 'A sedan.',
+      'سيدان موديل حديث': 'A recent-model sedan.',
+      'SUV أوتوماتيك': 'An automatic SUV.',
+      '4x4 للطرق الصعبة': 'A 4x4 for rough roads.',
+      'سبورت، رخصة قيادة سارية': 'Sport, a valid driving licence required.',
+      'سبورت، تأمين إضافي': 'Sport, extra insurance.',
+    },
     items: {
       'BMW 320i موديل 2022': 'BMW 320i, 2022 model',
       'مرسيدس C180': 'Mercedes C180',
@@ -306,6 +384,16 @@ window.STARTER_EN = {
       'مناسبات': 'Occasions',
       'فاشون': 'Fashion',
     },
+    descr: {
+      'ساعة تصوير و١٠ صور معدلة': 'An hour of shooting and ten edited photos.',
+      'ساعة ونص، ١٥ صورة': 'Ninety minutes, fifteen photos.',
+      'ساعتين وتعديل كامل': 'Two hours with full editing.',
+      'لينكدإن وسي في، ٥ صور': 'For LinkedIn and a CV, five photos.',
+      '٣ تغييرات لبس وإضاءة استوديو': 'Three outfit changes and studio lighting.',
+      '١٢ صورة معدلة': 'Twelve edited photos.',
+      'ساعة استوديو بغرفة تغيير': 'An hour in the studio with a changing room.',
+      'إضاءة درامية وتعديل كامل': 'Dramatic lighting and full editing.',
+    },
     items: {
       'جلسة بورتريه': 'Portrait session',
       'جلسة عائلية': 'Family session',
@@ -323,6 +411,11 @@ window.RS_starterEn = function (trade, ar) {
   const t = (window.STARTER_EN || {})[String(trade || '')];
   if (!t || !t.items) return '';
   return t.items[String(ar || '').trim()] || '';
+};
+window.RS_starterDescrEn = function (trade, ar) {
+  const t = (window.STARTER_EN || {})[String(trade || '')];
+  if (!t || !t.descr) return '';
+  return t.descr[String(ar || '').trim()] || '';
 };
 window.RS_starterCategoryEn = function (trade, ar) {
   const t = (window.STARTER_EN || {})[String(trade || '')];

@@ -824,7 +824,7 @@ window.RS_CAT_EN = {
       categories: ["سيدان", "SUV", "دفع رباعي", "سبورت"],
       products: [
         { name: "BMW 320i موديل 2022", price: 1800, category: "سيدان", image: 170811, descr: "أوتوماتيك، بنزين", minDays: 1 },
-        { name: "مرسيدس C180", price: 2200, category: "سيدان", image: 120049, descr: "سيدان فخمة", minDays: 1 },
+        { name: "مرسيدس C180", price: 2200, category: "سيدان", image: 120049, descr: "سيدان", minDays: 1 },
         { name: "أودي A4", price: 1600, category: "سيدان", image: 244206, descr: "سيدان موديل حديث", minDays: 1 },
         { name: "رينج روفر إيفوك", price: 2500, category: "SUV", image: 116675, descr: "SUV أوتوماتيك", minDays: 1 },
         { name: "بيك أب دوبل كابينة", price: 1400, category: "دفع رباعي", image: 1149137, descr: "4x4 للطرق الصعبة", minDays: 1 },
@@ -1103,9 +1103,10 @@ window.RS_templateContent = function (template, name, theme, phone, lang) {
     products.forEach(p => {
       const en = window.RS_starterEn ? window.RS_starterEn(template, p.name) : '';
       if (en) { p.name_ar = p.name; p.name = en; }
-      /* وصف البند لسه عربي بس؛ في الواجهة الإنجليزية بنشيله بدل ما نعرض عربي
-         تحت اسم إنجليزي، لحد ما وصف البنود بالإنجليزي يوصل من المكتب */
-      if (en && !p.descr_en) p.descr = '';
+      /* وصف البند: لو له ترجمة من المكتب بنحطها في descr_en، واللي لسه من غير
+         ترجمة بيتشال في الواجهة الإنجليزية بدل ما نعرض عربي تحت اسم إنجليزي */
+      const dEn = window.RS_starterDescrEn ? window.RS_starterDescrEn(template, p.descr) : '';
+      if (en) { if (dEn) p.descr_en = dEn; else p.descr = ''; }
       /* شرائح الأقسام: بنحطّ الاسم الإنجليزي جنب العربي على البند نفسه، وصفحة المحل
          بتقراه من category_en (نفس اللي بيعمله الداشبورد). القسم العربي بيفضل زي ما هو
          لأنه مفتاح التجميع والفلترة. */
