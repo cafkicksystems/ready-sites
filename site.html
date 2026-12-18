@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=a6031fdf"></script>
-<script src="/i18n.js?v=bc6c709c"></script>
+<script src="/i18n.js?v=11d94cc0"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -711,6 +711,8 @@ async function boot(){
   try{
     if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
     shop=d.shop; products=d.products||[];
+    /* محل لسه ما ظبطش التوصيل: بيستقبل استلام بس، فالصفحة بتبدأ على الاستلام */
+    if(shop && shop.pickup_only) mode='pickup';
     /* محل بمنطقة توصيل واحدة: مفيش اختيار حقيقي، فالمنطقة بتتحط قبل أول رسم
        عشان الإجمالي يطلع برسومها من أول لحظة — والخانة تفضل قابلة للتغيير */
     try{ if(!cust.area){ const _a1=(Array.isArray(shop.delivery_areas)?shop.delivery_areas:[]).filter(a=>a&&a.name); if(_a1.length===1) cust.area=_a1[0].name; } }catch(e){}
@@ -1507,7 +1509,7 @@ function renderSheet(serverTotal=null){
       <p class="tiny muted" style="margin:.2rem 0 0">${tx('form.required')}</p>
       ${bk?'':`${isLaundry()?'':`<label id="modeLbl">${tx('form.mode')}</label>
       <div class="seg${dineIn()?' seg-3':''}" role="group" aria-labelledby="modeLbl">
-        <button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">${tx('checkout.delivery')}</button>
+        ${shop.pickup_only?'':`<button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">${tx('checkout.delivery')}</button>`}
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">${tx('checkout.pickup')}</button>
         ${dineIn()?`<button type="button" class="seg-b${mode==='dinein'?' on':''}" data-mode="dinein" aria-pressed="${mode==='dinein'}">${tx('checkout.dinein')}</button>`:''}
       </div>`}
@@ -1848,6 +1850,7 @@ async function submitOrder(){
     if(r&&r.error==='table'){ toast(tx('err.table')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='address'){ toast(tx('addr.detail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='mode'){ toast(tx('mode.unavail')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='pickup_only'){ shop.pickup_only=true; mode='pickup'; renderSheet(); toast(tx('pickup.only')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='menu'){ toast(tx('gate.menu')); btn.disabled=false; return; }
     if(r&&r.error==='gate'){ toast(tx(gateOffKey())); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='qty_max'){ qtyNoteId=String(r.item||''); step='cart'; renderSheet(); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
