@@ -9,7 +9,7 @@
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=9b7e8a10">
+<link rel="stylesheet" href="site.css?v=1efd7e78">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -188,10 +188,18 @@ if(fx)fx.addEventListener('animationend',function(e){if(e.animationName==='rs-re
   var motion=matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var rv=[].slice.call(document.querySelectorAll('.x-rv'));
   if(!motion||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('x-in')});return;}
+  /* اللي في أول شاشة مبيتخبّاش خالص: الحركة تحسين، والمحتوى لازم يتقرا من غيرها.
+     اللي تحت الشاشة بس هو اللي بيستنى دورُه. */
+  var vh0=innerHeight||800, below=[];
+  rv.forEach(function(e){
+    var r=e.getBoundingClientRect();
+    if(r.top>vh0*0.85){ below.push(e); e.classList.add('x-pre'); }
+    else { e.classList.add('x-in'); }
+  });
   /* لو السكربت وقع في النص، مفيش حاجة تفضل مخفية */
-  setTimeout(function(){rv.forEach(function(e){e.classList.add('x-in')})},4000);
+  setTimeout(function(){below.forEach(function(e){e.classList.add('x-in')})},4000);
   var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('x-in');io.unobserve(en.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
-  rv.forEach(function(e){io.observe(e)});
+  below.forEach(function(e){io.observe(e)});
   var pars=[].slice.call(document.querySelectorAll('.x-par')),tick=false;
   function move(){tick=false;var vh=innerHeight;
     pars.forEach(function(img){var r=img.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;
