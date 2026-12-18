@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=2a4dcdba"></script>
-<script src="/i18n.js?v=185e7121"></script>
+<script src="/i18n.js?v=7ede94ad"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1493,17 +1493,17 @@ function renderSheet(serverTotal=null){
     return;
   }
   if(step==='done'){
-    sheetBody.innerHTML = `<div class="success${(!bk&&lastOrder.pay==='transfer')?' compact':''}"><div class="ok">✓</div><h2>${bk?tx('done.booked'):tx('done.placed')}</h2>
+    const wa = waNum();
+    const waHandoff = !bk && !isRental() && shop.claimed===false && !!wa;
+    sheetBody.innerHTML = `<div class="success${(!bk&&lastOrder.pay==='transfer')?' compact':''}"><div class="ok">✓</div><h2>${waHandoff?tx('send.waTitle'):(bk?tx('done.booked'):tx('done.placed'))}</h2>
       <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${checkoutTotal()}: <b>${money(lastOrder.total,shop.currency)}</b></p>${laundryEstimateNote()}`:''}
       ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.from')+' '+esc(lastOrder.addr):lastOrder.pickup?(tx('done.pickup')+(shop.address?' · '+esc(shop.address):'')):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
       ${lastOrder.fee>0?`<p class="tiny muted" style="margin-top:.35rem">${isLaundry()?tx('laundry.fee')+': '+money(lastOrder.fee,shop.currency):tx('done.fee').replace('{x}',money(lastOrder.fee,shop.currency))}</p>`:''}
-      ${(!bk&&!lastOrder.when_text)?`<p class="tiny" style="margin-top:.35rem">${tx('menu.prepIn')} <bdi>${arNum(prepMin())}</bdi> ${tx('menu.mins')}</p>`:''}
+      ${(!bk&&!waHandoff&&!lastOrder.when_text)?`<p class="tiny" style="margin-top:.35rem">${tx('menu.prepIn')} <bdi>${arNum(prepMin())}</bdi> ${tx('menu.mins')}</p>`:''}
       ${(lastOrder.pay==='transfer')?payDoneHtml():''}
       ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">${tx('discount')}${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.time')+':':'⏰'} <bdi>${esc(lastOrder.when_text)}</bdi></p>`:''}
-      ${shop.claimed===false?`<p class="tiny" style="margin-top:.6rem;font-weight:700">${tx('send.waT')}</p>`:''}
-      <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)}${(window.RS_LANG&&RS_LANG()==='en')?' → ':' ← '}${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
-    const wa = waNum();
+      ${waHandoff?`<p style="margin-top:.6rem;font-weight:700">${tx('send.waT')}</p>`:`<p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>`}${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)}${(window.RS_LANG&&RS_LANG()==='en')?' → ':' ← '}${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const payWait = lastOrder.pay==='transfer';
     const trackHref = ((!bk||lastOrder.from)&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.handle||shop.slug)) : '';
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
@@ -1770,7 +1770,15 @@ function orderMsg(o,bk){
   if(o.mode==='dinein') l.push(tx('done.dinein')+(o.table?' · '+tx('svc.table')+' '+o.table:''));
   else if(o.pickup) l.push(tx('msg.pickup'));
   else if(o.addr) l.push(tx('msg.addr').replace('{x}',o.addr));
-  if(isLaundry()&&o.when_text)l.push(tx('laundry.time')+': '+o.when_text);
+  if(o.when_text) l.push((isLaundry()?tx('laundry.time'):tx('when.aria'))+': '+o.when_text);
+  for(const item of o.items || []){
+    const name=isEn()&&item.name_en ? item.name_en : item.name;
+    const lineTotal=checkoutCents(Number(item.price)*Number(item.qty))/100;
+    l.push(`${name} × ${grp(item.qty)}: ${money(lineTotal,shop.currency)}`);
+  }
+  if(o.fee>0) l.push((isLaundry()?tx('laundry.fee'):tx('cart.delivery'))+': '+money(o.fee,shop.currency));
+  if(o.codFee>0) l.push(tx('cod.extra')+': '+money(o.codFee,shop.currency));
+  if(o.discount>0) l.push(tx('discount')+': −'+money(o.discount,shop.currency));
   if(o.total!=null) l.push(isLaundry()?checkoutTotal()+': '+money(o.total,shop.currency):tx('msg.total').replace('{x}',money(o.total,shop.currency)));
   return l.join('\n');
 }
@@ -1904,7 +1912,7 @@ async function submitOrder(){
     if(r?.error){toast(tx('err.send'));renderSheet();return;}
     if(!r) throw new Error('No order result');
     if(!r.code){ throw new Error('no code'); }
-    lastOrder={code:r.code,phone,total:r.total,fee:r.fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr,pickup,mode:(r.mode||submittedMode||''),table:(r.table||table||''),when_text:(r.when_at?(isLaundry()?pickupFormat(r.when_at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'')};
+    lastOrder={code:r.code,phone,total:r.total,items:Array.isArray(r.items)?r.items:[],fee:r.fee||0,codFee:r.cod_fee||0,discount:r.discount||0,coupon:r.coupon||'',pay:paySend,payState:'',addr,pickup,mode:(r.mode||submittedMode||''),table:(r.table||table||''),when_text:(r.when_at?(isLaundry()?pickupFormat(r.when_at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):new Date(r.when_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'')};
     /* cap-reset: الكوبون بيتشال بعد الطلب — الكود المستهلك مايفضلش معروض على الطلب اللي بعده */
     if(JSON.stringify(cart)===pending.cart){cart={};saveCart();}
     cp=null; cust.coupon=''; step='done'; renderSheet();
