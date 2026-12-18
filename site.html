@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=c7605d89"></script>
-<script src="/i18n.js?v=e57a4ea0"></script>
+<script src="/i18n.js?v=49612720"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -1317,12 +1317,13 @@ function renderBookSheet(){
       <p class="tiny">${esc(fmtDay(o.date||''))} · ${esc(arNum(fmtTime(o.time||'')))}${o.staff_name?' · '+esc(staffName(((bset&&bset.staff)||[]).find(x=>x.name===o.staff_name)||{name:o.staff_name})):''}</p>
       ${shop.address?`<p class="tiny" style="margin-top:.35rem">${tx('bk.addr')} ${esc(shop.address)}</p>`:''}
       <p class="tiny">${tx('cart.total')}: <b>${money(o.total,shop.currency)}</b></p>
+      ${shop.claimed===false?`<p class="tiny" style="margin-top:.6rem;font-weight:700">${tx('send.waT')}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">${tx('bk.callBefore')} ${esc(o.phone||'')} ${tx('bk.callAfter')}</p></div>`;
     const wa=waNum();
     const list = (o.items&&o.items.length? o.items.map(i=>nm(i)).join(' + ') : (o.service||''));
     const msg = tx('bk.waMsg').replace('{code}',o.code||'').replace('{shop}',shop.name)+'\n'+list+'\n'+fmtDay(o.date||'')+' '+tx('bk.waAt')+' '+arNum(fmtTime(o.time||''));
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${tx('bk.wa')}</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}>${shop.claimed===false?tx('send.waBtn'):tx('bk.wa')}</a>`:''}
       <a class="btn btn-ghost btn-block" href="/track?code=${encodeURIComponent(o.code||'')}&phone=${encodeURIComponent(String(o.phone||'').replace(/\D/g,''))}&s=${encodeURIComponent(shop.handle||shop.slug)}">${tx('done.trackBk')} ↗</a>
       <button class="btn btn-ghost btn-block" id="bkDone">${tx('done.ok')}</button></div>`;
     document.getElementById('bkDone').onclick=()=>{ closeSheet(); };
@@ -1498,12 +1499,13 @@ function renderSheet(serverTotal=null){
       ${(lastOrder.pay==='transfer')?payDoneHtml():''}
       ${lastOrder.discount>0?`<p class="tiny" style="margin-top:.35rem;color:#1a7f5a">${tx('discount')}${lastOrder.coupon?' ('+esc(lastOrder.coupon)+')':''}: − ${money(lastOrder.discount,shop.currency)}</p>`:''}
       ${lastOrder.when_text?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.time')+':':'⏰'} <bdi>${esc(lastOrder.when_text)}</bdi></p>`:''}
+      ${shop.claimed===false?`<p class="tiny" style="margin-top:.6rem;font-weight:700">${tx('send.waT')}</p>`:''}
       <p class="tiny muted" style="margin-top:.6rem">${tx('done.willCall')} ${esc(lastOrder.phone)}</p>${lastOrder.from?`<p class="tiny" style="margin-top:.4rem">${esc(lastOrder.name||'')}<br>${fmtDay(lastOrder.from)}${(window.RS_LANG&&RS_LANG()==='en')?' → ':' ← '}${fmtDay(lastOrder.to)} · ${esc(unitWordN(Number(lastOrder.nights||0)))}</p>`:''}</div>`;
     const wa = waNum();
     const payWait = lastOrder.pay==='transfer';
     const trackHref = ((!bk||lastOrder.from)&&lastOrder.code) ? ('/track?code='+encodeURIComponent(lastOrder.code)+'&phone='+encodeURIComponent(lastOrder.phone||'')+'&s='+encodeURIComponent(shop.handle||shop.slug)) : '';
     sheetFoot.innerHTML = `<div style="display:grid;gap:.5rem">
-      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+fmtDay(lastOrder.from)+' '+tx('msg.to')+' '+fmtDay(lastOrder.to)):orderMsg(lastOrder,bk))}">${tx('bk.wa')}</a>`:''}
+      ${wa?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(lastOrder.from?(msgHead(bk,lastOrder.code)+' · '+tx('msg.from')+' '+fmtDay(lastOrder.from)+' '+tx('msg.to')+' '+fmtDay(lastOrder.to)):orderMsg(lastOrder,bk))}>${shop.claimed===false?tx('send.waBtn'):tx('bk.wa')}</a>`:''}
       ${(payWait||trackHref)?`<div style="display:flex;gap:.5rem">
         ${payWait?`<label class="btn btn-ghost" for="proofFile" id="proofLbl" style="flex:1;justify-content:center">${tx('pay.upload')}</label>`:''}
         ${trackHref?`<a class="btn btn-ghost" style="flex:1;justify-content:center" href="${trackHref}">${tx(lastOrder.from?'done.trackBk':'done.track')} ↗</a>`:''}
