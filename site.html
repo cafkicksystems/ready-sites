@@ -1575,6 +1575,16 @@ function renderSheet(serverTotal=null){
     const lb=document.getElementById('locBtn'); if(lb) lb.onclick=useLocation;
     return;
   }
+  /* محل ديمو: السلة نفسها بتقف على الرسالة — مفيش اختيار ميعاد، ولا فورم، ولا تأكيد،
+     عشان محدش يكتب بياناته ولا يستنى رد من محل مش هيستقبل حاجة */
+  if(shop.demo){
+    sheetBody.innerHTML = `<div class="demo-final">${tx('demo.final')}</div>
+      <p class="tiny muted" style="margin:.4rem 0 0">${tx('demo.upB')}</p>`;
+    sheetFoot.innerHTML = `${demoWa()?`<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(tx('demo.msg'))}">${tx('demo.cta')}</a>`:''}
+      <button type="button" class="linkback" id="closeDemo">${tx('cart.pickMenu')}</button>`;
+    document.getElementById('closeDemo').onclick=closeSheet;
+    return;
+  }
   if(bk && isRental()){ renderRentalCart(); return; }
   if(!entries.length){
     sheetBody.innerHTML = `<div class="empty">${bk?tx('cart.emptyBook'):tx('cart.emptyOrder')}<div style="margin-top:.8rem"><button class="btn btn-ghost" onclick="closeSheet()">${tx('cart.pickMenu')}</button></div></div>`;
