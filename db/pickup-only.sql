@@ -26,7 +26,7 @@ CREATE OR REPLACE FUNCTION public.order_create_ungated(p_slug text, p_customer t
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $function$;
+AS $function$
 declare v_code text; v_id bigint; v_total numeric; v_items jsonb; v_want int; v_shop_hits int; v_phone_hits int; s shops; v_sold jsonb;
   v_fee numeric := 0; v_sub numeric; v_area text := nullif(trim(coalesce(p_area,'')),''); v_af numeric; v_when timestamptz := p_when;
   v_cj jsonb; v_disc numeric := 0; v_coupon text := ''; v_cod numeric := 0;
@@ -160,7 +160,7 @@ CREATE OR REPLACE FUNCTION public.order_create_ungated_v2(p_seen_total numeric, 
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $function$;
+AS $function$
 declare v_code text; v_id bigint; v_total numeric; v_items jsonb; v_want int; v_shop_hits int; v_phone_hits int; s shops; v_sold jsonb;
   v_fee numeric := 0; v_sub numeric; v_area text := nullif(trim(coalesce(p_area,'')),''); v_af numeric; v_when timestamptz := p_when;
   v_cj jsonb; v_coupon_error text; v_disc numeric := 0; v_coupon text := ''; v_cod numeric := 0;
@@ -300,7 +300,7 @@ CREATE OR REPLACE FUNCTION public.shop_public(p_slug text)
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $function$;
+AS $function$
 with s as (select * from shops where slug = p_slug or lower(handle) = lower(p_slug) limit 1)
 select case when exists(select from s where retired_at is not null or erase_pending) then
   (select jsonb_build_object('shop',jsonb_build_object('retired',true,'slug',s.slug,'handle',s.handle,
