@@ -141,7 +141,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=11d94cc0"></script>
+<script src="/i18n.js?v=714a8983"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -318,6 +318,16 @@ button{font:inherit;cursor:pointer}
     $('code').textContent=b.code;
     const pill=$('pill'), map=BKST()[b.status]||[b.status,'new'];
     pill.textContent=map[0]; pill.className='t-pill '+map[1];
+    /* الحجز الجديد لسه مستني صاحب المحل يأكده: بنقوله ده تحت الحالة على طول */
+    (()=>{
+      let wn=document.getElementById('waitNote');
+      if(!wn){ wn=document.createElement('p'); wn.id='waitNote'; wn.className='tiny muted';
+        wn.style.margin='.35rem 0 0';
+        const head=document.querySelector('.t-head');
+        if(head&&head.parentNode) head.parentNode.insertBefore(wn, head.nextSibling); }
+      wn.textContent=t('t.waitConfirm');
+      wn.classList.toggle('t-hide', b.status!=='new');
+    })();
     if($('liveNote')) $('liveNote').classList.add('t-hide');
     const steps=$('steps'); if(steps) steps.innerHTML='';
     $('changed').classList.add('t-hide');
@@ -454,6 +464,13 @@ button{font:inherit;cursor:pointer}
       const d=new Date();
       const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       const canCancel=(b.status==='new'||b.status==='confirmed') && b.date_from && String(b.date_from).slice(0,10)>today;
+      /* نفس الشرط بالعكس: من يوم الوصول الإلغاء من الصفحة بيقفل، فبنقول للعميل يكلم المحل */
+      if(!canCancel && (b.status==='new'||b.status==='confirmed')){
+        const p=document.createElement('p');
+        p.className='tiny muted'; p.id='rtCancelClosed'; p.style.margin='.5rem 0 0';
+        p.textContent=t('t.rtCancelClosed');
+        $('acts').appendChild(p);
+      }
       if(canCancel){
         const btn=document.createElement('button');
         btn.className='t-btn'; btn.id='rtCancel';
