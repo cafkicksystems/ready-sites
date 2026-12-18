@@ -244,6 +244,13 @@ footer a{color:var(--ink-2)}
     if(lg!=='en') return d.name||'';
     return TPL_NAME_EN[t.label]||d.name||''; }
   var FONTS=[{k:'cairo',n:'كايرو',f:'Cairo'},{k:'tajawal',n:'تجوال',f:'Tajawal'},{k:'almarai',n:'المراعي',f:'Almarai'}];
+  /* أسماء النشاط والتثيم والخط بالإنجليزي، مفتاحها الاسم العربي،
+     عشان الزائر الإنجليزي ما يختارش من أسماء عربية. الشكل له ne جوّاه أصلاً. */
+  var TPL_LABEL_EN={'حلاق / صالون':'Barber / salon','كافيه / مطعم':'Cafe / restaurant','سوبر ماركت':'Supermarket','ملابس وموضة':'Clothes and fashion','إلكترونيات وموبايلات':'Electronics and phones','مخبز وحلويات':'Bakery and sweets','ورد وهدايا':'Flowers and gifts','صيدلية وعناية':'Pharmacy and care','مركز تجميل وسبا':'Beauty and spa','جيم ولياقة':'Gym and fitness','عيادة أسنان':'Dental clinic','مغسلة وخدمات سيارات':'Car wash and services','استوديو تصوير':'Photo studio','مغسلة ودراي كلين':'Laundry and dry clean','خياط وتفصيل':'Tailoring','شقق وفيلات للإيجار':'Apartments and villas for rent','عربيات للإيجار':'Cars for rent'};
+  var PR_NAME_EN={'أخضر':'Green','كلاسيك':'Classic','ليلي':'Night','فاتح':'Light','جريء':'Bold','مجلة':'Magazine','بسيط':'Minimal','أزرق':'Blue','ملكي':'Royal','وردي':'Rose','ترابي':'Earth','أتيليه':'Atelier','إشارة':'Signal','وكالة':'Agency','فحمي':'Charcoal','رصاصي':'Slate','كحلي':'Navy','بنفسجي':'Plum','طوبي':'Clay','رملي':'Sand','خمري':'Wine'};
+  var FONT_NAME_EN={'كايرو':'Cairo','تجوال':'Tajawal','المراعي':'Almarai'};
+  function nm(kind,v){ if((window.__rsL||'ar')!=='en'||!v) return v;
+    var m=(kind==='t')?TPL_LABEL_EN:(kind==='p')?PR_NAME_EN:FONT_NAME_EN; return m[v]||v; }
   /* كل حاجة معروضة بتتحسب من S، ومفيش محل بيتعمل في آخر الفلو: الاختيارات بس اللي بتتحفظ على الحساب */
   var S={mode:'signup',tpl:'',preset:'',font:'cairo',num:'western',s:'a',name:'',phone:'',note:''};
   var step=1, user=null;
@@ -312,7 +319,7 @@ footer a{color:var(--ink-2)}
     var keys=Object.keys(TPL);
     $('step').innerHTML='<div class="card"><h2>نشاطك إيه؟</h2><p class="hint">كل نشاط له بنود جاهزة بأسماء وأسعار حقيقية تقدر تعدلها بعد كده.</p>'
       +'<div class="grid2">'+keys.map(function(k){ var t=TPL[k], n=(t.products||[]).length;
-        return '<button class="pick '+(k===S.tpl?'on':'')+'" data-k="'+esc(k)+'"><b>'+esc(t.label||k)+'</b><small>'+n+' '+(t.rental?'وحدة':'بند')+' جاهز</small></button>'; }).join('')+'</div></div>';
+        return '<button class="pick '+(k===S.tpl?'on':'')+'" data-k="'+esc(k)+'"><b>'+esc(nm('t',t.label||k))+'</b><small>'+n+' '+(t.rental?'وحدة':'بند')+' جاهز</small></button>'; }).join('')+'</div></div>';
     $('step').querySelectorAll('.pick').forEach(function(b){ b.onclick=function(){
       var k=b.dataset.k; S.tpl=k; if(!S.preset) S.preset=(TPL[k]||{}).preset||'modern';
       if(!S.name) S.name=defName(k);
@@ -337,9 +344,9 @@ footer a{color:var(--ink-2)}
           var sn=(L==='en')?(x.ne||x.n):x.n, sd=(L==='en')?(x.de||x.d):x.d;
           return '<button data-s="'+x.k+'" class="'+(x.k===S.s?'on':'')+'"><span class="mini m-'+x.k+'"><i></i><i></i><i></i><i></i></span><span><b>'+esc(sn)+'</b><small>'+esc(sd)+'</small></span></button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>اللون</h3><div class="sw">'+pk.map(function(k){ var p=PR[k];
-          return '<button data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(p.name||k)+'</button>'; }).join('')+'</div></div>'
+          return '<button data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(nm('p',p.name||k))+'</button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>الخط</h3><div class="fw">'+FONTS.map(function(f){
-          return '<button data-f="'+f.k+'" class="'+(f.k===S.font?'on':'')+'" style="font-family:\''+f.f+'\',sans-serif">'+esc(f.n)+'<small>أ ب ت ١٢٣</small></button>'; }).join('')+'</div></div>'
+          return '<button data-f="'+f.k+'" class="'+(f.k===S.font?'on':'')+'" style="font-family:\''+f.f+'\',sans-serif">'+esc(nm('f',f.n))+'<small>أ ب ت ١٢٣</small></button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>الأرقام</h3><div class="fw">'
       +'<button data-n="western" class="'+(S.num==='western'?'on':'')+'">123<small>1,450</small></button>'
       +'<button data-n="arabic" class="'+(S.num==='arabic'?'on':'')+'">١٢٣<small>١٬٤٥٠</small></button></div></div>'
@@ -403,16 +410,16 @@ footer a{color:var(--ink-2)}
      قبل ما يدوس إرسال. أسماء النشاط والشكل والثيم والخط بتتترجم بنفس قاموس الواجهة. */
   function waText(){
     var f=fontNow(), en=(window.__rsL==='en');
-    var T=function(v){ if(!en||!v) return v; try{ return (window.__rsTr&&window.__rsTr(v))||v; }catch(e){ return v; } };
-    var trade=tplNow().label||'—', look=structNow().n, theme=presetNow().name||'—', font=f.n;
+    var T=function(kind,v){ return nm(kind,v); };
+    var trade=tplNow().label||'—', look=(en&&structNow().ne)?structNow().ne:structNow().n, theme=presetNow().name||'—', font=f.n;
     var shop=S.name||'—', ph=S.phone||'—';
     var nums = en ? (S.num==='arabic'?'Arabic':'Western') : (S.num==='arabic'?'عربي':'إنجليزي');
     /* الجملة الأولى بني آدمي بيقراها صاحب المحل واحدة واحدة؛ الاختيارات بتقع في سطر واحد تحتها */
     var head = en
-      ? 'Hi, I want to build a site for my '+T(trade)+' shop called '+shop+'. I liked the '+T(look)+' look. What is the next step?'
+      ? 'Hi, I want to build a site for my '+T('t',trade)+' shop called '+shop+'. I liked the '+look+' look. What is the next step?'
       : 'السلام عليكم، عايز أعمل موقع لمحل '+trade+' اسمه '+shop+'. عجبني شكل '+look+'. إيه الخطوة اللي بعدها؟';
     var foot = en
-      ? 'My picks: '+T(look)+' · '+T(theme)+' · '+T(font)+' · '+nums+' numerals · my mobile '+ph
+      ? 'My picks: '+look+' · '+T('p',theme)+' · '+T('f',font)+' · '+nums+' numerals · my mobile '+ph
       : 'اختياراتي: '+look+' · '+theme+' · '+font+' · أرقام '+nums+' · موبايلي '+ph;
     return head+'\n'+foot;
   }
@@ -425,7 +432,7 @@ footer a{color:var(--ink-2)}
       +'<a class="btn btn-p go" id="wa" href="#" target="_blank" rel="noopener">افتح واتساب وابعت</a>'
       +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p></div>';
     var sum=function(){
-      var rows=[['النشاط',tplNow().label||'—'],['الشكل',structNow().n],['الثيم',presetNow().name||'—'],['الخط',fontNow().n],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
+      var rows=[['النشاط',nm('t',tplNow().label||'—')],['الشكل',((window.__rsL||'ar')==='en'&&structNow().ne)?structNow().ne:structNow().n],['الثيم',nm('p',presetNow().name||'—')],['الخط',nm('f',fontNow().n)],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
     };
     sum();
