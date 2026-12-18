@@ -5,7 +5,8 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="/app.css?v=ece66bb6">
 <script src="/app.js?v=a7f8f784"></script>
-<script src="/i18n.js?v=7ede94ad"></script>
+<script src="/i18n.js?v=1f75c3ea"></script>
+<script src="/qr.js?v=e5ded8eb"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -839,7 +840,7 @@ function paint(){
     ${waNum()?`<a class="cart-top wa-top" id="waTop" href="https://wa.me/${waNum()}" target="_blank" rel="noopener" aria-label="${tx('wa.orderAria')}">${I.wa}</a>`:''}
     ${canOrder()?`<button class="cart-top" id="cartBtn" aria-label="${tx('cart.btnAria')}">${I.cart}<span id="cartTxt"></span></button>`:''}
   </div></div></header>
-  ${shop.demo?`<div class="demo-bar"><b>${tx('demo.strip')}</b>${demoWa()?`<a class="demo-cta" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}</div>`:''}
+  ${shop.demo?`<div class="demo-bar"><b>${tx('demo.strip')}</b>${demoWa()?`<a class="demo-cta" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}<span class="demo-qr" id="demoQr"></span></div>`:''}
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(sname())}">`:''}
     <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
       <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
@@ -903,7 +904,22 @@ function paint(){
     if(pn){ const p=prepMin(); pn.textContent=tx('menu.takes')+' '+(window.RS_LANG&&RS_LANG()==='en'?p:arNum(p))+' '+tx('menu.mins'); pn.hidden=false; }
     paintSvc();
   }
-  paintChips(); paintList(); paintCount(); bindDates();
+  paintChips(); paintList(); paintCount(); bindDates(); paintDemoQr();
+}
+/* الكود بيفتح نفس الصفحة اللي الزائر واقف عليها، عشان اللي على اللابتوب يفتحها على موبايله بمسحة */
+function paintDemoQr(){
+  const box=document.getElementById('demoQr'); if(!box||!shop||!shop.demo||!window.QR) return;
+  box.textContent='';
+  try{
+    const m=window.QR.encode(location.href.split('#')[0]);
+    const n=m.length, pad=4, unit=4, size=(n+pad*2)*unit;
+    const cv=document.createElement('canvas'); cv.width=cv.height=size;
+    cv.setAttribute('role','img'); cv.setAttribute('aria-label',tx('demo.qrAlt')+' '+location.href);
+    const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,size,size); g.fillStyle='#111';
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(m[y][x]) g.fillRect((x+pad)*unit,(y+pad)*unit,unit,unit);
+    box.appendChild(cv);
+    const cap=document.createElement('small'); cap.textContent=tx('demo.qr'); box.appendChild(cap);
+  }catch(e){ /* مفيش كود أحسن من كود غلط */ }
 }
 function rtHint(){
   if(!rFrom||!rTo) return rtx('rt.pickDatesHint');

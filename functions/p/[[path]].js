@@ -63,7 +63,8 @@ export async function onRequest(context) {
       + 'padding:.65rem 1rem;display:flex;gap:.8rem;align-items:center;justify-content:center;flex-wrap:wrap">'
       + '<span>' + strip + '</span>'
       + '<a href="https://wa.me/' + DEMO_WA + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" '
-      + 'style="background:#1a1410;color:#f4efe7;border-radius:999px;padding:.35rem .9rem;text-decoration:none">' + cta + '</a></div>';
+      + 'style="background:#1a1410;color:#f4efe7;border-radius:999px;padding:.35rem .9rem;text-decoration:none">' + cta + '</a>'
+      + '<span id="demoQr" class="demo-qr"></span></div>';
     html = html.replace('<body>', '<body>' + bar);
   }
 

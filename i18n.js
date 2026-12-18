@@ -31,7 +31,7 @@
       'rt.unavail': 'مش متاح', 'rt.pickAvail': 'اختار تواريخ متاحة', 'rt.minPick': 'اخترت {u} والحد الأدنى {m}', 'rt.pickDates': 'اختار التواريخ', 'rt.pickDatesHint': 'اختار تاريخ الاستلام والتسليم عشان تشوف المتاح', 'rt.bookedNear': 'محجوز قريب:',
 
       'demo.b': 'نموذج تجريبي', 'demo.t': 'ده محل للعرض، الطلبات هنا للتجربة ومش بتوصل لحد',
-      'demo.strip': 'ده نموذج تجريبي لمحل زيك',
+      'demo.strip': 'ده نموذج تجريبي لمحل زيك', 'demo.qr': 'امسحه من موبايلك', 'demo.qrAlt': 'كود يفتح النموذج على الموبايل',
       'demo.cta': 'اعمل واحد لمحلك على واتساب',
       'demo.final': 'ده نموذج تجريبي — الطلبات مش بتوصل',
       'demo.upB': 'مفيش فورم في الديمو — عايز محل زيك؟ كلمنا على واتساب',
@@ -846,7 +846,7 @@
       'rt.unavail': 'Unavailable', 'rt.pickAvail': 'Pick available dates', 'rt.minPick': '{u} chosen, minimum {m}', 'rt.pickDates': 'Pick your dates', 'rt.pickDatesHint': 'Pick pickup and return dates to see availability', 'rt.bookedNear': 'Booked nearby:',
 
       'demo.b': 'Demo shop', 'demo.t': 'A sample store, orders here are for testing and reach no one',
-      'demo.strip': 'This is a demo shop like yours',
+      'demo.strip': 'This is a demo shop like yours', 'demo.qr': 'Scan it onto your phone', 'demo.qrAlt': 'Code that opens the demo on a phone',
       'demo.cta': 'Make one for your shop on WhatsApp',
       'demo.final': 'This is a demo shop — orders reach no one',
       'demo.upB': 'No form in the demo — want a shop like this? Message us on WhatsApp',

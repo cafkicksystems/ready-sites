@@ -12,6 +12,9 @@
         --serif:'Amiri',serif;--sans:'Cairo',system-ui,sans-serif}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
+  .demo-qr{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+  .demo-qr canvas{width:56px;height:56px;border-radius:6px;display:block;image-rendering:pixelated}
+  .demo-qr small{font-size:9.5px;font-weight:600;opacity:.75;white-space:nowrap}
   body{margin:0;background:var(--night);color:var(--cream);font-family:var(--sans);line-height:1.75}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1120px;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,2.4rem)}
@@ -296,6 +299,27 @@ if(preview){
   let d; try{ d=await rpc('shop_public',{p_slug:slug}); }catch(e){ d=null; }
   if(!d||!d.shop){document.body.innerHTML='<p style="padding:2rem">الصفحة مش موجودة.</p>';return;}
   await render(d);
+})();
+</script>
+<script src="/qr.js?v=e5ded8eb"></script>
+<script>
+/* كود الديمو: بيفتح نفس الصفحة على موبايل الزائر اللي قاعد على اللابتوب */
+(function(){
+  function paint(){
+    var box=document.getElementById('demoQr');
+    if(!box||!window.QR||box.firstChild) return;
+    try{
+      var m=window.QR.encode(location.href.split('#')[0]);
+      var n=m.length, pad=4, unit=4, size=(n+pad*2)*unit;
+      var cv=document.createElement('canvas'); cv.width=cv.height=size;
+      cv.setAttribute('role','img'); cv.setAttribute('aria-label','QR '+location.href);
+      var g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,size,size); g.fillStyle='#111';
+      for(var y=0;y<n;y++) for(var x=0;x<n;x++) if(m[y][x]) g.fillRect((x+pad)*unit,(y+pad)*unit,unit,unit);
+      box.appendChild(cv);
+      var cap=document.createElement('small'); cap.textContent='امسحه من موبايلك'; box.appendChild(cap);
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',paint); else paint();
 })();
 </script>
 </body>
