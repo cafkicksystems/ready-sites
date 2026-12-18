@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ابدأ محلك — Readysite</title>
-<meta name="description" content="اكتب اسم محلك وشوفه على صفحة حقيقية في نفس اللحظة.">
+<title>الكتالوج — Readysite</title>
+<meta name="description" content="كتالوج مفتوح: اختار مجال شغلك من ١٧ مجال، وشوف الموقع اللي على مقاسه حي على تليفونك قبل ما تكتب حرف.">
 <link rel="canonical" href="https://readysites-eg.pages.dev/begin.html">
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=061b69ee">
+<link rel="stylesheet" href="site.css?v=eb06a239">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -20,64 +20,197 @@
 <meta property="og:image:alt" content="Readysite">
 </head>
 <body>
+<div class="x-grain" aria-hidden="true"></div>
+<script>try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('x-anim')}catch(e){}</script>
 <div class="wrap">
 <header><div class="bar">
-  <a class="mark" href="index.html" aria-label="Readysite" style="display:flex;align-items:center"><img src="readysite-lockup.svg" alt="Readysite" height="64" style="display:block"></a>
-  <nav class="nav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+  <a class="mark" href="index.html" aria-label="Readysite"><img src="readysite-lockup.svg" alt="Readysite" height="60"></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">الكتالوج</a><a href="contact.html">كلمنا</a></nav>
   <div class="head-r">
     <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
-    <a class="btn" href="begin.html">ابدأ محلك</a>
+    <a class="btn" href="#book">افتح الكتالوج</a>
   </div>
 </div>
-<nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+<nav class="mnav"><a href="index.html">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html" aria-current="page">الكتالوج</a><a href="contact.html">كلمنا</a></nav>
 </header>
 </div>
-<main class="wrap preview-grid">
-<section class="page preview-intro" aria-labelledby="beginTitle">
-  <p class="lbl">ابدأ محلك</p>
-  <h1 class="page-h" id="beginTitle">اكتب اسم محلك، <i>وشوفه على طول.</i></h1>
-  <p class="lead2">اختار نشاطك، واختار شكل موقعك، واكتب اسم المحل — وهتشوف القالب الحقيقي بمنتجات وأسعار مبدئية تقدر تغيّرها بعدين.</p>
-  <div class="preview-controls">
-    <label class="fld" for="shopName"><span>اسم المحل</span><input id="shopName" maxlength="40" dir="auto" autocomplete="off" placeholder="اكتب اسم محلك"></label>
-    <label class="fld" for="shopTrade"><span>نوع النشاط</span><select id="shopTrade"><option value="cafe">كافيه / مطعم</option></select></label>
-    <a class="btn" id="goBuild" href="build.html?trade=cafe#build">كمّل واعمل المحل</a>
-  </div>
+
+<main class="wrap">
+<section class="bk-hero">
+  <p class="x-eyebrow x-rv"><b></b> الكتالوج</p>
+  <h1 class="x-h1"><span class="x-line x-rv">كتاب مفتوح</span> <span class="x-line x-acc x-rv" style="--d:110ms">فيه مجال شغلك.</span></h1>
+  <p class="x-lede x-rv" style="--d:210ms">مفيش خانة تكتب فيها مجالك. تقلّب في الفهرس، تختار اللي على مقاس شغلك، والموقع بيفتح جنبه على طول — قبل ما تكتب اسمك أو أي حاجة.</p>
 </section>
-<section class="preview-panel" aria-labelledby="previewTitle">
-  <div class="preview-heading">
-    <h2 id="previewTitle">معاينة موقعك</h2>
-    <p>اتفرّج على الموقع زي زباينك. المعاينة مش بتنشر المحل أو تبعت طلبات.</p>
-  </div>
-  <div class="preview-device" id="previewDevice">
-    <div class="preview-device-screen" id="previewScreen">
-      <iframe id="shopPreview" title="معاينة موقعك" src="/site?starter=1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+
+<section class="bk-wrap x-rv" id="book" aria-labelledby="bookTitle" style="--d:120ms">
+  <h2 class="sr-only" id="bookTitle">الكتالوج</h2>
+  <div class="bk" id="bkBook">
+    <div class="bk-page bk-page-l">
+      <p class="bk-cap">الفهرس</p>
+      <div class="bk-index" id="bkIndex" role="group" aria-label="المجالات">
+        <!-- بيتولّد من القوالب نفسها اللي المنصة بتشغّلها -->
+      </div>
+      <span class="bk-pg">١</span>
+      <p class="bk-note">١٧ مجال. اللي مش هنا بنعمله من الصفر — <a href="https://wa.me/201501015999">كلمنا</a>.</p>
+    </div>
+    <div class="bk-page bk-page-r" id="bkRight">
+      <p class="bk-cap">المجال المختار</p>
+      <h2 class="bk-field" id="bkField">كافيه ومطعم</h2>
+      <p class="bk-desc" id="bkDesc">منيو بصور وأسعار، سلة، وطلبات توصيل.</p>
+      <div class="bk-phone"><div class="bk-screen" id="bkScreen">
+        <iframe id="bkPreview" title="معاينة الموقع" src="/site?starter=1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      </div></div>
+      <p class="bk-hint" id="bkHint">ده موقع حقيقي من المنصة، بيتغيّر مع كل مجال تختاره.</p>
+      <div class="bk-actions">
+        <label class="bk-name" for="bkName"><span>اسم المحل (تشوفه في المعاينة)</span><input id="bkName" maxlength="40" dir="auto" autocomplete="off" placeholder="اكتب الاسم وتشوفه في المعاينة"></label>
+        <a class="btn bk-go" id="bkGo" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل معانا على واتساب</a>
+      </div>
+      <p class="bk-fine">المعاينة مش بتنشر حاجة. لو الشكل عجبك، بنبني الموقع ونسلمهولك على إيميلك.</p>
+      <span class="bk-pg">٢</span>
     </div>
   </div>
-  <p id="previewError" role="alert" hidden>المعاينة مش متاحة دلوقتي. حدّث الصفحة وجرّب تاني.</p>
+</section>
+
+<section class="x-sec wrap" aria-labelledby="bkHow">
+  <div class="x-head">
+    <p class="x-kicker"><b>٠٢</b> بعد ما تختار</p>
+    <h2 class="x-h2" id="bkHow">الاسم والألوان والمنتجات، كله بيتظبط بعد كده.</h2>
+  </div>
+  <ol class="x-steps">
+    <li><b>٠١</b><h3>تختار من الفهرس</h3><p>كل مجال له شكل جاهز بمنتجاته وأسعاره المبدئية، وتقدر تغيّر كل حاجة فيه.</p></li>
+    <li><b>٠٢</b><h3>تحط اسمك وتشوفه</h3><p>الاسم بيظهر في اللوجو والعنوان وسطر الطلب في نفس اللحظة.</p></li>
+    <li><b>٠٣</b><h3>تكلمنا على واتساب</h3><p>بنبني الموقع ونسلمهولك على إيميلك، وتعدّل المنتجات والأسعار بنفسك بعد كده.</p></li>
+  </ol>
 </section>
 </main>
-<div class="wrap"><section class="sec" id="how">
-  <p class="lbl"><b>٠٢</b> إزاي بيشتغل</p>
-  <h2>تلات خطوات، ومش محتاج تفتح برنامج.</h2>
-  <div class="steps" style="margin-top:34px">
-    <div class="step"><b>١</b><h3>اختار نشاطك</h3><p>حلاق، كافيه، ملابس، صيدلية، جيم وغيرهم. كل نشاط جاي بمنتجاته وصوره.</p></div>
-    <div class="step"><b>٢</b><h3>اختار الشكل</h3><p>شوف المعاينة الحية لكل تصميم، وغيّر الألوان والترتيب قبل ما تحفظ.</p></div>
-    <div class="step"><b>٣</b><h3>خد لينكك</h3><p>لينك للزباين، ولينك داشبورد سري تستقبل منه الطلبات وتعدّل المنتجات.</p></div>
-  </div>
-</section><section class="sec">
-  <p class="lbl"><b>٠٣</b> المجالات</p>
-  <h2>١٧ مجال، و٢١ شكل تختار منهم.</h2>
-  <p class="sub">اختار اللي يشبه محلك، والباقي بيتظبط في الداشبورد بعدين.</p>
-  <div class="niches"><span>ملابس وموضة</span><span>إلكترونيات وموبايلات</span><span>مخبز وحلويات</span><span>ورد وهدايا</span><span>صيدلية وعناية</span><span>مركز تجميل وسبا</span><span>جيم ولياقة</span><span>عيادة أسنان</span><span>مغسلة وخدمات سيارات</span><span>استوديو تصوير</span><span>مغسلة ودراي كلين</span><span>خياط وتفصيل</span><span class="on">حلاق / صالون</span><span class="on">كافيه / مطعم</span><span>سوبر ماركت</span><span>شقق وفيلات للإيجار</span><span>عربيات للإيجار</span></div>
-</section></div>
+
 <div class="wrap foot">
 <footer>
-  <span>Readysite · مواقع جاهزة للمشاريع الصغيرة في مصر</span>
+  <span>Readysite · مواقع للمشاريع الصغيرة في مصر</span>
   <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
-<span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
+<span class="fnav"><a href="dashboard.html">دخول أصحاب المواقع</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
 </div>
-<script src="/app.js?v=2a4dcdba"></script>
-<script src="/i18n.js?v=9b699da2"></script>
-<script src="assets/lang.js?v=2" defer></script>
-<script src="/assets/begin-preview.js?v=4" defer></script>
+
+<script src="/app.js?v=a6031fdf"></script>
+<script src="assets/lang.js?v=v3" defer></script>
+<script>
+/* الكتالوج: الفهرس بيتولّد من القوالب نفسها اللي المنصة بتشغّلها (window.TEMPLATES)،
+   فمستحيل الكتالوج يعرض مجال مش موجود. المعاينة هي صفحة الموقع الحقيقية في iframe،
+   وبتتغيّر بالـpostMessage من غير ما الصفحة تتحمّل تاني. */
+(function(){
+  var META={
+    cafe:{en:'Café and restaurant',d:'منيو بصور وأسعار وأقسام.',de:'A menu with photos, prices and sections.'},
+    bakery:{en:'Bakery and sweets',d:'تورتات بالطلب ومنيو يومي.',de:'Made-to-order cakes and a daily menu.'},
+    shop:{en:'Supermarket',d:'أقسام وكميات وأسعار.',de:'Aisles, quantities and prices.'},
+    clothes:{en:'Clothing store',d:'مقاسات وألوان ومعرض صور.',de:'Sizes, colours and a photo gallery.'},
+    elec:{en:'Electronics and phones',d:'مواصفات وأسعار وضمان.',de:'Specs, prices and warranty.'},
+    flowers:{en:'Flowers and gifts',d:'بوكيهات وهدايا للمناسبات.',de:'Bouquets and gifts for every occasion.'},
+    pharmacy:{en:'Pharmacy and care',d:'أدوية وعناية شخصية وأقسام.',de:'Medicine, personal care and sections.'},
+    barber:{en:'Barber and salon',d:'خدمات وأسعار وحجز ميعاد بالاسم.',de:'Services, prices, and a named booking.'},
+    beauty:{en:'Beauty and spa',d:'خدمات ومواعيد وحجز للعميل.',de:'Services, hours, and customer booking.'},
+    gym:{en:'Gym and fitness',d:'اشتراكات وحصص ومدربين.',de:'Memberships, classes, and trainers.'},
+    dental:{en:'Dental clinic',d:'كشف وخدمات وحجز.',de:'Check-ups, treatments and booking.'},
+    apt:{en:'Apartments and villas',d:'وحدات بالليلة وتقويم حجز.',de:'Units by the night with a booking calendar.'},
+    car:{en:'Cars for rent',d:'عربيات وأيام متاحة وحجز.',de:'Cars, available days, and booking.'},
+    carwash:{en:'Car wash and services',d:'خدمات وباقات ومواعيد.',de:'Services, packages, and appointments.'},
+    laundry:{en:'Laundry and dry clean',d:'استلام من البيت ومواعيد وسعر.',de:'Pickup from home, slots, and pricing.'},
+    tailor:{en:'Tailoring',d:'قياسات وتفصيل وطلبات.',de:'Measurements, tailoring, and orders.'},
+    studio:{en:'Photo studio',d:'معرض شغل وجلسات وحجز.',de:'A gallery, sessions, and booking.'}
+  };
+  var ORDER=['cafe','bakery','shop','clothes','elec','flowers','pharmacy','barber','beauty','gym','dental','apt','car','carwash','laundry','tailor','studio'];
+  var GROUPS=[
+    {t:'أكل وشرب',en:'Food and drink',k:['cafe','bakery']},
+    {t:'متاجر',en:'Shops',k:['shop','clothes','elec','flowers','pharmacy']},
+    {t:'جمال وعناية',en:'Beauty and care',k:['barber','beauty','gym']},
+    {t:'صحة',en:'Health',k:['dental']},
+    {t:'سكن ومواصلات',en:'Stay and travel',k:['apt','car']},
+    {t:'خدمات',en:'Services',k:['carwash','laundry','tailor']},
+    {t:'إبداع',en:'Creative',k:['studio']}
+  ];
+  var T=window.TEMPLATES||{};
+  var index=document.getElementById('bkIndex'), field=document.getElementById('bkField'),
+      desc=document.getElementById('bkDesc'), preview=document.getElementById('bkPreview'),
+      go=document.getElementById('bkGo'), nameEl=document.getElementById('bkName'),
+      right=document.getElementById('bkRight'), screen=document.getElementById('bkScreen'),
+      hint=document.getElementById('bkHint');
+  var num=['٠١','٠٢','٠٣','٠٤','٠٥','٠٦','٠٧','٠٨','٠٩','١٠','١١','١٢','١٣','١٤','١٥','١٦','١٧'];
+  var keys=ORDER.filter(function(k){return !!T[k]}).concat(Object.keys(T).filter(function(k){return ORDER.indexOf(k)<0}));
+  var lang=function(){return (window.RSLANG&&window.RSLANG.lang)||'ar';};
+  var cur=null, ready=false, picked=false;
+  function label(k){var t=T[k]||{};return lang()==='en'?((META[k]&&META[k].en)||t.label||k):(t.label||k);}
+  function describe(k){var m=META[k];if(!m)return '';return lang()==='en'?m.de: m.d;}
+  function build(){
+    index.textContent='';
+    var n=0;
+    GROUPS.forEach(function(g){
+      var ks=g.k.filter(function(k){return !!T[k]});
+      if(!ks.length) return;
+      var h=document.createElement('p'); h.className='bk-g'; h.textContent=lang()==='en'?g.en:g.t; index.appendChild(h);
+      ks.forEach(function(k){ n++; index.appendChild(row(k,n)); });
+    });
+    var rest=keys.filter(function(k){var inG=GROUPS.some(function(g){return g.k.indexOf(k)>-1});return !inG});
+    if(rest.length){var h2=document.createElement('p');h2.className='bk-g';h2.textContent=lang()==='en'?'More':'كمان';index.appendChild(h2);
+      rest.forEach(function(k){n++;index.appendChild(row(k,n));});}
+  }
+  function row(k,n){
+    var b=document.createElement('button');
+    b.type='button'; b.className='bk-row'; b.dataset.k=k; b.setAttribute('aria-pressed','false');
+    var i=document.createElement('b'); i.textContent=(lang()==='en')?String(n):(num[n-1]||String(n));
+    var s=document.createElement('span'); s.textContent=label(k);
+    b.appendChild(i); b.appendChild(s);
+    b.addEventListener('click',function(){pick(k,true);});
+    return b;
+  }
+  function pick(k,user){
+    if(!T[k]) return;
+    var changed=k!==cur; cur=k; if(user) picked=true;
+    [].forEach.call(index.querySelectorAll('.bk-row'),function(b){
+      var on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+    });
+    field.textContent=label(k);
+    desc.textContent=describe(k);
+    waGo(k);
+    if(changed && right && window.requestAnimationFrame){
+      right.classList.remove('turn'); void right.offsetWidth; right.classList.add('turn');
+    }
+    if(preview.contentWindow) preview.contentWindow.postMessage({type:'rs:starter:update',trade:k,name:nm,lang:lang()},location.origin);
+  }
+  /* الزرار بيفتح محادثة واتساب فيها المجال والاسم. الموقع نفسه بيتبني وبيتسلّم في المحادثة،
+     مفيش توليد ولا دفع على الصفحة. */
+  function waGo(k){
+    var nm=(nameEl.value||'').trim();
+    var en=lang()==='en';
+    var msg=en
+      ? 'Hi — I picked "'+label(k)+'" in the catalog'+(nm?' for a shop called '+nm:'')+'. Can we build it?'
+      : 'عايز موقع "'+label(k)+'"'+(nm?' لمحل اسمه '+nm:'')+' — شفته في الكتالوج وعجبني الشكل.';
+    go.href='https://wa.me/201501015999?text='+encodeURIComponent(msg);
+  }
+  function fit(){ if(screen) screen.style.setProperty('--bk-scale',String(screen.clientWidth/390)); }
+  if('ResizeObserver' in window && screen) new ResizeObserver(fit).observe(screen);
+  addEventListener('resize',fit); fit();
+  addEventListener('message',function(e){
+    if(e.source!==preview.contentWindow || e.origin!==location.origin) return;
+    if(e.data&&e.data.type==='rs:starter:ready'){ready=true; if(cur) pick(cur,false);}
+  });
+  preview.addEventListener('load',function(){fit(); if(cur) pick(cur,false);});
+  nameEl.addEventListener('input',function(){
+    if(!cur) return;
+    waGo(cur);
+    if(preview.contentWindow) preview.contentWindow.postMessage({type:'rs:starter:update',trade:cur,name:nameEl.value.trim(),lang:lang()},location.origin);
+  });
+  document.addEventListener('rslang',function(){var k=cur; build(); if(k) pick(k,false);});
+  var want=(new URLSearchParams(location.search).get('field')||'').trim();
+  build(); pick(T[want]?want:'cafe',false); fit();
+})();
+</script>
+<script>
+(function(){
+  var motion=matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  var rv=[].slice.call(document.querySelectorAll('.x-rv'));
+  if(!motion||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('x-in')});return;}
+  setTimeout(function(){rv.forEach(function(e){e.classList.add('x-in')})},4000);
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('x-in');io.unobserve(en.target);}})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
+  rv.forEach(function(e){io.observe(e)});
+})();
+</script>
 </body></html>

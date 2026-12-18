@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Readysite — موقع محلك جاهز</title>
-<meta name="description" content="موقع لمحلك بلينك واحد، وطلبات وحجوزات توصلك في داشبورد على الموبايل — ١٧ نشاط و٢١ شكل، تختار وتكتب اسم المحل وتاخد صفحتك.">
+<title>Readysite — استوديو مواقع</title>
+<meta name="description" content="ريدِي سايتس استوديو بيعمل مواقع للمحلات والعيادات والمكاتب. كتالوج مفتوح تختار منه مجال شغلك وتشوف الموقع قبل ما تكتب حرف.">
 <link rel="canonical" href="https://readysites-eg.pages.dev/">
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=061b69ee">
+<link rel="stylesheet" href="site.css?v=eb06a239">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -21,64 +21,183 @@
 </head>
 <body class="home home-opening">
 <div class="home-glow" aria-hidden="true"></div>
+<div class="x-grain" aria-hidden="true"></div>
 <!-- الافتتاحية: الرسم والضغط مش مستنيين السكربت ده. لو التخزين مش متاح، بتتخطى. -->
-<script>try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('rs-split-v1')){sessionStorage.setItem('rs-split-v1','1');document.documentElement.classList.add('rs-split')}}catch(e){}</script>
+<script>try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('x-anim');if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('rs-split-v1')){sessionStorage.setItem('rs-split-v1','1');document.documentElement.classList.add('rs-split')}}catch(e){}</script>
 <div class="splasher" aria-hidden="true"><div class="panel"></div><div class="panel"></div>
 <div class="splash-stack"><img class="splash-logo" src="readysite-lockup.svg" alt="" width="196" height="130"><!-- سطر الافتتاحية: ده المكان الوحيد للنص. غيّره هنا وبس. -->
-<p class="splash-line">من برّه واجهة، ومن جوّه نظام</p></div></div>
+<p class="splash-line">مواقع جاهزة، بشكل شغل استوديو</p></div></div>
 <div class="wrap">
 <header><div class="bar">
-  <a class="mark" href="index.html" aria-label="Readysite" style="display:flex;align-items:center"><img src="readysite-lockup.svg" alt="Readysite" height="64" style="display:block"></a>
-  <nav class="nav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="admin.html">الداشبورد</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+  <a class="mark" href="index.html" aria-label="Readysite"><img src="readysite-lockup.svg" alt="Readysite" height="60"></a>
+  <nav class="nav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">الكتالوج</a><a href="contact.html">كلمنا</a></nav>
   <div class="head-r">
     <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
-    <a class="btn" href="begin.html">ابدأ محلك</a>
+    <a class="btn" href="begin.html">افتح الكتالوج</a>
   </div>
 </div>
-<nav class="mnav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="admin.html">الداشبورد</a><a href="begin.html">ابدأ محلك</a><a href="contact.html">كلمنا</a></nav>
+<nav class="mnav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">الكتالوج</a><a href="contact.html">كلمنا</a></nav>
 </header>
 </div>
-<main class="wrap about">
-  <section id="who" aria-labelledby="whoTitle">
-    <p class="lbl"><b>٠١</b> المنتج</p>
-    <h1 id="whoTitle">موقع لمحلك جاهز في دقايق، وداشبورد بتمسك بيه الشغل.</h1>
-    <p class="lead2">اختار نشاطك، اختار شكل موقعك، واكتب اسم المحل. الصفحة بتطلع بمنتجات وأسعار جاهزة تقدر تغيّرها، والطلبات والحجوزات توصلك في داشبورد واحد على الموبايل.</p>
-    <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a><a class="btn-ghost" href="work.html">شوف محلات شغّالة</a></div>
-  </section>
 
-  <section class="mk-sec" aria-labelledby="getsTitle">
-    <p class="lbl"><b>٠٢</b> اللي بتاخده</p>
-    <h2 class="page-h" id="getsTitle">الصفحة اللي الزبون بيشوفها، والنظام اللي إنت بتمسك بيه الشغل.</h2>
-    <div class="mk-grid">
-      <article class="mk-card"><h3>صفحة محل بصور وأسعار وسلة</h3><p>تفتح على أي موبايل بلينك واحد، فيها المنيو أو الخدمات وأسعارها وصورها، والسلة بتكمّل لو الزبون قفل الصفحة ورجع.</p></article>
-      <article class="mk-card"><h3>طلبات على الداشبورد</h3><p>كل طلب بكوده وعنوانه وأصنافه، وحالة بتتغيّر من جديد لتحت التحضير لمستلم، وزرار واتساب يفتحلك محادثة العميل برسالة جاهزة.</p></article>
-      <article class="mk-card"><h3>حجوزات بميعاد وموظف</h3><p>العميل يختار الخدمة واليوم والساعة والموظف، والميعاد اللي اتحجز ما يتكررش على حد تاني.</p></article>
-      <article class="mk-card"><h3>لينك متابعة للعميل</h3><p>الزبون يفتح بكوده ورقمه ويشوف حالة طلبه وحجزه من غير ما يسأل حد، ولو إنت شلت الطلب من قايمتك هو بيفضل شايفه.</p></article>
-      <article class="mk-card"><h3>تقييمات ورد من المحل</h3><p>العميل يقيّم بعد ما يستلم، وإنت تنشر التقييم وتكتب ردك تحته باسم المحل.</p></article>
-      <article class="mk-card"><h3>مواعيد فتح وقفل</h3><p>بره مواعيد المحل الصفحة بتقوله قفل وامتى بيفتح، والطلب ما بيتمش لو المحل مقفول — من غير ما يضيع اللي في سلته.</p></article>
+<main>
+<section class="x-hero wrap">
+  <div class="x-hero-tx">
+  <p class="x-eyebrow x-rv"><b></b> استوديو مواقع · القاهرة</p>
+  <h1 class="x-h1">
+    <span class="x-line x-rv" style="--d:60ms">موقعك جاهز،</span>
+    <span class="x-line x-rv" style="--d:150ms">وشكله شغل</span>
+    <span class="x-line x-rv x-acc" style="--d:240ms">استوديو.</span>
+  </h1>
+  <p class="x-lede x-rv" style="--d:330ms">اتفرج على الأنشطة كلها في صفحة واحدة، اختار شكل موقعك، وبعد كده اكتب اسم المحل. الصفحة تطلع بمنيو أو خدمات وأسعار، وتقدر تغيّرها بنفسك.</p>
+  <div class="x-cta x-rv" style="--d:410ms"><a class="btn" href="begin.html">افتح الكتالوج</a><a class="btn-ghost" href="work.html">شوف شغلنا</a></div>
+  <ul class="x-facts x-rv" style="--d:490ms">
+    <li><b>١٧</b> مجال في الكتالوج</li>
+    <li><b>٤</b> مواقع تقدر تفتحها دلوقتي</li>
+    <li><b>عربي وإنجليزي</b> في نفس الموقع</li>
+  </ul>
+  </div>
+  <div class="x-hero-vis" aria-hidden="true">
+    <div class="x-phone"><div class="x-phone-in"><img src="assets/salon2-screen.webp" alt="" loading="lazy"></div></div>
+    <span class="x-phone-tag"><b></b> موقع شغّال دلوقتي</span>
+  </div>
+</section>
+
+<div class="bands x-band" aria-hidden="true">
+  <div class="band"><div class="track">
+    <span>كافيه ومطعم</span><span>حلاق وصالون</span><span>عيادة أسنان</span><span>متجر ملابس</span><span>مخبز وحلويات</span><span>مركز تجميل</span><span>جيم ولياقة</span><span>مغسلة دراي كلين</span><span>شقق للإيجار</span><span>عربيات للإيجار</span><span>استوديو تصوير</span><span>سوبر ماركت</span>
+    <span>كافيه ومطعم</span><span>حلاق وصالون</span><span>عيادة أسنان</span><span>متجر ملابس</span><span>مخبز وحلويات</span><span>مركز تجميل</span><span>جيم ولياقة</span><span>مغسلة دراي كلين</span><span>شقق للإيجار</span><span>عربيات للإيجار</span><span>استوديو تصوير</span><span>سوبر ماركت</span>
+  </div></div>
+</div>
+
+<section class="x-sec wrap" aria-labelledby="workTitle">
+  <div class="x-head x-rv">
+    <p class="x-kicker"><b>٠١</b> شغلنا</p>
+    <h2 class="x-h2" id="workTitle">مواقع شغالة على النت، مش صور في بورتفوليو.</h2>
+    <p class="x-sub">كل واحد فيهم بيتفتح، فيه منتجات وأسعار وصور، وبيستقبل طلبات أو حجوزات. دوس على أي واحد وشوفه لوحده.</p>
+  </div>
+  <div class="x-work">
+    <a class="x-w x-rv" href="/s/shop-e9197?preview=1" target="_blank" rel="noopener" style="--d:0ms">
+      <span class="x-w-media"><img class="x-par" src="assets/salon2-thumb.webp" alt="صالون الأناقة" loading="lazy"></span>
+      <span class="x-w-tx"><em>حلاق وصالون</em><b>صالون الأناقة</b><i>خدمات وأسعار وحجز ميعاد</i><span class="x-go">افتحه ←</span></span>
+    </a>
+    <a class="x-w x-rv" href="/s/hlwyat-alsaada?preview=1" target="_blank" rel="noopener" style="--d:80ms">
+      <span class="x-w-media"><img class="x-par" src="assets/bakery-thumb.webp" alt="حلويات السعادة" loading="lazy"></span>
+      <span class="x-w-tx"><em>حلويات ومخبوزات</em><b>حلويات السعادة</b><i>منيو وصور وأسعار</i><span class="x-go">افتحه ←</span></span>
+    </a>
+    <a class="x-w x-rv" href="/s/caf?preview=1" target="_blank" rel="noopener" style="--d:160ms">
+      <span class="x-w-media"><img class="x-par" src="assets/cafe-thumb.webp" alt="Cafe" loading="lazy"></span>
+      <span class="x-w-tx"><em>كافيه ومطعم</em><b>Cafe</b><i>منيو وصور وأسعار</i><span class="x-go">افتحه ←</span></span>
+    </a>
+    <a class="x-w x-rv" href="/s/mgsla-alnkba?preview=1" target="_blank" rel="noopener" style="--d:240ms">
+      <span class="x-w-media"><img class="x-par" src="assets/salon-thumb.webp" alt="مغسلة النخبة" loading="lazy"></span>
+      <span class="x-w-tx"><em>مغسلة</em><b>مغسلة النخبة</b><i>خدمات وأسعار ومواعيد</i><span class="x-go">افتحه ←</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="x-sec wrap" aria-labelledby="catTitle">
+  <div class="x-split">
+    <div class="x-rv">
+      <p class="x-kicker"><b>٠٢</b> الكتالوج</p>
+      <h2 class="x-h2" id="catTitle">كتالوج مفتوح. اختار مجال شغلك، وشوف الموقع قبل ما تكتب حرف.</h2>
+      <p class="x-sub">مش خانة تكتب فيها اسم مجالك. كتاب مفتوح فيه كل المجالات، بتقلّب فيه وتشوف شكل الموقع اللي على مقاس شغلك، وبعدين تحط اسمك وتمشي.</p>
+      <div class="x-cta"><a class="btn" href="begin.html">افتح الكتالوج</a><a class="alt" href="work.html">شوف شغل حقيقي</a></div>
     </div>
-  </section>
+    <div class="x-bookmock x-rv" style="--d:120ms" aria-hidden="true">
+      <div class="x-bm-page x-bm-l">
+        <span class="x-bm-cap">الفهرس</span>
+        <span class="x-bm-row"><b>٠١</b> كافيه ومطعم</span>
+        <span class="x-bm-row on"><b>٠٢</b> حلاق وصالون</span>
+        <span class="x-bm-row"><b>٠٣</b> عيادة أسنان</span>
+        <span class="x-bm-row"><b>٠٤</b> متجر ملابس</span>
+        <span class="x-bm-row"><b>٠٥</b> شقق للإيجار</span>
+        <span class="x-bm-more">+ ١٢ مجال كمان</span>
+      </div>
+      <div class="x-bm-page x-bm-r">
+        <span class="x-bm-cap">الموقع</span>
+        <div class="x-bm-phone"><img src="assets/salon2-screen.webp" alt="" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <section class="mk-sec" aria-labelledby="howTitle">
-    <p class="lbl"><b>٠٣</b> إزاي تبدأ</p>
-    <h2 class="page-h" id="howTitle">تلات خطوات، ومن غير ما تدفع حاجة قبل ما تشوفه.</h2>
-    <ol class="mk-steps">
-      <li><b>اختار نشاطك</b><span>١٧ نشاط، وكل واحد جاي بمنتجاته وأسعاره المبدئية.</span></li>
-      <li><b>اختار شكل موقعك</b><span>٢١ شكل، وتقدر تغيّر الألوان والترتيب بعدين من الداشبورد.</span></li>
-      <li><b>اكتب اسم المحل</b><span>وتاخد لينك تشاركه مع زباينك، ولينك داشبورد سري ليك، وتبدأ تستقبل.</span></li>
-    </ol>
-    <div class="cta-row"><a class="btn" href="begin.html">ابدأ محلك</a></div>
-  </section>
+<section class="x-sec wrap" aria-labelledby="getsTitle">
+  <div class="x-head x-rv">
+    <p class="x-kicker"><b>٠٣</b> اللي بتاخده</p>
+    <h2 class="x-h2" id="getsTitle">موقع كامل، مش صفحة تعريف.</h2>
+    <p class="x-sub">كل ده بييجي مع الموقع من أول يوم، ومش محتاج مبرمج بعده.</p>
+  </div>
+  <div class="x-gets">
+    <article class="x-get x-rv" style="--d:0ms"><b>صفحة موقعك</b><p>بتفتح على أي موبايل في ثانية، بلينك واحد تقدر تبعته في أي مكان.</p></article>
+    <article class="x-get x-rv" style="--d:70ms"><b>منيو أو خدماتك بأسعارك</b><p>منتجاتك أو خدماتك بصورها وأسعارها وأقسامها، مكتوبة ومترتبة زي ما تحب.</p></article>
+    <article class="x-get x-rv" style="--d:140ms"><b>الشكل اللي انت اخترته</b><p>الألوان والخطوط والترتيب اللي شفتهم في الكتالوج، مش قالب ثابت للكل.</p></article>
+    <article class="x-get x-rv" style="--d:210ms"><b>لينك واحد تبعته</b><p>لينك قصير باسم شغلك، تبعته على واتساب أو تحطه في البايو.</p></article>
+    <article class="x-get x-rv" style="--d:280ms"><b>تعدّل بنفسك</b><p>تغيّر الأسعار والمنتجات والصور من موبايلك، من غير ما تستنى حد.</p></article>
+    <article class="x-get x-rv" style="--d:350ms"><b>عربي وإنجليزي</b><p>الموقع بيتكلم لغتين، والزائر يختار اللي يريحه من زرار واحد.</p></article>
+  </div>
+</section>
+
+<section class="x-sec wrap" aria-labelledby="howTitle">
+  <div class="x-head x-rv">
+    <p class="x-kicker"><b>٠٤</b> إزاي بنشتغل</p>
+    <h2 class="x-h2" id="howTitle">تلات خطوات، ومش محتاج تفتح برنامج ولا تدفع قبل ما تشوف.</h2>
+  </div>
+  <ol class="x-steps">
+    <li class="x-rv" style="--d:0ms"><b>٠١</b><h3>تفتح الكتالوج</h3><p>١٧ مجال، وكل واحد له شكل جاهز بمنتجاته وأسعاره المبدئية. تختار اللي يشبه شغلك.</p></li>
+    <li class="x-rv" style="--d:90ms"><b>٠٢</b><h3>تشوفه حي على تليفونك</h3><p>الموقع بيفتح قدامك بمنتجات وأسعار حقيقية، وتغيّر الاسم والألوان وتشوف النتيجة في نفس اللحظة.</p></li>
+    <li class="x-rv" style="--d:180ms"><b>٠٣</b><h3>تستلمه شغّال</h3><p>لينك جاهز تبعته للزباين، وتعدّل المنتجات والأسعار بنفسك من موبايلك، والدومين لو عايزه.</p></li>
+  </ol>
+</section>
+
+<section class="x-sec wrap" aria-labelledby="whoTitle">
+  <div class="x-head x-rv">
+    <p class="x-kicker"><b>٠٥</b> لمين</p>
+    <h2 class="x-h2" id="whoTitle">لمحل، لعيادة، لمكتب، ولأي حد عايز يبقى له مكان على النت.</h2>
+    <p class="x-sub">الكتالوج فيه ١٧ مجال جاهز. ومجالك مش موجود؟ بنعمله من الصفر بنفس الطريقة: تصميم، محتوى، وموقع بيشتغل.</p>
+  </div>
+  <ul class="x-tags x-rv">
+    <li>كافيه ومطعم</li><li>حلاق وصالون</li><li>عيادة</li><li>متجر ملابس</li><li>مخبز وحلويات</li><li>جيم</li><li>مكتب ومقاولات</li><li>استوديو تصوير</li><li>شقق وعربيات للإيجار</li><li>مغسلة</li><li>صيدلية</li><li>شركة صغيرة</li>
+  </ul>
+</section>
+
+<section class="x-end wrap">
+  <div class="x-rv">
+    <h2 class="x-h2">شغلك يستاهل موقع شكله محترم.</h2>
+    <p>ابعت سؤال واحد على واتساب، أو افتح الكتالوج وشوف بنفسك الأول.</p>
+    <div class="x-cta"><a class="btn" href="begin.html">افتح الكتالوج</a><a class="btn-ghost" href="https://wa.me/201501015999">كلمنا على واتساب</a></div>
+  </div>
+</section>
 </main>
+
 <div class="wrap foot">
 <footer>
-  <span>Readysite · مواقع جاهزة للمشاريع الصغيرة في مصر</span>
+  <span>Readysite · مواقع للمشاريع الصغيرة في مصر</span>
   <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
-<span class="fnav"><a href="dashboard.html">دخول أصحاب المحلات</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
+<span class="fnav"><a href="dashboard.html">دخول أصحاب المواقع</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
 </div>
 <script>(function(){var r=document.documentElement;function stop(){r.classList.remove('rs-split')}
 ['pointerdown','keydown','wheel','focusin'].forEach(function(t){addEventListener(t,stop,{passive:true,capture:true})});
 var fx=document.querySelector('.splasher');
 if(fx)fx.addEventListener('animationend',function(e){if(e.animationName==='rs-retire')stop()});})();</script>
-<script src="assets/lang.js?v=about-draft1" defer></script>
+<script src="assets/lang.js?v=v3" defer></script>
+<script>
+/* الحركة: السكشنز بتظهر وهي بتدخل الشاشة، والصور بتمشي أبطأ من الصفحة شوية.
+   كل ده بيتقفل لو الجهاز طالب حركة أقل. */
+(function(){
+  var motion=matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  var rv=[].slice.call(document.querySelectorAll('.x-rv'));
+  if(!motion||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('x-in')});return;}
+  /* لو السكربت وقع في النص، مفيش حاجة تفضل مخفية */
+  setTimeout(function(){rv.forEach(function(e){e.classList.add('x-in')})},4000);
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('x-in');io.unobserve(en.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  rv.forEach(function(e){io.observe(e)});
+  var pars=[].slice.call(document.querySelectorAll('.x-par')),tick=false;
+  function move(){tick=false;var vh=innerHeight;
+    pars.forEach(function(img){var r=img.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;
+      var p=(r.top+r.height/2-vh/2)/vh;img.style.transform='translate3d(0,'+(p*-14).toFixed(2)+'px,0) scale(1.06)';});}
+  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(move)}},{passive:true});
+  addEventListener('resize',move);move();
+})();
+</script>
 </body></html>

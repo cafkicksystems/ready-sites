@@ -322,16 +322,20 @@ footer a{color:var(--ink-2)}
 
   /* ---------- خطوة ٣: الشكل ---------- */
   var STRUCTS=[
-    {k:'a',n:'صفوف الدفتر',d:'أسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق'},
-    {k:'b',n:'شبكة صور',d:'كل صنف في مربع بصورة كبيرة، زي معرض'},
-    {k:'c',n:'عمود بيانات',d:'المواعيد والعنوان والرقم فوق، والأصناف صفوف تحتها'}
+    {k:'a',n:'صفوف الدفتر',d:'أسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق',
+      ne:'Ledger rows',de:'Names and prices on fine rules, with one large image on top'},
+    {k:'b',n:'شبكة صور',d:'كل صنف في مربع بصورة كبيرة، زي معرض',
+      ne:'Photo grid',de:'Every item in a box with a large photo, like a gallery'},
+    {k:'c',n:'عمود بيانات',d:'المواعيد والعنوان والرقم فوق، والأصناف صفوف تحتها',
+      ne:'Info column',de:'Hours, address and number on top, items as rows underneath'}
   ];
   function structNow(){ for(var i=0;i<STRUCTS.length;i++) if(STRUCTS[i].k===S.s) return STRUCTS[i]; return STRUCTS[0]; }
   function paintLook(){
     var pk=Object.keys(PR);
     $('step').innerHTML='<div class="card"><h2>شكل الموقع</h2><p class="hint">اختار الشكل الأول. اللون والخط وشكل الأرقام بيشتغلوا جوّاه.</p>'
       +'<div class="grp"><h3>الشكل</h3><div class="st3">'+STRUCTS.map(function(x){
-          return '<button data-s="'+x.k+'" class="'+(x.k===S.s?'on':'')+'"><span class="mini m-'+x.k+'"><i></i><i></i><i></i><i></i></span><span><b>'+esc(x.n)+'</b><small>'+esc(x.d)+'</small></span></button>'; }).join('')+'</div></div>'
+          var sn=(L==='en')?(x.ne||x.n):x.n, sd=(L==='en')?(x.de||x.d):x.d;
+          return '<button data-s="'+x.k+'" class="'+(x.k===S.s?'on':'')+'"><span class="mini m-'+x.k+'"><i></i><i></i><i></i><i></i></span><span><b>'+esc(sn)+'</b><small>'+esc(sd)+'</small></span></button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>اللون</h3><div class="sw">'+pk.map(function(k){ var p=PR[k];
           return '<button data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(p.name||k)+'</button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>الخط</h3><div class="fw">'+FONTS.map(function(f){
