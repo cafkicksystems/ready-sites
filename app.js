@@ -804,7 +804,7 @@ window.RS_CAT_EN = {
     add("apt", {
       label: "شقق وفيلات للإيجار", emoji: "🏠", preset: "royal", accent: "#1b2a4e",
       cta: "احجز", needAddr: false, rental: true, unitWord: "ليلة", datePair: "stay", hero: 1643383,
-      defaults: { name: "شقق النخبة للإيجار", tagline: "شقق وفيلات مفروشة للإيجار اليومي", phone: "01000000000", hours: "9 ص - 11 م", address: "المهندسين، الجيزة" },
+      defaults: { name: "شقق النخبة للإيجار", tagline: "شقق وفيلات للإيجار، والسعر مكتوب.", phone: "01000000000", hours: "9 ص - 11 م", address: "المهندسين، الجيزة" },
       categories: ["شقق", "فيلات", "شاليهات"],
       products: [
         { name: "شقة غرفتين، المهندسين", price: 900, category: "شقق", image: 271624, descr: "85م مفروشة، 2 غرفة نوم", minDays: 1 },
@@ -820,7 +820,7 @@ window.RS_CAT_EN = {
     add("car", {
       label: "عربيات للإيجار", emoji: "🚗", preset: "carbon", accent: "#a3e635",
       cta: "احجز", needAddr: false, rental: true, unitWord: "يوم", hero: 170811,
-      defaults: { name: "عربيات النخبة للإيجار", tagline: "إيجار يومي بعقد وتأمين", phone: "01000000000", hours: "9 ص - 11 م", address: "الشيخ زايد، الجيزة" },
+      defaults: { name: "عربيات النخبة للإيجار", tagline: "عربيات للإيجار، والسعر مكتوب.", phone: "01000000000", hours: "9 ص - 11 م", address: "الشيخ زايد، الجيزة" },
       categories: ["سيدان", "SUV", "دفع رباعي", "سبورت"],
       products: [
         { name: "BMW 320i موديل 2022", price: 1800, category: "سيدان", image: 170811, descr: "أوتوماتيك، بنزين", minDays: 1 },
