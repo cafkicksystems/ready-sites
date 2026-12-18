@@ -34,3 +34,22 @@ unit object, additively, with the rest of the payload unchanged.
 
 Rule: a field being stored is not the same as a field being served. Check the
 payload the page actually fetches.
+
+## 3. `products.slug` is the shop's slug, not the page handle
+
+Every product row carries the shop's `slug`, and that is what a SQL pass must key on. It is **not**
+the handle in the shop's address.
+
+- beauty: `shop-5c44f`, although the page opens at `/s/mrkz-lmsa-jmal`
+- dental: `shop-68234`, although the page opens at `/s/ayada-d-ahmd-llasnan`
+
+A pass keyed on the handle matched zero rows and the editor answered "Success. No rows returned",
+which reads like a clean run: the query was valid, nothing was touched, and the page was unchanged.
+Check the row count of the trailing `select`, not just the absence of an error.
+
+`shop_public(p_slug)` accepts either the handle or the slug, so a read-back through the API proves
+nothing about which column a write should use. To get the right key for a shop:
+
+```sql
+select slug, handle from shops where handle = 'mrkz-lmsa-jmal';   -- slug is what products carry
+```
