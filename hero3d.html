@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة الهيرو ثلاثي الأبعاد — Readysite</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="/fonts.css?v=45119eed">
+<link rel="stylesheet" href="/site.css?v=7635ab23">
+<style>
+  /* صفحة معاينة بس: الهيرو ثلاثي الأبعاد قبل ما يتحط على الرئيسية */
+  .pv-bar{position:fixed;inset-block-start:0;inset-inline:0;z-index:50;display:flex;gap:14px;align-items:center;
+    padding:8px 14px;background:#0b0a09;color:#f4efe6;font:600 12px/1.4 "Almarai",system-ui,sans-serif;border-bottom:1px solid #2a2520}
+  .pv-bar b{color:#f0713c}
+  .pv-bar .sp{margin-inline-start:auto}
+  .pv-bar .st{opacity:.75;font-weight:500}
+  .pv-bar a{color:#f4efe6;text-decoration:underline;opacity:.8}
+  body{padding-block-start:37px}
+  /* الحاوية اللي الرسم بيتحط فيها، بنفس مقاس الموبايل اللي في الهيرو */
+  .x-hero-vis{position:relative}
+  #hero3d{position:relative;width:clamp(260px,26vw,340px);aspect-ratio:9/17.4;opacity:0;transition:opacity .5s ease}
+  #hero3d.is-ready{opacity:1}
+  #hero3d canvas{display:block;width:100%;height:100%}
+  /* الصورة الثابتة: هي الافتراضي، وبتختفي بس لما المشهد يبقى جاهز فعلاً */
+  #hero3d-still{transition:opacity .45s ease}
+  #hero3d-still.is-out{opacity:0}
+  @media(max-width:900px){
+    /* في المعاينة بس: بنورّي الهيرو على الموبايل كمان عشان يتقاس */
+    .x-hero-vis{display:block;justify-self:center;margin-block-start:8px}
+    .x-hero{grid-template-columns:1fr}
+    #hero3d{width:min(74vw,300px)}
+  }
+</style>
+</head>
+<body>
+
+<div class="pv-bar">
+  <b>معاينة</b> <span>الهيرو ثلاثي الأبعاد</span>
+  <span class="st" id="pvState">بيحمّل…</span>
+  <span class="sp"></span>
+  <a href="/index.html">الرئيسية الحالية</a>
+</div>
+
+<section class="x-hero wrap">
+  <div class="x-hero-tx">
+    <p class="x-eyebrow x-rv"><b></b> استوديو مواقع · القاهرة</p>
+    <h1 class="x-h1">
+      <span class="x-line x-rv" style="--d:60ms">موقعك جاهز،</span>
+      <span class="x-line x-rv" style="--d:150ms">وشكله شغل</span>
+      <span class="x-line x-rv x-acc" style="--d:240ms">استوديو.</span>
+    </h1>
+    <p class="x-lede x-rv" style="--d:330ms">اتفرج على الأنشطة كلها في صفحة واحدة، اختار شكل موقعك، وبعد كده اكتب اسم المحل. الصفحة تطلع بمنيو أو خدمات وأسعار، وتقدر تغيّرها بنفسك.</p>
+    <div class="x-cta x-rv" style="--d:410ms"><a class="btn" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل على واتساب</a><a class="btn-ghost" href="work.html">شوف شغلنا</a></div>
+    <ul class="x-facts x-rv" style="--d:490ms">
+      <li><b>١٧</b> نوع جاهز، وأي نوع تاني بنعمله</li>
+      <li><b>كل نوع</b> له موقع شغال تفتحه من موبايلك</li>
+      <li><b>عربي وإنجليزي</b> في نفس الموقع</li>
+    </ul>
+  </div>
+
+  <div class="x-hero-vis" aria-hidden="true">
+    <div id="hero3d" data-screen="/assets/salon2-screen.webp"></div>
+    <div id="hero3d-still">
+      <div class="x-phone"><div class="x-phone-in"><img src="/assets/salon2-screen.webp" alt="" loading="eager"></div></div>
+      <span class="x-phone-tag"><b></b> موقع شغّال دلوقتي</span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* المعاينة بس: بنحمّل المشهد بعد أول رسم، وبس لو الجهاز ينفع. أي فشل = الصورة الثابتة. */
+(function(){
+  var host = document.getElementById('hero3d');
+  var still = document.getElementById('hero3d-still');
+  var state = document.getElementById('pvState');
+  var t0 = performance.now();
+
+  function say(t){ state.textContent = t; }
+
+  var force = new URLSearchParams(location.search).get('force') === '1';
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var conn = navigator.connection || {};
+  /* المعاينة بس: ?force=1 بيشغّل المشهد على أي جهاز عشان يتقاس ويتشاف */
+  var weak = conn.saveData === true || (navigator.deviceMemory && navigator.deviceMemory < 2);
+
+  if (reduced && !force) { say('الحركة مقفولة — الصورة الثابتة'); return; }
+  if (weak && !force) { say('الجهاز موفّر بيانات أو ذاكرة قليلة — الصورة الثابتة'); return; }
+
+  function load(){
+    var s = document.createElement('script');
+    s.src = '/vendor/hero3d.js?v=1';
+    s.onload = function(){
+      var t = performance.now();
+      var r;
+      try { r = Hero3D.mount({ host: host, still: still, screen: host.dataset.screen }); }
+      catch (e) { r = { ok: false, reason: 'throw' }; }
+      if (!r || !r.ok) { say('مفيش WebGL — الصورة الثابتة'); return; }
+      var boot = Math.round(performance.now() - t0);
+      setTimeout(function(){
+        window.__hero3d.sample(1200).then(function(fps){
+          say('ثلاثي الأبعاد شغّال · ' + fps + ' فريم/ث · ' + boot + 'ms من أول تحميل');
+        });
+      }, 900);
+    };
+    s.onerror = function(){ say('السكربت مش جاي — الصورة الثابتة'); };
+    document.head.appendChild(s);
+  }
+
+  if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1800 });
+  else setTimeout(load, 900);
+})();
+</script>
+</body>
+</html>
