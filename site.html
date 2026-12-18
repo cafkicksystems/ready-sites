@@ -1512,7 +1512,7 @@ function renderSheet(serverTotal=null){
         ${shop.pickup_only?'':`<button type="button" class="seg-b${mode==='delivery'?' on':''}" data-mode="delivery" aria-pressed="${mode==='delivery'}">${tx('checkout.delivery')}</button>`}
         <button type="button" class="seg-b${mode==='pickup'?' on':''}" data-mode="pickup" aria-pressed="${mode==='pickup'}">${tx('checkout.pickup')}</button>
         ${dineIn()?`<button type="button" class="seg-b${mode==='dinein'?' on':''}" data-mode="dinein" aria-pressed="${mode==='dinein'}">${tx('checkout.dinein')}</button>`:''}
-      </div>`}
+      </div>${shop.pickup_only?`<p class="tiny muted" id="pickupOnly" style="margin:.35rem 0 0">${tx('pickup.only')}</p>`:''}`}
       ${whenHtml}
       ${payFormHtml(bk)}
       <div id="addrBox"${mode!=='delivery'?' style="display:none"':''}>
