@@ -1103,6 +1103,9 @@ window.RS_templateContent = function (template, name, theme, phone, lang) {
     products.forEach(p => {
       const en = window.RS_starterEn ? window.RS_starterEn(template, p.name) : '';
       if (en) { p.name_ar = p.name; p.name = en; }
+      /* وصف البند لسه عربي بس؛ في الواجهة الإنجليزية بنشيله بدل ما نعرض عربي
+         تحت اسم إنجليزي، لحد ما وصف البنود بالإنجليزي يوصل من المكتب */
+      if (en && !p.descr_en) p.descr = '';
     });
   }
   return {shop, products};
