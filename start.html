@@ -249,6 +249,33 @@ footer a{color:var(--ink-2)}
   var TPL_LABEL_EN={'حلاق / صالون':'Barber / salon','كافيه / مطعم':'Cafe / restaurant','سوبر ماركت':'Supermarket','ملابس وموضة':'Clothes and fashion','إلكترونيات وموبايلات':'Electronics and phones','مخبز وحلويات':'Bakery and sweets','ورد وهدايا':'Flowers and gifts','صيدلية وعناية':'Pharmacy and care','مركز تجميل وسبا':'Beauty and spa','جيم ولياقة':'Gym and fitness','عيادة أسنان':'Dental clinic','مغسلة وخدمات سيارات':'Car wash and services','استوديو تصوير':'Photo studio','مغسلة ودراي كلين':'Laundry and dry clean','خياط وتفصيل':'Tailoring','شقق وفيلات للإيجار':'Apartments and villas for rent','عربيات للإيجار':'Cars for rent'};
   var PR_NAME_EN={'أخضر':'Green','كلاسيك':'Classic','ليلي':'Night','فاتح':'Light','جريء':'Bold','مجلة':'Magazine','بسيط':'Minimal','أزرق':'Blue','ملكي':'Royal','وردي':'Rose','ترابي':'Earth','أتيليه':'Atelier','إشارة':'Signal','وكالة':'Agency','فحمي':'Charcoal','رصاصي':'Slate','كحلي':'Navy','بنفسجي':'Plum','طوبي':'Clay','رملي':'Sand','خمري':'Wine'};
   var FONT_NAME_EN={'كايرو':'Cairo','تجوال':'Tajawal','المراعي':'Almarai'};
+  /* وصف كل ثيم بالإنجليزي، مفتاحه الوصف العربي نفسه (الوصف عايش في app.js جوّه PRESETS) */
+  var PR_DESC_EN={
+    'أبيض وأخضر غامق، مرتب وهادي':'White and dark green, tidy and calm',
+    'ورقي ودفء بني، زي دفاتر المحل':'Paper tones and warm brown, like a shop ledger',
+    'خلفية غامقة وذهبي هادي':'Dark background with quiet gold',
+    'تركواز فاتح، مناسب للكافيهات':'Light turquoise, good for cafés',
+    'أحمر غامق وقائمة طولية':'Deep red with a long list layout',
+    'برتقالي محروق وصنف مميز كبير':'Burnt orange with one large feature item',
+    'أبيض وأسود، الصور هي الحكاية':'Black and white, the photos carry it',
+    'أزرق بحري ومساحات بيضا':'Sea blue with white space',
+    'كحلي غامق وورق دافي':'Deep navy on warm paper',
+    'توتي هادي، مناسب للهدايا والتجميل':'Quiet berry, good for gifts and beauty',
+    'زيتوني وألوان طبيعية':'Olive and natural tones',
+    'غامق دافي وسيريف هادي، للأزياء والهدايا الغالية':'Warm dark with a quiet serif, for fashion and finer gifts',
+    'أسود صريح ولمسة برتقالي واحدة، بطل في النص':'Hard black with one orange accent, the headline in the middle',
+    'أسود ومعدن، عنوان عريض من طرف الشاشة':'Black and metal, a wide headline across the screen',
+    'أسود فاخر مع ليموني باهت':'Rich black with a pale lemon accent',
+    'رمادي محايد، بيسيب الصور تتكلم':'Neutral grey that lets the photos talk',
+    'كحلي هادي وورق أبيض':'Quiet navy on white paper',
+    'بنفسجي غامق، مناسب للتجميل':'Deep purple, good for beauty',
+    'طوبي غامق وقائمة طولية':'Deep brick with a long list layout',
+    'ذهبي رملي وورق كريمي':'Sandy gold on cream paper',
+    'نبيتي غامق وصنف مميز كبير':'Deep wine with one large feature item'
+  };
+  var CTA_EN={'احجز موعد':'Book an appointment','اطلب أوردر':'Place an order','اطلب توصيل':'Order delivery','اطلب على واتساب':'Order on WhatsApp'};
+  function pdescNow(){ var p=presetNow(), ar=p.desc||''; if(!ar) return '';
+    return ((window.__rsL||'ar')==='en') ? (PR_DESC_EN[ar]||ar) : ar; }
   function nm(kind,v){ if((window.__rsL||'ar')!=='en'||!v) return v;
     var m=(kind==='t')?TPL_LABEL_EN:(kind==='p')?PR_NAME_EN:FONT_NAME_EN; return m[v]||v; }
   /* كل حاجة معروضة بتتحسب من S، ومفيش محل بيتعمل في آخر الفلو: الاختيارات بس اللي بتتحفظ على الحساب */
@@ -256,7 +283,7 @@ footer a{color:var(--ink-2)}
   var step=1, user=null;
 
   function arNum(s){ if(S.num!=='arabic') return String(s); return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
-  function money(n){ var v=Number(n)||0, p=String(v).split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g, S.num==='arabic'?'\u066C':','); return arNum(p.join('.'))+' ج.م'; }
+  function money(n){ var v=Number(n)||0, p=String(v).split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g, S.num==='arabic'?'\u066C':','); return arNum(p.join('.'))+(((window.__rsL||'ar')==='en')?' EGP':' ج.م'); }
   function tplNow(){ return TPL[S.tpl]||{}; }
   function presetNow(){ return PR[S.preset]||{}; }
   function fontNow(){ for(var i=0;i<FONTS.length;i++) if(FONTS[i].k===S.font) return FONTS[i]; return FONTS[0]; }
@@ -341,10 +368,12 @@ footer a{color:var(--ink-2)}
     var pk=Object.keys(PR);
     $('step').innerHTML='<div class="card"><h2>شكل الموقع</h2><p class="hint">اختار الشكل الأول. اللون والخط وشكل الأرقام بيشتغلوا جوّاه.</p>'
       +'<div class="grp"><h3>الشكل</h3><div class="st3">'+STRUCTS.map(function(x){
-          var sn=(L==='en')?(x.ne||x.n):x.n, sd=(L==='en')?(x.de||x.d):x.d;
+          var en2=((window.__rsL||'ar')==='en');
+          var sn=en2?(x.ne||x.n):x.n, sd=en2?(x.de||x.d):x.d;
           return '<button data-s="'+x.k+'" class="'+(x.k===S.s?'on':'')+'"><span class="mini m-'+x.k+'"><i></i><i></i><i></i><i></i></span><span><b>'+esc(sn)+'</b><small>'+esc(sd)+'</small></span></button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>اللون</h3><div class="sw">'+pk.map(function(k){ var p=PR[k];
-          return '<button data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(nm('p',p.name||k))+'</button>'; }).join('')+'</div></div>'
+          return '<button data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(nm('p',p.name||k))+'</button>'; }).join('')+'</div>'
+      +(pdescNow()?'<p class="hint tdesc">'+esc(pdescNow())+'</p>':'')+'</div>'
       +'<div class="grp"><h3>الخط</h3><div class="fw">'+FONTS.map(function(f){
           return '<button data-f="'+f.k+'" class="'+(f.k===S.font?'on':'')+'" style="font-family:\''+f.f+'\',sans-serif">'+esc(nm('f',f.n))+'<small>أ ب ت ١٢٣</small></button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>الأرقام</h3><div class="fw">'
@@ -364,6 +393,7 @@ footer a{color:var(--ink-2)}
     var name=(S.name||((t.defaults||{}).name)||'محلك');
     var tag=(t.defaults||{}).tagline||'';
     var cta=t.cta||'اطلب على واتساب';
+    if((window.__rsL||'ar')==='en') cta=CTA_EN[cta]||cta;
     var hours=(t.defaults||{}).hours||'';
     var prods=(t.products||[]).slice(0,6);
     var bg=p.bg||'#fff', tx=p.text||'#111', pr=p.primary||'#1a6b56', su=p.surface||'#fff', mu=p.muted||'#666', rad=(isFinite(Number(p.radius))?Number(p.radius):12);
@@ -395,7 +425,8 @@ footer a{color:var(--ink-2)}
   }
   function paintPreview(){
     var pn=(tplNow().products||[]).slice(0,3).map(function(x){ return x.name||''; }).filter(Boolean);
-    var itemsTxt=pn.length?pn.join(' و'):'أصناف من نشاطك';
+    var en=(window.__rsL||'ar')==='en';
+    var itemsTxt=pn.length?pn.join(en?' and ':' و'):(en?'items from your trade':'أصناف من نشاطك');
     $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
       +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي '+esc(itemsTxt)+'. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
       +'<div class="phone" style="max-width:260px"><div class="scr" style="aspect-ratio:390/620;overflow-y:auto">'+previewHtml()+'</div></div>'
@@ -503,6 +534,14 @@ footer a{color:var(--ink-2)}
       if(await restore()) go(3);
     }catch(e){ console.warn('boot',e); }
   })();
+  window.__rsRestep=function(){ paint(); };
+  /* كود اللغة في بلوك تاني ومش شايف S، فبنسيب له دالة واحدة ينده عليها
+     لما اللغة تتغيّر: تبدّل الاسم الافتراضي في الخانة لو الزائر ما كتبش اسم بنفسه. */
+  window.__rsSwapName=function(en){
+    if(!S.tpl) return;
+    var t=TPL[S.tpl]||{}, dflt=(t.defaults||{}).name||'', enDflt=TPL_NAME_EN[t.label]||dflt;
+    if(!S.name || S.name===dflt || S.name===enDflt){ S.name=en?enDflt:dflt; saveLead(); }
+  };
 })();
 </script>
 <script>
@@ -635,7 +674,12 @@ footer a{color:var(--ink-2)}
     'بنفسجي':'Purple',
     'طوبي':'Brick',
     'رملي':'Sand',
-    'خمري':'Wine'
+    'خمري':'Wine',
+    'مواعيد العمل':'Opening hours',
+    'محلك':'Your shop',
+    'أ ب ت ١٢٣':'Aa Bb Cc',
+    'واتساب 0150 101 5999':'WhatsApp 0150 101 5999',
+    'اطلب على واتساب':'Order on WhatsApp'
   };
   var BARW = {'حسابك':'Account','نشاطك':'Trade','الشكل':'Look','المعاينة':'Preview','واتساب':'WhatsApp'};
   window.__rsTr=tr;
@@ -654,7 +698,10 @@ footer a{color:var(--ink-2)}
   }
   var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1};
   var L='ar';
-  try{ var saved=localStorage.getItem('rs_lang'); if(saved==='en') L='en'; }catch(e){}
+  /* ?lang=en في اللينك بيغلب المحفوظ، عشان لينك مبعوت لحد يفتح بلغته */
+  try{ var ql=(new URLSearchParams(location.search).get('lang')||'');
+       if(ql) L=(ql==='en')?'en':'ar';
+       else { var saved=localStorage.getItem('rs_lang'); if(saved==='en') L='en'; } }catch(e){}
   function paintText(){
     var w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
       var p=n.parentNode;
@@ -754,10 +801,15 @@ footer a{color:var(--ink-2)}
     var b=e.target.closest && e.target.closest('[data-lang]'); if(!b) return;
     L=(b.getAttribute('data-lang')==='en')?'en':'ar';
     try{ localStorage.setItem('rs_lang',L); }catch(err){}
+    try{ var u=new URL(location.href); u.searchParams.set('lang',L); history.replaceState(null,'',u); }catch(err){}
     /* لو الاسم في الخانة هو الافتراضي بتاع النشاط (يعني الزائر ما كتبش حاجة)، بنبدله
-       بالافتراضي بلغة الصفحة الجديدة، وإلا سيبنا اللي كتبه زي ما هو */
-    if(S.tpl){ var dflt=((TPL[S.tpl]||{}).defaults||{}).name||'', enDflt=TPL_NAME_EN[(TPL[S.tpl]||{}).label]||dflt;
-      if(!S.name || S.name===dflt || S.name===enDflt){ S.name=(L==='en')?enDflt:dflt; saveLead(); } }
+       بالافتراضي بلغة الصفحة الجديدة، وإلا سيبنا اللي كتبه زي ما هو.
+       الاسم والحالة عايشين في بلوك الخطوات، فبنده عليه من هناك. */
+    if(window.__rsSwapName) window.__rsSwapName(L==='en');
+    /* الخطوة المعروضة بتتبني بالجافاسكريبت، فلازم تتعاد باللغة الجديدة،
+       وبعدين paint بيكمّل ترجمة اللي باقي عربي في القالب. */
+    window.__rsL=L;
+    if(window.__rsRestep) window.__rsRestep();
     paint();
   });
   paint();
