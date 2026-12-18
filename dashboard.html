@@ -1009,6 +1009,10 @@ async function paintPaidCancels(tries){
   });
 }
 
+/* وقت القرار بييجي timestamp كامل، وfmtDay بتاخد تاريخ بس (بتحط T00:00:00 وراه)،
+   فبنقصّه لتاريخ محلي الأول — وإلا الشاشة بتطبع NaN undefined */
+const doneDay=v=>{ if(!v) return ''; const d=new Date(v); if(isNaN(d.getTime())) return '';
+  return fmtDay(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`); };
 /* الملغيات المعالجة: بتفضل ظاهرة بقرار صاحب المحل ووقته، عشان القرار ما يضيعش */
 async function paintPaidHandled(tries){
   const host=document.getElementById('p-orders')||document.body;
@@ -1019,7 +1023,7 @@ async function paintPaidHandled(tries){
   if(!Array.isArray(list)||!list.length) return;
   const card=document.createElement('div');
   card.id='paidHandledCard'; card.className='sect';
-  card.innerHTML=`<h2>${RS_T('dh.pc.handled')} (${list.length})</h2>`+list.map(x=>`<div class="ord"><div class="items"><b dir="ltr">${esc(x.code||'')}</b> · ${esc(x.customer||'')}<br>${x.kind==='rental'?`📅 <bdi>${esc(fmtDay(x.date))}</bdi> — <bdi>${esc(fmtDay(x.to||x.date))}</bdi>`:`📅 <bdi>${esc(fmtDay(x.date))}</bdi> ${esc(String(x.time||'').slice(0,5))}`} · ${moneyStat(x.total,SHOP.currency)}<br><span class="tiny" style="font-weight:700">${x.refunded===true?RS_T('dh.pc.refundedYes'):(x.refunded===false?RS_T('dh.pc.refundedNo'):RS_T('dh.pc.notRecorded'))}</span> <span class="tiny muted">${esc(fmtDay(x.done_at))}</span></div></div>`).join('');
+  card.innerHTML=`<h2>${RS_T('dh.pc.handled')} (${list.length})</h2>`+list.map(x=>`<div class="ord"><div class="items"><b dir="ltr">${esc(x.code||'')}</b> · ${esc(x.customer||'')}<br>${x.kind==='rental'?`📅 <bdi>${esc(fmtDay(x.date))}</bdi> — <bdi>${esc(fmtDay(x.to||x.date))}</bdi>`:`📅 <bdi>${esc(fmtDay(x.date))}</bdi> ${esc(String(x.time||'').slice(0,5))}`} · ${moneyStat(x.total,SHOP.currency)}<br><span class="tiny" style="font-weight:700">${x.refunded===true?RS_T('dh.pc.refundedYes'):(x.refunded===false?RS_T('dh.pc.refundedNo'):RS_T('dh.pc.notRecorded'))}</span> <span class="tiny muted">${esc(doneDay(x.done_at))}</span></div></div>`).join('');
   host.insertBefore(card, host.firstChild);
 }
 
