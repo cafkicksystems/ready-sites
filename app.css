@@ -84,6 +84,23 @@ h3{font-size:1rem;font-weight:700}
 .hero .meta{display:flex;gap:.4rem;flex-wrap:wrap}
 .hero .meta span{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.25);padding:.25rem .6rem;
   border-radius:999px;font-size:.76rem;backdrop-filter:blur(6px);color:#fff}
+/* ---------- عمق في القالب ----------
+   الهيرو بيقى طبقات: الصورة ورا، ضوء بيدخل من تحت، والكلام قدام — كل واحدة
+   بتتحرك بسرعة مختلفة مع السكرول. الكروت بتميل مع المؤشر. كله transform بس،
+   واللي مش بيشغّل الحركة بيشوف الصفحة زي ما هي. */
+.hero .media.depth-hero{overflow:hidden}
+.hero .media.depth-hero img{will-change:transform}
+.hero .media .depth-fg{position:absolute;inset:auto -12% -34% -12%;height:80%;z-index:1;pointer-events:none;
+  background:radial-gradient(58% 100% at 30% 100%,rgba(255,255,255,.14),rgba(255,255,255,0) 70%);will-change:transform}
+.hero .media.depth-hero .txt{z-index:3;will-change:transform}
+.p-card.depth-card{transform-style:preserve-3d;will-change:transform}
+.p-card.depth-card .ph{transform:translateZ(14px)}
+.p-card.depth-armed{transform:perspective(760px) rotateX(7deg) translateY(12px)}
+.p-card.depth-armed.depth-settle{transform:none;transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){
+  .hero .media.depth-hero img,.hero .media .depth-fg,.hero .media.depth-hero .txt{transform:none!important}
+  .p-card.depth-card,.p-card.depth-armed{transform:none!important}
+}
 body[data-hero="solid"] .hero .media{height:auto;padding:2.2rem 1rem;background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 55%,#000))}
 body[data-hero="solid"] .hero .media img{display:none}
 body[data-hero="solid"] .hero .media::after{display:none}
