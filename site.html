@@ -1495,6 +1495,7 @@ function renderSheet(serverTotal=null){
   if(step==='done'){
     const wa = waNum();
     const waHandoff = !bk && !isRental() && shop.claimed===false && !!wa;
+    if(waHandoff) document.getElementById('sheetTitle').textContent=tx('cart.titleOrder');
     sheetBody.innerHTML = `<div class="success${(!bk&&lastOrder.pay==='transfer')?' compact':''}"><div class="ok">✓</div><h2>${waHandoff?tx('send.waTitle'):(bk?tx('done.booked'):tx('done.placed'))}</h2>
       <p class="muted tiny">${bk?tx('done.bookNo'):tx('done.orderNo')}</p><div class="code">${esc(lastOrder.code)}</div>${lastOrder.total!=null?`<p class="tiny" style="margin-top:.5rem">${checkoutTotal()}: <b>${money(lastOrder.total,shop.currency)}</b></p>${laundryEstimateNote()}`:''}
       ${(lastOrder.mode==='dinein')?`<p class="tiny" style="margin-top:.35rem">${tx('done.dinein')}${lastOrder.table?' · '+tx('svc.table')+' '+arNum(lastOrder.table):''}</p>`:(lastOrder.addr?`<p class="tiny" style="margin-top:.35rem">${isLaundry()?tx('laundry.from')+' '+esc(lastOrder.addr):lastOrder.pickup?(tx('done.pickup')+(shop.address?' · '+esc(shop.address):'')):tx('done.deliverTo')+' '+esc(lastOrder.addr)}</p>`:'')}
