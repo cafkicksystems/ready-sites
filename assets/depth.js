@@ -105,15 +105,18 @@
       }
     }
     scan();
-    /* القايمة بتترسم من جديد مع كل فلتر أو بحث */
-    if ('MutationObserver' in window) {
-      var t = 0;
-      new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 60); })
-        .observe(document.body, { childList: true, subtree: true });
-    }
   }
 
-  function boot() { heroDepth(); cardDepth(); }
+  /* صفحة المحل بتترسم بعد ما البيانات توصل، فمش كفاية ندوس مرة واحدة عند التحميل:
+     بنعيد المحاولة مع كل رسم جديد، بنفس المراقب اللي بيمسك الكروت. */
+  function scanAll() { heroDepth(); cardDepth(); }
+  function boot() {
+    scanAll();
+    if (!('MutationObserver' in window)) return;
+    var t = 0;
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(scanAll, 80); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
