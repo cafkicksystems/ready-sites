@@ -1106,9 +1106,11 @@ window.RS_templateContent = function (template, name, theme, phone, lang) {
       /* وصف البند لسه عربي بس؛ في الواجهة الإنجليزية بنشيله بدل ما نعرض عربي
          تحت اسم إنجليزي، لحد ما وصف البنود بالإنجليزي يوصل من المكتب */
       if (en && !p.descr_en) p.descr = '';
-      /* شرائح الأقسام كمان: بتتترجم لما يبقى لها اسم إنجليزي، وإلا بتفضل زي ما هي */
+      /* شرائح الأقسام: بنحطّ الاسم الإنجليزي جنب العربي على البند نفسه، وصفحة المحل
+         بتقراه من category_en (نفس اللي بيعمله الداشبورد). القسم العربي بيفضل زي ما هو
+         لأنه مفتاح التجميع والفلترة. */
       const catEn = window.RS_starterCategoryEn ? window.RS_starterCategoryEn(template, p.category) : '';
-      if (en && catEn) { p.category_ar = p.category; p.category = catEn; }
+      if (catEn) p.category_en = catEn;
     });
   }
   return {shop, products};
