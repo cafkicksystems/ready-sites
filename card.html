@@ -26,8 +26,11 @@
   /* كروت الترابيزات: ورقة A4، عمودين في الصف، والبطاقة ماتتقسمش بين صفحتين.
      الهامش من الـ@page (شيفته السكربت في وضع الكروت)، فالكروت جوه المساحة القابلة للطبع. */
   body.sheet{background:#f3f3f4}
-  body.sheet #out{display:grid;grid-template-columns:repeat(2,90mm);grid-auto-rows:62mm;gap:5mm;justify-content:center;align-content:start;padding:0 4mm}
-  body.sheet .card{width:90mm;height:62mm;min-height:0;margin:0;padding:5mm;gap:2mm;border-radius:3mm;overflow:hidden}
+  body.sheet #out{width:185mm;margin:0 auto;padding:0}
+  /* الصف عنصر بلوك عادي، فالفاصل بين الصفحات بيقع بين صفوف — مش جوّه صف */
+  body.sheet .row{display:flex;gap:5mm;justify-content:center;break-inside:avoid;page-break-inside:avoid;margin:0 0 5mm}
+  body.sheet .row:last-child{margin-bottom:0}
+  body.sheet .card{width:90mm;height:62mm;min-height:0;margin:0;padding:5mm;gap:2mm;border-radius:3mm;overflow:hidden;flex:none}
   body.sheet .nm{font-size:13pt;line-height:1.15}
   body.sheet .tb{font-size:22pt;font-weight:900;text-align:center;margin:0;line-height:1}
   body.sheet .qr canvas{width:30mm;height:30mm}
@@ -38,7 +41,7 @@
     body.sheet{width:auto;height:auto;background:#fff}
     body.sheet #out{padding:0}
     body.sheet .card{margin:0;box-shadow:none;border:0;break-inside:avoid;page-break-inside:avoid}
-    body.sheet .card:nth-child(2n){border-inline-start:1px dashed #ddd}
+    body.sheet .row:nth-child(n+1) .card+.card{border-inline-start:1px dashed #ddd}
   }
   @media print{
     html,body{width:105mm;height:148mm;background:#fff}
@@ -122,7 +125,11 @@
         const c=mkQR(u);
         cards.push({u,c,label:'ترابيزة '+i});
       }
-      out.innerHTML=cards.map(x=>card(x.u,x.label)).join('');
+      let html='';
+      for(let i=0;i<cards.length;i+=2){
+        html+='<div class="row">'+cards.slice(i,i+2).map(x=>card(x.u,x.label)).join('')+'</div>';
+      }
+      out.innerHTML=html;
       const boxes=out.querySelectorAll('.qr');
       cards.forEach((x,i)=>{ if(x.c&&boxes[i]) boxes[i].appendChild(x.c); });
       document.querySelector('.bar span').textContent='اطبع الورقة دي، وكل كارت على ترابيزة';
