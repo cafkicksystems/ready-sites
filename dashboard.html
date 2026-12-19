@@ -920,7 +920,9 @@ function paintStats(){
     <div class="stat"><b>${n(ORDERS.length)}</b><span>إجمالي الطلبات</span></div>
     <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (لسه ما اتحصّلش)</span></div>
     <div class="stat"><b>${moneyStat(sumOf(got,'total'),SHOP.currency)}</b><span>المحصّل</span></div>
-    ${awaitO.length?wide(`<b>${n(awaitO.length)}</b> <span>طلب بانتظار تأكيد الدفع — ${moneyStat(sumOf(awaitO,'total'),SHOP.currency)} لسه في المتوقع لحد ما تتأكد</span>`):''}
+    ${awaitO.length?wide(`<b>${n(awaitO.length)}</b> <span>${(window.RS_LANG&&RS_LANG()==='en')
+        ? (n(awaitO.length)+' waiting for payment confirmation — '+moneyStat(sumOf(awaitO,'total'),SHOP.currency)+' stays expected until it clears')
+        : (n(awaitO.length)+' طلب بانتظار تأكيد الدفع — '+moneyStat(sumOf(awaitO,'total'),SHOP.currency)+' لسه في المتوقع لحد ما تتأكد')}</span>`):''}
   ${(()=>{
     /* الفلوس اللي اتدفعت وبعدين اتلغى الطلب: مش محصّل (اتلغى) ومش متوقع (مش جاي) —
        فبياخد سطره لوحده، وصاحب المحل هو اللي بيقول رجعت ولا لسه */
@@ -1088,7 +1090,7 @@ function paintOrders(){
         ${Number(o.discount)>0?`<div class="tiny" style="color:#1a7f5a;font-weight:800;margin-top:.2rem">خصم${o.coupon?' ('+esc(o.coupon)+')':''}: − ${money(o.discount,SHOP.currency)}</div>`:''}
         <div class="items">${items}${orderWhere(o)}${o.notes?'<div class="o-notes">📝 <bdi dir="auto">'+esc(o.notes)+'</bdi></div>':''}</div>
         ${(stt(o)==='cancelled'&&o.pay_method&&o.pay_state==='confirmed')?`<div class="tiny" style="margin-top:.35rem;font-weight:800;color:${o.refunded_at?'#1a7f5a':'#b45309'}">${o.refunded_at?'فلوس الطلب ده رجعت للعميل':'الطلب اتلغى بعد ما اتدفع — الفلوس محتاجة قرار منك'}</div>`:''}
-        <div class="pay-line">${o.pay_method?(o.pay_state==='chosen'?`<span class="pay-chip">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`:`<span class="pay-chip ${esc(o.pay_state||'awaiting')}">${o.pay_state==='confirmed'?'الدفع متأكد':(o.pay_state==='rejected'?'الإيصال مرفوض':'بانتظار تأكيد الدفع')}</span><span class="tiny muted">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`):`<span class="tiny muted">غير مسجّل</span>`}<div class="spacer"></div><b class="pay-total">${moneyStat(o.total,SHOP.currency)}</b></div>
+        <div class="pay-line">${o.pay_method?(o.pay_state==='chosen'?`<span class="pay-chip">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`:`<span class="pay-chip ${esc(o.pay_state||'awaiting')}">${(function(){const en=!!(window.RS_LANG&&RS_LANG()==='en');return o.pay_state==='confirmed'?(en?'Payment confirmed':'الدفع متأكد'):(o.pay_state==='rejected'?(en?'Receipt rejected':'الإيصال مرفوض'):(en?'Awaiting payment confirmation':'بانتظار تأكيد الدفع'));})()}</span><span class="tiny muted">${esc(PAYNAME[o.pay_method]||o.pay_method)}</span>`):`<span class="tiny muted">${(window.RS_LANG&&RS_LANG()==='en')?'Not recorded':'غير مسجّل'}</span>`}<div class="spacer"></div><b class="pay-total">${moneyStat(o.total,SHOP.currency)}</b></div>
         <div class="acts">
           ${payAwait?`<button class="btn btn-primary btn-sm" data-pay="1" data-id="${o.id}">أكد الدفع</button>`:(nx?`<button class="btn btn-primary btn-sm" data-nx="${o.id}">${nx[1]}</button>`:'')}
           ${(o.pay_method&&hasProof)?`<button class="btn btn-ghost btn-sm" data-proof="${o.id}">شوف الإيصال</button>`:''}
@@ -2259,7 +2261,7 @@ function paintCustomers(){
   /* بنقولها بالكلام بدل ما نخلي صاحب المحل يحسب: العميل اللي بقاله شهر مجاش حاجة ياخد باله منها */
   const sinceTxt=d=>{
     const n=Number(d)||0;
-    if(n<=0) return 'النهاردة';
+    if(n<=0) return (window.RS_LANG&&RS_LANG()==='en')?'today':'النهاردة';
     if(n===1) return 'امبارح';
     if(n===2) return 'قبل يومين';
     if(n<=10) return 'قبل '+n.toLocaleString('ar-EG-u-nu-latn')+' أيام';
@@ -2271,7 +2273,9 @@ function paintCustomers(){
   el.innerHTML=`<div class="sect">
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .7rem">
       <h2 style="margin:0">العملاء</h2>
-      <span class="tiny muted">${all.length.toLocaleString('ar-EG-u-nu-latn')} عميل · ${repeat.toLocaleString('ar-EG-u-nu-latn')} بيرجعوا</span>
+      <span class="tiny muted">${(window.RS_LANG&&RS_LANG()==='en')
+        ? (all.length+' '+(all.length===1?'customer':'customers')+' · '+repeat+' returning')
+        : (all.length.toLocaleString('ar-EG-u-nu-latn')+' عميل · '+repeat.toLocaleString('ar-EG-u-nu-latn')+' بيرجعوا')}</span>
       <div class="spacer"></div>
       <input id="cSearch" value="${esc(CSEARCH)}" placeholder="دوّر بالاسم أو الرقم" aria-label="دوّر بالاسم أو الرقم"
         style="max-width:240px;padding:.5rem .7rem;border:1.5px solid rgba(15,29,24,.12);border-radius:10px;font:inherit;font-size:.85rem">
@@ -2288,7 +2292,7 @@ function paintCustomers(){
         <div class="cust-nums">
           <span><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b> طلب</span>
           <span><b>${money0(c)}</b></span>
-          ${(c.pending||0)>0?`<span class="tiny" style="color:#b45309">منها ${moneyStat(c.pending,SHOP.currency)} لسه ما اتحصّلوش</span>`:''}
+          ${(c.pending||0)>0?`<span class="tiny" style="color:#b45309">${(window.RS_LANG&&RS_LANG()==='en')?moneyStat(c.pending,SHOP.currency)+' still uncollected':'منها '+moneyStat(c.pending,SHOP.currency)+' لسه ما اتحصّلوش'}</span>`:''}
           <span class="tiny muted">آخر طلب ${esc(day(c))}${days===null?'':' · '+sinceTxt(days)}</span>
           ${c.lastItems?`<span class="tiny muted" dir="auto">${esc(c.lastItems)}</span>`:''}
           ${c.cancel?`<span class="tiny" style="color:#b42318">${c.cancel.toLocaleString('ar-EG-u-nu-latn')} ملغي</span>`:''}
@@ -2370,7 +2374,7 @@ function paintReports(){
         return `<div class="cust">
           <div class="cust-n"><b><bdi dir="auto">${esc(c.name)}</bdi></b><small><bdi dir="ltr">${esc(c.phone||'')}</bdi></small></div>
           <div class="cust-v"><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b><small>${RS_count(c.orders,'order').replace(/^[0-9]+\s*/,'')}</small></div>
-          <div class="cust-v"><b>${money(c.total,SHOP.currency)}</b>${(c.pending||0)>0?`<small style="color:#b45309">منها ${moneyStat(c.pending,SHOP.currency)} لسه ما اتحصّلوش</small>`:''}<small><bdi dir="ltr">${esc(when)}</bdi></small></div>
+          <div class="cust-v"><b>${money(c.total,SHOP.currency)}</b>${(c.pending||0)>0?`<small style="color:#b45309">${(window.RS_LANG&&RS_LANG()==='en')?moneyStat(c.pending,SHOP.currency)+' still uncollected':'منها '+moneyStat(c.pending,SHOP.currency)+' لسه ما اتحصّلوش'}</small>`:''}<small><bdi dir="ltr">${esc(when)}</bdi></small></div>
           <div class="cust-a">${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">📞</a><a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}</div>
         </div>`;
       }).join(''):'<div class="empty tiny">لسه مفيش عملاء — أول طلب هيظهر هنا.</div>'}
