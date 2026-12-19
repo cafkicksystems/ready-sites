@@ -622,9 +622,14 @@ function startPolling(){
     else { _pollTimer=setInterval(pollNew, 30000); pollNew(); }
   });
   const bell=document.getElementById('bellBtn');
+  /* المحل الديمو مش محل صاحبه بيظبطه: اللي بيبص عليه عميل محتمل. الجرس وسطر التنبيه
+     دعوة لصاحب المحل يسجّل جهازه، فمش بيظهروا على ديمو خالص — لا جرس ولا سطر ولا
+     حالة تنبيه. البانر الأخضر الكداب على ديمو أسوأ من إنه ما يظهرش. */
+  const isDemoShop=!!(SHOP&&SHOP.is_demo);
+  if(isDemoShop){ if(bell) bell.style.display='none'; const h0=document.getElementById('bellHint'); if(h0){ h0.style.display='none'; h0.textContent=''; } }
   /* الزرار بيظهر بس في داشبورد محل متوصّل بالتنبيهات. في صفحة المحلات مالوش معنى،
      وكان بيبان شكله شغال وهو مش موصّل بأي حاجة. */
-  if(bell) bell.style.display='';
+  if(bell && !isDemoShop) bell.style.display='';
   /* التنبيه على الموبايل محتاج إرسال من السيرفر. لو مش متظبط، الزرار بيقولها صريحة
      بدل ما يوعد بحاجة مش هتوصله. */
   if(bell) bell.classList.add('bell-off');
@@ -648,6 +653,7 @@ function startPolling(){
      المتصفحات بترفضه من غير لمسة، والقرار لازم يبقى بضغطة صاحب المحل. */
   function bellHint(){
     const h=document.getElementById('bellHint'); if(!h) return;
+    if(isDemoShop){ h.textContent=''; h.style.display='none'; return; }
     /* الحالة بتتقري من الزرار نفسه: لو مش متعلّم إنه مقفول، يبقى السيرفر بيبعت فعلاً.
        كده السطر ما بيوعدش بحاجة السيرفر مش هيعملها، وما بيعتمدش على ترتيب النداءات. */
     const b=document.getElementById('bellBtn');
@@ -1462,6 +1468,8 @@ function bkHM(mins){ const m=((mins%1440)+1440)%1440; return String(Math.floor(m
    جهاز متسجل، التذكير مش هيوصل، والمحل لازم يعرف كده بدل ما يفتكر إنه مرتاح. */
 async function paintReminderState(){
   const box=document.getElementById('remState'); if(!box) return;
+  /* نفس القاعدة: حالة التذكير كلام لصاحب المحل، مش حاجة يشوفها اللي بيتفرج على ديمو */
+  if(SHOP&&SHOP.is_demo){ box.style.display='none'; return; }
   let ready=false, gap=0;
   try{ ready=await SB.rpc('push_ready',{p_slug:SLUG},true); }catch(e){ ready=false; }
   /* الحجز اللي دخل جوه الساعة اللي فاتت وهو مش متسجل عليه جهاز بياخد علامة إنه اتشاف ومش هيتبعت
