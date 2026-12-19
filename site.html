@@ -45,13 +45,28 @@ const h12p=(h,m,en)=>{const ap=en?(h<12?'AM':'PM'):(h<12?'ص':'م');return Strin
 const CUR_AR={'EGP':'ج.م','SAR':'ر.س','AED':'د.إ','KWD':'د.ك','QAR':'ر.ق','JOD':'د.أ','OMR':'ر.ع','BHD':'د.ب','USD':'$','EUR':'€','GBP':'£','ILS':'₪','TRY':'₺'};
 const CURCODE=c=>{const v=String(c||'').trim();const up=v.toUpperCase();if(/^[A-Z]{3}$/.test(up))return up;const k=Object.keys(CUR_AR).find(k=>CUR_AR[k]===v);return k||'EGP';};
 const CURTXT=c=>(window.RS_LANG&&RS_LANG()==='en')?CURCODE(c):(CUR_AR[CURCODE(c)]||'ج.م');
-/* bilingual fallback: English value when present and page is in English, else the Arabic original */
-const pname=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.name_en)?p.name_en:((p&&p.name)||'');
-const pdescr=p=>((window.RS_LANG&&RS_LANG()==='en')&&p&&p.descr_en)?p.descr_en:((p&&p.descr)||'');
+/* bilingual fallback: English value when present and page is in English, else the Arabic original.
+   ولو الإنجليزي فاضي، بنكمّله من قاموس القالب بنوع المحل: صفحة إنجليزي فيها بنود عربي
+   كانت بتطلع نص إنجليزي ونص عربي. القاموس بيملأ الفاضي بس، ومش بيلمس اسم_en موجود. */
+const starterEn=(fn,ar)=>{ try{ return (window[fn]&&ar)?(window[fn]((shop&&shop.template)||'',ar)||''):''; }catch(e){ return ''; } };
+const isEnPage=()=>(window.RS_LANG&&RS_LANG()==='en');
+const pname=p=>{
+  if(!isEnPage()) return (p&&p.name)||'';
+  if(!p) return '';
+  return p.name_en || starterEn('RS_starterEn',p.name) || p.name || '';
+};
+const pdescr=p=>{
+  if(!isEnPage()) return (p&&p.descr)||'';
+  if(!p) return '';
+  return p.descr_en || starterEn('RS_starterDescrEn',p.descr) || p.descr || '';
+};
 /* shop-level English: same rule as products - English when present and the page is English */
 const staffName=st=>((window.RS_LANG&&RS_LANG()==='en')&&st&&st.name_en)?st.name_en:((st&&st.name)||'');
 const sname=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.name_en)?shop.name_en:((shop&&shop.name)||'');
-const stag=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.tagline_en)?shop.tagline_en:((shop&&shop.tagline)||'');
+const stag=()=>{
+  if(!isEnPage()) return (shop&&shop.tagline)||'';
+  return (shop&&shop.tagline_en) || (window.RS_starterTaglineEn?(RS_starterTaglineEn((shop&&shop.template)||'')||''):'') || (shop&&shop.tagline)||'';
+};
 const saddr=()=>((window.RS_LANG&&RS_LANG()==='en')&&shop&&shop.address_en)?shop.address_en:((shop&&shop.address)||'');
 /* عنوان القالب مش عنوان المحل: بنعرضه للعميل بس لما صاحب المحل يغيّره */
 function addrIsTemplate(){ if(shop&&shop.demo) return false; /* المحلات التجريبية بتفضل كاملة للعرض */
@@ -68,7 +83,7 @@ const shours=()=>{
   return h;
 };
 /* القسم: الاسم الإنجليزي لو متخزّن على الصنف، وبعده خريطة القوالب، وبعدهم العربي زي ما هو. */
-const catLabel=c=>{if(!(window.RS_LANG&&RS_LANG()==='en'))return c;const f=(typeof products!=='undefined'&&products?products:[]).find(x=>x.category===c&&x.category_en);return f?f.category_en:((window.RS_CAT_EN&&window.RS_CAT_EN[c])||c);};
+const catLabel=c=>{if(!isEnPage())return c;const f=(typeof products!=='undefined'&&products?products:[]).find(x=>x.category===c&&x.category_en);return f?f.category_en:(starterEn('RS_starterCategoryEn',c)||(window.RS_CAT_EN&&window.RS_CAT_EN[c])||c);};
 
 window.money=function(n,cur){return grp(n)+' '+CURTXT(cur);};
 window.moneyHtml=function(n,cur){return '<b class="num">'+grp(n)+'</b><small class="cur">'+CURTXT(cur)+'</small>'};
