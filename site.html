@@ -848,8 +848,6 @@ function paint(){
       <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
     </div></div></section>
   ${bandHtml()}
-  </main>
-  ${shop.demo?`<section class="demo-pitch"><div class="wrap"><p>${tx('demo.pitchQ')} <a href="${demoWa()?('https://wa.me/'+demoWa()+'?text='+encodeURIComponent(demoMsg())):'/contact.html'}"${demoWa()?' target="_blank" rel="noopener"':''}>${tx('demo.pitchCta')}</a></p></div></section>`:''}
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
     ${gal().length?`<section class="gal"><h2>${tx('gal.title')}</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}
@@ -867,6 +865,8 @@ function paint(){
     <div id="list"></div>
     ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>${tx('rvw.title')}</h2><span class="rvw-avg" title="${tx('rvw.avgTitle')}"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="${rvwDir}">${rvwLabel}</bdi></span></div>
       <div class="rvw-list">${(shop.reviews||[]).slice(0,6).map(r=>`<div class="rvw-i"><div class="rvw-top"><b dir="auto">${esc(r.name||tx('rvw.anon'))}</b><span class="rvw-stars">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div>${r.text?`<p dir="auto">${esc(r.text)}</p>`:''}${r.reply?`<div class="rvw-rp"><b dir="auto">${esc(tx('rvw.replyBy'))} · ${esc(sname())}</b>${r.reply_at?`<span class="rvw-rp-d">${esc(new Date(r.reply_at).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long'}))}</span>`:''}<p dir="auto">${esc(r.reply)}</p></div>`:''}</div>`).join('')}</div></section>`:''}
+  </main>
+  ${shop.demo?`<section class="demo-pitch"><div class="wrap"><p>${tx('demo.pitchQ')} <a href="${demoWa()?('https://wa.me/'+demoWa()+'?text='+encodeURIComponent(demoMsg())):'/contact.html'}"${demoWa()?' target="_blank" rel="noopener"':''}>${tx('demo.pitchCta')}</a></p></div></section>`:''}
   <footer class="foot"><div class="wrap"><div class="fcols">
     <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b dir="auto" style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div><a class="fl" href="/track?s=${encodeURIComponent(shop.handle||shop.slug)}" style="margin-top:.6rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><span>${tx('foot.track')}</span></a></div>
     <div><h3>${tx('contact')}</h3>
