@@ -7,7 +7,7 @@
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
 <script src="/app.js?v=0a34d6b9"></script>
-<script src="/i18n.js?v=213f1332"></script>
+<script src="/i18n.js?v=c94c73cc"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -1550,7 +1550,17 @@ async function bkRefresh(){
   try{ const r=await SB.bookingPublic(slug); if(r){ if(r.services) products=r.services; bbusy=r.busy||[]; bset=r.settings||bset; } }catch(e){}
 }
 
-async function openSheet(){ step='cart'; clearToast(); if(!isSlotBook()&&!pendingAttempt()) await refreshShopAreas(); sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); }
+/* الشيت عمره ما يفضل عنوان من غير سطر تحته: أي مسار يفتحه ومالوش حاجة يعرضها،
+   بيقول للزائر إن السلة/الحجز فاضي وإيه يعمل بعدها. ده حزام أمان لكل المسارات،
+   مش بس السلة الفاضية، عشان صفحة فاضية بتقرا كأنها مكسورة. */
+function sheetNotEmpty(){
+  const b=document.getElementById('sheetBody'); if(!b) return;
+  if(String(b.innerText||'').trim()) return;
+  const key=isSlotBook()?'cart.emptyBook':(isRental()?'rt.cartFirst':'cart.emptyOrder');
+  b.innerHTML=`<div class="empty">${tx(key)}<div style="margin-top:.8rem"><button class="btn btn-ghost" onclick="closeSheet()">${tx('cart.pickMenu')}</button></div></div>`;
+  const f=document.getElementById('sheetFoot'); if(f) f.innerHTML='';
+}
+async function openSheet(){ step='cart'; clearToast(); if(!isSlotBook()&&!pendingAttempt()) await refreshShopAreas(); sheet.classList.add('on'); bg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); cartbar.classList.remove('on'); if(isSlotBook()) renderBookSheet(); else renderSheet(); sheetNotEmpty(); }
 function closeSheet(){ sheet.classList.remove('on'); bg.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); paintCount(); }
 document.getElementById('closeSheet').onclick=closeSheet; bg.onclick=closeSheet;
 
@@ -1687,6 +1697,9 @@ function renderSheet(serverTotal=null){
     return;
   }
   if(bk && isRental()){ renderRentalCart(); return; }
+  /* السلة فرغت وإحنا في خطوة متأخرة (اتشال آخر صنف من تاب تاني أو رجع من الفورم):
+     بنرجّع لخطوة السلة، فالسطر بيقول إنها فاضية بدل ما الفورم يفضل مفتوح بلا حاجة */
+  if(step!=='cart' && !entries.length) step='cart';
   if(!entries.length){
     sheetBody.innerHTML = `<div class="empty">${bk?tx('cart.emptyBook'):tx('cart.emptyOrder')}<div style="margin-top:.8rem"><button class="btn btn-ghost" onclick="closeSheet()">${tx('cart.pickMenu')}</button></div></div>`;
     sheetFoot.innerHTML=''; return;
