@@ -608,6 +608,21 @@ function hoursStructToday(){
   const row=a.find(x=>x && Number(x.d)===d);
   return row||null;
 }
+/* بنية اليوم لأي تاريخ (مش النهاردة بس): الحجز بيسأل عن يوم مختار */
+function hoursStructFor(iso){
+  const a=Array.isArray(shop.hours_struct)?shop.hours_struct:[];
+  if(!a.length) return null;
+  const d=new Date(String(iso||'')+'T00:00:00').getDay();
+  return a.find(x=>x&&Number(x.d)===d)||null;
+}
+/* ساعات المحل ليوم معيّن من مصدر واحد: البنية، وإلا النص اللي صاحبه كتبه.
+   إعدادات الحجز مالهاش دعوة بالساعات — ليها الخطوة والسعة والاستراحات بس. */
+function shopDayHours(iso){
+  const row=hoursStructFor(iso);
+  if(row){ if(row.x) return {closed:true}; const o=hmMin(row.o), c=hmMin(row.c); if(o===null||c===null||o===c) return null; return {o,c}; }
+  const r=hoursRange(shop.hours); if(r) return {o:r.o,c:r.c};
+  return null;
+}
 function hoursStructRange(){
   const row=hoursStructToday();
   if(!row) return null;
@@ -1262,6 +1277,11 @@ function renderPmRental(p,e){
 function bkSettings(){
   const d=(window.BOOK_DEFAULTS||{})[shop.template]||{};
   const s=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[],closed_days:[],breaks:[],horizon:21},d,bset||{});
+  /* الساعات من المحل، مش من إعدادات الحجز: قبل كده كانت صفحة المحل تقول ٦ الصبح ومواعيده
+     توصل ١٠ بالليل لأن الاتنين بيقروا من مكانين مختلفين */
+  const hr=shopDayHours(bDate);
+  if(hr&&hr.closed){ s.dayClosed=true; }
+  else if(hr){ s.open=m2t(hr.o); s.close=m2t(hr.c); }
   s.staff=Array.isArray(s.staff)?s.staff:[];
   s.closed_days=Array.isArray(s.closed_days)?s.closed_days:[];
   s.breaks=Array.isArray(s.breaks)?s.breaks:[];
@@ -1429,7 +1449,7 @@ function renderBookSheet(){
     return;
   }
   const slots=[]; const open=t2m(s.open), close=t2m(s.close), stepN=Number(s.step)||30;
-  if(dur>0) for(let m=open; m+dur<=close; m+=stepN){ slots.push({m, hm:m2t(m), free: bkSlotFree(m,dur,s)}); }
+  if(dur>0 && !s.dayClosed) for(let m=open; m+dur<=close; m+=stepN){ slots.push({m, hm:m2t(m), free: bkSlotFree(m,dur,s)}); }
   const anyFree = slots.some(x=>x.free);
   const days=bkDays();
   const svcRows = products.map(p=>{
