@@ -8,23 +8,60 @@
 create or replace function public.hours_from_text(p_text text)
  returns jsonb language plpgsql immutable as $fn$
 declare t text; m text[]; oh int; om int; ch int; cm int; osuf text; csuf text;
-        o time; c time; dow int; out jsonb := '[]'::jsonb;
+        o time; c time; dow int; out jsonb := '[]'::jsonb; closed int[] := '{}';
+        day_pat text[]; i int; all_day boolean := false;
 begin
   if p_text is null or btrim(p_text) = '' then return null; end if;
   t := translate(p_text, '٠١٢٣٤٥٦٧٨٩', '0123456789');
-  if t ~* '24' and (t like '%ساعة%' or t ilike '%hour%' or t ilike '%open%') then
+
+  /* الأيام المقفولة: «الجمعة مقفول»، «السبت والأحد مقفولين» */
+  day_pat := array['الاحد','الأحد','الاثنين','الثلاثاء','الاربعاء','الأربعاء','الخميس','الجمعة','السبت'];
+  for i in 1..array_length(day_pat,1) loop
+    if t like '%' || day_pat[i] || '%' and (t like '%' || day_pat[i] || '%مقفول%' or t like '%' || day_pat[i] || '%مغلق%'
+        or t ~ (day_pat[i] || '[^0-9]{0,20}(مقفول|مغلق)')) then
+      closed := closed || case day_pat[i]
+        when 'الاحد' then 0 when 'الأحد' then 0
+        when 'الاثنين' then 1 when 'الثلاثاء' then 2
+        when 'الاربعاء' then 3 when 'الأربعاء' then 3
+        when 'الخميس' then 4 when 'الجمعة' then 5 else 6 end;
+    end if;
+  end loop;
+
+  /* ٢٤ ساعة / مفتوح ٢٤ ساعة / 24 hours */
+  if t ~ '24' and (t like '%ساعة%' or t ilike '%hour%' or t ilike '%open%' or t like '%مفتوح%') then
+    all_day := true;
+  end if;
+
+  if all_day then
     for dow in 0..6 loop
-      out := out || jsonb_build_object('d', dow, 'o', '00:00', 'c', '23:59', 'x', false);
+      out := out || jsonb_build_object('d', dow, 'o', '00:00', 'c', '23:59', 'x', dow = any(closed));
     end loop;
     return out;
   end if;
-  m := regexp_match(t, '([0-9]{1,2})(?::([0-9]{2}))?\s*(ص|م|AM|PM)?\s*[-–—]\s*([0-9]{1,2})(?::([0-9]{2}))?\s*(ص|م|AM|PM)?');
-  if m is null then return null; end if;
+
+  /* المدى: ٩ ص - ٥ م / من ٩ لـ ٥ / 9ص-5م / 10:00 - 23:00 / 9 to 5 */
+  m := regexp_match(t, '([0-9]{1,2})(?::([0-9]{2}))?\s*(ص|م|AM|PM)?\s*(?:-|–|—|لـ|ل|إلى|الى|to|until)\s*([0-9]{1,2})(?::([0-9]{2}))?\s*(ص|م|AM|PM)?');
+  /* سطر فيه أيام مقفولة بس («الجمعة مقفول»): بنسجّل اليوم المقفول، وباقي الأيام مش معروفة
+     (من غير وقت) — مش بنخترعلها ساعات ولا بنقول إنها مقفولة */
+  if m is null then
+    if array_length(closed, 1) is null then return null; end if;
+    for dow in 0..6 loop
+      out := out || jsonb_build_object('d', dow, 'o', null, 'c', null, 'x', dow = any(closed));
+    end loop;
+    return out;
+  end if;
   oh := m[1]::int; om := coalesce(nullif(m[2], '')::int, 0);
   ch := m[4]::int; cm := coalesce(nullif(m[5], '')::int, 0);
   osuf := lower(coalesce(m[3], '')); csuf := lower(coalesce(m[6], ''));
-  /* «١٠ - ١٢ م»: اللاحقة على الآخر بتنطبق على الأول كمان */
-  if osuf = '' and csuf <> '' then osuf := csuf; end if;
+  if osuf = '' and csuf = '' then
+    /* «من ٩ لـ ٥» من غير ص/م: النزول معناه الصبح للعصر */
+    if oh > ch then csuf := 'pm'; end if;
+  elsif osuf = '' then
+    /* اللاحقة على الآخر بس: الأول صبح زي ما هو */
+    null;
+  elsif csuf = '' then
+    csuf := osuf;
+  end if;
   if osuf in ('م', 'pm') and oh < 12 then oh := oh + 12; end if;
   if osuf in ('ص', 'am') and oh = 12 then oh := 0; end if;
   if csuf in ('م', 'pm') and ch < 12 then ch := ch + 12; end if;
@@ -34,7 +71,7 @@ begin
   c := case when ch = 24 then time '23:59' else make_time(ch, cm, 0) end;
   if o = c then return null; end if;
   for dow in 0..6 loop
-    out := out || jsonb_build_object('d', dow, 'o', to_char(o, 'HH24:MI'), 'c', to_char(c, 'HH24:MI'), 'x', false);
+    out := out || jsonb_build_object('d', dow, 'o', to_char(o, 'HH24:MI'), 'c', to_char(c, 'HH24:MI'), 'x', dow = any(closed));
   end loop;
   return out;
 end $fn$;
