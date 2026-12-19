@@ -185,6 +185,8 @@ const hoursWords=(n)=>{ const h=Math.max(0,Math.round(Number(n)||0)); if(h===0) 
   return h===1?'ساعة':(h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة')); };
 /* سطر الشروط اللي تحت كل صنف: نفس أرقام المحل، من غير «بتتفق مع المحل» ولا شرطة طويلة */
 const polShort=()=>{
+  /* محل المواعيد مش بيوصّل حاجة، فسطر «الاسترجاع خلال … من الاستلام» مش مكانه تحت الخدمة */
+  if(isBook()) return '';
   const rd=daysWords(RS_POL.return_days);
   if(isEn()) return rd ? ('Returns within '+rd+' of delivery. Full terms at the bottom of the page.') : 'No returns after delivery.';
   return rd ? ('الاسترجاع خلال '+rd+' من الاستلام. الشروط كلها تحت في آخر الصفحة.') : 'مفيش استرجاع بعد الاستلام.';
@@ -192,21 +194,26 @@ const polShort=()=>{
 function polLinesNow(){
   const L=[];
   if(isEn()){
-    L.push('Delivery arrives within '+durWords(RS_POL.delivery_min)+' of the order being confirmed.');
+    const bookE=isBook(), beforeE=bookE?'before your appointment':'before we prepare the order';
+    if(!bookE) L.push('Delivery arrives within '+durWords(RS_POL.delivery_min)+' of the order being confirmed.');
     L.push('To return or cancel, message us on WhatsApp or from the order tracking page. We reply the same day.');
     const rdE=daysWords(RS_POL.return_days), chE=hoursWords(RS_POL.cancel_hours);
-    if(rdE && chE) L.push('Returns within '+rdE+' of delivery, and cancellation up to '+chE+' before we prepare the order.');
+    if(bookE) L.push(chE?'Cancellation up to '+chE+' '+beforeE+'.':'Cancellation is agreed on WhatsApp before the appointment.');
+    else if(rdE && chE) L.push('Returns within '+rdE+' of delivery, and cancellation up to '+chE+' '+beforeE+'.');
     else if(rdE) L.push('Returns within '+rdE+' of delivery.');
-    else if(chE) L.push('No returns after delivery, and cancellation up to '+chE+' before we prepare the order.');
+    else if(chE) L.push('No returns after delivery, and cancellation up to '+chE+' '+beforeE+'.');
     else L.push('No returns after delivery.');
     return L;
   }
-  L.push('التوصيل بيوصل خلال '+durWords(RS_POL.delivery_min)+' من تأكيد الطلب.');
+  /* محل المواعيد: مفيش توصيل ولا استرجاع بعد استلام، فيه ميعاد بيتلغي قبل وقته */
+  const book=isBook(), before=book?'قبل ميعادك بـ ':'قبل ما نجهّز الطلب بـ ';
+  if(!book) L.push('التوصيل بيوصل خلال '+durWords(RS_POL.delivery_min)+' من تأكيد الطلب.');
   L.push('لو عايز ترجّع أو تلغي، كلّمنا على واتساب أو من صفحة متابعة الطلب. بنرد في نفس اليوم.');
   const rd=daysWords(RS_POL.return_days), ch=hoursWords(RS_POL.cancel_hours);
-  if(rd && ch) L.push('الاسترجاع خلال '+rd+' من الاستلام، والإلغاء قبل ما نجهّز الطلب بـ '+ch+'.');
+  if(book) L.push(ch?'الإلغاء '+before+ch+'.':'الإلغاء بيتفق عليه على واتساب قبل الميعاد.');
+  else if(rd && ch) L.push('الاسترجاع خلال '+rd+' من الاستلام، والإلغاء '+before+ch+'.');
   else if(rd) L.push('الاسترجاع خلال '+rd+' من الاستلام.');
-  else if(ch) L.push('مفيش استرجاع بعد الاستلام، والإلغاء قبل ما نجهّز الطلب بـ '+ch+'.');
+  else if(ch) L.push('مفيش استرجاع بعد الاستلام، والإلغاء '+before+ch+'.');
   else L.push('مفيش استرجاع بعد الاستلام.');
   return L;
 }
