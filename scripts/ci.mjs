@@ -41,6 +41,25 @@ for (const page of pages) {
     if (!found) errors.push(page + ' references a missing file: ' + raw);
   }
 }
+/* 2. every external script a page loads must parse.
+   البلوك اللي فوق بيفحص السكربت المكتوب جوّه الصفحة بس. i18n.js و app.js وأصول assets/
+   كانوا بيتفحصوا بالمفاتيح بس، فملف قاموس فيه علامة تنصيص مكسورة عدّى الـ CI ووصل للإنتاج.
+   الفحص هنا بيقرا الملف نفسه ويحاول يفسّره كسكربت عادي. */
+const jsSeen = new Set();
+for (const page of pages) {
+  const html = read(page);
+  for (const m of html.matchAll(/<script[^>]*\bsrc="(\/[^"#?]+|[a-z0-9_-]+\.js)[^"]*"/gi)) {
+    const rel = m[1].split('?')[0].replace(/^\//, '');
+    if (!rel.endsWith('.js') || jsSeen.has(rel)) continue;
+    jsSeen.add(rel);
+    if (!existsSync(join(root, rel))) continue;
+    const code = read(rel);
+    try { new vm.Script(code, { filename: rel }); }
+    catch (e) { errors.push(rel + ' does not parse as a script: ' + e.message); }
+  }
+}
+if (!jsSeen.size) errors.push('no external scripts found to check');
+
 /* Shared assets: the ?v= on every shared asset is the hash of that asset's bytes, so a page can never
    pin a stale URL and quietly serve an old file after a fix is deployed */
 const av = checkAssetVersions(root);
