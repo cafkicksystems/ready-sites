@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=30e1f939">
 <script src="app.js?v=0a34d6b9"></script>
-<script src="/i18n.js?v=0d8a639d"></script>
+<script src="/i18n.js?v=cf99d2cc"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -547,7 +547,8 @@ function paintSiteRequests(){
   }
   box.innerHTML=SREQS.map(r=>{
     const st=r.status||'new';
-    const chipTxt = st==='new' ? 'جديد' : st==='seen' ? 'اتشاف' : 'خلص';
+    /* «خلص» في تاب المنتجات معناها خلص من المخزن، فشريحة الطلب بتقول «خلصت» زي تبويب الفلتر */
+    const chipTxt = st==='new' ? 'جديد' : st==='seen' ? 'اتشاف' : 'خلصت';
     const d = r.created_at ? new Date(r.created_at) : null;
     const when = d ? d.toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
     return `<div class="ord">
@@ -1893,7 +1894,7 @@ function paintBookings(){
          <button class="btn btn-ghost btn-sm" data-del="${b.id}">حذف</button>`;
     return `<div class="ord">
       <div class="top"><span class="who">${esc(b.customer||'محجوز لصاحب المحل')}</span>
-        <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'محجوز'}</span>
+        <span class="rt-chip ${esc(st)}">${st==='new'?'جديد':st==='confirmed'?'مؤكد':st==='cancelled'?'ملغي':'وقت مقفول'}</span>
         <div class="spacer"></div><span class="tiny muted">${b.code?'#'+esc(b.code)+' · ':''}<bdi dir="ltr">${esc(when)}</bdi></span></div>
       ${(st==='cancelled'&&b.paid===true)?`<div class="tiny" style="margin-top:.3rem;font-weight:800;color:${b.refunded_at?'#1a7f5a':'#b45309'}">${b.refunded_at?'فلوس الحجز ده رجعت للعميل':'الحجز اتلغى بعد ما اتدفع — الفلوس محتاجة قرار منك'}</div>`:''}
       <div class="items">${esc(unitName(b.product_id))}<br>📅 <span dir="${(window.RS_LANG&&RS_LANG()==='en')?'ltr':'rtl'}">${RS_T('dh.s145')} <bdi>${fmtDay(b.d_from)}</bdi> ${RS_T('dh.s140')} <bdi>${fmtDay(b.d_to)}</bdi></span> · ${esc(unitWordN(b.nights))}${b.notes?'<br>📝 '+esc(b.notes):''}</div>
