@@ -1471,7 +1471,8 @@ async function paintReminderState(){
   const perm=('Notification' in window)?Notification.permission:'unsupported';
   if(!PUSH_OK){
     box.className='rem rem-off';
-    box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>التنبيهات مش متظبطة على السيرفر، فمفيش حاجة هتوصل قبل الميعاد. التذكير اليدوي على كل ميعاد شغال.</span>'+gapLine;
+    const enN=!!(window.RS_LANG&&RS_LANG()==='en');
+    box.innerHTML=(enN?'<b>Automatic reminders are off</b><span>Notifications are not set up on the server, so nothing reaches the customer before the appointment. Manual reminders on each appointment still work.</span>':'<b>التذكير التلقائي مش شغال</b><span>التنبيهات مش متظبطة على السيرفر، فمفيش حاجة هتوصل قبل الميعاد. التذكير اليدوي على كل ميعاد شغال.</span>')+gapLine;
   } else if(perm!=='granted'){
     box.className='rem rem-off';
     box.innerHTML='<b>التذكير التلقائي مش شغال</b><span>المتصفح مش سامح بالإشعارات على الجهاز ده — دوس على زرار التنبيهات فوق واختار «سماح».</span>'+gapLine;
@@ -1624,7 +1625,9 @@ function paintSlotBookings(){
         <div class="spacer"></div><span class="tiny muted">${window.RS_count?RS_count(day.length,'appt'):day.length}</span>
       </div>
       <div id="remState" class="rem"></div>
-      <div class="tiny muted" style="margin:.2rem 0 .35rem">اليوم كله مرة واحدة — الوقت وتحته عدد الأفراد ${(Array.isArray(s.staff)&&s.staff.length)?'من عدد الكراسي (الموظفين)':'من السعة'}</div>
+      <div class="tiny muted" style="margin:.2rem 0 .35rem">${(window.RS_LANG&&RS_LANG()==='en')
+        ? 'The whole day at once — the time, and under it the number of people '+(Array.isArray(s.staff)&&s.staff.length?'from the number of chairs (staff)':'from capacity')
+        : 'اليوم كله مرة واحدة — الوقت وتحته عدد الأفراد '+((Array.isArray(s.staff)&&s.staff.length)?'من عدد الكراسي (الموظفين)':'من السعة')}</div>
       ${dayStrip(day,s)}
       <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
     </div>
