@@ -2420,7 +2420,12 @@ function paintKind(box){
   };
   const ask=k=>{
     refusal=''; done='';
-    pending={tpl:k, text:`هيتغيّر نوع المحل من «${esc(curLabel)}» لـ«${esc(name(k))}». الموقع هيعرض ${esc(KIND_SITE[tplKind(k)]||'')} بدل ${esc(KIND_SITE[tplKind(cur)]||'')}. التغيير مسموح بس لو المحل لسه مفيش فيه طلبات ولا حجوزات ولا منتجات ضفتها — لو فيه حاجة من دي هنرفض ونقولك إيه اللي واقف.`};
+    /* «لسه مفيش فيه طلبات» بتوعد بحالة هتعدّي، والحالة دي مش هتعدّي لوحدها: القفل
+       بيمسك طول ما فيه بيانات. فالكلام بيقول الحالة زي ما هي، من غير «لسه» */
+    const enQ=!!(window.RS_LANG&&RS_LANG()==='en');
+    pending={tpl:k, text: enQ
+      ? ('The shop type changes from “'+esc(curLabel)+'” to “'+esc(name(k))+'”. The site will show '+esc(KIND_SITE[tplKind(k)]||'')+' instead of '+esc(KIND_SITE[tplKind(cur)]||'')+'. The change is allowed only if the shop has no orders, no bookings and no products you added — if any of those exist we refuse and tell you what is in the way.')
+      : ('هيتغيّر نوع المحل من «'+esc(curLabel)+'» لـ«'+esc(name(k))+'». الموقع هيعرض '+esc(KIND_SITE[tplKind(k)]||'')+' بدل '+esc(KIND_SITE[tplKind(cur)]||'')+'. التغيير مسموح بس لو المحل مفيش فيه طلبات ولا حجوزات ولا منتجات ضفتها — لو فيه حاجة من دي هنرفض ونقولك إيه اللي واقف.')};
     paint();
   };
   const apply=async()=>{
