@@ -7,7 +7,7 @@
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
 <script src="/app.js?v=0a34d6b9"></script>
-<script src="/i18n.js?v=cf99d2cc"></script>
+<script src="/i18n.js?v=213f1332"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -1282,6 +1282,9 @@ function bkSettings(){
   const hr=shopDayHours(bDate);
   if(hr&&hr.closed){ s.dayClosed=true; }
   else if(hr){ s.open=m2t(hr.o); s.close=m2t(hr.c); }
+  /* صاحب المحل ماكتبش مواعيد ومفيش بنية: المواعيد اللي تحت دي نافذة إعدادات الحجز،
+     مش مواعيد المحل. بنقولها للعميل بدل ما نقدّم يوم كامل كأنه مواعيد المحل. */
+  s.hoursUnknown = !hr;
   s.staff=Array.isArray(s.staff)?s.staff:[];
   s.closed_days=Array.isArray(s.closed_days)?s.closed_days:[];
   s.breaks=Array.isArray(s.breaks)?s.breaks:[];
@@ -1477,7 +1480,7 @@ function renderBookSheet(){
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">${tx('bk.anyStaff')}</button>
       ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(staffName(st))}</button>`).join('')}
     </div></div>`:''}
-    <div class="bk-sec"><label>${tx('bk.slot')}</label>${!dur?`<div class="empty tiny">${tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
+    <div class="bk-sec"><label>${tx('bk.slot')}</label>${s.hoursUnknown?`<div class="tiny muted" style="margin:.1rem 0 .35rem">${tx('bk.hoursUnknown')}</div>`:''}${!dur?`<div class="empty tiny">${tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
       :`<div class="empty tiny">${bParty>bkMaxHeads()?tx('bk.partyTooBig').replace('{n}',arNum(String(bkMaxHeads()))):tx('bk.noSlots')}</div>`)}</div>`;
   sheetFoot.innerHTML = `<div class="bk-foot"><div><small>${tx('cart.total')}</small><b>${money(T.price,shop.currency)}</b></div>
     <button class="btn btn-primary" id="bkNext" ${(bTime&&dur)?'':'disabled'}>${bTime?tx('bk.next'):tx('bk.pickSlotBtn')}</button></div>`;
