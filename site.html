@@ -787,6 +787,11 @@ async function boot(){
     shop.reviews=d.reviews||[]; shop.review_count=d.review_count||0; shop.review_avg=d.review_avg||0;
     try{ shopPolicy=await SB.rpc('shop_policy_get',{p_slug:slug}); }catch(e){ shopPolicy=null; }
     if(shop.slug) slug=shop.slug;  /* the address may be the shop's handle; every call below needs the internal slug */
+    /* محل تجريبي بتاعنا (handle بيبدأ بـfixture-): مش للجمهور — لا يتفهرس ولا يتلينك.
+       الفلتر الحقيقي في shop_index (السايتماب) وrobots.txt، وده اللي بيمنع الأرشفة لو اللينك اتفتح */
+    if(String(shop.handle||'').toLowerCase().indexOf('fixture-')===0){
+      const nr=document.querySelector('meta[name="robots"]'); if(nr) nr.setAttribute('content','noindex,nofollow');
+    }
     if(TPL().rental===true){
       const r=await SB.rentalPublic(slug);
       if(r&&r.units) products=r.units;

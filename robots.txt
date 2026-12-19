@@ -3,4 +3,5 @@ Allow: /
 Disallow: /dashboard.html
 Disallow: /site.html
 Disallow: /track.html
+Disallow: /s/fixture-
 Sitemap: https://readysites-eg.pages.dev/sitemap.xml
