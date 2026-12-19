@@ -138,6 +138,14 @@ body[data-layout="list"] .grid{grid-template-columns:1fr}
 /* الأصناف كلها بنفس الحجم: أول صنف مبقاش يتكبّر — الصورة بتتقص في مربع الصنف مهما كان مقاسها */
 .p-card .ph{aspect-ratio:var(--ratio,1 / 1);background:linear-gradient(135deg,color-mix(in srgb,var(--p) 18%,var(--surface)),var(--surface));position:relative}
 .p-card .ph img{width:100%;height:100%;object-fit:cover}
+/* الصورة بتظهر لما تحمّل فعلًا، وفي مكانها أيقونة الصنف بدل مستطيل فاضي.
+   الصور تحت الشاشة بتتحمّل متأخر (loading=lazy)، والمستطيل الفاضي على صفحة غامقة
+   بيتقري كإن الصورة بايظة. الـ imgfade بيتحط من الجافاسكريبت، فلو الجافاسكريبت وقع
+   الصور بتفضل ظاهرة عادي. */
+.imgfade .p-card .ph img{opacity:0;transition:opacity .25s}
+.imgfade .p-card .ph img.ok{opacity:1}
+.p-card .ph:has(> img)::before{content:attr(data-e);position:absolute;inset:0;display:grid;place-items:center;font-size:1.7rem;opacity:.3;pointer-events:none}
+.p-card .ph:has(> img.ok)::before{opacity:0;transition:opacity .25s}
 .p-card .body{padding:.6rem .7rem .7rem;display:flex;flex-direction:column;gap:.15rem;flex:1}
 .p-card .nm{font-weight:700;font-size:.92rem;line-height:1.3}
 .p-card .ds{font-size:.74rem;color:var(--muted);min-height:1em}

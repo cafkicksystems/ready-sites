@@ -3,7 +3,7 @@
 <title></title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/app.css?v=2e5c26ee">
+<link rel="stylesheet" href="/app.css?v=78e024d4">
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
 <script src="/app.js?v=7d1cf3d8"></script>
@@ -115,6 +115,10 @@ function setLang(l){ if(!window.RS_setLang) return; const was=RS_LANG(); RS_setL
   try{ if(shop){ applyTitle(); if(!(pmId||rsDeepProductId())) setMeta(sname()+' — '+stag()); } }catch(e){}
   if(was!==l){ paint(); paintChips(); paintSvc(); if(typeof pm!=='undefined'&&pm&&pm.classList.contains('on')) renderPm(); if(sheet&&sheet.classList.contains('on')){ if(sheet.dataset.mode==='book') renderBookSheet(); else renderSheet(); } } }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b)return;e.preventDefault();setLang(b.dataset.lang);});
+/* صور المنتجات: بنعلّم الصورة اللي حمّلت عشان تظهر، والأيقونة اللي مكانها تختفي.
+   من غير الجافاسكريبت ده الصور بتفضل زي ما هي (الكلاس imgfade مش موجود). */
+document.documentElement.classList.add('imgfade');
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.p-card .ph'))t.classList.add('ok');},true);
 function paintSvc(){
   const box=document.getElementById('svc'); if(!box) return;
   box.querySelectorAll('[data-svc]').forEach(b=>b.classList.toggle('on',b.dataset.svc===svcMode));
