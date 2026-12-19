@@ -114,7 +114,12 @@ button{font:inherit;cursor:pointer}
 [data-display="font"]{--font-display:var(--font)}
 body{background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--p) 9%,var(--bg)),var(--bg)) fixed}
 .t-card{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow);padding:22px}
-.t-card .rs-auth-brand{margin-block:0 8px}
+.t-badge{display:flex;align-items:center;gap:.55rem;margin:0 0 10px}
+.t-badge i{width:36px;height:36px;border-radius:calc(var(--radius) * .55);background:var(--p);color:var(--on-p);display:grid;place-items:center;font-weight:900;font-size:1rem;font-style:normal;flex:0 0 36px}
+.t-badge b{font-family:var(--font-display);font-size:1rem;line-height:1.3;color:var(--text)}
+/* سطر واحد هادي في آخر الصفحة: المحل هو صاحب الصفحة، وإحنا اللي بنيناه */
+.t-credit{margin:14px 0 0;text-align:center;font-size:.72rem;color:var(--muted)}
+.t-credit a{color:inherit;text-decoration:none;border-bottom:1px solid var(--border)}
 .t-card .rs-lockup img{height:40px}
 .t-card .rs-lockup{padding:3px 8px;border-radius:8px}
 .t-shopline{font-size:.85rem;font-weight:800;color:var(--p);margin:0 0 10px}
@@ -187,7 +192,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     <button type="button" class="t-lang-b" data-lang="en">EN</button>
   </div>
   <div class="t-card" id="ask">
-    <div class="rs-auth-brand"><a class="rs-lockup" href="/" aria-label="Readysite"><img src="/readysite-lockup.svg" alt="Readysite" height="40"></a></div>
+    <div class="t-badge t-hide" id="askBadge"></div>
     <div class="t-shopline t-hide" id="askShop"></div>
     <h1 data-t="t.h1">متابعة الطلب أو الحجز</h1>
     <p class="t-sub" data-t="t.sub">اكتب رقم الطلب أو الحجز اللي خدته، ورقم موبايلك زي ما كتبته، وشوف وصل لفين.</p>
@@ -217,6 +222,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     <button class="t-again" id="again" data-t="t.again">متابعة طلب تاني</button>
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
+  <p class="t-credit"><a href="/" target="_blank" rel="noopener">ready-sites</a></p>
 </div>
 <script src="/i18n.js?v=5a6d96f0"></script>
 <script>
@@ -723,6 +729,15 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     el.innerHTML=(s.hero?`<img src="${esc(s.hero)}" alt="">`:'')
       +`<div class="t-hero-tx"><b dir="auto">${esc(nm)}</b>${s.tagline?`<span dir="auto">${esc(s.tagline)}</span>`:''}</div>`;
   }
+  function paintBadge(){
+    const el=$('askBadge'); if(!el) return;
+    const s=ASKSHOP;
+    /* فيه صورة محل؟ يبقى الاسم عليها. مفيش؟ الاسم بياخد مكان اللوجو بتاعنا */
+    if(!s || s.hero || !(s.name||s.handle)){ el.classList.add('t-hide'); el.innerHTML=''; return; }
+    const nm=((EN()&&s.name_en)?s.name_en:(s.name||''));
+    el.innerHTML=`<i aria-hidden="true">${esc(String(nm||'·').trim().charAt(0))}</i><b dir="auto">${esc(nm)}</b>`;
+    el.classList.remove('t-hide');
+  }
   function paintDemoStrip(){
     let el=$('demoStrip');
     if(!ISDEMO){ if(el) el.remove(); return; }
@@ -755,7 +770,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     if(window.RS_setLang) RS_setLang(l);
     document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
     document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
-    paintStatic(); markLang(); paintAskShop(); paintHero(); paintDemoStrip();
+    paintStatic(); markLang(); paintAskShop(); paintHero(); paintBadge(); paintDemoStrip();
     if(MSG.k) say(MSG.k,MSG.cls);
     if($('go') && $('go').disabled) $('go').textContent=t('t.searching');
     document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
@@ -775,7 +790,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     if(!SHOP) return;
     loadPublicShop().then(function(s){
       if(!s) return;
-      ASKSHOP=s; paintAskShop(); paintHero();
+      ASKSHOP=s; paintAskShop(); paintHero(); paintBadge();
       ISDEMO=!!s.demo; paintDemoStrip();
       if(!s.theme) return;
       try{ applyTheme(s.theme); }catch(e){}
