@@ -446,6 +446,8 @@ window.RS_DEMO_WA = '201501015999';
     couponDelete(slug, id) { return this.rpc('coupon_delete', { p_slug: slug, p_id: id }, true); },
     /* reviews: the customer rates a delivered order, the owner decides what is published */
     dineInSet(slug, on) { return this.rpc('shop_dine_in_set', { p_slug: slug, p_on: !!on }, true); },
+    tablesGet(slug) { return this.rpc('shop_tables_get', { p_slug: slug }); },
+    tablesSet(slug, n) { return this.rpc('shop_table_count_set', { p_slug: slug, p_count: Number(n)||0 }, true); },
     reviewCreate(slug, r) { return this.rpc('review_create', { p_slug: slug, p_code: r.code, p_phone: r.phone, p_rating: r.rating, p_text: r.text || '', p_name: r.name || '' }); },
     /* نفس التقييم بس للمواعيد والإيجار: بيتفتح بعد ما الحاجة تحصل، والمالك هو اللي بينشر */
     reviewCreateBooking(slug, r) { return this.rpc('review_create_booking', { p_slug: slug, p_code: r.code, p_phone: r.phone, p_rating: r.rating, p_text: r.text || '' }); },

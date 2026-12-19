@@ -4,7 +4,7 @@
 <title>بطاقة الكاشير</title>
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css?v=45119eed">
-<script src="/app.js?v=7d1cf3d8"></script>
+<script src="/app.js?v=0a34d6b9"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
 <style>
   :root{--ink:#111;--muted:#555;--line:#e2e2e2}
@@ -23,19 +23,22 @@
   .ph{text-align:center;font-size:10pt;margin:0;direction:ltr}
   .err{max-width:420px;margin:20mm auto;padding:1rem;background:#fff;border-radius:12px;text-align:center;font-size:.95rem}
   @page{size:105mm 148mm;margin:0}
-  /* كروت الترابيزات: ورقة A4 فيها ٤ كروت، والبطاقة ماتتقسمش بين صفحتين */
+  /* كروت الترابيزات: ورقة A4، عمودين في الصف، والبطاقة ماتتقسمش بين صفحتين.
+     الهامش من الـ@page (شيفته السكربت في وضع الكروت)، فالكروت جوه المساحة القابلة للطبع. */
   body.sheet{background:#f3f3f4}
-  body.sheet #out{display:grid;grid-template-columns:repeat(2,105mm);gap:0;justify-content:center}
-  body.sheet .card{width:105mm;height:74mm;min-height:0;margin:4mm auto;padding:6mm;gap:3mm;border-radius:4mm}
-  body.sheet .nm{font-size:15pt}
-  body.sheet .tb{font-size:26pt;font-weight:900;text-align:center;margin:0;line-height:1}
-  body.sheet .qr canvas{width:38mm;height:38mm}
-  body.sheet .link{font-size:7.5pt}
+  body.sheet #out{display:grid;grid-template-columns:repeat(2,90mm);grid-auto-rows:62mm;gap:5mm;justify-content:center;align-content:start;padding:0 4mm}
+  body.sheet .card{width:90mm;height:62mm;min-height:0;margin:0;padding:5mm;gap:2mm;border-radius:3mm;overflow:hidden}
+  body.sheet .nm{font-size:13pt;line-height:1.15}
+  body.sheet .tb{font-size:22pt;font-weight:900;text-align:center;margin:0;line-height:1}
+  body.sheet .qr canvas{width:30mm;height:30mm}
+  body.sheet .cta{font-size:8.5pt}
+  body.sheet .link{font-size:6.8pt}
+  body.sheet .ph{font-size:8pt}
   @media print{
     body.sheet{width:auto;height:auto;background:#fff}
-    body.sheet #out{gap:0}
+    body.sheet #out{padding:0}
     body.sheet .card{margin:0;box-shadow:none;border:0;break-inside:avoid;page-break-inside:avoid}
-    body.sheet .card:nth-child(2n){border-left:1px dashed #ddd}
+    body.sheet .card:nth-child(2n){border-inline-start:1px dashed #ddd}
   }
   @media print{
     html,body{width:105mm;height:148mm;background:#fff}
@@ -57,7 +60,7 @@
   const slug=(qs.get('s')||qs.get('site')||'').trim();
   /* كروت الترابيزات: ?tables=12 يطلّع ١٢ كارت من نفس المولّد، كل واحد بلينك ترابيزته.
      الرقم جزء من لينك نفس المحل، فالكارت مايقدرش يودّي طلب لمحل تاني. */
-  const nT=Math.min(60,Math.max(0,parseInt(qs.get('tables')||'0',10)||0));
+  let nT=Math.min(60,Math.max(0,parseInt(qs.get('tables')||'0',10)||0));
   const out=document.getElementById('out');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function fail(msg){ out.innerHTML='<div class="err">'+esc(msg)+'</div>'; }
@@ -67,6 +70,8 @@
     let shop=null;
     try{ const d=await SB.getShop(slug); shop=(d&&d.shop)||null; }catch(e){ console.error(e); }
     if(!shop||!shop.name){ fail('مش لاقيين المحل ده.'); return; }
+    /* من غير رقم في اللينك: العدد اللي صاحب المحل ظبطه في اللوحة */
+    if(!nT && shop.dine_in){ try{ const c=await SB.rpc('shop_tables_get',{p_slug:shop.slug||slug}); nT=Math.min(60,Math.max(0,Number(c)||0)); }catch(e){} }
     const base=location.origin+'/s/'+encodeURIComponent(shop.handle||shop.slug||slug);
     const url=base;
     /* الكانفس لازم يتضاف كعنصر، مش يتكتب HTML: outerHTML بيرسم كانفس فاضي بدون البكسلات */
@@ -106,6 +111,11 @@
 
     if(nT>0){
       document.body.classList.add('sheet');
+      /* مقاس الورقة للكروت: A4 بهامش ١٠ مم. القاعدة الثابتة في الستايل A6 للبطاقة الواحدة،
+         والقاعدة اللي بتتضاف بعدها بتغلبها */
+      const pg=document.createElement('style');
+      pg.textContent='@page{size:A4;margin:10mm}';
+      document.head.appendChild(pg);
       const cards=[];
       for(let i=1;i<=nT;i++){
         const u=base+'?t='+i;
