@@ -3224,7 +3224,7 @@ async function paintCoupons(){
   const val=c=> c.kind==='percent' ? (Number(c.value)||0).toLocaleString('ar-EG-u-nu-latn')+'%' : (Number(c.value)||0).toLocaleString('ar-EG-u-nu-latn')+' '+cur;
   try{
     const list=await SB.coupons(SLUG);
-    if(!Array.isArray(list)){ box.innerHTML='<p class="tiny muted">مقدرناش نجيب الكوبونات دلوقتي.</p>'; return; }
+    if(!Array.isArray(list)){ box.innerHTML='<p class="tiny muted">'+((window.RS_LANG&&RS_LANG()==='en')?'We could not load the coupons right now.':'مقدرناش نجيب الكوبونات دلوقتي.')+'</p>'; return; }
     if(!list.length){ box.innerHTML='<p class="tiny muted">مفيش كوبونات لسه — اعمل واحد من تحت.</p>'; return; }
     box.innerHTML=list.map(c=>`<div style="display:flex;align-items:center;gap:.45rem;border:1px solid var(--border);border-radius:12px;padding:.5rem .6rem;margin:.35rem 0;${c.active?'':'opacity:.55'}">
       <b dir="ltr" style="flex:1;font-size:.9rem">${esc(c.code)}</b>
@@ -3248,7 +3248,7 @@ async function paintCoupons(){
       }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
       b.disabled=false;
     });
-  }catch(e){ console.error(e); box.innerHTML='<p class="tiny muted">مقدرناش نجيب الكوبونات دلوقتي.</p>'; }
+  }catch(e){ console.error(e); box.innerHTML='<p class="tiny muted">'+((window.RS_LANG&&RS_LANG()==='en')?'We could not load the coupons right now.':'مقدرناش نجيب الكوبونات دلوقتي.')+'</p>'; }
 }
 
 boot();
