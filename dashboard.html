@@ -212,6 +212,58 @@ function hsRowsHtml(){
   }
   return rows.join('');
 }
+/* الساعات بكلام واضح: 06:00 -> ٦ الصبح، 12:00 -> ١٢ الضهر، 00:00 -> ١٢ بالليل.
+   الغرض إن أي قراءة غلط للسطر اللي صاحبه كتبه تبان على الشاشة قبل ما تضيّع طلبات. */
+function hourWords(hm){
+  const m=/^(\d{1,2}):(\d{2})$/.exec(String(hm||'')); if(!m) return '';
+  const h=+m[1], mi=+m[2];
+  const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const mm=mi?':'+ar(String(mi).padStart(2,'0')):'';
+  if(h===0||h===24) return ar(12)+mm+' بالليل';
+  if(h===12) return ar(12)+mm+' الضهر';
+  const h12=h>12?h-12:h;
+  const w=h<12?'الصبح':(h<17?'بعد الضهر':'بالليل');
+  return ar(h12)+mm+' '+w;
+}
+/* نفس قاعدة السيرفر: ١٢ م نص الليل، ١٢ ص الضهر */
+function hsParseText(txt){
+  const t=String(txt||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  if(!t.trim()) return null;
+  if(/24/.test(t)&&/ساعة|hour|مفتوح|open/i.test(t)) return {o:'00:00',c:'23:59'};
+  const m=t.match(/(\d{1,2})(?::(\d{2}))?\s*(ص|م|am|pm)?\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*(ص|م|am|pm)?/i);
+  if(!m) return null;
+  const to24=(h,mi,suf)=>{ h=+h; mi=+(mi||0); if(h>23||mi>59) return null;
+    const p=String(suf||'').toLowerCase(); if(!p) return h*60+mi;
+    const pm=(p==='م'||p==='pm'); if(h===12) return pm?0:720; return (pm?h+12:h)*60+mi; };
+  let o=to24(m[1],m[2],m[3]), c=to24(m[4],m[5],m[6]);
+  if(o===null||c===null) return null;
+  if(!m[3]&&!m[6]&&o>c) c+=720;
+  const hm=v=>{ v=((v%1440)+1440)%1440; return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'); };
+  return {o:hm(o), c:hm(c)};
+}
+function hsLine(r){
+  if(!r) return 'مش معروف';
+  if(r.x) return 'مقفول';
+  const o=hourWords(r.o), c=hourWords(r.c);
+  return (o&&c)?(o+' — '+c):'مش معروف';
+}
+function hsPreviewHtml(){
+  const a=Array.isArray(SHOP&&SHOP.hours_struct)?SHOP.hours_struct:[];
+  if(!a.length) return '';
+  const rows=[]; for(let d=0;d<7;d++) rows.push(hsLine(a.find(x=>x&&Number(x.d)===d)));
+  if(rows.every(x=>x===rows[0])) return 'المحل فاهمها: <b>'+esc(rows[0])+'</b> — كل يوم';
+  return 'المحل فاهمها: '+rows.map((x,d)=>'<span style="display:inline-block;margin-inline-end:.7rem">'+HS_DAYS[d]+': <b>'+esc(x)+'</b></span>').join('');
+}
+/* معاينة حية وانت بتكتب: لو السطر مش مفهوم، الشاشة تقولها قبل الحفظ */
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(!t||t.id!=='iHours') return;
+  const box=document.getElementById('hoursPreview'); if(!box) return;
+  const p=hsParseText(t.value);
+  box.innerHTML = p
+    ? ('المحل هيفهمها: <b>'+hourWords(p.o)+' — '+hourWords(p.c)+'</b> — كل يوم')
+    : (String(t.value||'').trim()? 'مش قادرين نقراها — جرّب: ٩ ص - ١٢ م' : '');
+});
 function hsPayload(el){
   return Array.from(el.querySelectorAll('#hsRows .hs-row')).map(row=>{
     const o=(row.querySelector('.hs-o').value||'').trim();
@@ -2761,6 +2813,7 @@ function paintInfo(){
     </div>
     <div class="opt-row">
       <div><label>مواعيد العمل</label><input id="iHours" aria-label="مواعيد العمل" value="${esc(SHOP.hours||'')}"></div>
+      <div class="tiny" id="hoursPreview" style="grid-column:1/-1;color:#0f766e;font-weight:700">${hsPreviewHtml()}</div>
       <div><label>العملة</label><input id="iCur" aria-label="العملة" value="${esc(SHOP.currency||'ج.م')}"></div>
       <div${isOrderKind()?'':' style="display:none"'}><label>رسوم التوصيل</label><input id="iFee" type="text" inputmode="decimal" min="0" step="1" aria-label="رسوم التوصيل" value="${SHOP.delivery_set?Number(SHOP.delivery_fee)||0:(D_DEF&&D_DEF.fee!=null?Number(D_DEF.fee):Number(SHOP.delivery_fee)||0)}"></div>
       <div${isOrderKind()?'':' style="display:none"'}><label>توصيل مجاني فوق</label><input id="iFreeShip" type="text" inputmode="decimal" min="0" step="1" aria-label="توصيل مجاني فوق" placeholder="من غير حد" value="${Number(SHOP.free_ship_over)?Number(SHOP.free_ship_over):''}"></div>

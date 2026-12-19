@@ -582,19 +582,18 @@ function hoursRange(txt){
   if(/24\s*ساعة|٢٤\s*ساعة/.test(s)) return {o:0,c:1440};
   const m=s.match(/(\d{1,2})(?::(\d{2}))?\s*([صم]|am|pm)?\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*([صم]|am|pm)?/i);
   if(!m) return null;
-  /* 12 ملتبس في الكتابة المصرية: فيه اللي بيكتب «12 م» يعني نص الليل وفيه اللي بيتبع القاعدة.
-     فبنستخدم القاعدة في ميعاد الفتح بس (12 ص = 00:00 و12 م = 12:00)،
-     وميعاد قفل بالساعة 12 بنعتبره غير مقروء: منقصّش الطلبات على تخمين. */
-  const to24=(h,min,mer,isClose)=>{
+  /* المصري بيكتب «١٢ م» يعني نص الليل و«١٢ ص» يعني الضهر، زي السيرفر بالظبط.
+     نفس القاعدة في الفتح والقفل عشان الصفحة والشيت ما يختلفوش. */
+  const to24=(h,min,mer)=>{
     h=Number(h); min=Number(min||0);
     if(h>23||min>59) return null;
     const p=String(mer||'').toLowerCase();
     if(!p) return h*60+min;
     const pm=(p==='م'||p==='pm');
-    if(h===12) return isClose?null:(pm?12*60:0);
+    if(h===12) return pm?0:12*60;
     return (pm?(h%12+12):(h%12))*60+min;
   };
-  const o=to24(m[1],m[2],m[3],false), c=to24(m[4],m[5],m[6],true);
+  const o=to24(m[1],m[2],m[3]), c=to24(m[4],m[5],m[6]);
   if(o===null||c===null||o===c) return null;
   return {o:o,c:c};
 }
@@ -1451,7 +1450,9 @@ function renderBookSheet(){
     document.getElementById('bkGo').onclick=submitBooking;
     return;
   }
-  const slots=[]; const open=t2m(s.open), close=t2m(s.close), stepN=Number(s.step)||30;
+  const slots=[]; const open=t2m(s.open), closeRaw=t2m(s.close), stepN=Number(s.step)||30;
+  /* محل بيقفل بعد نص الليل: القفل 00:00 معناه آخر اليوم مش أوله */
+  const close = closeRaw<=open ? closeRaw+1440 : closeRaw;
   if(dur>0 && !s.dayClosed) for(let m=open; m+dur<=close; m+=stepN){ slots.push({m, hm:m2t(m), free: bkSlotFree(m,dur,s)}); }
   const anyFree = slots.some(x=>x.free);
   const days=bkDays();

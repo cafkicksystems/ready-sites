@@ -62,10 +62,17 @@ begin
   elsif csuf = '' then
     csuf := osuf;
   end if;
-  if osuf in ('م', 'pm') and oh < 12 then oh := oh + 12; end if;
-  if osuf in ('ص', 'am') and oh = 12 then oh := 0; end if;
-  if csuf in ('م', 'pm') and ch < 12 then ch := ch + 12; end if;
-  if csuf in ('ص', 'am') and ch = 12 then ch := 0; end if;
+  /* المصري بيكتب «١٢ م» يعني نص الليل، و«١٢ ص» يعني الضهر («١٢ الضهر»).
+     العكس هو اللي كان بيقفل محل الساعة ١٢ الضهر ويضيّع لصاحبه ليلته كلها. */
+  if osuf in ('م', 'pm') then
+    if oh < 12 then oh := oh + 12; elsif oh = 12 then oh := 0; end if;
+  end if;
+  if csuf in ('م', 'pm') then
+    if ch < 12 then ch := ch + 12; elsif ch = 12 then ch := 0; end if;
+  end if;
+  /* ١٢ ص = ١٢:٠٠ بالضهر، مفيش تحويل */
+  if osuf in ('ص', 'am') and oh = 12 then oh := 12; end if;
+  if csuf in ('ص', 'am') and ch = 12 then ch := 12; end if;
   if oh > 23 or ch > 24 or om > 59 or cm > 59 then return null; end if;
   o := make_time(oh, om, 0);
   c := case when ch = 24 then time '23:59' else make_time(ch, cm, 0) end;
