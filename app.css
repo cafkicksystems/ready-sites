@@ -1188,6 +1188,12 @@ html[data-display="amiri"] .hero .media::after{background:linear-gradient(to top
 /* تكوين المجلة: أول صنف بياخد العرض كله كصفحة افتتاحية، والباقي شبكة تحته.
    محتاج !important لأن قواعد body[data-structure="b"] بتقفل الأعمدة بـ!important. */
 html[data-display="amiri"] body[data-structure="b"] .grid{grid-template-columns:1fr 1fr!important;gap:1.7rem 1.2rem!important}
+/* محل مقسوم أقسام: كل قسم بيبدأ شبكة جديدة، فأول كارت في كل قسم كان بيتحوّل لكارت عريض
+   والشبكة تتكسر (كارت بعرض الشاشة وبعده نص الشاشة). الكارت العريض يفضل لما الشبكة واحدة بس. */
+html[data-display="amiri"] body[data-structure="b"] #list .grid:not(:only-of-type) > .p-card:first-child{grid-column:auto!important;grid-row:auto!important}
+html[data-display="amiri"] body[data-structure="b"] #list .grid:not(:only-of-type) > .p-card:first-child .ph{aspect-ratio:1!important}
+html[data-display="amiri"] body[data-structure="b"] #list .grid:not(:only-of-type) > .p-card:first-child .nm{font-size:inherit}
+html[data-display="amiri"] body[data-structure="b"] #list .grid:not(:only-of-type) > .p-card:first-child .pr{font-size:inherit}
 html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child{grid-column:1 / -1}
 html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child .ph{aspect-ratio:16 / 9!important}
 html[data-display="amiri"] body[data-structure="b"] .grid > .p-card:first-child .nm{font-size:clamp(1.35rem,3.2vw,1.9rem)}

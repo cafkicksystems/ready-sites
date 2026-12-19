@@ -3,7 +3,7 @@
 <title></title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/app.css?v=78e024d4">
+<link rel="stylesheet" href="/app.css?v=30e1f939">
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
 <script src="/app.js?v=7d1cf3d8"></script>
@@ -1275,14 +1275,20 @@ function bkDays(){
   for(let i=0;i<n;i++){ const iso=addDays(base,i); out.push(iso); }
   return out;
 }
+/* المدة بتتعرض بس لما الصنف له مدة فعلية: العضوية الشهرية أو الباقة مش ٣٠ دقيقة.
+   السطر بيشيل المدة بدل ما يحط رقم غلط، والحجز لسه بياخد ٣٠ دقيقة افتراضيًا عشان
+   المواعيد ما تتكسرش. */
+const durShown=(p)=>{ const raw=p&&p.dur_min; if(raw===null||raw===undefined||raw==='') return 0;
+  const d=Number(raw); if(!isFinite(d)||d<=0) return 0; return Math.max(5,d); };
+const durSched=(p)=>durShown(p)||30;
 function bkCard(p){
-  const s=bkSettings(), dur=Math.max(5,Number(p.dur_min)||30);
+  const s=bkSettings(), dur=durSched(p);
   const e=TPL().emoji||'📅';
   return `<article class="p-card">
     <div class="ph${p.image?'':' noimg'}" data-e="${e}" data-open="${esc(p.id)}"><span class="ph-ic">${PH()}</span>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}
       ${p.category?`<span class="tag">${esc(catLabel(p.category))}</span>`:''}</div>
     <div class="body"><div class="nm" dir="auto" data-open="${esc(p.id)}">${esc(p.name)}</div><div class="ds" dir="auto">${esc(p.descr||'')}</div>
-      <div class="bk-meta"><span class="bk-dur">${esc(durLabel(dur))}</span></div>
+      <div class="bk-meta">${durShown(p)?`<span class="bk-dur">${esc(durLabel(durShown(p)))}</span>`:''}</div>
       <div class="row"><span class="pr">${moneyHtml(p.price,cur())}</span>${orderGated()?'':`<button class="add" data-add="${esc(p.id)}">${tx('book')}</button>`}</div></div>
   </article>`;
 }
@@ -1294,7 +1300,7 @@ function bkTotals(){ const sel=bkSel();
   const base=sel.reduce((s,p)=>s+Number(p.price||0),0);
   const per=bkPartyPricing()==='per_head';
   return { n:sel.length, perHead:per,
-  dur: sel.reduce((s,p)=>s+Math.max(5,Number(p.dur_min)||30),0),
+  dur: sel.reduce((s,p)=>s+durSched(p),0),
   price: per ? base*Math.max(1,Number(bParty)||1) : base }; }
 function openBooking(id){
   const p=byId(id); if(!p) return;
@@ -1394,11 +1400,11 @@ function renderBookSheet(){
     return `<button type="button" class="bk-svcrow${on?' on':''}" data-svc="${esc(p.id)}">
       <span class="bk-chk">${on?'✓':'+'}</span>
       <span class="bk-svcname">${esc(arNum(pname(p)))}</span>
-      <span class="bk-svcmeta">${esc(durLabel(Math.max(5,Number(p.dur_min)||30)))} · ${money(p.price,cur())}</span></button>`;
+      <span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}</span></button>`;
   }).join('');
   const chosen=bkSel();
   const svcBlock = chosen.length
-    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${esc(durLabel(Math.max(5,Number(p.dur_min)||30)))} · ${money(p.price,cur())}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">${tx('bk.change')}</button></div>`
+    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">${tx('bk.change')}</button></div>`
     : `<div class="bk-svclist">${svcRows}</div>`;
   sheetBody.innerHTML = `<div class="bk-sec"><label>${chosen.length?tx('bk.chosenSvc'):tx('bk.pickSvc')}</label>${svcBlock}
       <div class="bk-run"><b>${grp(T.n)} ${T.n===1?tx('bk.svcOne'):tx('bk.svcMany')}</b><span>${T.dur?esc(durLabel(T.dur))+' · '+money(T.price,shop.currency):tx('bk.pickSvcFirst')}</span></div></div>
