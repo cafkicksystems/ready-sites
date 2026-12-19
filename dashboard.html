@@ -3103,7 +3103,10 @@ function galInit(){
 const GAL_STRUCTURE_SHOWS = ()=> (String((SHOP&&SHOP.structure)||'a')==='b');
 function galStructureNote(){
   if(GAL_STRUCTURE_SHOWS()) return '';
-  return `<div class="tiny" style="margin-bottom:.5rem;color:#8a6d3b;background:#fdf6e3;border:1px solid #f0e0b8;border-radius:10px;padding:.5rem .7rem">الشكل الحالي للصفحة (صفوف) مش بيعرض صور المحل. الصور بتظهر في شكل «شبكة صور» بس — تقدر تغيّر الشكل من التصميم، أو تسيب الصور هنا وتظهر أول ما تغيّره.</div>`;
+  const en=!!(window.RS_LANG&&RS_LANG()==='en');
+  return `<div class="tiny" style="margin-bottom:.5rem;color:#8a6d3b;background:#fdf6e3;border:1px solid #f0e0b8;border-radius:10px;padding:.5rem .7rem">${en
+    ? 'The current page layout (rows) does not show the shop photos. Photos appear in the photo-grid layout only — change the layout from Design, or leave the photos here and they appear as soon as you switch.'
+    : 'الشكل الحالي للصفحة (صفوف) مش بيعرض صور المحل. الصور بتظهر في شكل «شبكة صور» بس — تقدر تغيّر الشكل من التصميم، أو تسيب الصور هنا وتظهر أول ما تغيّره.'}</div>`;
 }
 function paintGal(){
   galInit();
