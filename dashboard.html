@@ -2304,7 +2304,7 @@ function paintCustomers(){
           ${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">اتصل</a>`:''}
         </div>
       </div>`;
-    }).join('')}</div>`:'<div class="empty tiny">'+(q?'مفيش عميل بالاسم أو الرقم ده.':'لسه مفيش عملاء — أول طلب هيظهر هنا.')+'</div>'}
+    }).join('')}</div>`:'<div class="empty tiny">'+((window.RS_LANG&&RS_LANG()==='en')?(q?'No customer with that name or number.':'No customers yet. The first order lands here.'):(q?'مفيش عميل بالاسم أو الرقم ده.':'لسه مفيش عملاء. أول طلب بيتسجل هنا.'))+'</div>'}
   </div>`;
   const inp=document.getElementById('cSearch');
   if(inp){
@@ -2366,7 +2366,7 @@ function paintReports(){
       ${live.length?'':'<div class="empty tiny">مفيش طلبات في الفترة دي.</div>'}
     </div>
     <div class="sect"><h2>${SHOP.template==='laundry'?'أعلى الأصناف حسب التقدير':'الأكثر مبيعًا'}</h2>
-      ${top.length?top.map(t=>`<div class="repbar"><div class="repbar-t"><span>${esc(t[0])}</span><b>${t[1].qty.toLocaleString('ar-EG-u-nu-latn')} · ${money(t[1].rev,SHOP.currency)}</b></div><div class="repbar-l"><i style="width:${Math.max(6,Math.round(t[1].rev/maxRev*100))}%"></i></div></div>`).join(''):'<div class="empty tiny">لسه مفيش مبيعات.</div>'}
+      ${top.length?top.map(t=>`<div class="repbar"><div class="repbar-t"><span>${esc(t[0])}</span><b>${t[1].qty.toLocaleString('ar-EG-u-nu-latn')} · ${money(t[1].rev,SHOP.currency)}</b></div><div class="repbar-l"><i style="width:${Math.max(6,Math.round(t[1].rev/maxRev*100))}%"></i></div></div>`).join(''):'<div class="empty tiny">'+((window.RS_LANG&&RS_LANG()==='en')?'No sales yet.':'لسه مفيش مبيعات.')+'</div>'}
     </div>
     <div class="sect"><h2>العملاء <span class="tiny muted">(${customers.length.toLocaleString('ar-EG-u-nu-latn')})</span></h2>
       <p class="tiny muted">كل عميل بموبايله، وكام طلب، ${SHOP.template==='laundry'?'ومجموع التقديرات':'وبكام'}، وآخر طلب امتى.</p>
@@ -2379,7 +2379,7 @@ function paintReports(){
           <div class="cust-v"><b>${money(c.total,SHOP.currency)}</b>${(c.pending||0)>0?`<small style="color:#b45309">${(window.RS_LANG&&RS_LANG()==='en')?moneyStat(c.pending,SHOP.currency)+' still uncollected':'منها '+moneyStat(c.pending,SHOP.currency)+' لسه ما اتحصّلوش'}</small>`:''}<small><bdi dir="ltr">${esc(when)}</bdi></small></div>
           <div class="cust-a">${wa?`<a class="btn btn-ghost btn-sm" href="tel:${esc(c.phone)}">📞</a><a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}</div>
         </div>`;
-      }).join(''):'<div class="empty tiny">لسه مفيش عملاء — أول طلب هيظهر هنا.</div>'}
+      }).join(''):'<div class="empty tiny">'+((window.RS_LANG&&RS_LANG()==='en')?'No customers yet. The first order lands here.':'لسه مفيش عملاء. أول طلب بيتسجل هنا.')+'</div>'}
     </div>
     ${catalogueCard()}`;
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ RPERIOD=Number(b.dataset.r); paintReports(); });
@@ -3136,7 +3136,7 @@ async function paintReviews(){
           <div style="display:flex;gap:.4rem;margin-top:.3rem"><button class="btn btn-ghost btn-sm" data-rvsave="${esc(r.id)}">${r.reply?'عدّل الرد':'احفظ الرد'}</button>${r.reply?`<button class="btn btn-ghost btn-sm" data-rvdel="${esc(r.id)}">امسح الرد</button>`:''}</div></div>
         <div style="display:flex;gap:.4rem;margin-top:.45rem">
           <button class="btn btn-ghost btn-sm" data-rv="${esc(r.id)}" data-on="${r.approved?'1':'0'}">${RS_T(r.approved?'dh.s138':'dh.s137')}</button>
-          <button class="btn btn-ghost btn-sm" data-rvd="${esc(r.id)}">حذف</button></div></div>`).join(''):'<div class="empty tiny">مفيش تقييمات لسه.</div>'}
+          <button class="btn btn-ghost btn-sm" data-rvd="${esc(r.id)}">حذف</button></div></div>`).join(''):'<div class="empty tiny">'+((window.RS_LANG&&RS_LANG()==='en')?'No reviews yet. A review arrives once the order is delivered.':'مفيش تقييمات لسه. التقييم بيوصل بعد ما الطلب يتسلم.')+'</div>'}
     </div>`;
     box.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{
       b.disabled=true;
