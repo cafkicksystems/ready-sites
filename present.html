@@ -278,6 +278,11 @@ async function render(d){
         $('msg').textContent='وصلنا طلبك'+when+'، هنكلمك على '+LRI+ar(fd.get('phone'))+PDI;
         ev.target.reset(); selTime=''; if(bset){ renderDays(); renderStaff(); renderSlots(); }
       }
+      else if(res&&res.error==='demo'){
+        /* محل ديمو: الطلب مش بيتسجل، والعميل لازم يعرف إن ده نموذج مش عطل */
+        const en=(window.RS_LANG&&RS_LANG()==='en');
+        $('msg').textContent = en ? 'This is a demo — requests are not recorded.' : 'ده نموذج تجريبي — الطلبات مش بتتسجل.';
+      }
       else $('msg').textContent = res&&res.error==='phone' ? 'رقم الموبايل مش مظبوط' : 'مقدرناش نبعت دلوقتي، جرب تاني';
     }catch(e){ $('msg').textContent='مقدرناش نبعت دلوقتي، جرب تاني'; }
   });

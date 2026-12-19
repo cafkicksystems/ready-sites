@@ -118,6 +118,8 @@ body{background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--p) 9
 .t-card .rs-lockup img{height:40px}
 .t-card .rs-lockup{padding:3px 8px;border-radius:8px}
 .t-shopline{font-size:.85rem;font-weight:800;color:var(--p);margin:0 0 10px}
+/* محل ديمو: العميل لازم يعرف من أول لحظة إن الحجز/الطلب ده نموذج مش حجز حقيقي */
+.t-demo{background:var(--p);color:var(--on-p);border-radius:calc(var(--radius) * .7);padding:.6rem .8rem;font-size:.82rem;font-weight:800;text-align:center;line-height:1.6;margin:0 0 10px}
 .t-step.done .t-dot{background:color-mix(in srgb,var(--p) 26%,var(--surface));color:color-mix(in srgb,var(--p) 85%,var(--text));font-weight:900}
 h1{font-family:var(--font-display);font-size:clamp(1.35rem,4.6vw,1.62rem);line-height:1.3;letter-spacing:-.01em}
 .t-sub,.t-shop,.t-live,.t-cf-h,.t-pay-note,.t-rev p,.t-brand,label{color:var(--muted)}
@@ -206,7 +208,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
   </div>
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
 </div>
-<script src="/i18n.js?v=32418a26"></script>
+<script src="/i18n.js?v=5a6d96f0"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -699,7 +701,17 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
   /* لغة الصفحة زي صفحة المحل: اختيار العميل على الجهاز، ولو مفيش يبقى لغة المحل المحفوظة */
   let LSEED=false;
   /* اسم المحل فوق كارت البحث: العميل جاي من لينك محل، فلازم يشوف إنه في المكان الصح */
-  let ASKSHOP=null;
+  let ASKSHOP=null, ISDEMO=false;
+  function paintDemoStrip(){
+    let el=$('demoStrip');
+    if(!ISDEMO){ if(el) el.remove(); return; }
+    if(!el){
+      el=document.createElement('div'); el.id='demoStrip'; el.className='t-demo';
+      const wrap=document.querySelector('.t-wrap');
+      if(wrap) wrap.insertBefore(el, wrap.firstChild);
+    }
+    el.textContent=(EN()?'This is a demo — bookings and orders are not recorded.':'ده نموذج تجريبي — الحجوزات والطلبات مش بتتسجل.');
+  }
   function paintAskShop(){
     const el=$('askShop'); if(!el) return;
     if(!ASKSHOP){ el.classList.add('t-hide'); el.textContent=''; return; }
@@ -721,7 +733,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     if(window.RS_setLang) RS_setLang(l);
     document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
     document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
-    paintStatic(); markLang(); paintAskShop();
+    paintStatic(); markLang(); paintAskShop(); paintDemoStrip();
     if(MSG.k) say(MSG.k,MSG.cls);
     if($('go') && $('go').disabled) $('go').textContent=t('t.searching');
     document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
@@ -742,6 +754,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     loadPublicShop().then(function(s){
       if(!s) return;
       ASKSHOP=s; paintAskShop();
+      ISDEMO=!!s.demo; paintDemoStrip();
       if(!s.theme) return;
       try{ applyTheme(s.theme); }catch(e){}
     }).catch(function(){});

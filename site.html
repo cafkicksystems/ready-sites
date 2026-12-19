@@ -7,7 +7,7 @@
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
 <script src="/app.js?v=7d1cf3d8"></script>
-<script src="/i18n.js?v=32418a26"></script>
+<script src="/i18n.js?v=5a6d96f0"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -1469,6 +1469,7 @@ async function submitBooking(){
       else if(err==='staff'){ toast(tx('bk.errStaff')); bStep='pick'; bStaff=''; await bkRefresh(); renderBookSheet(); }
       else if(err==='party'){ toast(tx('bk.errParty')); }
       else if(err==='busy'){ toast(tx('bk.errBusy')); }
+      else if(err==='demo'){ toast(tx('demo.refuseBook')); }
       else if(err==='wrong_kind'){ toast(tx('bk.errWrongKind')); }
       else if(err==='past'){ toast(tx('bk.errPast')); bStep='pick'; renderBookSheet(); }
       else if(err==='far'){ toast(tx('bk.errFar')); bStep='pick'; renderBookSheet(); }
@@ -1747,6 +1748,7 @@ async function submitRental(){
       else if(err==='closed'){ toast(tx('rt.errClosed')); step='cart'; renderSheet(); paintList(); }
       else if(err==='gate'){ toast(tx(gateOffKey())); }
       else if(err==='menu'){ toast(tx('gate.menu')); }
+      else if(err==='demo'){ toast(tx('demo.refuseOrder')); step='cart'; renderSheet(); }
       else if(err==='wrong_kind'){ toast(tx('rt.errWrongKind')); }
       else { toast(tx('bk.errGen')); }
       btn.disabled=false; btn.textContent=tx('checkout.confirmBook'); return;
