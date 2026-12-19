@@ -349,6 +349,8 @@
       /* الداشبورد */
       'dh.0': "داشبورد | ريدِي سايتس",
       'dh.docTitle': "داشبورد | ريدِي سايتس",
+      /* تبويبات الداشبورد: أسماء التبويبات بتتغير حسب نوع المحل، فالتلاتة دول لسه ما كانوش في القاموس */
+      'dh.tabWeek': "تقرير الأسبوع", 'dh.tabSreq': "طلبات الموقع",
       /* الداشبورد: الشريط والتبويبات وقائمة التجهيز والمواعيد */
       'dh.s0': "المحل رجع مفتوح",
       'dh.s1': "مش عارفين نفتح",
@@ -1164,6 +1166,7 @@
       /* dashboard */
       'dh.0': "Dashboard | Ready Sites",
       'dh.docTitle': "Dashboard | Ready Sites",
+      'dh.tabWeek': "Weekly report", 'dh.tabSreq': "Site requests",
       /* dashboard: shell, tabs, checklist, appointments */
       'dh.s0': "The shop is open again",
       'dh.s1': "We could not reopen it",
