@@ -231,7 +231,8 @@ function head(data, handle, origin) {
   } : null;
   return [
     '<title>' + esc(title) + '</title>',
-    s.claimed ? '' : '<meta name="robots" content="noindex,follow">',
+    /* المحل الديمو مش للفهرسة: هو نسخة عرض، مش محل حقيقي بيدور عليه حد */
+    (s.claimed && !s.demo) ? '' : '<meta name="robots" content="noindex,follow">',
     '<meta name="description" content="' + esc(desc) + '">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="website">',
@@ -291,7 +292,8 @@ function productHead(data, handle, pid, origin) {
   };
   return [
     '<title>' + esc(title) + '</title>',
-    s.claimed ? '' : '<meta name="robots" content="noindex,follow">',
+    /* المحل الديمو مش للفهرسة: هو نسخة عرض، مش محل حقيقي بيدور عليه حد */
+    (s.claimed && !s.demo) ? '' : '<meta name="robots" content="noindex,follow">',
     '<meta name="description" content="' + esc(desc) + '">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="product">',
@@ -364,6 +366,8 @@ export async function onRequestGet(ctx) {
     html = html.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
   }
   const claimed = !!(data && data.shop && data.shop.claimed);
+  /* الديمو بياخد نفس معاملة المحل اللي لسه مش متسجل: noindex، حتى لو عليه صاحب */
+  const indexable = claimed && !(data && data.shop && data.shop.demo);
   /* مفيش كاش على الصفحة دي عند الحافة، والهيدر القديم كان بيقول ٣٠٠ ثانية.
      ده كان كلام مش حقيقي: أي حد يقراه بعد كده يفتكره وعد بكاش مش موجود.
      المقاسات (اتقاست ١١ ديسمبر ٢٠٢٦ على معاينة tpl، مش من توثيق المنصة):
@@ -379,7 +383,7 @@ export async function onRequestGet(ctx) {
     headers: Object.assign({
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
-      'x-robots-tag': (status === 200 && claimed) ? 'all' : 'noindex'
+      'x-robots-tag': (status === 200 && indexable) ? 'all' : 'noindex'
     }, SEC)
   });
 }
