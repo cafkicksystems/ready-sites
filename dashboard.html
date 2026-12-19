@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=8483c3b6">
-<script src="app.js?v=3a86b70e"></script>
+<script src="app.js?v=7d1cf3d8"></script>
 <script src="/i18n.js?v=e891c39f"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -772,19 +772,24 @@ function setupSteps(){
   /* الستة الأساسيين من window.RS_SETUP_STEPS — نفس الدالة اللي صفحة البداية بتقراها، عشان اللوحة هناك
      ما تقولش "جاهز" واللي هنا لسه ناقص. البند الزيادة خاص بالداشبورد: أصناف النوع القديم. */
   const st=window.RS_SETUP_STEPS(SHOP,PRODUCTS,t);
-  return st.concat(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', tab:'products'}]:[]);
+  return st.concat(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', t_en:'Old-style items are still there', tab:'products'}]:[]);
 }
 function paintChecklist(){
   const box=document.getElementById('setup'); if(!box) return;
   const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
-  /* العدّاد جملة فيها رقمين، فبيتبني بلغة الصفحة بدل ما يترجم كنص جاهز */
-  const cnt = (window.RS_LANG && RS_LANG()==='en')
+  /* الشيك ليست أول شاشة بيشوفها صاحب المحل، فكل حاجة فيها بلغة الصفحة:
+     العنوان، العدّاد، البنود، وزرار الإصلاح */
+  const en = !!(window.RS_LANG && RS_LANG()==='en');
+  const cnt = en
     ? (done + ' of ' + st.length)
     : (done.toLocaleString('ar-EG-u-nu-latn') + ' من ' + st.length.toLocaleString('ar-EG-u-nu-latn'));
+  const hd = en ? (all?'Your shop is ready for customers ✓':'Set up your shop')
+                : (all?'محلك جاهز للعملاء ✓':'جهّز محلك');
+  const fix = en ? 'Fix it ›' : 'ظبطها ›';
   box.innerHTML = `<div class="setup ${all?'done':''}">
-    <div class="hd"><b>${all?'محلك جاهز للعملاء ✓':'جهّز محلك'}</b><span class="cnt">${cnt}</span></div>
+    <div class="hd"><b>${hd}</b><span class="cnt">${cnt}</span></div>
     ${all?'':'<div class="bar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'}
-    <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc(x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">ظبطها ›</button>`}</li>`).join('')}</ul>
+    <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc((en&&x.t_en)||x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">${fix}</button>`}</li>`).join('')}</ul>
   </div>`;
   /* an empty shop needs the guidance first; once there is a product the list comes first */
   const pp=document.getElementById('p-products');

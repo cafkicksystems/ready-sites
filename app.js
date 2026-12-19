@@ -1171,14 +1171,16 @@ window.RS_SETUP_STEPS = function(shop, products, tpl){
   const hoursIsTpl = same(shop.hours, def.hours);
   const heroIsTpl = same(shop.hero, tpl.hero);
   const hasPhoto = !!(shop.hero && !heroIsTpl) || products.some(p => p && p.image && !p.fromTemplate);
+  /* كل بند معاه نسخته الإنجليزية (t_en). الداشبورد الإنجليزي أول شاشة صاحب المحل
+     بيشوفها، فما ينفعش تكون عربي. النص العربي هو الافتراضي لو النص الإنجليزي ناقص. */
   return [
-    {k:'name',  ok:!!shop.name && shop.name !== def.name,                       t:'اسم المحل',                       tab:'info'},
-    {k:'phone', ok:realPhone.length >= 8 && realPhone !== '01000000000',        t:'رقم موبايل حقيقي',                tab:'info'},
-    {k:'addr',  ok:!!(shop.address && String(shop.address).trim()) && !addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', tab:'info'},
-    {k:'hours', ok:!!(shop.hours && String(shop.hours).trim()) && !hoursIsTpl,  t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', tab:'info'},
-    {k:'handle',ok:!!shop.handle,                                              t:'لينك المحل باسمه',                tab:'info'},
+    {k:'name',  ok:!!shop.name && shop.name !== def.name,                       t:'اسم المحل',                       t_en:'Shop name',                     tab:'info'},
+    {k:'phone', ok:realPhone.length >= 8 && realPhone !== '01000000000',        t:'رقم موبايل حقيقي',                t_en:'Your mobile number',            tab:'info'},
+    {k:'addr',  ok:!!(shop.address && String(shop.address).trim()) && !addrIsTpl, t:addrIsTpl?'العنوان لسه عنوان القالب':'العنوان', t_en:addrIsTpl?"Address is still the template's":'Address', tab:'info'},
+    {k:'hours', ok:!!(shop.hours && String(shop.hours).trim()) && !hoursIsTpl,  t:hoursIsTpl?'المواعيد لسه مواعيد القالب':'مواعيد العمل', t_en:hoursIsTpl?"Hours are still the template's":'Opening hours', tab:'info'},
+    {k:'handle',ok:!!shop.handle,                                              t:'لينك المحل باسمه',                t_en:"Your shop's own link",           tab:'info'},
     /* صورة الغلاف بتتحط في تبويب التصميم (#heroUrl + زرار الرفع + حفظ التصميم)،
        والبند ده بيتكلم عنها، فالإصلاح لازم يودّي على التصميم. */
-    {k:'photo', ok:hasPhoto,                                                   t:(heroIsTpl && !hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', tab:'design'}
+    {k:'photo', ok:hasPhoto,                                                   t:(heroIsTpl && !hasPhoto)?'لسه صورة القالب':'صورة واحدة على الأقل', t_en:(heroIsTpl && !hasPhoto)?"Still the template's photo":'At least one photo', tab:'design'}
   ];
 };
