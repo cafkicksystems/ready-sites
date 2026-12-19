@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=30e1f939">
 <script src="app.js?v=7d1cf3d8"></script>
-<script src="/i18n.js?v=a19b22ff"></script>
+<script src="/i18n.js?v=f9b7ad22"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -2460,7 +2460,26 @@ function paintKind(box){
       if(Number(b.orders)) parts.push(num(b.orders)+' طلب');
       if(Number(b.bookings)) parts.push(num(b.bookings)+' حجز');
       if(Number(b.rentals)) parts.push(num(b.rentals)+' حجز وحدة');
-      refusal=`المحل فيه بيانات هتتأثر: ${esc(parts.join('، '))}. اللي يحصل للبيانات دي لما النوع يتغيّر لسه قرار مفتوح، فمش بنغيّره من غير ما يتحدد. مفيش حاجة اتغيّرت: المحل وبياناته زي ما هما.`;
+      /* الرفض لازم يقول كمان إيه اللي صاحب المحل يقدر يعمله بنفسه، وإلا يفضل واقف
+         قدام طلب واحد ومش عارف يشيله */
+      const acts=[];
+      if(Number(b.products)) acts.push('امسح المنتجات اللي ضفتها من تاب المنتجات');
+      if(Number(b.orders)) acts.push('الغِ أو امسح الطلبات من تاب الطلبات');
+      if(Number(b.bookings)) acts.push('الغِ الحجوزات من تاب المواعيد');
+      if(Number(b.rentals)) acts.push('الغِ حجوزات الوحدات من تاب المواعيد');
+      const enR=!!(window.RS_LANG&&RS_LANG()==='en');
+      const enParts=[];
+      if(Number(b.products)) enParts.push(num(b.products)+' products you added');
+      if(Number(b.orders)) enParts.push(num(b.orders)+' orders');
+      if(Number(b.bookings)) enParts.push(num(b.bookings)+' bookings');
+      if(Number(b.rentals)) enParts.push(num(b.rentals)+' unit bookings');
+      const enActs=[];
+      if(Number(b.products)) enActs.push('delete the products you added from the Products tab');
+      if(Number(b.orders)) enActs.push('cancel or delete the orders from the Orders tab');
+      if(Number(b.bookings)||Number(b.rentals)) enActs.push('cancel the bookings from the Orders tab');
+      refusal = enR
+        ? ('This shop has data that would be affected: '+enParts.join(', ')+'. What happens to that data when the type changes is still an open decision, so we are not changing it until that is settled. You can clear what is in the way yourself: '+enActs.join(', ')+'. Nothing has changed: the shop and its data are as they were.')
+        : ('المحل فيه بيانات هتتأثر: '+esc(parts.join('، '))+'. اللي يحصل للبيانات دي لما النوع يتغيّر لسه قرار مفتوح، فمش بنغيّره من غير ما يتحدد. تقدر تشيل اللي واقف بنفسك: '+esc(acts.join('، '))+'. مفيش حاجة اتغيّرت: المحل وبياناته زي ما هما.');
     } else if(r&&r.error==='auth'){
       refusal='الجلسة خلصت. سجّل دخولك تاني وجرّب.';
     } else {
