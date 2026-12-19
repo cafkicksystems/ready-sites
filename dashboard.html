@@ -900,11 +900,15 @@ function paintStats(){
        صفر دايمًا ومش بيقرا paid خالص. المحصّل بقى اللي صاحبه علّمه مدفوع، زي المواعيد. */
     const collected=rtMoneyRows().collected;
     const exp=live.filter(b=>b.paid!==true&&String(b.d_to)>=today);
+    /* إيجار خلص ومحدش أكّد إن فلوسه اتاخدت: مكانه مش في المتوقع (مش جاي) ولا في المحصّل
+       (مش متدفع)، فبياخد سطره بدل ما يختفي من الشاشة. نفس اللي المواعيد بتعمله. */
+    const pastUnpaid=live.filter(b=>b.paid!==true&&String(b.d_to)<today);
     document.getElementById('stats').innerHTML = `
       <div class="stat"><b>${n(fresh)}</b><span>حجوزات جديدة</span></div>
       <div class="stat"><b>${n(upcoming)}</b><span>حجوزات جاية</span></div>
       <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (حجوزات جاية)</span></div>
       <div class="stat"><b>${moneyStat(sumOf(collected,'total'),SHOP.currency)}</b><span>المحصّل (كل اللي اتدفع لحد النهاردة)</span></div>
+      ${pastUnpaid.length?wide(`<b>${n(pastUnpaid.length)}</b> <span>حجز خلص ومحدش أكّد تحصيله — ${moneyStat(sumOf(pastUnpaid,'total'),SHOP.currency)} لسه ما اتأكدش إنها اتاخدت</span>`):''}
       ${(()=>{
         const m=rtMoneyRows();
         const owe=m.owedBack, back=m.refunded;
