@@ -2015,7 +2015,7 @@
       'dh.mx43': "More actions",
       'dh.mx44': "Every product has a photo, so the feed is ready to connect.",
       'dh.mx45': "Customer reviews",
-      'dh.mx46': ", and the order goes to a shop nobody can reach. Type your number in \"Mobile\" below and save; orders come back the moment you do.",
+      'dh.mx46': ", and the order goes to a shop nobody can reach. Put your number in “Mobile” below and save — orders come back the same moment.",
       'dh.mx47': "Minimum stay",
       'rs.linkBadSub': 'This link is not valid or has expired. Type your email below and we will send a new one.',
       'rs.linkBadMsg': 'The old link will not work again — ask for a new one here.',
