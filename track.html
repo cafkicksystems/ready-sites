@@ -120,6 +120,16 @@ body{background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--p) 9
 .t-shopline{font-size:.85rem;font-weight:800;color:var(--p);margin:0 0 10px}
 /* محل ديمو: العميل لازم يعرف من أول لحظة إن الحجز/الطلب ده نموذج مش حجز حقيقي */
 .t-demo{background:var(--p);color:var(--on-p);border-radius:calc(var(--radius) * .7);padding:.6rem .8rem;font-size:.82rem;font-weight:800;text-align:center;line-height:1.6;margin:0 0 10px}
+/* أول شاشة في صفحة التتبع بتاخد صورة المحل اللي العميل جاي منه، زي صفحته بالظبط،
+   عشان الصفحة تبان امتداد للمحل مش صفحة استعلام لوحدها */
+.t-hero{position:relative;border-radius:calc(var(--radius) + 6px);overflow:hidden;margin:0 0 10px;background:var(--surface)}
+.t-hero img{width:100%;height:clamp(130px,32vw,190px);object-fit:cover;display:block}
+.t-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.18) 55%,transparent)}
+.t-hero-tx{position:absolute;inset:auto 0 0 0;padding:.7rem .9rem;color:#fff;z-index:1}
+.t-hero-tx b{display:block;font-family:var(--font-display);font-size:1.05rem;font-weight:800;line-height:1.3;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.t-hero-tx span{display:block;font-size:.78rem;opacity:.86;margin-top:.1rem}
+.t-hero.noimg{height:clamp(90px,22vw,120px);background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 60%,#000))}
+.t-hero.noimg .t-hero-tx{position:static;padding:.9rem;color:var(--on-p)}
 .t-step.done .t-dot{background:color-mix(in srgb,var(--p) 26%,var(--surface));color:color-mix(in srgb,var(--p) 85%,var(--text));font-weight:900}
 h1{font-family:var(--font-display);font-size:clamp(1.35rem,4.6vw,1.62rem);line-height:1.3;letter-spacing:-.01em}
 .t-sub,.t-shop,.t-live,.t-cf-h,.t-pay-note,.t-rev p,.t-brand,label{color:var(--muted)}
@@ -702,6 +712,17 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
   let LSEED=false;
   /* اسم المحل فوق كارت البحث: العميل جاي من لينك محل، فلازم يشوف إنه في المكان الصح */
   let ASKSHOP=null, ISDEMO=false;
+  function paintHero(){
+    const wrap=document.querySelector('.t-wrap'); if(!wrap) return;
+    let el=$('tHero');
+    const s=ASKSHOP;
+    if(!s || (!s.hero && !s.name)){ if(el) el.remove(); return; }
+    if(!el){ el=document.createElement('div'); el.id='tHero'; wrap.insertBefore(el, wrap.firstChild); }
+    el.className='t-hero'+(s.hero?'':' noimg');
+    const nm=((EN()&&s.name_en)?s.name_en:(s.name||''));
+    el.innerHTML=(s.hero?`<img src="${esc(s.hero)}" alt="">`:'')
+      +`<div class="t-hero-tx"><b dir="auto">${esc(nm)}</b>${s.tagline?`<span dir="auto">${esc(s.tagline)}</span>`:''}</div>`;
+  }
   function paintDemoStrip(){
     let el=$('demoStrip');
     if(!ISDEMO){ if(el) el.remove(); return; }
@@ -717,7 +738,8 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     if(!ASKSHOP){ el.classList.add('t-hide'); el.textContent=''; return; }
     const s=ASKSHOP;
     el.textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
-    el.classList.toggle('t-hide', !(s.name||s.handle));
+    /* الاسم فوق بقى في صورة المحل، فالسطر ده بيظهر بس لما مفيش صورة */
+    el.classList.toggle('t-hide', !(s.name||s.handle) || !!s.hero);
   }
   function seedLang(s){
     if(LSEED) return; LSEED=true;
@@ -733,7 +755,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     if(window.RS_setLang) RS_setLang(l);
     document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
     document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
-    paintStatic(); markLang(); paintAskShop(); paintDemoStrip();
+    paintStatic(); markLang(); paintAskShop(); paintHero(); paintDemoStrip();
     if(MSG.k) say(MSG.k,MSG.cls);
     if($('go') && $('go').disabled) $('go').textContent=t('t.searching');
     document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
@@ -753,7 +775,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     if(!SHOP) return;
     loadPublicShop().then(function(s){
       if(!s) return;
-      ASKSHOP=s; paintAskShop();
+      ASKSHOP=s; paintAskShop(); paintHero();
       ISDEMO=!!s.demo; paintDemoStrip();
       if(!s.theme) return;
       try{ applyTheme(s.theme); }catch(e){}
