@@ -30,10 +30,12 @@
   /* الصف عنصر بلوك عادي، فالفاصل بين الصفحات بيقع بين صفوف — مش جوّه صف */
   body.sheet .row{display:flex;gap:5mm;justify-content:center;break-inside:avoid;page-break-inside:avoid;margin:0 0 5mm}
   body.sheet .row:last-child{margin-bottom:0}
-  body.sheet .card{width:90mm;height:62mm;min-height:0;margin:0;padding:5mm;gap:2mm;border-radius:3mm;overflow:hidden;flex:none}
+  body.sheet .card{width:90mm;height:64mm;min-height:0;margin:0;padding:4.5mm;gap:1.5mm;border-radius:3mm;overflow:hidden;flex:none}
+  /* الكارت على الترابيزة: الكود هو اللي بيتعمله، فسطر الرقم الأرضي بيتشال في وضع الكروت */
+  body.sheet .ph{display:none}
   body.sheet .nm{font-size:13pt;line-height:1.15}
   body.sheet .tb{font-size:22pt;font-weight:900;text-align:center;margin:0;line-height:1}
-  body.sheet .qr canvas{width:30mm;height:30mm}
+  body.sheet .qr canvas{width:27mm;height:27mm}
   body.sheet .cta{font-size:8.5pt}
   body.sheet .link{font-size:6.8pt}
   body.sheet .ph{font-size:8pt}
