@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=30e1f939">
 <script src="app.js?v=7d1cf3d8"></script>
-<script src="/i18n.js?v=f9b7ad22"></script>
+<script src="/i18n.js?v=986d1034"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -2393,6 +2393,9 @@ function paintReports(){
 /* نوع النشاط: بيتغيّر من هنا، والقاعدة (shop_kind_set) هي اللي بتقرر مسموح ولا مرفوض.
    مسموح بس لما مفيش حاجة تتنقل، وأصناف القالب القديمة مش بتتمسح — بنقولها للمالك صريح. */
 const KIND_SITE = {order:'طلبات وسلة', booking:'حجز مواعيد', rental:'حجز وحدات بالإيجار'};
+const KIND_SITE_EN = {order:'orders and a basket', booking:'appointment bookings', rental:'unit rentals'};
+const kindIsEn = () => !!(window.RS_LANG && RS_LANG() === 'en');
+const kindWord = k => (kindIsEn() ? (KIND_SITE_EN[k] || '') : (KIND_SITE[k] || ''));
 const tplKind = k => { const t=(window.TEMPLATES||{})[k]||{}; return t.rental ? 'rental' : (/^احجز/.test(t.cta||'') ? 'booking' : 'order'); };
 const tplTabWord = k => tplKind(k)==='booking' ? 'الخدمات' : (tplKind(k)==='rental' ? 'الوحدات' : 'المنتجات');
 function paintKind(box){
@@ -2406,13 +2409,14 @@ function paintKind(box){
   const name = k => { const x=T[k]||{}; return (x.emoji?x.emoji+' ':'')+(x.label||k); };
   const others = Object.keys(T).filter(k=>k!==cur);
   let pending=null, refusal='', done='';
+  const tr = k => (window.RS_T ? RS_T(k) : k);
   const paint=()=>{
-    box.innerHTML = `<h2>نوع النشاط</h2>
-      <p class="tiny muted">النوع هو اللي بيحدد الموقع بيبيع ولا بيحجز ولا بيأجّر. النوع الحالي: <b>${esc(name(nowTpl))}</b> — ${esc(KIND_SITE[tplKind(nowTpl)]||'')}.</p>
-      ${refusal?`<div class="kind-no"><div class="kind-t">مينفعش نغيّر النوع دلوقتي</div><div>${refusal}</div></div>`:''}
-      ${done?`<div class="kind-no" style="background:#eefaf3;border-color:#a9dfc4"><div class="kind-t">اتغيّر النوع</div><div>${done}</div></div>`:''}
-      ${pending?`<div class="kind-ask"><p>${pending.text}</p><div class="kind-btns"><button class="btn btn-primary btn-sm" id="kindGo">غيّر النوع</button><button class="btn btn-ghost btn-sm" id="kindNo">إلغاء</button></div></div>`:''}
-      ${done?'':`<div class="looks" id="kindList">${others.map(k=>`<button class="look" data-k="${esc(k)}"><b>${esc(name(k))}</b><span class="tiny muted" style="display:block">${esc(KIND_SITE[tplKind(k)]||'')}</span></button>`).join('')}</div>`}`;
+    box.innerHTML = `<h2>${esc(tr('dh.sw753'))}</h2>
+      <p class="tiny muted">${esc(tr('dh.sw230'))}: <b>${esc(name(nowTpl))}</b> — ${esc(kindWord(tplKind(nowTpl)))}.</p>
+      ${refusal?`<div class="kind-no"><div class="kind-t">${esc(tr('dh.sw754'))}</div><div>${refusal}</div></div>`:''}
+      ${done?`<div class="kind-no" style="background:#eefaf3;border-color:#a9dfc4"><div class="kind-t">${esc(tr('dh.sw755'))}</div><div>${done}</div></div>`:''}
+      ${pending?`<div class="kind-ask"><p>${pending.text}</p><div class="kind-btns"><button class="btn btn-primary btn-sm" id="kindGo">${esc(tr('dh.sw756'))}</button><button class="btn btn-ghost btn-sm" id="kindNo">${esc(tr('dh.sw757'))}</button></div></div>`:''}
+      ${done?'':`<div class="looks" id="kindList">${others.map(k=>`<button class="look" data-k="${esc(k)}"><b>${esc(name(k))}</b><span class="tiny muted" style="display:block">${esc(kindWord(tplKind(k)))}</span></button>`).join('')}</div>`}`;
     const list=box.querySelector('#kindList'); if(list) list.onclick=ev=>{ const b=ev.target.closest('.look'); if(!b) return; ask(b.dataset.k); };
     const go=box.querySelector('#kindGo'); if(go) go.onclick=apply;
     const no=box.querySelector('#kindNo'); if(no) no.onclick=()=>{ pending=null; paint(); };
@@ -2422,15 +2426,15 @@ function paintKind(box){
     refusal=''; done='';
     /* «لسه مفيش فيه طلبات» بتوعد بحالة هتعدّي، والحالة دي مش هتعدّي لوحدها: القفل
        بيمسك طول ما فيه بيانات. فالكلام بيقول الحالة زي ما هي، من غير «لسه» */
-    const enQ=!!(window.RS_LANG&&RS_LANG()==='en');
+    const enQ=kindIsEn();
     pending={tpl:k, text: enQ
-      ? ('The shop type changes from “'+esc(curLabel)+'” to “'+esc(name(k))+'”. The site will show '+esc(KIND_SITE[tplKind(k)]||'')+' instead of '+esc(KIND_SITE[tplKind(cur)]||'')+'. The change is allowed only if the shop has no orders, no bookings and no products you added — if any of those exist we refuse and tell you what is in the way.')
-      : ('هيتغيّر نوع المحل من «'+esc(curLabel)+'» لـ«'+esc(name(k))+'». الموقع هيعرض '+esc(KIND_SITE[tplKind(k)]||'')+' بدل '+esc(KIND_SITE[tplKind(cur)]||'')+'. التغيير مسموح بس لو المحل مفيش فيه طلبات ولا حجوزات ولا منتجات ضفتها — لو فيه حاجة من دي هنرفض ونقولك إيه اللي واقف.')};
+      ? ('The shop type changes from “'+esc(curLabel)+'” to “'+esc(name(k))+'”. The site will show '+esc(kindWord(tplKind(k)))+' instead of '+esc(kindWord(tplKind(cur)))+'. The change is allowed only if the shop has no orders, no bookings and no products you added — if any of those exist we refuse and tell you what is in the way.')
+      : ('هيتغيّر نوع المحل من «'+esc(curLabel)+'» لـ«'+esc(name(k))+'». الموقع هيعرض '+esc(kindWord(tplKind(k)))+' بدل '+esc(kindWord(tplKind(cur)))+'. التغيير مسموح بس لو المحل مفيش فيه طلبات ولا حجوزات ولا منتجات ضفتها — لو فيه حاجة من دي هنرفض ونقولك إيه اللي واقف.')};
     paint();
   };
   const apply=async()=>{
     const k=pending&&pending.tpl; if(!k) return;
-    const btn=box.querySelector('#kindGo'); if(btn){ btn.disabled=true; btn.textContent='بنغيّر...'; }
+    const btn=box.querySelector('#kindGo'); if(btn){ btn.disabled=true; btn.textContent=(window.RS_T?RS_T('dh.sw758'):'بنغيّر...'); }
     let r=null;
     try{ r=await SB.kindSet(SLUG, k); }catch(e){ r=null; }
     pending=null;
@@ -2452,10 +2456,18 @@ function paintKind(box){
       if(typeof r.samples_from_template!=='undefined') SHOP.samples_from_template=r.samples_from_template;
       try{ refreshSamplesBanner(); }catch(e){ console.error(e); }
       try{ paintChecklist(); }catch(e){ console.error(e); }
-      done=`بقى «${esc(name(r.template))}» — ${esc(KIND_SITE[r.kind]||'')}. شكل الموقع وألوانه زي ما هما.`
-        +(n?` أصناف النوع القديم (${num(n)}) لسه في تاب ${esc(tplTabWord(r.template))} زي ما هي — غيّرها أو امسحها من هناك.`:'')
-        +(r.menu_cleared?' الموقع هيعرض صفحة حجز بدل المنيو، لأن «منيو بس» كان مفروض على المحل من نوعه القديم واتشال.':'')
-        +(r.menu_forced_on?' «منيو بس» اتفعّل تلقائي لأن النوع الجديد منيو على طول: الموقع هيعرض الأصناف والأسعار من غير سلة.':'')
+      const tabEn={booking:'Services', rental:'Units', order:'Products'}[tplKind(r.template)]||'Products';
+      const tabWord=kindIsEn()?tabEn:tplTabWord(r.template);
+      done=(kindIsEn()
+          ? 'It is now “'+esc(name(r.template))+'” — '+esc(kindWord(r.kind))+' The site\'s look and colours stay as they are.'
+            +(n?' The old type\'s items ('+(window.RS_count?RS_count(n,'product'):n+' items')+') are still in the '+esc(tabWord)+' tab — change or delete them there.':'')
+            +(r.menu_cleared?' The site will show a booking page instead of the menu, because “menu only” was forced on the shop by its old type and has been removed.':'')
+            +(r.menu_forced_on?' “Menu only” was turned on automatically because the new type is menu only anyway: the site will show the items and prices with no basket.':'')
+          : 'بقى «'+esc(name(r.template))+'» — '+esc(kindWord(r.kind))+'. شكل الموقع وألوانه زي ما هما.'
+            +(n?' أصناف النوع القديم ('+num(n)+') لسه في تاب '+esc(tabWord)+' زي ما هي — غيّرها أو امسحها من هناك.':'')
+            +(r.menu_cleared?' الموقع هيعرض صفحة حجز بدل المنيو، لأن «منيو بس» كان مفروض على المحل من نوعه القديم واتشال.':'')
+            +(r.menu_forced_on?' «منيو بس» اتفعّل تلقائي لأن النوع الجديد منيو على طول: الموقع هيعرض الأصناف والأسعار من غير سلة.':''))
+        +`<div class="kind-btns" style="margin-top:.5rem"><button class="btn btn-primary btn-sm" id="kindReload">${esc(tr('dh.sw469'))}</button></div>`;
         +`<div class="kind-btns" style="margin-top:.5rem"><button class="btn btn-primary btn-sm" id="kindReload">حدّث اللوحة</button></div>`;
       paint(); return;
     }
@@ -2474,10 +2486,11 @@ function paintKind(box){
       if(Number(b.rentals)) acts.push('الغِ حجوزات الوحدات من تاب المواعيد');
       const enR=!!(window.RS_LANG&&RS_LANG()==='en');
       const enParts=[];
-      if(Number(b.products)) enParts.push(num(b.products)+' products you added');
-      if(Number(b.orders)) enParts.push(num(b.orders)+' orders');
-      if(Number(b.bookings)) enParts.push(num(b.bookings)+' bookings');
-      if(Number(b.rentals)) enParts.push(num(b.rentals)+' unit bookings');
+      const cnt=(x,k)=>window.RS_count?RS_count(Number(x),k):(Number(x)+' '+k);
+      if(Number(b.products)) enParts.push(cnt(b.products,'product')+' you added');
+      if(Number(b.orders)) enParts.push(cnt(b.orders,'order'));
+      if(Number(b.bookings)) enParts.push(cnt(b.bookings,'booking'));
+      if(Number(b.rentals)) enParts.push((Number(b.rentals)===1?Number(b.rentals)+' unit booking':cnt(b.rentals,'booking').replace('booking','unit bookings')));
       const enActs=[];
       if(Number(b.products)) enActs.push('delete the products you added from the Products tab');
       if(Number(b.orders)) enActs.push('cancel or delete the orders from the Orders tab');
@@ -2486,9 +2499,9 @@ function paintKind(box){
         ? ('This shop has data that would be affected: '+enParts.join(', ')+'. What happens to that data when the type changes is still an open decision, so we are not changing it until that is settled. You can clear what is in the way yourself: '+enActs.join(', ')+'. Nothing has changed: the shop and its data are as they were.')
         : ('المحل فيه بيانات هتتأثر: '+esc(parts.join('، '))+'. اللي يحصل للبيانات دي لما النوع يتغيّر لسه قرار مفتوح، فمش بنغيّره من غير ما يتحدد. تقدر تشيل اللي واقف بنفسك: '+esc(acts.join('، '))+'. مفيش حاجة اتغيّرت: المحل وبياناته زي ما هما.');
     } else if(r&&r.error==='auth'){
-      refusal='الجلسة خلصت. سجّل دخولك تاني وجرّب.';
+      refusal=tr('dh.sw759');
     } else {
-      refusal='مش عارفين نغيّر النوع دلوقتي. حدّث الصفحة وجرّب تاني.';
+      refusal=tr('dh.sw239');
     }
     paint();
   };
