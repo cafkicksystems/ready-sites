@@ -3,11 +3,11 @@
 <title></title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/app.css?v=8483c3b6">
+<link rel="stylesheet" href="/app.css?v=2e5c26ee">
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
 <script src="/app.js?v=7d1cf3d8"></script>
-<script src="/i18n.js?v=50210a94"></script>
+<script src="/i18n.js?v=5b207e9d"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
 </head>
 <body data-layout="grid" data-hero="image">
@@ -849,19 +849,7 @@ function paint(){
     </div></div></section>
   ${bandHtml()}
   </main>
-  ${shop.demo?`<section class="phoneprev" id="phonePrev" hidden><div class="wrap pp-in">
-    <div class="pp-txt"><h2>${tx('pp.title')}</h2>
-      <p class="tiny muted">${tx('pp.body')}</p>
-      <a class="btn btn-w" href="/s/${esc(phoneShowcase())}" target="_blank" rel="noopener">${tx('pp.open').replace('{s}',esc(phoneShowcaseName()))}</a>
-      <p class="tiny pp-hint" style="display:none;color:#b9b4ab;margin:.7rem 0 0">${tx('pp.hint')}</p></div>
-    <div class="pp-phone" aria-hidden="true">
-      <span class="pp-btn pp-btn-r"></span><span class="pp-btn pp-btn-l1"></span><span class="pp-btn pp-btn-l2"></span>
-      <div class="pp-screen"><div class="pp-island"></div>
-        <iframe id="ppFrame" title="${tx('pp.frame')}" loading="lazy" scrolling="yes" data-src="/s/${esc(phoneShowcase())}?preview=1"></iframe>
-        <div class="pp-bar"></div>
-      </div>
-    </div>
-  </div></section>`:''}
+  ${shop.demo?`<section class="demo-pitch"><div class="wrap"><p>${tx('demo.pitchQ')} <a href="${demoWa()?('https://wa.me/'+demoWa()+'?text='+encodeURIComponent(demoMsg())):'/contact.html'}"${demoWa()?' target="_blank" rel="noopener"':''}>${tx('demo.pitchCta')}</a></p></div></section>`:''}
   <main class="wrap">
     ${info?`<div class="info">${info}</div>`:''}
     ${gal().length?`<section class="gal"><h2>${tx('gal.title')}</h2><div class="gal-grid">${gal().map(u=>`<a class="gal-i" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(sname())}" loading="lazy"></a>`).join('')}</div></section>`:''}

@@ -1308,6 +1308,11 @@ body[data-structure="f"] .p-card .nm{font-weight:800}
 .apick .ap-warn{margin-top:.35rem;font-size:.85rem;font-weight:700;color:#b45309}
 
 /* معاينة الموبايل على صفحة الديمو: فريم حقيقي وجوّه الموقع نفسه شغّال */
+/* سطر واحد تحت المنيو في المحل التجريبي. البلوك القديم (موبايل فيه محل تاني) كان بيقرا
+   كإن الصفحة بايظة، فاتشال والسؤال بقى سطر بلون المحل */
+.demo-pitch{padding:1.3rem 0 1.9rem;border-top:1px solid var(--border);margin-top:1.2rem}
+.demo-pitch p{margin:0;text-align:center;font-size:.9rem;color:var(--muted);line-height:1.8}
+.demo-pitch a{color:var(--p);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .phoneprev{background:#0b0b0b;color:#f4f2ed;padding:1.6rem 0 2rem}
 .phoneprev .pp-in{display:flex;align-items:center;gap:3rem;flex-wrap:wrap;justify-content:center;max-width:1010px;margin:0 auto}
 .phoneprev .pp-txt{flex:0 1 380px;max-width:380px}
