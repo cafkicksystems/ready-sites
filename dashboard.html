@@ -3129,7 +3129,8 @@ function menuCatsAll(){
 function paintMenuOrder(root){
   const box=root.querySelector('#menuOrderBox'); if(!box) return;
   const cats=menuCatsAll();
-  if(!cats.length){ box.innerHTML='<p class="tiny muted">ضيف منتجات بأقسام الأول، وبعدها ترتب الأقسام من هنا.</p>'; return; }
+  /* من غير نقطة في الآخر: القاموس بيطابق النص كامل، والنقطة كانت بتمنع الترجمة */
+  if(!cats.length){ box.innerHTML='<p class="tiny muted">ضيف منتجات بأقسام الأول، وبعدها ترتب الأقسام من هنا</p>'; return; }
   box.innerHTML = cats.map((c,i)=>`<div style="display:flex;align-items:center;gap:.55rem;padding:.5rem 0;border-bottom:1px solid var(--border)">
       <span class="tiny muted" style="width:1.2rem;text-align:center">${i+1}</span>
       <span style="flex:1;font-weight:700">${esc(c)}</span>
