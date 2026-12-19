@@ -53,3 +53,19 @@ nothing about which column a write should use. To get the right key for a shop:
 ```sql
 select slug, handle from shops where handle = 'mrkz-lmsa-jmal';   -- slug is what products carry
 ```
+
+The same applies to the `shops` row itself, not just to products. Theme, tagline, hours and address
+are all keyed by `slug`, and several live shops have a handle that looks like a slug:
+
+- cafe: `caf` opens at `/s/caf`, the row is `caf-f5ed2`
+- barber: `salwn-alanaqa`, the row is `shop-e9197`
+- car wash: `mgsla-alnkba`, the row is `shop-165e9`
+
+An `update shops ... where slug = 'caf'` is valid SQL, returns "Success. No rows returned", and
+changes nothing. One lookup for a whole batch before writing:
+
+```sql
+select slug, handle, template from shops
+where handle in ('caf','salwn-alanaqa','demo-laundry')
+   or slug  in ('caf','salwn-alanaqa','demo-laundry');
+```
