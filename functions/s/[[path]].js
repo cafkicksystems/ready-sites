@@ -45,6 +45,9 @@ const SEC = {
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/* محلات الاختبار بتاعتي: هاندل بيبدأ بـfixture-، ومش للفهرسة زي الديمو */
+const isTestHandle = (h) => /^fixture-/i.test(String(h || ''));
+
 /* /s/<handle>/feed.xml — the shop's products as an RSS 2.0 product feed with the Google
    namespace, so an owner can hand the URL to a catalogue. Public data only: what the shop
    page already shows. Sold-out items are left out, and a menu-only shop's items are listed
@@ -231,8 +234,10 @@ function head(data, handle, origin) {
   } : null;
   return [
     '<title>' + esc(title) + '</title>',
-    /* المحل الديمو مش للفهرسة: هو نسخة عرض، مش محل حقيقي بيدور عليه حد */
-    (s.claimed && !s.demo) ? '' : '<meta name="robots" content="noindex,follow">',
+    /* المحل الديمو ومحلات الاختبار (fixture-*) مش للفهرسة: نسخ عرض ومحلات بتتختبر،
+       مش محلات بيدور عليها حد. قاعدة _headers لوحدها مش كفاية لأن الدالة بتحط الهيدر
+       بتاعها وبتمسح اللي جاي من الملف. */
+    (s.claimed && !s.demo && !isTestHandle(handle)) ? '' : '<meta name="robots" content="noindex,follow">',
     '<meta name="description" content="' + esc(desc) + '">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="website">',
@@ -292,8 +297,10 @@ function productHead(data, handle, pid, origin) {
   };
   return [
     '<title>' + esc(title) + '</title>',
-    /* المحل الديمو مش للفهرسة: هو نسخة عرض، مش محل حقيقي بيدور عليه حد */
-    (s.claimed && !s.demo) ? '' : '<meta name="robots" content="noindex,follow">',
+    /* المحل الديمو ومحلات الاختبار (fixture-*) مش للفهرسة: نسخ عرض ومحلات بتتختبر،
+       مش محلات بيدور عليها حد. قاعدة _headers لوحدها مش كفاية لأن الدالة بتحط الهيدر
+       بتاعها وبتمسح اللي جاي من الملف. */
+    (s.claimed && !s.demo && !isTestHandle(handle)) ? '' : '<meta name="robots" content="noindex,follow">',
     '<meta name="description" content="' + esc(desc) + '">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="product">',
@@ -367,7 +374,7 @@ export async function onRequestGet(ctx) {
   }
   const claimed = !!(data && data.shop && data.shop.claimed);
   /* الديمو بياخد نفس معاملة المحل اللي لسه مش متسجل: noindex، حتى لو عليه صاحب */
-  const indexable = claimed && !(data && data.shop && data.shop.demo);
+  const indexable = claimed && !(data && data.shop && data.shop.demo) && !isTestHandle(handle);
   /* مفيش كاش على الصفحة دي عند الحافة، والهيدر القديم كان بيقول ٣٠٠ ثانية.
      ده كان كلام مش حقيقي: أي حد يقراه بعد كده يفتكره وعد بكاش مش موجود.
      المقاسات (اتقاست ١١ ديسمبر ٢٠٢٦ على معاينة tpl، مش من توثيق المنصة):
