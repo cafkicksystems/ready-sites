@@ -7,8 +7,10 @@
 <script src="/app.js?v=7d1cf3d8"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 100% 0%,#e7f0ea,#f2f5f2);font-family:Cairo,system-ui,sans-serif;color:#0f1d18;padding:18px;display:grid;place-items:start center}
-.t-wrap{width:100%;max-width:460px;margin:10px 0 30px}
+/* الكارت كان في جريد place-items:start center، والجريد بياخد عرض المحتوى، فالكارت ٤٦٠
+   كان بيطلع بره شاشة ٣٩٠ ويتقص من الناحية اليمين. الحاوية بقت بلوك عادي وبتتوسّط نفسها */
+body{margin:0;min-height:100vh;background:var(--bg);font-family:var(--font);color:var(--text);padding:18px}
+.t-wrap{width:100%;max-width:480px;margin:10px auto 30px}
 .t-card{background:#fff;border:1px solid rgba(15,29,24,.09);border-radius:20px;box-shadow:0 20px 50px -30px rgba(15,29,24,.6);padding:20px}
 .t-brand{display:flex;align-items:center;gap:.5rem;font-weight:900;font-size:.85rem;color:#66756e;margin-bottom:10px}
 .t-brand i{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#2f9c7e,#1f6f5c);display:block}
@@ -94,6 +96,67 @@ button{font:inherit;cursor:pointer}
   .t-pay-file{display:inline-block;margin:.3rem 0;font-size:.85rem;font-weight:700;color:#1f6f5c;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .t-pay .t-btn{margin-top:.4rem}
   .t-pay .t-btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---- الصفحة بتلبس ثيم المحل ----
+   الافتراضي هنا هو نفس ألوان المحل الافتراضية في app.css، ولما اللينك بيقول إحنا جايين
+   من أنهي محل، applyTheme بتجيب ألوان المحل وخطه، فالصفحة تبقى امتداد لصفحته مش شكل رابع. */
+:root{
+  --p:#1f6f5c; --on-p:#fff; --bg:#fff; --surface:#f3f6f6; --text:#0f172a; --muted:#5b6770;
+  --radius:18px; --border:rgba(15,23,42,.09); --shadow:0 10px 30px rgba(15,23,42,.08);
+  --font:'Cairo',Tahoma,system-ui,-apple-system,'Segoe UI',sans-serif; --font-display:var(--font);
+}
+[data-font="cairo"]{--font:'Cairo',Tahoma,system-ui,sans-serif}
+[data-font="tajawal"]{--font:'Tajawal','Cairo',Tahoma,system-ui,sans-serif}
+[data-font="almarai"]{--font:'Almarai','Cairo',Tahoma,system-ui,sans-serif}
+[data-font="system"]{--font:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+[data-display="amiri"]{--font-display:'Amiri',Georgia,'Times New Roman',serif}
+[data-display="cairo"]{--font-display:var(--font)}
+[data-display="font"]{--font-display:var(--font)}
+body{background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--p) 9%,var(--bg)),var(--bg)) fixed}
+.t-card{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow);padding:22px}
+.t-card .rs-auth-brand{margin-block:0 8px}
+.t-card .rs-lockup img{height:40px}
+.t-card .rs-lockup{padding:3px 8px;border-radius:8px}
+.t-shopline{font-size:.85rem;font-weight:800;color:var(--p);margin:0 0 10px}
+.t-step.done .t-dot{background:color-mix(in srgb,var(--p) 26%,var(--surface));color:color-mix(in srgb,var(--p) 85%,var(--text));font-weight:900}
+h1{font-family:var(--font-display);font-size:clamp(1.35rem,4.6vw,1.62rem);line-height:1.3;letter-spacing:-.01em}
+.t-sub,.t-shop,.t-live,.t-cf-h,.t-pay-note,.t-rev p,.t-brand,label{color:var(--muted)}
+.t-brand i{background:var(--p);border-radius:calc(var(--radius) * .5)}
+input,.t-in,.t-rev textarea,.t-pay-m,.t-btn{border:1.5px solid var(--border);border-radius:calc(var(--radius) * .7);background:var(--bg);color:var(--text)}
+input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent);background:var(--bg)}
+.t-go,.t-btn.p{background:var(--p);color:var(--on-p);border:0;border-radius:calc(var(--radius) * .7)}
+.t-pay,.t-pay-m{background:var(--bg);border-color:var(--border)}
+.t-pay-m.on{background:var(--p);border-color:var(--p);color:var(--on-p)}
+.t-lang-b.on{background:var(--p);border-color:var(--p);color:var(--on-p)}
+.t-big,.t-row,.t-total,.t-step.on{color:var(--text)}
+.t-pill{background:color-mix(in srgb,var(--p) 12%,var(--surface));color:var(--p)}
+.t-live i{background:var(--p)}
+/* الخط الزمني: الخط بيتلوّن لحد آخر خطوة وصلها الطلب، والنقطة الحالية بتنوّر */
+.t-steps:before{background:linear-gradient(to bottom,var(--p) 0,var(--p) var(--fill,0px),color-mix(in srgb,var(--p) 15%,var(--border)) var(--fill,0px));width:3px;inset-inline-start:12.5px}
+.t-step{color:color-mix(in srgb,var(--muted) 70%,var(--surface))}
+.t-step.done{color:var(--muted)}
+.t-step .t-dot{background:color-mix(in srgb,var(--text) 6%,var(--surface));border:2px solid var(--surface);color:var(--muted)}
+.t-step.on .t-dot{background:var(--p);color:var(--on-p);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 16%,transparent)}
+.t-step.done .t-dot{background:color-mix(in srgb,var(--p) 15%,var(--surface));color:var(--p)}
+[data-dark="1"] .t-step .t-dot{background:color-mix(in srgb,var(--text) 12%,var(--surface))}
+[data-dark="1"] .t-cancel{background:color-mix(in srgb,#b42318 18%,var(--surface));color:color-mix(in srgb,#ff8b80 85%,var(--text))}
+[data-dark="1"] .t-changed{background:color-mix(in srgb,var(--p) 22%,var(--surface));color:var(--text)}
+/* حركة خفيفة: الكارت بيدخل، والخطوة الحالية بتنوّر. كله بيتقفل مع prefers-reduced-motion */
+@keyframes tIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tStepIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes tRing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p) 45%,transparent)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.t-card{animation:tIn .5s cubic-bezier(.2,.7,.2,1) both}
+#rev{animation-delay:.08s}
+.t-step{animation:tStepIn .38s ease both}
+.t-step:nth-child(2){animation-delay:.05s}
+.t-step:nth-child(3){animation-delay:.1s}
+.t-step:nth-child(4){animation-delay:.15s}
+.t-step.on .t-dot{animation:tRing 2.4s ease-out infinite}
+.t-go,.t-btn{transition:background .18s,border-color .18s,color .18s,transform .12s}
+.t-go:active,.t-btn:active{transform:translateY(1px)}
+@media (prefers-reduced-motion: reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
 </style>
 <link rel="stylesheet" href="/brand.css?v=1">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -112,7 +175,8 @@ button{font:inherit;cursor:pointer}
     <button type="button" class="t-lang-b" data-lang="en">EN</button>
   </div>
   <div class="t-card" id="ask">
-    <div class="rs-auth-brand"><a class="rs-lockup" href="/" aria-label="Readysite"><img src="/readysite-lockup.svg" alt="Readysite" height="64"></a></div>
+    <div class="rs-auth-brand"><a class="rs-lockup" href="/" aria-label="Readysite"><img src="/readysite-lockup.svg" alt="Readysite" height="40"></a></div>
+    <div class="t-shopline t-hide" id="askShop"></div>
     <h1 data-t="t.h1">متابعة الطلب أو الحجز</h1>
     <p class="t-sub" data-t="t.sub">اكتب رقم الطلب أو الحجز اللي خدته، ورقم موبايلك زي ما كتبته، وشوف وصل لفين.</p>
     <label for="c" data-t="t.codeLbl">رقم الطلب أو الحجز</label>
@@ -634,6 +698,15 @@ button{font:inherit;cursor:pointer}
   const LANG=()=>(window.RS_LANG?RS_LANG():'ar');
   /* لغة الصفحة زي صفحة المحل: اختيار العميل على الجهاز، ولو مفيش يبقى لغة المحل المحفوظة */
   let LSEED=false;
+  /* اسم المحل فوق كارت البحث: العميل جاي من لينك محل، فلازم يشوف إنه في المكان الصح */
+  let ASKSHOP=null;
+  function paintAskShop(){
+    const el=$('askShop'); if(!el) return;
+    if(!ASKSHOP){ el.classList.add('t-hide'); el.textContent=''; return; }
+    const s=ASKSHOP;
+    el.textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
+    el.classList.toggle('t-hide', !(s.name||s.handle));
+  }
   function seedLang(s){
     if(LSEED) return; LSEED=true;
     try{
@@ -648,7 +721,7 @@ button{font:inherit;cursor:pointer}
     if(window.RS_setLang) RS_setLang(l);
     document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
     document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
-    paintStatic(); markLang();
+    paintStatic(); markLang(); paintAskShop();
     if(MSG.k) say(MSG.k,MSG.cls);
     if($('go') && $('go').disabled) $('go').textContent=t('t.searching');
     document.title = (CUR||BKCUR) ? document.title : t('t.docTitle');
@@ -659,6 +732,38 @@ button{font:inherit;cursor:pointer}
   function setLang(l){ l=(l==='en')?'en':'ar'; try{ if(SHOP) localStorage.setItem('rs_lang_'+SHOP,l); }catch(e){} applyLang(l); }
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lang]'); if(!b) return; e.preventDefault(); setLang(b.dataset.lang); });
   (function(){ let l='ar'; try{ l=localStorage.getItem('rs_lang_'+SHOP)||'ar'; }catch(e){} applyLang(l); })();
+
+  /* ---- الصفحة بتلبس ثيم المحل ----
+     اللينك جاي بـ?s=handle، فبنعرف المحل قبل أي بحث وبناخد ألوانه وخطه من نفس الثيم اللي
+     صفحته شغالة بيه (applyTheme في app.js بتحط نفس المتغيرات). لو الثيم فاضي أو المحل
+     مش موجود، الألوان الافتراضية في الستايل فوق هي ألوان المحل الافتراضية. */
+  (function(){
+    if(!SHOP) return;
+    loadPublicShop().then(function(s){
+      if(!s) return;
+      ASKSHOP=s; paintAskShop();
+      if(!s.theme) return;
+      try{ applyTheme(s.theme); }catch(e){}
+    }).catch(function(){});
+  })();
+  /* الخط الزمني بيتلوّن لحد آخر خطوة وصلها الطلب، وبيتحسب كل مرة الخطوات بتترسم */
+  (function(){
+    const ol=$('steps'); if(!ol) return;
+    function fill(){
+      const steps=[...ol.querySelectorAll('.t-step')]; if(!steps.length) return;
+      const on=ol.querySelector('.t-step.on');
+      const done=steps.filter(x=>x.classList.contains('done'));
+      const last=on||done[done.length-1];
+      let px=0;
+      if(last){
+        const d=last.querySelector('.t-dot');
+        if(d){ const r=d.getBoundingClientRect(), box=ol.getBoundingClientRect(); px=(r.top-box.top)+r.height/2-12; }
+      }
+      ol.style.setProperty('--fill',Math.max(0,Math.round(px))+'px');
+    }
+    new MutationObserver(fill).observe(ol,{childList:true});
+    fill();
+  })();
 
   const c0=qs('code'), p0=qs('phone');
   if(c0){ $('c').value=c0.toUpperCase(); }
