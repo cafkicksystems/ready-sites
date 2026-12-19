@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=8483c3b6">
 <script src="app.js?v=7d1cf3d8"></script>
-<script src="/i18n.js?v=8844c598"></script>
+<script src="/i18n.js?v=50210a94"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -397,6 +397,8 @@ function barNote(k){
   if(i<0) return '';
   const n=o.length-1-i;
   if(n<=0) return '';
+  /* السطر ده بيتحط في كل الشرائط فوق الداشبورد، فلازم يتكلم بلغة الصفحة */
+  if(window.RS_LANG && RS_LANG()==='en') return ' <span style="opacity:.8;font-weight:600">· and '+n.toLocaleString('en-GB')+' more '+(n===1?'thing':'things')+' after this</span>';
   return ' <span style="opacity:.8;font-weight:600">· وفاضل '+n.toLocaleString('ar-EG-u-nu-latn')+' '+(n===1?'حاجة':'حاجات')+' تانية بعد ده</span>';
 }
 /* سطر واحد فوق الداشبورد لما رقم المحل يكون ناقص: العملاء بيشوفوا "الطلب أونلاين مش متاح"
@@ -465,7 +467,11 @@ function paintAddrBar(){
   bar=document.createElement('div');
   bar.id='addrBar'; bar.className='closed-bar';
   const has=String(SHOP.address||'').trim();
-  bar.innerHTML='<b>العنوان مش عنوانك</b> · '+(has?'صفحتك بتقول «'+esc(has)+'» وده عنوان القالب مش محلّك، فالعميل بيدوّر في المكان الغلط. ':'صفحتك مش بتقول عنوان، فالعملاء مش عارفين يوصلوك. ')+'<a href="#" id="setAddr">اكتب عنوانك ›</a>';
+  /* السطر ده بيتكتب في الكود مش في القاموس، لأن نصّه فيه عنوان المحل نفسه، فالتبديل هنا بلغة الصفحة */
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
+  bar.innerHTML = en
+    ? '<b>That address is not yours</b> · '+(has?'Your page shows «'+esc(has)+'», and that is the template\'s address, not your shop\'s, so a customer looks in the wrong place. ':'Your page shows no address, so customers cannot find you. ')+'<a href="#" id="setAddr">Set your address ›</a>'
+    : '<b>العنوان مش عنوانك</b> · '+(has?'صفحتك بتقول «'+esc(has)+'» وده عنوان القالب مش محلّك، فالعميل بيدوّر في المكان الغلط. ':'صفحتك مش بتقول عنوان، فالعملاء مش عارفين يوصلوك. ')+'<a href="#" id="setAddr">اكتب عنوانك ›</a>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   { const n=barNote('addr'); if(n) bar.insertAdjacentHTML('beforeend', n); }

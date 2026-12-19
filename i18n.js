@@ -351,6 +351,10 @@
       'dh.docTitle': "داشبورد | ريدِي سايتس",
       /* تبويبات الداشبورد: أسماء التبويبات بتتغير حسب نوع المحل، فالتلاتة دول لسه ما كانوش في القاموس */
       'dh.tabWeek': "تقرير الأسبوع", 'dh.tabSreq': "طلبات الموقع",
+      /* كروت الفلوس فوق: نفس المعنيين في التلات أنواع، والكلام حواليهم بيختلف */
+      'dh.statExpOrders': "المتوقع (لسه ما اتحصّلش)", 'dh.statCollected': "المحصّل",
+      'dh.statExpAppts': "المتوقع (مواعيد جاية)", 'dh.statCollectedAppts': "المحصّل (كل اللي اتدفع لحد النهاردة)",
+      'dh.statExpBookings': "المتوقع (حجوزات جاية)",
       /* الداشبورد: الشريط والتبويبات وقائمة التجهيز والمواعيد */
       'dh.s0': "المحل رجع مفتوح",
       'dh.s1': "مش عارفين نفتح",
@@ -1167,6 +1171,9 @@
       'dh.0': "Dashboard | Ready Sites",
       'dh.docTitle': "Dashboard | Ready Sites",
       'dh.tabWeek': "Weekly report", 'dh.tabSreq': "Site requests",
+      'dh.statExpOrders': "Expected (not collected yet)", 'dh.statCollected': "Collected",
+      'dh.statExpAppts': "Expected (upcoming appointments)", 'dh.statCollectedAppts': "Collected (all paid so far)",
+      'dh.statExpBookings': "Expected (upcoming bookings)",
       /* dashboard: shell, tabs, checklist, appointments */
       'dh.s0': "The shop is open again",
       'dh.s1': "We could not reopen it",
