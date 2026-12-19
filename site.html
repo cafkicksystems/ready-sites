@@ -790,7 +790,10 @@ async function boot(){
     /* محل تجريبي بتاعنا (handle بيبدأ بـfixture-): مش للجمهور — لا يتفهرس ولا يتلينك.
        الفلتر الحقيقي في shop_index (السايتماب) وrobots.txt، وده اللي بيمنع الأرشفة لو اللينك اتفتح */
     if(String(shop.handle||'').toLowerCase().indexOf('fixture-')===0){
-      const nr=document.querySelector('meta[name="robots"]'); if(nr) nr.setAttribute('content','noindex,nofollow');
+      /* الصفحة ممكن تبقى من غير وسم robots أصلًا، فبنضيفه مش بنعدّل اللي مش موجود */
+      let nr=document.querySelector('meta[name="robots"]');
+      if(!nr){ nr=document.createElement('meta'); nr.setAttribute('name','robots'); document.head.appendChild(nr); }
+      nr.setAttribute('content','noindex,nofollow');
     }
     if(TPL().rental===true){
       const r=await SB.rentalPublic(slug);

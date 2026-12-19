@@ -25,6 +25,11 @@
 /site.html
   X-Robots-Tag: noindex, nofollow
 
+/* المحلات التجريبية بتاعتنا: رأس noindex على المسار كله، مش وسم في الصفحة بس */
+/s/fixture-*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
 /st-c4y5hgssb72/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
