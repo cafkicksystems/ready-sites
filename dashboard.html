@@ -2402,7 +2402,9 @@ function paintKind(box){
   if(!box) return;
   const T = window.TEMPLATES||{};
   const cur = (SHOP&&SHOP.template)||'';
-  const curLabel = (T[cur]&&T[cur].label)||cur;
+  /* اسم النوع الحالي بيتقرا وقت السؤال مش وقت رسم البانل، عشان مايفضلش عربي
+     لو المالك قلّب اللغة والبانل مرسوم من قبل */
+  const curTplLabel = () => (T[cur]&&T[cur].label)||cur;
   /* بعد التغيير الناجح السطر لازم يقول النوع الجديد، مش اللي اتقرا وقت تحميل الصفحة */
   let nowTpl = cur;
   const num = x => Number(x||0).toLocaleString('ar-EG-u-nu-latn');
@@ -2428,8 +2430,8 @@ function paintKind(box){
        بيمسك طول ما فيه بيانات. فالكلام بيقول الحالة زي ما هي، من غير «لسه» */
     const enQ=kindIsEn();
     pending={tpl:k, text: enQ
-      ? ('The shop type changes from “'+esc(curLabel)+'” to “'+esc(name(k))+'”. The site will show '+esc(kindWord(tplKind(k)))+' instead of '+esc(kindWord(tplKind(cur)))+'. The change is allowed only if the shop has no orders, no bookings and no products you added — if any of those exist we refuse and tell you what is in the way.')
-      : ('هيتغيّر نوع المحل من «'+esc(curLabel)+'» لـ«'+esc(name(k))+'». الموقع هيعرض '+esc(kindWord(tplKind(k)))+' بدل '+esc(kindWord(tplKind(cur)))+'. التغيير مسموح بس لو المحل مفيش فيه طلبات ولا حجوزات ولا منتجات ضفتها — لو فيه حاجة من دي هنرفض ونقولك إيه اللي واقف.')};
+      ? ('The shop type changes from “'+esc(curTplLabel())+'” to “'+esc(name(k))+'”. The site will show '+esc(kindWord(tplKind(k)))+' instead of '+esc(kindWord(tplKind(cur)))+'. The change is allowed only if the shop has no orders, no bookings and no products you added — if any of those exist we refuse and tell you what is in the way.')
+      : ('هيتغيّر نوع المحل من «'+esc(curTplLabel())+'» لـ«'+esc(name(k))+'». الموقع هيعرض '+esc(kindWord(tplKind(k)))+' بدل '+esc(kindWord(tplKind(cur)))+'. التغيير مسموح بس لو المحل مفيش فيه طلبات ولا حجوزات ولا منتجات ضفتها — لو فيه حاجة من دي هنرفض ونقولك إيه اللي واقف.')};
     paint();
   };
   const apply=async()=>{
