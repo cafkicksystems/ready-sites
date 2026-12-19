@@ -23,6 +23,20 @@
   .ph{text-align:center;font-size:10pt;margin:0;direction:ltr}
   .err{max-width:420px;margin:20mm auto;padding:1rem;background:#fff;border-radius:12px;text-align:center;font-size:.95rem}
   @page{size:105mm 148mm;margin:0}
+  /* كروت الترابيزات: ورقة A4 فيها ٤ كروت، والبطاقة ماتتقسمش بين صفحتين */
+  body.sheet{background:#f3f3f4}
+  body.sheet #out{display:grid;grid-template-columns:repeat(2,105mm);gap:0;justify-content:center}
+  body.sheet .card{width:105mm;height:74mm;min-height:0;margin:4mm auto;padding:6mm;gap:3mm;border-radius:4mm}
+  body.sheet .nm{font-size:15pt}
+  body.sheet .tb{font-size:26pt;font-weight:900;text-align:center;margin:0;line-height:1}
+  body.sheet .qr canvas{width:38mm;height:38mm}
+  body.sheet .link{font-size:7.5pt}
+  @media print{
+    body.sheet{width:auto;height:auto;background:#fff}
+    body.sheet #out{gap:0}
+    body.sheet .card{margin:0;box-shadow:none;border:0;break-inside:avoid;page-break-inside:avoid}
+    body.sheet .card:nth-child(2n){border-left:1px dashed #ddd}
+  }
   @media print{
     html,body{width:105mm;height:148mm;background:#fff}
     .bar{display:none}
@@ -41,6 +55,9 @@
 (function(){
   const qs=new URLSearchParams(location.search);
   const slug=(qs.get('s')||qs.get('site')||'').trim();
+  /* كروت الترابيزات: ?tables=12 يطلّع ١٢ كارت من نفس المولّد، كل واحد بلينك ترابيزته.
+     الرقم جزء من لينك نفس المحل، فالكارت مايقدرش يودّي طلب لمحل تاني. */
+  const nT=Math.min(60,Math.max(0,parseInt(qs.get('tables')||'0',10)||0));
   const out=document.getElementById('out');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function fail(msg){ out.innerHTML='<div class="err">'+esc(msg)+'</div>'; }
@@ -50,7 +67,8 @@
     let shop=null;
     try{ const d=await SB.getShop(slug); shop=(d&&d.shop)||null; }catch(e){ console.error(e); }
     if(!shop||!shop.name){ fail('مش لاقيين المحل ده.'); return; }
-    const url=location.origin+'/s/'+encodeURIComponent(shop.handle||shop.slug||slug);
+    const base=location.origin+'/s/'+encodeURIComponent(shop.handle||shop.slug||slug);
+    const url=base;
     /* الكانفس لازم يتضاف كعنصر، مش يتكتب HTML: outerHTML بيرسم كانفس فاضي بدون البكسلات */
     let cv=null;
     try{
@@ -64,14 +82,44 @@
     /* رقم القالب (01000000000) مش رقم حقيقي — ماينطبعش على بطاقة حد */
     const rawPhone=String(shop.phone||'').replace(/\D/g,'');
     const phone=(rawPhone && !/0{6,}$/.test(rawPhone))?rawPhone:'';
-    out.innerHTML=`<div class="card">
+    const card=(u,label)=>`<div class="card">
       <h1 class="nm">${esc(shop.name)}</h1>
-      ${shop.tagline?`<p class="tg">${esc(shop.tagline)}</p>`:''}
+      ${label?`<p class="tb">${esc(label)}</p>`:''}
+      ${(!label&&shop.tagline)?`<p class="tg">${esc(shop.tagline)}</p>`:''}
       <div class="qr">${cv?'':'<div class="err" style="margin:0">الكود مش اتولد — جرّب تحديث الصفحة</div>'}</div>
-      <p class="cta">امسح الكود واطلب من الموبايل</p>
-      <p class="link">${esc(url.replace(/^https?:\/\//,''))}</p>
+      <p class="cta">${label?'امسح الكود واطلب من ترابيزتك':'امسح الكود واطلب من الموبايل'}</p>
+      <p class="link">${esc(u.replace(/^https?:\/\//,''))}</p>
       ${phone?`<p class="ph">${esc(phone)}</p>`:''}
     </div>`;
+
+    /* كانفس لكل كارت: نسخة واحدة لكل لينك، عشان كل ترابيزة يبقى ليها كودها */
+    const mkQR=(u)=>{
+      try{
+        const m=window.QR.encode(u); const n=m.length, pad=4, size=(n+pad*2)*4;
+        const c=document.createElement('canvas'); c.width=c.height=size;
+        c.setAttribute('role','img'); c.setAttribute('aria-label','QR '+u);
+        const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,size,size); g.fillStyle='#000';
+        for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(m[y][x]) g.fillRect((x+pad)*4,(y+pad)*4,4,4);
+        return c;
+      }catch(e){ console.error('qr',e); return null; }
+    };
+
+    if(nT>0){
+      document.body.classList.add('sheet');
+      const cards=[];
+      for(let i=1;i<=nT;i++){
+        const u=base+'?t='+i;
+        const c=mkQR(u);
+        cards.push({u,c,label:'ترابيزة '+i});
+      }
+      out.innerHTML=cards.map(x=>card(x.u,x.label)).join('');
+      const boxes=out.querySelectorAll('.qr');
+      cards.forEach((x,i)=>{ if(x.c&&boxes[i]) boxes[i].appendChild(x.c); });
+      document.querySelector('.bar span').textContent='اطبع الورقة دي، وكل كارت على ترابيزة';
+      return;
+    }
+
+    out.innerHTML=card(url,'');
     if(cv){ const box=out.querySelector('.qr'); if(box) box.appendChild(cv); }
   })();
 })();
