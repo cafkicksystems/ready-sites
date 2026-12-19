@@ -917,14 +917,18 @@ function paintStats(){
      أو تحويل صاحبه المحل أكّد إيصاله. أي حاجة تانية لسه متوقع. */
   const stt=o=>o.status||'new';
   const live=ORDERS.filter(o=>stt(o)!=='cancelled');
-  const fresh=ORDERS.filter(o=>stt(o)==='new'||stt(o)==='preparing').length;
+  /* نفس تعريف أبواب القايمة بالظبط، عشان رقم فوق ورقم تحت ما يتخالفوش:
+     «محتاجة شغل» = باب شغال عليها، و«إجمالي الطلبات» = باب الكل (نفس اللي القايمة بتعرضه) */
+  const liveAll=ORDERS.filter(o=>!o.archived_at);
+  const fresh=liveAll.filter(o=>stt(o)!=='done'&&stt(o)!=='cancelled').length;
+  const totalShown=liveAll.filter(o=>stt(o)!=='cancelled').length;
   const unconfirmed=o=>o.pay_method==='transfer'&&(o.pay_state||'awaiting')!=='confirmed';
   const got=live.filter(o=>stt(o)==='done'&&!unconfirmed(o));
   const exp=live.filter(o=>got.indexOf(o)<0);
   const awaitO=live.filter(unconfirmed);
   document.getElementById('stats').innerHTML = `
     <div class="stat"><b>${n(fresh)}</b><span>محتاجة شغل</span></div>
-    <div class="stat"><b>${n(ORDERS.length)}</b><span>إجمالي الطلبات</span></div>
+    <div class="stat"><b>${n(totalShown)}</b><span>إجمالي الطلبات</span></div>
     <div class="stat"><b>${moneyStat(sumOf(exp,'total'),SHOP.currency)}</b><span>المتوقع (لسه ما اتحصّلش)</span></div>
     <div class="stat"><b>${moneyStat(sumOf(got,'total'),SHOP.currency)}</b><span>المحصّل</span></div>
     ${awaitO.length?wide(`<b>${n(awaitO.length)}</b> <span>${(window.RS_LANG&&RS_LANG()==='en')
@@ -1076,14 +1080,17 @@ function paintOrders(){
     return;
   }
   const stt=o=>o.status||'new';
-  const isOpen=o=>['new','preparing','ready'].indexOf(stt(o))>=0;
-  const groups={all:()=>true,open:isOpen,done:o=>stt(o)==='done'};
-  const counts={all:live.length,open:live.filter(isOpen).length,done:live.filter(groups.done).length};
-  const shown=live.filter(groups[OFILTER]||groups.all);
-  const tabs=[['all','الكل'],['open','شغال عليها'],['done','خلصت']];
-  el.innerHTML = `<div class="sect">
-    <div class="ordtabs">${tabs.map(t=>`<button class="ordtab${OFILTER===t[0]?' on':''}" data-f="${t[0]}">${t[1]} <b>${counts[t[0]].toLocaleString('ar-EG-u-nu-latn')}</b></button>`).join('')}</div>
-    ${shown.length?shown.map(o=>{
+  /* الأبواب بتتقسّم من الداتا نفسها، مش من لستة حالات مكتوبة بالإيد.
+     شغال عليها = أي حاجة لسه ما خلصتش ومش ملغية، خلصت = done، والملغي مش شغل ولا خلص
+     فليه قسمه تحت القايمة. فأي حالة جديدة (زي «اتشاف» اللي وقعت في الفراغ قبل كده)
+     بتدخل «شغال عليها» لوحدها، ومجموع الأبواب بيساوي الكل دايمًا. */
+  const isDoneO=o=>stt(o)==='done';
+  const isCancO=o=>stt(o)==='cancelled';
+  const isOpen=o=>!isDoneO(o)&&!isCancO(o);
+  const openList=live.filter(isOpen), doneList=live.filter(isDoneO), cancList=live.filter(isCancO);
+  const groups={all:o=>!isCancO(o),open:isOpen,done:isDoneO};
+  const counts={all:openList.length+doneList.length,open:openList.length,done:doneList.length};
+  const ordCard=o=>{
       const items=(o.items||[]).map(i=>`${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" style="width:22px;height:22px;border-radius:5px;object-fit:cover;vertical-align:-6px;margin-inline-end:5px">`:''}${esc(i.name)} × ${arN(i.qty)}`).join(' · ');
       const when=dmyTime(o.created_at);
       const wa=(o.phone||'').replace(/\D/g,'');
@@ -1116,8 +1123,16 @@ function paintOrders(){
             </div></details>
           <div class="spacer"></div>
         </div></div>`;
-    }).join(''):`<div class="empty tiny">مفيش طلبات في القسم ده.</div>`}
-  </div>`;
+  };
+  const shown=live.filter(groups[OFILTER]||groups.all);
+  const tabs=[['all','الكل'],['open','شغال عليها'],['done','خلصت']];
+  el.innerHTML = `<div class="sect">
+    <div class="ordtabs">${tabs.map(t=>`<button class="ordtab${OFILTER===t[0]?' on':''}" data-f="${t[0]}">${t[1]} <b>${counts[t[0]].toLocaleString('ar-EG-u-nu-latn')}</b></button>`).join('')}</div>
+    ${shown.length?shown.map(ordCard).join(''):`<div class="empty tiny">مفيش طلبات في القسم ده.</div>`}
+  </div>`
+  /* الملغي ليه قسمه ومش بيتحسب في الكل: أرقام الأبواب لازم تجمع على الكل، والملغي
+     ما زال قابل للرجوع ولقرار الفلوس، فمش بيتخبى */
+  + (cancList.length?`<div class="sect"><h2>ملغية <b>${cancList.length.toLocaleString('ar-EG-u-nu-latn')}</b></h2>${cancList.map(ordCard).join('')}</div>`:'');
   if(arch.length){
     const box=document.createElement('div'); box.className='sect';
     box.innerHTML=`<details><summary class="tiny muted">طلبات شيلتها من القايمة (${arch.length.toLocaleString('ar-EG-u-nu-latn')}) — محفوظة، والعميل لسه شايف حالته</summary>${arch.map(o=>`<div class="tiny" style="display:flex;gap:.5rem;align-items:center;padding:.4rem 0;flex-wrap:wrap"><bdi dir="ltr">#${esc(o.code)}</bdi> · <bdi dir="auto">${esc(o.customer||'عميل')}</bdi> · ${moneyStat(o.total,SHOP.currency)}<span style="flex:1"></span><button class="btn btn-ghost btn-sm" data-undel="${o.id}">رجّعه للقايمة</button></div>`).join('')}</details>`;
