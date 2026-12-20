@@ -289,6 +289,7 @@ body[data-layout="list"][data-card="overlay"] .p-card .pr{color:var(--p)}
 .p-card .row{margin-top:.55rem;gap:.55rem}
 .p-card .body{padding:.65rem .8rem .8rem}
 .p-card .pr{align-items:baseline;gap:.16rem;padding-inline-end:.1rem;flex-wrap:nowrap}
+.p-card .pr .from,.pr .from{font-size:.62em;font-weight:700;font-style:normal;opacity:.72;align-self:center;margin-inline-end:.12em}
 .p-card .pr .num{font-size:1.36rem;font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--p)}
 .p-card .pr .cur{font-size:.7rem;font-weight:700;line-height:1;color:var(--p);opacity:.7;transform:translateY(-.12em)}
 .p-card .pr b{font-size:inherit}
