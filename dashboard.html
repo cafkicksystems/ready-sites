@@ -2366,6 +2366,9 @@ function paintCustomers(){
   const rows=q?all.filter(c=>(c.name||'').toLowerCase().includes(q)||String(c.phone||'').includes(q)):all;
   const repeat=all.filter(c=>c.orders>1).length;
   const money0=c=>moneyStat(c.total,SHOP.currency);
+  /* الأيام بتتحسب بالتقويم مش بـ24 ساعة: الساعة 3 العصر ما ينفعش تخلّي 18 ديسمبر «امبارح».
+     لو حسبنا فرق الساعات، الوصف بيتقلب مع وقت اليوم مش مع نص الليل، و«مش بيجي» كمان بيتأخر يوم. */
+  const calDays=t=>{ const a=new Date(t); a.setHours(0,0,0,0); const b=new Date(); b.setHours(0,0,0,0); return Math.round((b-a)/864e5); };
   /* بنقولها بالكلام بدل ما نخلي صاحب المحل يحسب: العميل اللي بقاله شهر مجاش حاجة ياخد باله منها */
   const sinceTxt=d=>{
     const n=Number(d)||0;
@@ -2399,7 +2402,7 @@ function paintCustomers(){
     </div>
     ${rows.length?`<style>.cust-row{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.6rem .7rem;border:1px solid rgba(15,29,24,.08);border-radius:12px;margin-bottom:.45rem;background:#fff}.cust-row.cust-gone{border-color:rgba(180,35,24,.25);background:#fff8f7}.cust-main{display:flex;flex-direction:column;min-width:9rem}.cust-nums{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:baseline;font-size:.85rem}.cust-acts{display:flex;gap:.4rem;margin-inline-start:auto}@media(max-width:520px){.cust-acts{margin-inline-start:0;width:100%}.cust-acts .btn{flex:1}}</style><div class="cust-list">${rows.map(c=>{
       const wa=window.phoneDigits(c.phone);
-      const days=c.last?Math.floor((Date.now()-new Date(c.last).getTime())/864e5):null;
+      const days=c.last?calDays(c.last):null;
       const gone=days!==null&&days>=30;
       return `<div class="cust-row${gone?' cust-gone':''}">
         <div class="cust-main">
