@@ -422,8 +422,11 @@ function paintClosedBar(){
   if(bar) bar.remove();
   bar=document.createElement('div');
   bar.id='closedBar'; bar.className='closed-bar';
+  /* كل شرائط الداشبورد بتتكلم بلغة الصفحة: صاحب المحل الإنجليزي كان بيشوف عربي فوق شاشته */
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
   bar.innerHTML=SHOP.retired_at?'<b>'+esc(RS_T('dh.life.closed'))+'</b> · '+esc(RS_T('dh.life.orderContinues')):
-    '<b>المحل مقفول مؤقتًا</b> · الزوار مش بيقدروا يبعتوا طلبات. <a href="#" id="openNow">افتحه دلوقتي</a>';
+    (en?'<b>Your shop is closed for now</b> · visitors cannot send orders. <a href="#" id="openNow">Open it now</a>'
+        :'<b>المحل مقفول مؤقتًا</b> · الزوار مش بيقدروا يبعتوا طلبات. <a href="#" id="openNow">افتحه دلوقتي</a>');
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   const a=document.getElementById('openNow');
@@ -466,11 +469,15 @@ function paintMenuOnlyBar(){
   bar=document.createElement('div');
   bar.id='menuOnlyBar'; bar.className='closed-bar';
   /* عنوان، وبعده سبب، وبعده أزرار في سطر لوحدها — الجملة الطويلة بالأزرار جواها بتتلف على الموبايل */
-  bar.innerHTML='<b>محلك على «منيو بس» — مفيش طلبات داخلة</b>'
-    +'<div class="tiny" style="margin-top:.2rem;font-weight:600">صفحتك بتعرض الأصناف والأسعار من غير سلة ولا زرار طلب، فالعميل بيطلب على واتساب.</div>'
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
+  bar.innerHTML=(en?'<b>Your shop is on «menu only» — no orders are coming in</b>'
+                   :'<b>محلك على «منيو بس» — مفيش طلبات داخلة</b>')
+    +'<div class="tiny" style="margin-top:.2rem;font-weight:600">'+(en
+      ?'Your page shows the items and prices without a cart or an order button, so the customer orders on WhatsApp.'
+      :'صفحتك بتعرض الأصناف والأسعار من غير سلة ولا زرار طلب، فالعميل بيطلب على واتساب.')+'</div>'
     +'<div style="margin-top:.4rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">'
-    +'<button type="button" id="cartBack" style="padding:.3rem .7rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;font:inherit;font-weight:800;cursor:pointer">رجّع السلة</button>'
-    +'<a href="#" id="goMenuMode" style="font-weight:700">شوف الإعداد ›</a></div>';
+    +'<button type="button" id="cartBack" style="padding:.3rem .7rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;font:inherit;font-weight:800;cursor:pointer">'+(en?'Bring the cart back':'رجّع السلة')+'</button>'
+    +'<a href="#" id="goMenuMode" style="font-weight:700">'+(en?'See the setting ›':'شوف الإعداد ›')+'</a></div>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   { const n=barNote('menoonly'); if(n) bar.insertAdjacentHTML('beforeend', n); }
@@ -499,7 +506,10 @@ function paintPhoneBar(){
   bar=document.createElement('div');
   bar.id='phoneBar'; bar.className='closed-bar';
   const what=isSlot()?'الحجز أونلاين':'الطلبات أونلاين', what2=isSlot()?'الحجز أونلاين مش متاح دلوقتي':'الطلب أونلاين مش متاح دلوقتي';
-  bar.innerHTML='<b>'+what+' واقف'+(isSlot()?'':'ة')+'</b> · رقم المحل مش متسجل، فالعميل بيلاقي «'+what2+'» على صفحة المحل. <a href="#" id="addPhone">اكتب الرقم ›</a>';
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
+  bar.innerHTML = en
+    ? '<b>Online '+(isSlot()?'booking':'ordering')+' is off</b> · your shop has no phone number, so a customer sees «'+(isSlot()?'online booking is not available right now':'online ordering is not available right now')+'» on your page. <a href="#" id="addPhone">Add your number ›</a>'
+    : '<b>'+what+' واقف'+(isSlot()?'':'ة')+'</b> · رقم المحل مش متسجل، فالعميل بيلاقي «'+what2+'» على صفحة المحل. <a href="#" id="addPhone">اكتب الرقم ›</a>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   { const n=barNote('phone'); if(n) bar.insertAdjacentHTML('beforeend', n); }
@@ -544,14 +554,15 @@ function paintFeeBar(){
   if(fee<=0&&min<=0) return;
   bar=document.createElement('div');
   bar.id='feeBar'; bar.className='closed-bar';
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
   const parts=[];
-  if(fee>0) parts.push('توصيل '+money(fee,SHOP.currency));
-  if(min>0) parts.push('حد أدنى '+money(min,SHOP.currency));
+  if(fee>0) parts.push((en?'Delivery ':'توصيل ')+money(fee,SHOP.currency));
+  if(min>0) parts.push((en?'Minimum ':'حد أدنى ')+money(min,SHOP.currency));
   /* سطرين بدل جملة واحدة طويلة: العنوان لوحده، والشرح تحته — على الموبايل الجملة كانت
      بتتلف في بلكة مضغوطة والأرقام جوه العربي بتقلب */
-  bar.innerHTML='<b>أرقام التوصيل دي مش اختيارك</b>'
-    +'<div class="tiny" style="margin-top:.2rem;font-weight:600">العميل بيشوف '+parts.map(x=>'<bdi>'+esc(x)+'</bdi>').join(' و')+' — دي أرقام القالب اللي محلك ابتدى بيها. '
-    +'<a href="#" id="setFee">غيّرها أو أكّدها ›</a></div>';
+  bar.innerHTML=(en?'<b>These delivery numbers are not yours</b>':'<b>أرقام التوصيل دي مش اختيارك</b>')
+    +'<div class="tiny" style="margin-top:.2rem;font-weight:600">'+(en?'The customer sees ':'العميل بيشوف ')+parts.map(x=>'<bdi>'+esc(x)+'</bdi>').join(en?' and ':' و')+(en?' — these are the template numbers your shop started with. ':' — دي أرقام القالب اللي محلك ابتدى بيها. ')
+    +'<a href="#" id="setFee">'+(en?'Change or confirm them ›':'غيّرها أو أكّدها ›')+'</a></div>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   { const n=barNote('fee'); if(n) bar.insertAdjacentHTML('beforeend', n); }
@@ -570,7 +581,10 @@ function paintMenuBar(){
   if(SHOP.menu_confirmed!==false||!barTop('menu')) return;
   bar=document.createElement('div');
   bar.id='menuBar'; bar.className='closed-bar';
-  bar.innerHTML='<b>المحل مش بياخد طلبات لسه</b> · المنيو والأسعار اللي على صفحتك منيو القالب، فمحدش يقدر يطلب لحد ما تقول إنهم بتوعك. <a href="#" id="goMenu">شوف المنيو ›</a> <button type="button" id="okMenu" style="margin-inline-start:.6rem;padding:.25rem .6rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;font:inherit;font-weight:800;cursor:pointer">أيوه، دي أسعاري</button>';
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
+  bar.innerHTML = en
+    ? '<b>Your shop is not taking orders yet</b> · the menu and prices on your page are the template\'s, so nobody can order until you say they are yours. <a href="#" id="goMenu">See the menu ›</a> <button type="button" id="okMenu" style="margin-inline-start:.6rem;padding:.25rem .6rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;font:inherit;font-weight:800;cursor:pointer">Yes, these are my prices</button>'
+    : '<b>المحل مش بياخد طلبات لسه</b> · المنيو والأسعار اللي على صفحتك منيو القالب، فمحدش يقدر يطلب لحد ما تقول إنهم بتوعك. <a href="#" id="goMenu">شوف المنيو ›</a> <button type="button" id="okMenu" style="margin-inline-start:.6rem;padding:.25rem .6rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;font:inherit;font-weight:800;cursor:pointer">أيوه، دي أسعاري</button>';
   const head=document.querySelector('header')||document.body.firstChild;
   head.parentNode.insertBefore(bar, head);
   { const n=barNote('menu'); if(n) bar.insertAdjacentHTML('beforeend', n); }
