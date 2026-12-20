@@ -666,6 +666,10 @@ body:not(.has-bar) .wafab{bottom:16px}
 .bk-svcrow.on .bk-chk { background:var(--p); border-color:var(--p); color:var(--on-p); }
 .bk-svcname { font-size:.9rem; font-weight:600; }
 .bk-svcmeta { font-size:.72rem; color:var(--muted); white-space:nowrap; }
+/* «للفرد» و«السعر × الأفراد»: العميل لازم يعرف إن الرقم لكل فرد مش للحجز كله */
+.bk-svcmeta .pp{font-style:normal;font-weight:700;margin-inline-start:.3rem;color:var(--p);opacity:.9}
+.pp-note{display:block;font-size:.72rem;color:var(--muted);margin-top:.15rem}
+.bk-foot .pp-note,.total + .pp-note{font-size:.7rem;opacity:.85}
 .bk-run { display:flex; justify-content:space-between; align-items:center; margin-top:.5rem; padding:.5rem .7rem; border-radius:calc(var(--radius) * .55); background:var(--bg); border:1px dashed var(--border); font-size:.8rem; }
 .bk-run span { color:var(--muted); }
 
