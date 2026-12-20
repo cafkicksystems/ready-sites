@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=50114ccf">
-<script src="app.js?v=b65b8c6a"></script>
+<script src="app.js?v=1c305d17"></script>
 <script src="/i18n.js?v=686833f3"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -628,7 +628,7 @@ function paintSiteRequests(){
       <div class="acts">
         ${st!=='seen'&&st!=='done'?`<button class="btn btn-ghost btn-sm" data-sreq="${esc(r.id)}" data-st="seen">شوفتها</button>`:''}
         ${st!=='done'?`<button class="btn btn-primary btn-sm" data-sreq="${esc(r.id)}" data-st="done">خلصت</button>`:''}
-        ${r.phone?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${String(r.phone).replace(/\D/g,'').replace(/^0/,'2')}">واتساب</a>`:''}
+        ${r.phone?`<a class="btn btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/${window.phoneDigits(r.phone).replace(/^0/,'2')}">واتساب</a>`:''}
       </div></div>`;
   }).join('');
   box.querySelectorAll('[data-sreq]').forEach(b=>b.onclick=async()=>{
@@ -833,7 +833,7 @@ function alertNew(n){
   try{ if(window.Notification&&Notification.permission==='granted') new Notification('Readysite — '+SHOP.name,{body:what+' وصل — افتح الداشبورد'}); }catch(e){}
 }
 /* الرقم الافتراضي 01000000000 مش رقم حقيقي: ميتعرضش ولا بيتطبع في أي حاجة العملاء بتشوفها */
-function shopPhone(){ const v=String((SHOP&&SHOP.phone)||''); const x=v.replace(/\D/g,''); return (x&&!/0{6,}$/.test(x))?v:''; }
+function shopPhone(){ const v=String((SHOP&&SHOP.phone)||''); const x=(window.phoneDigits?window.phoneDigits(v):v.replace(/\D/g,'')); return (x&&!/0{6,}$/.test(x))?v:''; }
 /* وقت بنظام ٢٤ ساعة: بنقبل ٢٢:٠٠ أو 2200 أو ٢٢:٠٠ وبنرجع HH:MM */
 function normTime(v){
   const raw=(typeof arDigits==='function'?arDigits(String(v||'')):String(v||'')).replace(/[^0-9:]/g,'');
@@ -1044,7 +1044,7 @@ function waStatus(o){
   /* the code is an identifier: isolate it so it never splits around the Arabic word before it */
   const codeIso=code?('\u2066#'+code+'\u2069'):'';
   /* the message carries the page that shows the status live, so one tap opens the order */
-  const ph=String(o.phone||'').replace(/\D/g,'');
+  const ph=window.phoneDigits(o.phone);
   const trk=(code&&ph)?(' تابع من هنا: '+location.origin+'/track?code='+encodeURIComponent(code)+'&phone='+ph+'&s='+encodeURIComponent((SHOP&&SHOP.handle)||SLUG)):'';
   switch(o.status||'new'){
     case 'preparing': return hi+'طلبك '+codeIso+' من '+nm+' بيتحضّر دلوقتي، وهنبلغك أول ما يبقى جاهز.'+trk;
@@ -1168,7 +1168,7 @@ function paintOrders(){
   const ordCard=o=>{
       const items=(o.items||[]).map(i=>`${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" style="width:22px;height:22px;border-radius:5px;object-fit:cover;vertical-align:-6px;margin-inline-end:5px">`:''}${esc(i.name)} × ${arN(i.qty)}`).join(' · ');
       const when=dmyTime(o.created_at);
-      const wa=(o.phone||'').replace(/\D/g,'');
+      const wa=window.phoneDigits(o.phone);
       const nx=ONEXT[stt(o)];
       const payAwait=!!o.pay_method && (o.pay_state||'awaiting')==='awaiting';
       const hasProof=!!(o.proof_path||o.has_proof);
@@ -1672,7 +1672,7 @@ function paintSlotBookings(){
   const upcoming=BOOKINGS.filter(b=>b.b_date>=todayISO() && b.status!=='cancelled')
     .sort((a,b)=>String(a.b_date).localeCompare(String(b.b_date))||String(a.b_time).localeCompare(String(b.b_time))).slice(0,15);
   const chip=st=>({new:'جديد',confirmed:'مؤكد',done:'تم',cancelled:'ملغي',no_show:'لم يحضر'}[st]||st);
-  const waNum=b=>(b.phone||'').replace(/\D/g,'').replace(/^0/,'20');
+  const waNum=b=>window.phoneDigits(b.phone).replace(/^0/,'20');
   const row=b=>{
     const w=waNum(b);
     const names=(Array.isArray(b.items)&&b.items.length? b.items.map(i=>i.name).join(' + ') : (b.service_name||''));
@@ -1982,7 +1982,7 @@ function paintBookings(){
   const row=b=>{
     const st=b.status;
     const when=dmyTime(b.created_at);
-    const wa=(b.phone||'').replace(/\D/g,'');
+    const wa=window.phoneDigits(b.phone);
     const acts = st==='blocked'
       ? `<button class="btn btn-ghost btn-sm" data-unblock="${b.id}">فك الحجز</button>`
       : `${st!=='confirmed'?`<button class="btn btn-primary btn-sm" data-st="confirmed" data-id="${b.id}">تأكيد</button>`:''}
@@ -2253,7 +2253,7 @@ function weeklyReport(){
   const topNames=topRows.filter(r=>r[1]===maxQty).map(r=>r[0]);
   const topLabel = !topNames.length ? '—' : ((topNames.length>3) ? (grp(topNames.length)+' أصناف ('+grp(maxQty)+')') : (topNames.join(' و')+' ('+grp(maxQty)+')'));
   const phones={};
-  live.forEach(o=>{ const k=(o.phone||'').replace(/\D/g,''); if(k) phones[k]=(phones[k]||0)+1; });
+  live.forEach(o=>{ const k=window.phoneDigits(o.phone); if(k) phones[k]=(phones[k]||0)+1; });
   const repeat=Object.values(phones).filter(n=>n>1).length;
   const lastAt=ORDERS.length?Math.max.apply(null,ORDERS.map(o=>new Date(o.created_at).getTime())):0;
   const cur=esc(curLabel(SHOP.currency));
@@ -2340,7 +2340,7 @@ let CSEARCH='';
 function custRows(){
   const map={};
   ORDERS.forEach(o=>{
-    const k=(o.phone||'').replace(/\D/g,'')||('x'+o.id);
+    const k=window.phoneDigits(o.phone)||('x'+o.id);
     const c=map[k]||(map[k]={name:'',phone:o.phone||'',orders:0,total:0,last:'',cancel:0,first:''});
     const t=new Date(o.created_at).getTime();
     if(!c.first||t<new Date(c.first).getTime()) c.first=o.created_at;
@@ -2398,7 +2398,7 @@ function paintCustomers(){
         style="max-width:240px;padding:.5rem .7rem;border:1.5px solid rgba(15,29,24,.12);border-radius:10px;font:inherit;font-size:.85rem">
     </div>
     ${rows.length?`<style>.cust-row{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.6rem .7rem;border:1px solid rgba(15,29,24,.08);border-radius:12px;margin-bottom:.45rem;background:#fff}.cust-row.cust-gone{border-color:rgba(180,35,24,.25);background:#fff8f7}.cust-main{display:flex;flex-direction:column;min-width:9rem}.cust-nums{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:baseline;font-size:.85rem}.cust-acts{display:flex;gap:.4rem;margin-inline-start:auto}@media(max-width:520px){.cust-acts{margin-inline-start:0;width:100%}.cust-acts .btn{flex:1}}</style><div class="cust-list">${rows.map(c=>{
-      const wa=String(c.phone||'').replace(/\D/g,'');
+      const wa=window.phoneDigits(c.phone);
       const days=c.last?Math.floor((Date.now()-new Date(c.last).getTime())/864e5):null;
       const gone=days!==null&&days>=30;
       return `<div class="cust-row${gone?' cust-gone':''}">
@@ -2449,7 +2449,7 @@ function paintReports(){
   const maxRev=top.length?(top[0][1].rev||1):1;
   const cust={};
   ORDERS.forEach(o=>{
-    const k=(o.phone||'').replace(/\D/g,'')||('x'+o.id);
+    const k=window.phoneDigits(o.phone)||('x'+o.id);
     const c=cust[k]||(cust[k]={name:o.customer||'عميل',phone:o.phone||'',orders:0,total:0,last:'',cancel:0});
     const t=new Date(o.created_at).getTime();
     if(t>new Date(c.last||0).getTime()){ c.last=o.created_at; if(o.customer) c.name=o.customer; }
@@ -2486,7 +2486,7 @@ function paintReports(){
     <div class="sect"><h2>العملاء <span class="tiny muted">(${customers.length.toLocaleString('ar-EG-u-nu-latn')})</span></h2>
       <p class="tiny muted">كل عميل بموبايله، وكام طلب، ${SHOP.template==='laundry'?'ومجموع التقديرات':'وبكام'}، وآخر طلب امتى.</p>
       ${customers.length?customers.map(c=>{
-        const wa=(c.phone||'').replace(/\D/g,'');
+        const wa=window.phoneDigits(c.phone);
         const when=c.last?dmy(c.last):'';
         return `<div class="cust">
           <div class="cust-n"><b><bdi dir="auto">${esc(c.name)}</bdi></b><small><bdi dir="ltr">${esc(c.phone||'')}</bdi></small></div>

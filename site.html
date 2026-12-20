@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="/app.css?v=50114ccf">
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
-<script src="/app.js?v=b65b8c6a"></script>
+<script src="/app.js?v=1c305d17"></script>
 <script src="/i18n.js?v=686833f3"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
 </head>
@@ -749,7 +749,7 @@ function pruneCart(){
 }
 const cur=()=>shop&&shop.currency;
 /* رقم المحل: القيمة الافتراضية في القوالب (01000000000) مش رقم حقيقي، فمش بنعرضه ولا بنتصل بيه */
-const phOk=v=>{const x=String(v||'').replace(/\D/g,''); return (x && !/0{6,}$/.test(x))?String(v):'';};
+const phOk=v=>{const x=(window.phoneDigits?window.phoneDigits(v):String(v||'').replace(/\D/g,'')); return (x && !/0{6,}$/.test(x))?String(v):'';};
 
 /* a slow phone on a bad network must never leave the shop page as an empty shell:
    every shop fetch gives up after a few seconds and hands over to a real state */
@@ -873,7 +873,7 @@ function fail(msg, sub){
   const nr=document.querySelector('meta[name="robots"]'); if(nr) nr.setAttribute('content','noindex');
   app.innerHTML = `<div class="center dead"><div><h2>${esc(msg)}</h2><p class="muted">${esc(sub||tx('err.nfSub'))}</p><a class="btn btn-primary" href="/">${tx('cart.back')} ${tx('back.home')}</a></div></div>`;
 }
-const waNum=()=>(phOk(shop.whatsapp)||phOk(shop.phone)||'').replace(/\D/g,'').replace(/^0/,'20');
+const waNum=()=>{const d=window.phoneDigits||(v=>String(v||'').replace(/\D/g,'')); return (d(phOk(shop.whatsapp))||d(phOk(shop.phone))||'').replace(/^0/,'20');};
 function paint(){
   /* منيو بس: الأصناف وأسعارها، ومفيش سلة ولا أزرار كمية */
   if(shop&&shop.menu_only){
@@ -897,8 +897,8 @@ function paint(){
   const rvwLabel=(rvwEn ? (rvwCnt+' '+rvwWord) : (rvwN===1?'تقييم واحد':(rvwN===2?'تقييمان':(rvwCnt+' '+rvwWord))));
   const info = [
     hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(shours()))}</span></div></div>`:'',
-    phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(phOk(shop.phone))}</span></div></a>`:'',
-    (!addrIsTemplate()&&shop.address)?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(saddr())}</span></div></a>`:''
+    phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(latIfEn(phOk(shop.phone)))}</span></div></a>`:'',
+    (!addrIsTemplate()&&shop.address)?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(latIfEn(saddr()))}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
   ${menuPending()?`<div class="gate-bar" dir="auto">${tx('gate.menu')}</div>`:(orderGated()?`<div class="gate-bar" dir="auto">${tx(gateOffKey())}</div>`:'')}
@@ -938,9 +938,9 @@ function paint(){
   <footer class="foot"><div class="wrap"><div class="fcols">
     <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b dir="auto" style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div><a class="fl" href="/track?s=${encodeURIComponent(shop.handle||shop.slug)}" style="margin-top:.6rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><span>${tx('foot.track')}</span></a></div>
     <div><h3>${tx('contact')}</h3>
-      ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(phOk(shop.phone))}</span></a>`:''}
+      ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(latIfEn(phOk(shop.phone)))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>${tx('wa.name')}</span></a>`:''}
-      ${(!addrIsTemplate()&&shop.address)?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(saddr())}</span></a>`:''}
+      ${(!addrIsTemplate()&&shop.address)?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(latIfEn(saddr()))}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
     ${hasHours?`<div><h3>${tx('shop.hours')}</h3><div class="fl">${I.clock}<span dir="auto">${esc(arNum(shours()))}</span></div></div>`:''}
     <div class="ret-block"><h3>${retx('ret.title')}</h3><ul class="ret-lines" dir="auto">${polLines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(retx('ret.ask'))}">${I.wa}<span>${retx('ret.askLabel')}</span></a>`:''}</div>
@@ -1299,6 +1299,8 @@ const AR_D='٠١٢٣٤٥٦٧٨٩';
 /* every numeral a person reads is Arabic-Indic; typed fields and phone numbers stay Latin */
 /* المتجر بيعرض أرقام لاتينية */
 function arNum(x){ const v=String(x==null?'':x); return window.rsNum?window.rsNum(v):v; }
+/* رقم مكتوب بإيد صاحب المحل: في العربي زي ما كتبه، وفي الإنجليزي لاتيني */
+function latIfEn(x){ const v=String(x==null?'':x); return ((window.RS_LANG&&RS_LANG()==='en')&&window.latNum)?window.latNum(v):v; }
 const nfmt=n=>window.grp?window.grp(Number(n)||0):String(n);
 function nowMin(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
 function bkHm(x){ const m=/^(\d{1,2}):(\d{2})/.exec(String(x||'')); return m?(+m[1])*60+(+m[2]):-1; }

@@ -918,6 +918,12 @@ window.RS_CAT_EN = {
       return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
     });
   };
+  /* رقم الموبايل بيتكتب من كيبورد عربي كتير: ٠١٠… لازم يتحوّل لاتيني قبل ما نشيل غير الأرقام،
+     وإلا الرقم كله يتشال ويبقى المحل من غير تليفون ولا واتساب على صفحته. */
+  window.phoneDigits = function (v) {
+    var t = window.latNum ? window.latNum(String(v == null ? '' : v)) : String(v == null ? '' : v);
+    return t.replace(/\D/g, '');
+  };
   window.rsNum = function (s) {
     var v = String(s == null ? '' : s);
     var en = window.RS_LANG && window.RS_LANG() === 'en';
