@@ -516,6 +516,9 @@ body.menu-mode .tools{padding:.25rem 0 .1rem}
 .pm .pm-price .num{font-size:2.15rem;font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--p)}
 .pm .pm-price .cur{font-size:.92rem;font-weight:700;line-height:1;color:var(--p);opacity:.7;transform:translateY(-.14em)}
 .pm .pm-price b{font-size:inherit}
+/* ستايل السعر «tag» بيلوّن الخلفية بلون المحل ويكتب أبيض؛ أرقام السعر جوه الشيت
+   كانت بتفضل بلون المحل نفسه، فالسعر يختفي على خلفية من نفس لونه */
+body[data-price="tag"] .pm .pm-price .num,body[data-price="tag"] .pm .pm-price .cur{color:inherit}
 .pm .pm-act{display:flex;gap:.6rem;margin-top:auto;padding-top:.6rem}
 .pm .stp{width:128px;flex:0 0 auto;height:48px}
 .pm .add{height:48px;flex:1;font-size:.95rem}
