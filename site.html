@@ -1487,11 +1487,11 @@ function renderBookSheet(){
     return `<button type="button" class="bk-svcrow${on?' on':''}" data-svc="${esc(p.id)}">
       <span class="bk-chk">${on?'✓':'+'}</span>
       <span class="bk-svcname">${esc(arNum(pname(p)))}</span>
-      <span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}${bkPerHead()?'<em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></button>`;
+      <span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}${bkPerHead()?' <em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></button>`;
   }).join('');
   const chosen=bkSel();
   const svcBlock = chosen.length
-    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}${bkPerHead()?'<em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">${tx('bk.change')}</button></div>`
+    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}${bkPerHead()?' <em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">${tx('bk.change')}</button></div>`
     : `<div class="bk-svclist">${svcRows}</div>`;
   sheetBody.innerHTML = `<div class="bk-sec"><label>${chosen.length?tx('bk.chosenSvc'):tx('bk.pickSvc')}</label>${svcBlock}
       <div class="bk-run"><b>${grp(T.n)} ${T.n===1?tx('bk.svcOne'):tx('bk.svcMany')}</b><span>${T.dur?esc(durLabel(T.dur))+' · '+money(T.price,shop.currency)+(bkPerHead()&&bParty>1?' · '+bkPerHeadNote(bkBase(),bParty):''):tx('bk.pickSvcFirst')}</span></div></div>
