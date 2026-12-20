@@ -158,6 +158,7 @@ try {
   notes.push('weekly rental and appointment collections stay separate from lifetime totals');
 } catch (e) { errors.push('weekly report: ' + e.message); }
 
+notes.push('live security gates: run "node scripts/security-check.mjs" (network; proves create-shop and the auth layer on the deployed site)');
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);
 if (errors.length) {
