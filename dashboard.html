@@ -5,7 +5,7 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=50114ccf">
-<script src="app.js?v=0a34d6b9"></script>
+<script src="app.js?v=b65b8c6a"></script>
 <script src="/i18n.js?v=686833f3"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
@@ -1055,7 +1055,10 @@ function waStatus(o){
   }
 }
 let OFILTER='all';
-const arNum=s=>String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+/* الإنجليزي بيعرض لاتيني دايمًا، حتى لو صاحب المحل كتب أرقامه عربي (كيبورد عربي) */
+const arNum=s=>{const v=String(s==null?'':s);
+  if(window.RS_LANG&&RS_LANG()==='en') return window.latNum?window.latNum(v):v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  return v.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);};
 /* أرقام التشغيل في الداشبورد لاتينية بالإنجليزي وعربية بالعربي — رقم الترابيزة رقم تشغيل */
 const locNum=s=>(window.RS_LANG&&RS_LANG()==='en')?String(s==null?'':s):arNum(s);
 /* where the order is going, read from the stored mode - the old literal address is only a fallback for older orders */

@@ -225,7 +225,7 @@ footer a{color:var(--ink-2)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/starter-en.js?v=1"></script>
-<script src="app.js?v=0a34d6b9"></script>
+<script src="app.js?v=b65b8c6a"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -283,7 +283,10 @@ footer a{color:var(--ink-2)}
   var S={mode:'signup',tpl:'',preset:'',font:'cairo',num:'western',s:'a',name:'',phone:'',note:''};
   var step=1, user=null;
 
-  function arNum(s){ if(S.num!=='arabic') return String(s); return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function arNum(s){ var v=String(s==null?'':s);
+    /* الإنجليزي لاتيني دايمًا، وأرقام صاحب المحل العربي بتتحوّل بدل ما تفضل عربية وسط حروف إنجليزي */
+    if((window.__rsL||'ar')==='en') return v.replace(/[٠-٩۰-۹]/g,function(d){var c=d.charCodeAt(0);return String(c>=0x06F0?c-0x06F0:c-0x0660)});
+    if(S.num!=='arabic') return v; return v.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
   function money(n){ var v=Number(n)||0, p=String(v).split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g, S.num==='arabic'?'\u066C':','); return arNum(p.join('.'))+(((window.__rsL||'ar')==='en')?' EGP':' ج.م'); }
   function tplNow(){ return TPL[S.tpl]||{}; }
   function presetNow(){ return PR[S.preset]||{}; }

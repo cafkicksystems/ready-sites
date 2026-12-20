@@ -908,10 +908,22 @@ window.RS_CAT_EN = {
      RS_NUM_STYLE بتتحدد من صفحة المتجر بس، عشان أرقام لوحة التحكم تفضل في شكل واحد ومقروءة. */
   window.RS_NUM_STYLE = 'western';
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  /* أرقام عربية إسلامية بتيجي من صاحب المحل نفسه: لوحة المفاتيح العربية بتكتبها افتراضي،
+     فالمواعيد والأسعار والأرقام المكتوبة بإيده لازم تتحوّل لاتيني في الصفحة الإنجليزي،
+     وإلا السطر يطلع «١٠ AM - ٨ PM»: أرقام عربية وحروف إنجليزي في نفس الكلمة. */
+  var AR_TO_LAT = /[\u0660-\u0669\u06F0-\u06F9]/g;
+  window.latNum = function (s) {
+    return String(s == null ? '' : s).replace(AR_TO_LAT, function (d) {
+      var c = d.charCodeAt(0);
+      return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
+    });
+  };
   window.rsNum = function (s) {
+    var v = String(s == null ? '' : s);
     var en = window.RS_LANG && window.RS_LANG() === 'en';
-    if (en || window.RS_NUM_STYLE !== 'arabic') return String(s);
-    return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+    if (en) return window.latNum(v);
+    if (window.RS_NUM_STYLE !== 'arabic') return v;
+    return v.replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
   };
   /* الفاصل بيتغير مع الأرقام: أرقام عربية بفاصل عربي (١٬٤٥٠)، وأرقام لاتينية بفاصلة لاتينية (1,450).
      فاصلة لاتينية وسط أرقام عربية بتتقري غلط على صفحة محل. */
