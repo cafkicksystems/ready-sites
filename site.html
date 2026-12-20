@@ -802,7 +802,8 @@ async function boot(){
     markLang();
     productsFailed = (d.products===undefined || d.products===null);
     /* a shop that never set a real number must not publish the placeholder as its phone */
-    const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
+    /* الأرقام العربية بتتحوّل الأول: من غير كده الرقم كله بيتشال والمحل يبقى من غير تليفون وواتساب */
+    const realNum=v=>{const x=(window.phoneDigits?window.phoneDigits(v):String(v||'').replace(/\D/g,'')); return x && !/0{6,}$/.test(x)?x:'';};
     if(shop){ if(!realNum(shop.phone)) shop.phone=''; if(!realNum(shop.whatsapp)) shop.whatsapp=''; }
     shop.reviews=d.reviews||[]; shop.review_count=d.review_count||0; shop.review_avg=d.review_avg||0;
     try{ shopPolicy=await SB.rpc('shop_policy_get',{p_slug:slug}); }catch(e){ shopPolicy=null; }
