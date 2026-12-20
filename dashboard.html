@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=30e1f939">
 <script src="app.js?v=0a34d6b9"></script>
-<script src="/i18n.js?v=c94c73cc"></script>
+<script src="/i18n.js?v=316f843d"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
@@ -1007,7 +1007,9 @@ function paintNewBadge(){
   const n = ORDERS.filter(o=>o.status==='new').length;
   const el = document.getElementById('newBadge');
   if(el){
-    el.textContent = n>0 ? (n.toLocaleString('ar-EG-u-nu-latn')+' جديدة') : '';
+    /* الكلمة الوحيدة اللي كانت بتفضل عربي في داشبورد إنجليزي: الشارة في وش صاحب المحل */
+    const en = !!(window.RS_LANG && RS_LANG()==='en');
+    el.textContent = n>0 ? (en ? (n+' new') : (n.toLocaleString('ar-EG-u-nu-latn')+' جديدة')) : '';
     el.style.display = n>0 ? '' : 'none';
   }
   const base = (typeof RS_T === 'function' && RS_T('dh.docTitle')) || ((SHOP&&SHOP.name) ? ('داشبورد · ' + SHOP.name) : 'داشبورد');

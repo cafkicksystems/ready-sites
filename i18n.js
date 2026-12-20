@@ -2762,7 +2762,7 @@
       'dh.s48': "A customer cannot book further ahead than",
       'dh.s49': "days ahead from today.",
       'dh.s90': "The shop dashboard",
-      'dh.s91': "Exit",
+      'dh.s91': "Log out",
       'dh.s92': "No appointments on that day.",
       'dh.s93': "No upcoming appointments.",
       'dh.s94': "⤓ Import a list",
