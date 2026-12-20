@@ -1618,12 +1618,15 @@ function reorderBuild(p){
     const nm=((window.RS_LANG&&RS_LANG()==='en')&&it.name_en)?it.name_en:(it.name||'');
     if(!pr){ gone.push({n:nm,why:'gone'}); return; }
     let v=null;
+    /* اسم الصنف في الطلب بييجي وفيه الخيار جوّه القوسين («كابتشينو (كبير)»)،
+       فبنشيل الخيار من الاسم عشان ما يتكتبش مرتين في الرسالة */
+    const opt=(it.variant&&nm.indexOf('('+it.variant+')')>=0)?'':(it.variant||'');
     if(it.variant){
       v=varsOf(pr).find(x=>String(x.name)===String(it.variant))||null;
       /* الخيار اللي اتمسح من الصنف: السطر بيتشال ومش بنحط الخيار الافتراضي مكانه */
-      if(!v){ gone.push({n:nm,why:'opt',o:it.variant}); return; }
+      if(!v){ gone.push({n:nm,why:'opt',o:opt}); return; }
     }
-    if(pr.sold_out || (v&&v.sold)){ gone.push({n:nm,why:'sold',o:it.variant||''}); return; }
+    if(pr.sold_out || (v&&v.sold)){ gone.push({n:nm,why:'sold',o:opt}); return; }
     const k=vKey(pr.id, it.variant||'');
     next[k]=(next[k]||0)+(Number(it.qty)||1);
     const now=v?Number(v.price):Number(pr.price);
