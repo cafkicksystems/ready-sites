@@ -898,7 +898,7 @@ function paint(){
   const rvwLabel=(rvwEn ? (rvwCnt+' '+rvwWord) : (rvwN===1?'تقييم واحد':(rvwN===2?'تقييمان':(rvwCnt+' '+rvwWord))));
   const info = [
     hasHours?`<div class="i"><span class="ico">${I.clock}</span><div style="min-width:0"><small>${tx('shop.hours')}</small><span class="v" dir="auto">${esc(arNum(shours()))}</span></div></div>`:'',
-    phOk(shop.phone)?`<a href="tel:${esc(phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(latIfEn(phOk(shop.phone)))}</span></div></a>`:'',
+    phOk(shop.phone)?`<a href="tel:${esc(window.phoneDigits?phoneDigits(phOk(shop.phone)):phOk(shop.phone))}"><span class="ico">${I.phone}</span><div style="min-width:0"><small>${tx('contact.call')}</small><span class="v" dir="ltr" style="text-align:right">${esc(latIfEn(phOk(shop.phone)))}</span></div></a>`:'',
     (!addrIsTemplate()&&shop.address)?`<a href="${mapUrl}" target="_blank" rel="noopener"><span class="ico">${I.pin}</span><div style="min-width:0"><small>${tx('shop.address')}</small><span class="v" dir="auto">${esc(latIfEn(saddr()))}</span></div></a>`:''
   ].join('');
   app.innerHTML = `
@@ -914,7 +914,7 @@ function paint(){
   ${shop.demo?`<div class="demo-bar"><b>${tx('demo.strip')}</b>${demoWa()?`<a class="demo-cta" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}<span class="demo-qr" id="demoQr"></span></div>`:''}
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(sname())}">`:''}
     <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
-      <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
+      <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(window.phoneDigits?phoneDigits(phOk(shop.phone)):phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
     </div></div></section>
   ${bandHtml()}
   <main class="wrap">
@@ -939,7 +939,7 @@ function paint(){
   <footer class="foot"><div class="wrap"><div class="fcols">
     <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b dir="auto" style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div><a class="fl" href="/track?s=${encodeURIComponent(shop.handle||shop.slug)}" style="margin-top:.6rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><span>${tx('foot.track')}</span></a></div>
     <div><h3>${tx('contact')}</h3>
-      ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(latIfEn(phOk(shop.phone)))}</span></a>`:''}
+      ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(window.phoneDigits?phoneDigits(phOk(shop.phone)):phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(latIfEn(phOk(shop.phone)))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>${tx('wa.name')}</span></a>`:''}
       ${(!addrIsTemplate()&&shop.address)?`<a class="fl" target="_blank" rel="noopener" href="${mapUrl}">${I.pin}<span dir="auto">${esc(latIfEn(saddr()))}</span></a>`:''}
       ${social().map(s2=>`<a class="fl" target="_blank" rel="noopener" href="${esc(s2.url)}"><span>${esc(s2.label)} ↗</span></a>`).join('')}</div>
