@@ -75,7 +75,7 @@ function feedXml(data, handle, origin) {
         (ds ? '      <description>' + esc(ds) + '</description>\n' : '') +
         '      <link>' + esc(link) + '</link>\n' +
         (img ? '      <g:image_link>' + esc(img) + '</g:image_link>\n' : '') +
-        '      <g:price>' + esc(money(p.price)) + '</g:price>\n' +
+        '      <g:price>' + esc(money(fromPriceOf(p).price)) + '</g:price>\n' +
         '      <g:availability>in_stock</g:availability>\n' +
         '      <g:condition>new</g:condition>\n' +
         (cat ? '      <g:product_type>' + esc(cat) + '</g:product_type>\n' : '') +
@@ -224,7 +224,7 @@ function head(data, handle, origin) {
         url: url + '/p/' + encodeURIComponent(String(p.id)),
         offers: {
           '@type': 'Offer',
-          price: String(Number(p.price)),
+          price: String(fromPriceOf(p).price),
           priceCurrency: cur,
           availability: 'https://schema.org/InStock',
           url: url + '/p/' + encodeURIComponent(String(p.id))
@@ -263,6 +263,18 @@ function head(data, handle, origin) {
   ].filter(Boolean).join('\n');
 }
 
+/* سعر البداية اللي بيتعرض في العنوان والوصف والفيد: أقل سعر بين الخيارات المتاحة،
+   ونفس قاعدة الواجهة — «من» بتظهر بس لما أسعار الخيارات تختلف فعلاً. */
+function fromPriceOf(p){
+  const vs = (Array.isArray(p.variants) ? p.variants : []).filter(v => v && v.name);
+  const live = vs.filter(v => !v.sold);
+  const list = live.length ? live : vs;
+  const prices = list.map(v => Number(v.price) || 0).filter(n => n > 0);
+  const from = prices.length ? Math.min.apply(null, prices) : (Number(p.price) || 0);
+  const livePrices = live.map(v => Number(v.price) || 0);
+  const multi = live.length > 1 && new Set(livePrices).size > 1;
+  return { price: from, multi: multi, allSold: vs.length > 0 && live.length === 0 };
+}
 function productHead(data, handle, pid, origin) {
   const s = data.shop;
   const p = (data.products || []).find(x => x && String(x.id) === pid);
@@ -272,15 +284,17 @@ function productHead(data, handle, pid, origin) {
   const curIso = isoCur(s.currency);
   const shopUrl = origin + '/s/' + handle;
   const url = shopUrl + '/p/' + encodeURIComponent(pid);
-  const price = Number(p.price) || 0;
+  const fp = fromPriceOf(p);
+  const price = fp.price;
+  const fromWord = fp.multi ? (en ? 'from ' : '\u0645\u0646 ') : '';
   const kindLabel = en ? (KIND_EN[s.template] || 'Store') : (KIND[s.template] || ['متجر', 'Store'])[0];
   const shopName = en ? (s.name_en || s.name || '') : (s.name || '');
   const name = String((en ? (p.name_en || p.name) : p.name) || (en ? 'Product' : 'منتج'));
   const pdesc = String((en ? (p.descr_en || p.descr) : p.descr) || '').trim();
   const money = price.toLocaleString(en ? 'en-US' : 'ar-EG') + ' ' + (en ? curIso : cur);
   const desc = (pdesc || (en ? (name + ' from ' + shopName + ' — ' + kindLabel) : (name + ' من ' + (s.name || '') + ' — ' + kindLabel))) +
-    ' — ' + money + (s.address ? ' — ' + s.address : '');
-  const title = name + ' — ' + shopName + ' | ' + money;
+    ' — ' + fromWord + money + (s.address ? ' — ' + s.address : '');
+  const title = name + ' — ' + shopName + ' | ' + fromWord + money;
   const ownPog = (typeof p.og_image === 'string' && /^https:\/\//.test(p.og_image)) ? p.og_image : '';
   const pwide = ownPog ? { url: ownPog, w: 1200, h: 630 } : wideOg((typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image : imageOf(s, data.products));
   const img = pwide.url || origin + '/og-default.png';
@@ -291,7 +305,7 @@ function productHead(data, handle, pid, origin) {
     brand: { '@type': 'Brand', name: String(shopName) },
     offers: {
       '@type': 'Offer', price: String(price), priceCurrency: curIso,
-      availability: p.sold_out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      availability: (p.sold_out || fp.allSold) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       url: url, seller: { '@type': 'Organization', name: String(shopName) }
     }
   };
