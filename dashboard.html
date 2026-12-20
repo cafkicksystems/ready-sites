@@ -2207,7 +2207,9 @@ function catalogueCard(){
     ${missing.length?`<div class="warnbox">${(window.RS_LANG&&RS_LANG()==='en')
       ? ('Google drops any product with no photo. Products that will not show: '+missing.length+' — '+missing.map(p=>esc(p.name)).join(', ')+'. Add a photo to each from the Products tab before you connect it.')
       : ('جوجل بترفض أي منتج من غير صورة. عدد المنتجات اللي مش هتظهر: '+missing.length.toLocaleString('ar-EG-u-nu-latn')+' — '+missing.map(p=>esc(p.name)).join('، ')+'. ضيف صورة لكل واحد من تبويب المنتجات قبل ما تربط.')}</div>`
-      :`<p class="tiny muted" style="margin-top:.5rem">كل المنتجات عندها صورة${activeCount()?` (${activeCount().toLocaleString('ar-EG-u-nu-latn')} منتج)`:''} — الفيد جاهز للربط.</p>`}
+      :((window.RS_LANG&&RS_LANG()==='en')
+        ? `<p class="tiny muted" style="margin-top:.5rem">Every product has a photo${activeCount()?` (${activeCount()} ${activeCount()===1?'product':'products'})`:''} — the feed is ready to connect.</p>`
+        : `<p class="tiny muted" style="margin-top:.5rem">كل المنتجات عندها صورة${activeCount()?` (${activeCount().toLocaleString('ar-EG-u-nu-latn')} منتج)`:''} — الفيد جاهز للربط.</p>`)}
   </div>`;
 }
 function wireCatalogue(el){
@@ -2350,7 +2352,16 @@ function paintCustomers(){
   /* بنقولها بالكلام بدل ما نخلي صاحب المحل يحسب: العميل اللي بقاله شهر مجاش حاجة ياخد باله منها */
   const sinceTxt=d=>{
     const n=Number(d)||0;
-    if(n<=0) return (window.RS_LANG&&RS_LANG()==='en')?'today':'النهاردة';
+    const en=!!(window.RS_LANG&&RS_LANG()==='en');
+    /* الرقم ده هو اللي صاحب المحل بيتصرف عليه (بقاله قد إيه مجاش)، فبيتكلم لغة الشاشة كلها */
+    if(en){
+      if(n<=0) return 'today';
+      if(n===1) return 'yesterday';
+      if(n<30) return n+' days ago';
+      if(n<365){ const m=Math.floor(n/30); return m===1?'a month ago':(m+' months ago'); }
+      const y=Math.floor(n/365); return y===1?'a year ago':(y+' years ago');
+    }
+    if(n<=0) return 'النهاردة';
     if(n===1) return 'امبارح';
     if(n===2) return 'قبل يومين';
     if(n<=10) return 'قبل '+n.toLocaleString('ar-EG-u-nu-latn')+' أيام';
@@ -2379,12 +2390,12 @@ function paintCustomers(){
           <span class="tiny muted" dir="ltr">${esc(c.phone||'')}</span>
         </div>
         <div class="cust-nums">
-          <span><b>${c.orders.toLocaleString('ar-EG-u-nu-latn')}</b> طلب</span>
+          <span><b>${(window.RS_LANG&&RS_LANG()==='en')?c.orders:c.orders.toLocaleString('ar-EG-u-nu-latn')}</b> ${(window.RS_LANG&&RS_LANG()==='en')?(c.orders===1?'order':'orders'):'طلب'}</span>
           <span><b>${money0(c)}</b></span>
           ${(c.pending||0)>0?`<span class="tiny" style="color:#b45309">${(window.RS_LANG&&RS_LANG()==='en')?moneyStat(c.pending,SHOP.currency)+' still uncollected':'منها '+moneyStat(c.pending,SHOP.currency)+' لسه ما اتحصّلوش'}</span>`:''}
           <span class="tiny muted">${(window.RS_LANG&&RS_LANG()==='en')?'Last order':'آخر طلب'} ${esc(day(c))}${days===null?'':' · '+sinceTxt(days)}</span>
           ${c.lastItems?`<span class="tiny muted" dir="auto">${esc(c.lastItems)}</span>`:''}
-          ${c.cancel?`<span class="tiny" style="color:#b42318">${c.cancel.toLocaleString('ar-EG-u-nu-latn')} ملغي</span>`:''}
+          ${c.cancel?`<span class="tiny" style="color:#b42318">${(window.RS_LANG&&RS_LANG()==='en')?(c.cancel+(c.cancel===1?' cancelled':' cancelled')):(c.cancel.toLocaleString('ar-EG-u-nu-latn')+' ملغي')}</span>`:''}
         </div>
         <div class="cust-acts">
           ${wa?`<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${wa.replace(/^0/,'20')}">واتساب</a>`:''}
