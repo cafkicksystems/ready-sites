@@ -224,7 +224,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
   <p class="t-credit"><a href="/" target="_blank" rel="noopener">ready-sites</a></p>
 </div>
-<script src="/i18n.js?v=686833f3"></script>
+<script src="/i18n.js?v=00e26b20"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -375,9 +375,25 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
     const tel=realNum(s.phone);
-    $('acts').innerHTML = (wa?`<a class="t-btn p" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAsk')+' '+o.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
+    /* «اطلب تاني»: زرار واحد بيبني سلة الطلب ده تاني على صفحة المحل.
+       بيظهر بس لما يكون في الطلب أصناف وللمحل لينك نروح له — طلب من غير أصناف
+       مالوش سلة تتبني، فمفيش زرار بيوعد بحاجة مش موجودة. */
+    const roLines=(o.items||[]).filter(i=>i&&i.id!=null);
+    const roBtn=(roLines.length&&s.handle)?`<button type="button" class="t-btn p" id="reorder">${t('t.reorder')}</button>`:'';
+    $('acts').innerHTML = roBtn
+      + (wa?`<a class="t-btn${roBtn?'':' p'}" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t('t.waAsk')+' '+o.code+' '+t('t.waFrom')+' '+(s.name||''))}">${t('t.waShop')}</a>`:'')
       + (tel?`<a class="t-btn" href="tel:${esc(tel)}">📞 ${esc(s.phone)}</a>`:'')
       + (s.handle?`<a class="t-btn" href="/s/${encodeURIComponent(s.handle)}">${t('t.seeShop')}</a>`:'');
+    const ro=$('reorder');
+    if(ro) ro.onclick=()=>{
+      /* السلة بتتبني على صفحة المحل، لأنها هي اللي عندها المنيو الحالي والأسعار.
+         بنسيب الطلب هنا ونروح، والصفحة هي اللي تقرر إيه اللي لسه موجود —
+         وإيه اللي خلص أو اتشال أو اتغير سعره، وتقول ده للعميل قبل ما يبعت. */
+      const payload={code:o.code,at:Date.now(),items:roLines.map(i=>({id:i.id,variant:i.variant||'',qty:Number(i.qty)||1,price:Number(i.price)||0,name:i.name||'',name_en:i.name_en||'',image:i.image||''}))};
+      try{ localStorage.setItem('rs_reorder_'+s.slug,JSON.stringify(payload)); }
+      catch(e){ ro.disabled=true; ro.textContent=t('t.reorderFail'); return; }
+      location.href='/s/'+encodeURIComponent(s.handle)+'?reorder='+encodeURIComponent(o.code);
+    };
     renderPay(o).catch(()=>{});
   }
 

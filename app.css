@@ -1138,6 +1138,16 @@ body[data-kind="rental"] .p-card .nm{white-space:normal;overflow:hidden;display:
 /* رسالة أقصى كمية: على سطر الصنف نفسه، مش توست بيطير */
 .qty-note{grid-column:1/-1;font-size:.78rem;color:#b91c1c;margin:.15rem 0 .1rem;text-align:start}
 
+/* اطلب تاني: صندوق فوق السلة بيقول السلة دي جاية من أنهي طلب، وإيه اللي مشي منها
+   وليه، وإيه اللي سعره اتغير — قبل ما العميل يبعت، مش بعده */
+.ro-box{margin:0 0 .7rem;padding:.7rem .85rem;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:.82rem;line-height:1.7;text-align:start}
+.ro-box .ro-t{display:block;font-size:.87rem;color:var(--text)}
+.ro-box .ro-p{margin:.25rem 0 0;color:var(--ink-2)}
+.ro-box .ro-h{margin:.55rem 0 .1rem;font-size:.8rem;font-weight:800;color:var(--ink-2)}
+.ro-box .ro-ul{margin:0;padding-inline-start:1.05rem;color:var(--ink-2)}
+.ro-box .ro-ul li{margin:.1rem 0}
+.ro-box .ro-none{color:#8a5b00;font-weight:700}
+
 /* شارة حالة الوحدة في بنية الصفوف (A): سطر لوحدها فوق الاسم، والاسم تحتها، والسعر في العمود التاني */
 body[data-structure="a"] .p-card .rt-badge{grid-column:1;grid-row:1;justify-self:start;margin-bottom:0}
 body[data-structure="a"] .p-card .nm{grid-column:1;grid-row:2}
