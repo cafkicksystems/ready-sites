@@ -639,7 +639,8 @@ const laundryEstimateNote=()=>'';
 let laundryCalendar=null;
 const cairoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'});
 const localPickupDay=v=>{const p=Object.fromEntries(cairoDate.formatToParts(new Date(v)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
-const pickupFormat=(v,opt)=>new Date(v).toLocaleString(isEn()?'en-GB':'ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',...opt});
+/* en-US كمان: نفس السبب، أي وقت بيتطبع بالإنجليزي لازم يقول AM/PM */
+const pickupFormat=(v,opt)=>new Date(v).toLocaleString(isEn()?'en-US':'ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',...opt});
 async function refreshLaundryCalendar(){
   if(!isLaundry())return;
   if(STARTER){laundryCalendar=[];return;}
@@ -1888,7 +1889,8 @@ function fmtOpen(iso){
     const d=new Date(iso); if(isNaN(d)) return '';
     const en=(window.RS_LANG&&RS_LANG()==='en');
     const same=d.toDateString()===new Date().toDateString();
-    const loc=en?'en-GB':'ar-EG-u-nu-latn';
+    /* en-US مش en-GB: الإنجليزي لازم يقول AM/PM، وإلا «بيفتح 8:00» مش بتقول صبح ولا ليل */
+    const loc=en?'en-US':'ar-EG-u-nu-latn';
     return same?d.toLocaleTimeString(loc,{hour:'numeric',minute:'2-digit'})
                :d.toLocaleString(loc,{weekday:'long',hour:'numeric',minute:'2-digit'});
   }catch(e){ return ''; }
