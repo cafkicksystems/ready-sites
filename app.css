@@ -688,7 +688,9 @@ body:not(.has-bar) .wafab{bottom:16px}
 .cust-n small{color:#66756e;font-size:.74rem;direction:ltr}
 .cust-v{text-align:center;min-width:62px}
 .cust-v b{display:block;font-size:.84rem}
-.cust-v small{color:#66756e;font-size:.68rem}
+/* كل سطر في العمود على سطره: المبلغ اللي لسه ما اتحصّلش وتاريخ آخر طلب كانوا بيلزقوا في بعض
+   فيطلع «195 EGP still uncollected19 Dec 2026» — التاريخ يتقري كأنه جزء من المبلغ */
+.cust-v small{display:block;color:#66756e;font-size:.68rem;line-height:1.3;margin-top:1px}
 .cust-a{display:flex;gap:.3rem}
 .rep-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
 
