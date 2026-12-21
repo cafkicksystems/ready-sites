@@ -306,6 +306,7 @@ footer a{color:var(--ink-2)}
       +'<div><label for="pw">الباسورد</label><input id="pw" type="password" dir="ltr" autocomplete="'+(S.mode==='signup'?'new-password':'current-password')+'"><div class="err" id="e-pw">٦ حروف على الأقل</div></div></div>'
       +'<p class="hint" id="note1" style="display:none;color:#15803d;font-weight:600"></p>'
       +'<div class="capbox" id="cap1"></div>'
+      +'<p class="hint" id="upNote" style="'+(S.mode==='signup'?'':'display:none;')+'">هنبعتلك إيميل تأكيد على الإيميل اللي فوق. اختياراتك بتتحفظ على طول، فأول ما ترجع من اللينك هتلاقي نفسك عند آخر خطوة — مش هتعيد حاجة.</p>'
       +'<button class="btn btn-p go" id="next1">'+(S.mode==='signup'?'كمّل':'ادخل وكمّل')+'</button>'
       +'<p class="alt">'+(S.mode==='signup'?'عندك حساب؟ <button type="button" id="sw">ادخل بيه</button>':'حساب جديد؟ <button type="button" id="sw">اعمل حساب</button>')+'</p></div>';
     $('sw').onclick=function(){ S.mode=(S.mode==='signup'?'signin':'signup'); paintAccount(); };
@@ -329,7 +330,10 @@ footer a{color:var(--ink-2)}
         if(!user) throw new Error('auth');
         S.email=em;
         var back=await restore();
-        go(back?3:2);
+        /* رجع بعد ما أكّد الإيميل: لو اختياراته كاملة، يروح على آخر خطوة جاهزة بزر واحد
+           بدل ما يعيد الفانل من الأول */
+        var complete=back&&S.tpl&&(S.name||'').length>=2&&(S.phone||'').replace(/\D/g,'').length>=8;
+        go(complete?5:(back?3:2));
       }catch(e){
         console.error(e);
         if(e&&e.code==='confirm'){
@@ -506,6 +510,15 @@ footer a{color:var(--ink-2)}
       cap2Ready=true;
       RS_CAP.mount($('cap2')).then(function(g){ cap2=g; }).catch(function(){});
     };
+    /* لو المحل اتعمل في مرة سابقة على نفس الحساب، بنوري اللينك بدل ما نعمل واحد تاني.
+       السيرفر نفسه بيرجّع existing لنفس صاحب المحل، وده حزام تاني على نفس الحزام. */
+    try{
+      if(S.shop_slug){
+        $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">موقعك اتعمل خلاص في مرة سابقة.</p>'
+          +'<a class="btn btn-p go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(S.shop_handle||S.shop_slug)+'">افتح موقعك ↗</a>'
+          +'<a class="btn btn-ghost go" href="/dashboard.html?site='+encodeURIComponent(S.shop_slug)+'">افتح الداشبورد</a>';
+      }
+    }catch(e){}
     $('mk').onclick=async function(){
       var okName=(S.name||'').length>=2;
       var okPh=(S.phone||'').replace(/\D/g,'').length>=8;
@@ -535,6 +548,7 @@ footer a{color:var(--ink-2)}
           +'<a class="btn btn-p go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(handle)+'">افتح موقعك ↗</a>'
           +'<p class="hintline" dir="ltr" style="word-break:break-all">'+esc(location.origin+'/s/'+handle)+'</p>'
           +'<a class="btn btn-ghost go" href="/dashboard.html?site='+encodeURIComponent(created.slug)+'">افتح الداشبورد وحط منتجاتك</a>';
+        S.shop_slug=created.slug; saveLead();
         b.textContent='تم ✓'; b.disabled=true;
         return;
       }catch(e){
@@ -571,6 +585,8 @@ footer a{color:var(--ink-2)}
       if(r.owner_name) S.owner=r.owner_name;
       if(r.phone) S.phone=r.phone;
       if(r.email) S.email=r.email;
+      if(r.shop_slug) S.shop_slug=r.shop_slug;
+      if(r.shop_handle) S.shop_handle=r.shop_handle;
       return !!S.tpl;
     }catch(e){ console.warn('restore',e); return false; }
   }
@@ -584,7 +600,8 @@ footer a{color:var(--ink-2)}
       try{
         if(!SB.leadUpsert) return;
         await SB.leadUpsert({template:S.tpl||null,preset:S.preset||null,shop_name:S.name||'',owner_name:S.owner||'',
-          phone:S.phone||'',email:S.email||'',font:S.font||null,num_style:S.num||null,structure:S.s||null,note:S.note||''});
+          phone:S.phone||'',email:S.email||'',font:S.font||null,num_style:S.num||null,structure:S.s||null,note:S.note||'',
+          shop_slug:S.shop_slug||null});
       }catch(e){ console.warn('lead',e); }
     },400);
   }
