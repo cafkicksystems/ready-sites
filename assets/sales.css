@@ -1,0 +1,148 @@
+/* ============================================================
+   صفحة البيع — سودا وبرتقالي، زوايا قايمة، من غير تدرّجات.
+   بتشتغل فوق site.css (اللي فيه --night و--cream و--or و--edge والخطوط).
+   كل الكلاسات هنا بتبدأ بـ s- عشان متتعارضش مع صفحات تانية.
+   ============================================================ */
+
+.sales { background: var(--night); color: var(--cream); }
+.sales .wrap { max-width: 1200px; }
+
+/* ---------- عناوين ونصوص ---------- */
+.s-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: .16em; color: var(--dim); border: 1px solid var(--edge); padding: 8px 14px; margin: 0 0 clamp(18px,2.4vw,28px); }
+.s-eyebrow b { width: 6px; height: 6px; background: var(--or); display: block; }
+.s-h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px,6vw,82px); line-height: 1.08; letter-spacing: -.012em; margin: 0; }
+.s-h1 span { display: block; }
+.s-h1 .acc { color: var(--or); }
+.s-h2 { font-family: var(--serif); font-weight: 700; font-size: clamp(26px,3.4vw,44px); line-height: 1.22; letter-spacing: -.008em; margin: 0; max-width: 22ch; }
+.s-h3 { font-family: var(--sans); font-weight: 800; font-size: 16px; margin: 0 0 8px; }
+.s-lede { color: #b9b4ac; font-size: clamp(15px,1.5vw,17px); line-height: 1.95; margin: 20px 0 0; max-width: 52ch; }
+.s-sub { color: #a8a39b; font-size: 15px; line-height: 1.9; margin: 16px 0 0; max-width: 56ch; }
+.s-kick { display: flex; align-items: center; gap: 12px; color: var(--dim); font-size: 11px; letter-spacing: .16em; margin: 0 0 16px; }
+.s-kick b { font-family: var(--serif); font-size: 13px; color: var(--or); letter-spacing: 0; }
+.s-kick:after { content: ""; width: 40px; height: 1px; background: var(--edge); }
+
+/* ---------- أزرار: زوايا قايمة ---------- */
+.sales .btn{border-radius:0}
+.s-cta { display: inline-flex; align-items: center; gap: 10px; background: var(--or); color: #120a06; font-weight: 800; font-size: 15px; padding: 16px 30px; border-radius: 0; border: 1px solid var(--or); transition: background .2s, color .2s; }
+.s-cta:hover { background: #ff7442; border-color: #ff7442; }
+.s-cta i { font-style: normal; font-size: 17px; line-height: 1; }
+.s-ghost { display: inline-flex; align-items: center; gap: 9px; border: 1px solid #34342f; color: var(--cream); font-size: 14px; font-weight: 700; padding: 15px 24px; border-radius: 0; }
+.s-ghost:hover { border-color: var(--or); color: #fff; }
+.s-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(22px,3vw,32px); }
+
+/* ---------- الهيرو ---------- */
+.s-hero { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: clamp(26px,5vw,64px); align-items: center; padding-block: clamp(38px,6vw,84px) clamp(28px,4vw,48px); }
+.s-micro { display: flex; flex-wrap: wrap; gap: 8px 22px; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); padding: 13px 0; margin-top: clamp(24px,3vw,34px); font-size: 12.5px; color: var(--dim); }
+.s-micro span { display: inline-flex; align-items: center; gap: 8px; }
+.s-micro span:before { content: ""; width: 5px; height: 5px; background: var(--or); display: block; }
+.s-hero-vis { position: relative; justify-self: center; }
+.s-phone { width: clamp(220px,23vw,286px); border: 1px solid #2c2c28; background: #121211; padding: 7px; }
+.s-phone img { display: block; width: 100%; aspect-ratio: 9/18.4; object-fit: cover; object-position: top; }
+.s-tag { position: absolute; inset-inline-start: -14px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; background: #121211; border: 1px solid #2c2c28; color: var(--cream); font-size: 11.5px; padding: 8px 12px; }
+.s-tag b { width: 6px; height: 6px; background: #46d17a; display: block; }
+
+/* ---------- شريط الشغل الحقيقي (بدل أرقام المبيعات) ---------- */
+.s-proof { border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+.s-proof .in { display: grid; grid-template-columns: repeat(4,1fr); }
+.s-proof a { display: block; padding: 22px 20px 24px; border-inline-start: 1px solid var(--edge); }
+.s-proof a:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.s-proof b { display: block; font-family: var(--serif); font-size: clamp(26px,3vw,38px); line-height: 1; color: var(--cream); }
+.s-proof span { display: block; margin-top: 10px; font-size: 12.5px; line-height: 1.7; color: var(--dim); }
+.s-proof a:hover span { color: #d9d4cc; }
+.s-proof-note { padding: 12px 0 0; font-size: 11.5px; color: #7d7a74; }
+
+/* ---------- الخطوات ---------- */
+.s-steps { list-style: none; padding: 0; margin: clamp(24px,3vw,36px) 0 0; display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid var(--edge); }
+.s-steps li { padding: clamp(20px,2.4vw,30px); border-inline-start: 1px solid var(--edge); }
+.s-steps li:first-child { border-inline-start: 0; }
+.s-steps b.n { display: block; font-family: var(--serif); font-size: 13px; color: var(--or); margin-bottom: 14px; }
+.s-steps h3 { font-family: var(--sans); font-size: 16.5px; font-weight: 800; margin: 0 0 8px; }
+.s-steps p { margin: 0; color: #a8a39b; font-size: 13.5px; line-height: 1.9; }
+.s-note { margin: clamp(18px,2.4vw,26px) 0 0; border-inline-start: 2px solid var(--or); background: #111110; padding: 14px 18px; font-size: 13.5px; line-height: 1.95; color: #c3beb6; max-width: 78ch; }
+.s-note b { color: var(--cream); }
+
+/* ---------- الأشكال ---------- */
+.s-looks { display: flex; flex-wrap: wrap; gap: 7px; margin-top: clamp(20px,2.6vw,28px); }
+.s-look { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #26262a; padding: 8px 12px; font-size: 12.5px; color: #c9c4bc; }
+.s-look i { width: 9px; height: 9px; display: block; }
+
+/* ---------- المتاجر ---------- */
+.s-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: clamp(24px,3vw,36px); }
+.s-store { display: block; border: 1px solid #222220; background: #0e0e0d; }
+.s-store:hover { border-color: #3a3a35; }
+.s-store .shot { display: block; overflow: hidden; }
+.s-store img { display: block; width: 100%; aspect-ratio: 9/14; object-fit: cover; object-position: top; transition: transform .5s cubic-bezier(.2,.65,.3,1); }
+.s-store:hover img { transform: scale(1.02); }
+.s-store .b { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 13px 14px 15px; border-top: 1px solid #1d1d1b; }
+.s-store .b b { font-size: 14px; font-weight: 800; }
+.s-store .b em { font-style: normal; font-size: 11.5px; color: var(--dim); }
+.s-store .b i { font-style: normal; color: var(--or); font-size: 13px; }
+.s-more { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--dim); }
+
+/* ---------- بلوكات نصية بثلاث نقط ---------- */
+.s-points { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 0; border-top: 1px solid var(--edge); margin-top: clamp(24px,3vw,34px); }
+.s-points > div { padding: 22px 22px 6px 0; border-inline-end: 1px solid var(--edge); }
+.s-points > div:last-child { border-inline-end: 0; padding-inline-end: 0; }
+.s-points h3 { font-size: 15.5px; }
+.s-points p { color: #a8a39b; font-size: 13.5px; line-height: 1.9; margin: 0 0 16px; }
+
+/* ---------- سطر السعر والمدة في سكشن الفلوس ---------- */
+.s-money { margin: clamp(20px,2.6vw,28px) 0 0; padding-top: 18px; border-top: 1px solid var(--edge); font-size: 15px; line-height: 1.95; color: #c3beb6; max-width: 72ch; }
+
+/* ---------- شريط السعر ---------- */
+.s-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; border: 1px solid #2a2a26; padding: clamp(18px,2.4vw,26px); margin-top: clamp(26px,3.4vw,40px); background: #0f0f0e; }
+.s-strip p { margin: 0; font-size: 14px; line-height: 1.9; color: #c3beb6; }
+.s-strip p b { color: var(--cream); }
+
+/* ---------- السعر ---------- */
+.s-price { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(22px,3vw,40px); border: 1px solid #2a2a26; padding: clamp(22px,3vw,38px); margin-top: clamp(24px,3vw,34px); }
+.s-price ul { list-style: none; padding: 0; margin: 0; }
+.s-price li { display: flex; gap: 10px; padding: 11px 0; border-top: 1px solid #1e1e1c; font-size: 14px; color: #c9c4bc; }
+.s-price li:first-child { border-top: 0; }
+.s-price li b { color: var(--or); font-weight: 400; }
+.s-price .side { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; border-inline-start: 1px solid #1e1e1c; padding-inline-start: clamp(18px,2.4vw,30px); }
+.s-price .big { font-family: var(--serif); font-size: clamp(24px,2.6vw,32px); line-height: 1.3; margin: 0; }
+.s-price .fine { font-size: 12px; color: #8a867f; line-height: 1.8; margin: 0; }
+
+/* ---------- أسئلة ---------- */
+.s-qa { margin-top: clamp(22px,3vw,32px); border-top: 1px solid var(--edge); }
+.s-qa details { border-bottom: 1px solid var(--edge); }
+.s-qa summary { cursor: pointer; list-style: none; padding: 18px 0; font-size: 15.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.s-qa summary::-webkit-details-marker { display: none; }
+.s-qa summary:after { content: "+"; color: var(--or); font-size: 20px; font-weight: 400; line-height: 1; }
+.s-qa details[open] summary:after { content: "–"; }
+.s-qa p { margin: 0 0 20px; color: #a8a39b; font-size: 14px; line-height: 1.95; max-width: 74ch; }
+
+/* ---------- الختام ---------- */
+.s-end { text-align: center; padding-block: clamp(60px,8vw,110px) clamp(46px,6vw,80px); }
+.s-end .s-h2 { margin: 0 auto; max-width: 18ch; font-size: clamp(30px,4.4vw,56px); }
+.s-end p { color: #a8a39b; margin: 18px auto 0; max-width: 46ch; font-size: 15px; line-height: 1.9; }
+.s-end .s-acts { justify-content: center; }
+
+/* ---------- استجابة ---------- */
+@media (max-width: 980px) {
+  .s-hero { grid-template-columns: 1fr; }
+  .s-hero-vis { justify-self: start; margin-top: 6px; }
+  .s-phone { width: min(248px, 64vw); }
+  .s-phone img { aspect-ratio: 9/13.4; }
+  .s-tag { position: static; display: inline-flex; margin-top: 10px; }
+  .s-proof .in { grid-template-columns: repeat(2,1fr); }
+  .s-proof a { border-inline-start: 0; border-top: 1px solid var(--edge); padding-inline-start: 0; }
+  .s-proof a:nth-child(2) { border-inline-start: 1px solid var(--edge); padding-inline-start: 20px; }
+  .s-proof a:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+  .s-steps { grid-template-columns: 1fr; }
+  .s-steps li { border-inline-start: 0; border-top: 1px solid var(--edge); }
+  .s-steps li:first-child { border-top: 0; }
+  .s-grid { grid-template-columns: repeat(2,1fr); }
+  .s-points > div { border-inline-end: 0; border-bottom: 1px solid var(--edge); padding: 18px 0; }
+  .s-points > div:last-child { border-bottom: 0; }
+  .s-price { grid-template-columns: 1fr; }
+  .s-price .side { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid #1e1e1c; padding-top: 18px; }
+}
+@media (max-width: 560px) {
+  .s-grid { gap: 8px; }
+  .s-store .b { padding: 10px 10px 12px; }
+  .s-store .b em { display: none; }
+  .s-micro { font-size: 11.5px; gap: 6px 16px; }
+  .s-cta, .s-ghost { flex: 1 1 auto; justify-content: center; }
+}

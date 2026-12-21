@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Readysite — استوديو مواقع</title>
-<meta name="description" content="ريدِي سايتس استوديو بيعمل مواقع للمحلات والعيادات والمكاتب. كتالوج مفتوح تختار منه مجال شغلك وتشوف الموقع قبل ما تكتب حرف.">
+<title data-en="Readysite — open your store, and watch it work">Readysite — افتح متجرك، وشوفه شغال</title>
+<meta name="description" content="افتح متجر منتجاتك بنفسك: منتجات بصور وأسعار، سلة، وطلبات على لوحة تحكم من موبايلك. ٢١ شكل، عربي وإنجليزي، من غير كود." data-en="Open your own product store: products with photos and prices, a cart, and orders on a dashboard from your phone. 21 looks, Arabic and English, no code.">
 <link rel="canonical" href="https://readysites-eg.pages.dev/">
 <script>/* لينك التأكيد في الإيميل بييجي على الجذر بـtoken_hash؛ بنحوّله على /confirm اللي بيعمل التبديل */if(/[?&]token_hash=/.test(location.search))location.replace("/confirm"+location.search);
 /* لينك استرجاع الباسورد بيرجع على الجذر بـtype=recovery في الـhash؛ بنحوّله على /reset اللي بيقرا التوكن */if(/type=recovery/.test(location.hash)&&/access_token=/.test(location.hash))location.replace("/reset"+location.hash);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css?v=c434d245">
+<link rel="stylesheet" href="site.css?v=5e49fdd9">
+<link rel="stylesheet" href="assets/sales.css?v=1">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -19,198 +20,393 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Readysite">
 </head>
-<body class="home home-opening">
-<div class="home-glow" aria-hidden="true"></div>
+<body class="home home-opening sales">
 <div class="x-grain" aria-hidden="true"></div>
 <!-- الافتتاحية: الرسم والضغط مش مستنيين السكربت ده. لو التخزين مش متاح، بتتخطى. -->
 <script>try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('x-anim');if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('rs-split-v1')){sessionStorage.setItem('rs-split-v1','1');document.documentElement.classList.add('rs-split')}}catch(e){}</script>
 <div class="splasher" aria-hidden="true"><div class="panel"></div><div class="panel"></div>
 <div class="splash-stack"><img class="splash-logo" src="readysite-lockup.svg" alt="" width="196" height="130"><!-- سطر الافتتاحية: ده المكان الوحيد للنص. غيّره هنا وبس. -->
-<p class="splash-line">مواقع جاهزة، بشكل شغل استوديو</p></div></div>
+<p class="splash-line" data-en="Product stores, ready to open">متاجر جاهزة، وتفتحها بنفسك</p></div></div>
 <div class="wrap">
 <header><div class="bar">
   <a class="mark" href="index.html" aria-label="Readysite"><img src="readysite-lockup.svg" alt="Readysite" height="60"></a>
-  <nav class="nav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">اتفرج على الأنواع</a><a href="contact.html">كلمنا</a></nav>
+  <nav class="nav"><a href="index.html" aria-current="page" data-en="Home">الرئيسية</a><a href="work.html" data-en="Stores">المتاجر</a><a href="begin.html" data-en="Browse the catalog">اتفرج على الأنواع</a><a href="contact.html" data-en="Contact">كلمنا</a></nav>
   <div class="head-r">
     <div class="lang" id="langsw" role="group" aria-label="اللغة"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div>
-    <a class="btn" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل على واتساب</a>
+    <a class="btn" href="/start" data-cta="create" data-en="Open your store">افتح متجرك</a>
   </div>
 </div>
-<nav class="mnav"><a href="index.html" aria-current="page">الرئيسية</a><a href="work.html">شغلنا</a><a href="begin.html">اتفرج على الأنواع</a><a href="contact.html">كلمنا</a></nav>
+<nav class="mnav"><a href="index.html" aria-current="page" data-en="Home">الرئيسية</a><a href="work.html" data-en="Stores">المتاجر</a><a href="begin.html" data-en="Browse the catalog">اتفرج على الأنواع</a><a href="contact.html" data-en="Contact">كلمنا</a></nav>
 </header>
 </div>
 
 <main>
-<section class="x-hero wrap">
-  <div class="x-hero-tx">
-  <p class="x-eyebrow x-rv"><b></b> استوديو مواقع · القاهرة</p>
-  <h1 class="x-h1">
-    <span class="x-line x-rv" style="--d:60ms">موقعك جاهز،</span>
-    <span class="x-line x-rv" style="--d:150ms">وشكله شغل</span>
-    <span class="x-line x-rv x-acc" style="--d:240ms">استوديو.</span>
-  </h1>
-  <p class="x-lede x-rv" style="--d:330ms">اتفرج على الأنشطة كلها في صفحة واحدة، اختار شكل موقعك، وبعد كده اكتب اسم المحل. الصفحة تطلع بمنيو أو خدمات وأسعار، وتقدر تغيّرها بنفسك.</p>
-  <div class="x-cta x-rv" style="--d:410ms"><a class="btn" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل على واتساب</a><a class="btn-ghost" href="work.html">شوف شغلنا</a></div>
-  <ul class="x-facts x-rv" style="--d:490ms">
-    <li><b>١٧</b> نوع جاهز، وأي نوع تاني بنعمله</li>
-    <li><b>كل نوع</b> له موقع شغال تفتحه من موبايلك</li>
-    <li><b>عربي وإنجليزي</b> في نفس الموقع</li>
-  </ul>
-  </div>
-  <div class="x-hero-vis" aria-hidden="true">
-    <div id="hero3d" data-screen="assets/salon2-screen.webp"></div>
-    <div id="hero3d-still">
-      <div class="x-phone"><div class="x-phone-in"><img src="assets/salon2-screen.webp" alt="" loading="lazy"></div></div>
+
+<!-- ١ · الهيرو: النتيجة والسرعة، وزرار واحد -->
+<section class="wrap s-hero">
+  <div>
+    <p class="s-eyebrow"><b></b><span data-en="Online stores · Cairo">متاجر أونلاين · القاهرة</span></p>
+    <h1 class="s-h1">
+      <span data-en="Open your store">افتح متجرك</span>
+      <span data-en="without a developer,">من غير مبرمج،</span>
+      <span class="acc" data-en="and watch it work.">وشوفه شغال.</span>
+    </h1>
+    <p class="s-lede" data-en="Your products with their photos and prices, a cart, and orders that land on a dashboard on your phone. Pick the look, type your name, and see it in front of you: no code, no hosting.">منتجاتك بصورها وأسعارها، سلة، وطلبات توصلك على لوحة تحكم من موبايلك. تختار شكل المتجر، تحط اسمك، وتشوفه قدامك — من غير كود ولا استضافة.</p>
+    <div class="s-acts">
+      <a class="s-cta" href="/start" data-cta="create"><span data-en="Open your store">افتح متجرك</span><i>←</i></a>
+      <a class="s-ghost" href="#stores" data-en="See live stores">شوف متاجر شغالة</a>
     </div>
-    <span class="x-phone-tag"><b></b> موقع شغّال دلوقتي</span>
+    <div class="s-micro">
+      <span data-en="The preview is free and needs no account">المعاينة مجانية ومش محتاجة حساب</span>
+      <span data-en="21 looks to pick from">٢١ شكل تختار منهم</span>
+      <span data-en="You see it working before you pay anything">بتشوفه شغال قبل ما تدفع أي حاجة</span>
+    </div>
+  </div>
+  <div class="s-hero-vis">
+    <div class="s-phone"><img src="assets/demos/clothes.webp" alt="" width="360" height="757"></div>
+    <span class="s-tag"><b></b><span data-en="A store running right now">متجر شغال دلوقتي</span></span>
   </div>
 </section>
 
+<!-- شريط أنواع البضاعة -->
 <div class="bands x-band" aria-hidden="true">
   <div class="band"><div class="track">
-    <span>كافيه ومطعم</span><span>حلاق وصالون</span><span>عيادة أسنان</span><span>متجر ملابس</span><span>مخبز وحلويات</span><span>مركز تجميل</span><span>جيم ولياقة</span><span>مغسلة دراي كلين</span><span>شقق للإيجار</span><span>عربيات للإيجار</span><span>استوديو تصوير</span><span>سوبر ماركت</span>
-    <span>كافيه ومطعم</span><span>حلاق وصالون</span><span>عيادة أسنان</span><span>متجر ملابس</span><span>مخبز وحلويات</span><span>مركز تجميل</span><span>جيم ولياقة</span><span>مغسلة دراي كلين</span><span>شقق للإيجار</span><span>عربيات للإيجار</span><span>استوديو تصوير</span><span>سوبر ماركت</span>
+    <span data-en="Clothes">ملابس</span><span data-en="Electronics">إلكترونيات</span><span data-en="Supermarket">سوبر ماركت</span><span data-en="Bakery and sweets">مخبوزات وحلويات</span><span data-en="Flowers and gifts">ورد وهدايا</span><span data-en="Pharmacy">صيدلية</span><span data-en="Makeup">مكياج</span><span data-en="Shoes">أحذية</span><span data-en="Furniture">أثاث</span><span data-en="Kids">مستلزمات أطفال</span><span data-en="Pets">حيوانات أليفة</span><span data-en="Watches">ساعات</span>
+    <span data-en="Clothes">ملابس</span><span data-en="Electronics">إلكترونيات</span><span data-en="Supermarket">سوبر ماركت</span><span data-en="Bakery and sweets">مخبوزات وحلويات</span><span data-en="Flowers and gifts">ورد وهدايا</span><span data-en="Pharmacy">صيدلية</span><span data-en="Makeup">مكياج</span><span data-en="Shoes">أحذية</span><span data-en="Furniture">أثاث</span><span data-en="Kids">مستلزمات أطفال</span><span data-en="Pets">حيوانات أليفة</span><span data-en="Watches">ساعات</span>
   </div></div>
 </div>
 
-<section class="x-sec wrap" aria-labelledby="workTitle">
-  <div class="x-head x-rv">
-    <p class="x-kicker"><b>٠١</b> شغلنا</p>
-    <h2 class="x-h2" id="workTitle">أربعة منهم هنا، والباقي بيفتح من الكتالوج.</h2>
-    <p class="x-sub">كل واحد فيهم بيتفتح، فيه منتجات وأسعار وصور، وبيستقبل طلبات أو حجوزات. وفي الكتالوج موقع شغال لكل نوع من الـ١٧.</p>
-  </div>
-  <div class="x-work">
-    <a class="x-w x-rv" href="/s/shop-e9197?preview=1" target="_blank" rel="noopener" style="--d:0ms">
-      <span class="x-w-media"><img class="x-par" src="assets/salon2-thumb.webp" alt="صالون الأناقة" loading="lazy"></span>
-      <span class="x-w-tx"><em>حلاق وصالون</em><b>صالون الأناقة</b><i>خدمات وأسعار وحجز ميعاد</i><span class="x-go">افتحه من موبايلك ←</span></span>
-    </a>
-    <a class="x-w x-rv" href="/s/hlwyat-alsaada?preview=1" target="_blank" rel="noopener" style="--d:80ms">
-      <span class="x-w-media"><img class="x-par" src="assets/bakery-thumb.webp" alt="حلويات السعادة" loading="lazy"></span>
-      <span class="x-w-tx"><em>حلويات ومخبوزات</em><b>حلويات السعادة</b><i>منيو وصور وأسعار</i><span class="x-go">افتحه من موبايلك ←</span></span>
-    </a>
-    <a class="x-w x-rv" href="/s/caf?preview=1" target="_blank" rel="noopener" style="--d:160ms">
-      <span class="x-w-media"><img class="x-par" src="assets/cafe-thumb.webp" alt="Cafe" loading="lazy"></span>
-      <span class="x-w-tx"><em>كافيه ومطعم</em><b>Cafe</b><i>منيو وصور وأسعار</i><span class="x-go">افتحه من موبايلك ←</span></span>
-    </a>
-    <a class="x-w x-rv" href="/s/mgsla-alnkba?preview=1" target="_blank" rel="noopener" style="--d:240ms">
-      <span class="x-w-media"><img class="x-par" src="assets/salon-thumb.webp" alt="مغسلة النخبة" loading="lazy"></span>
-      <span class="x-w-tx"><em>مغسلة</em><b>مغسلة النخبة</b><i>خدمات وأسعار ومواعيد</i><span class="x-go">افتحه من موبايلك ←</span></span>
-    </a>
-  </div>
-  <p class="x-more x-rv"><a class="btn-ghost" href="begin.html">افتح أي نوع من الكتالوج ←</a></p>
-</section>
-
-<section class="x-sec wrap" aria-labelledby="catTitle">
-  <div class="x-split">
-    <div class="x-rv">
-      <p class="x-kicker"><b>٠٢</b> الكتالوج</p>
-      <h2 class="x-h2" id="catTitle">كتالوج مفتوح. اختار نوع شغلك، وشوف الموقع قبل ما تكتب حرف.</h2>
-      <p class="x-sub">مش خانة تكتب فيها نوع شغلك. كتاب مفتوح بتقلّب فيه، فيه بحث بكلامك، وتشوف شكل الموقع اللي على مقاسك — ولو نوعك مش موجود، تكتبه وإحنا نعمله.</p>
-      <div class="x-cta"><a class="btn" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل على واتساب</a><a class="alt" href="work.html">شوف شغل حقيقي</a></div>
+<!-- ٢ · بدل أرقام المبيعات: أرقام بتفتحها بنفسك -->
+<section class="s-proof" aria-labelledby="proofT">
+  <div class="wrap">
+    <div style="padding-block:clamp(40px,5vw,64px) clamp(18px,2vw,26px)">
+      <p class="s-kick"><b data-en="01">٠١</b><span data-en="What exists today">اللي موجود دلوقتي</span></p>
+      <h2 class="s-h2" id="proofT" data-en="No sales numbers. These are things you can open in a minute.">مش أرقام مبيعات. دي حاجات تقدر تفتحها في دقيقة.</h2>
     </div>
-    <div class="x-bookmock x-rv" style="--d:120ms" aria-hidden="true">
-      <div class="x-bm-page x-bm-l">
-        <span class="x-bm-cap">الفهرس</span>
-        <span class="x-bm-row"><b>٠١</b> كافيه ومطعم</span>
-        <span class="x-bm-row on"><b>٠٢</b> حلاق وصالون</span>
-        <span class="x-bm-row"><b>٠٣</b> عيادة أسنان</span>
-        <span class="x-bm-row"><b>٠٤</b> متجر ملابس</span>
-        <span class="x-bm-row"><b>٠٥</b> شقق للإيجار</span>
-        <span class="x-bm-more">+ ١٢ مجال كمان</span>
-      </div>
-      <div class="x-bm-page x-bm-r">
-        <span class="x-bm-cap">الموقع</span>
-        <div class="x-bm-phone"><img src="assets/salon2-screen.webp" alt="" loading="lazy"></div>
-      </div>
+    <div class="in">
+      <a href="begin.html"><b data-en="17">١٧</b><span data-en="kinds in the catalog, goods and services">نوع في الكتالوج، بضاعة وخدمات</span></a>
+      <a href="#stores"><b data-en="6">٦</b><span data-en="product stores running on the platform">متاجر منتجات شغالة على المنصة</span></a>
+      <a href="#looks"><b data-en="21">٢١</b><span data-en="looks to pick from for your store">شكل تختار منهم لمتجرك</span></a>
+      <a href="#phone"><b data-en="0">٠</b><span data-en="apps to install; the dashboard opens in your phone browser">تطبيقات تنزّلها؛ الداشبورد بتفتح من براوزر موبايلك</span></a>
     </div>
+    <p class="s-proof-note" data-en="These numbers count what we have built, not how much we have sold.">الأرقام دي بتعدّ اللي بنيناه، مش اللي بعناه.</p>
   </div>
 </section>
 
-<section class="x-sec wrap" aria-labelledby="getsTitle">
-  <div class="x-head x-rv">
-    <p class="x-kicker"><b>٠٣</b> اللي بتاخده</p>
-    <h2 class="x-h2" id="getsTitle">موقع كامل، مش صفحة تعريف.</h2>
-    <p class="x-sub">كل ده بييجي مع الموقع من أول يوم، ومش محتاج مبرمج بعده.</p>
-  </div>
-  <div class="x-gets">
-    <article class="x-get x-rv" style="--d:0ms"><b>صفحة موقعك</b><p>بتفتح على أي موبايل في ثانية، بلينك واحد تقدر تبعته في أي مكان.</p></article>
-    <article class="x-get x-rv" style="--d:70ms"><b>منيو أو خدماتك بأسعارك</b><p>منتجاتك أو خدماتك بصورها وأسعارها وأقسامها، مكتوبة ومترتبة زي ما تحب.</p></article>
-    <article class="x-get x-rv" style="--d:140ms"><b>الشكل اللي انت اخترته</b><p>الألوان والخطوط والترتيب اللي شفتهم في الكتالوج، مش قالب ثابت للكل.</p></article>
-    <article class="x-get x-rv" style="--d:210ms"><b>لينك واحد تبعته</b><p>لينك قصير باسم شغلك، تبعته على واتساب أو تحطه في البايو.</p></article>
-    <article class="x-get x-rv" style="--d:280ms"><b>تعديل لو عايزه</b><p>لو حبيت تغيّر بنفسك، بنفعّلك صفحة تعديل من موبايلك. ولو مش محتاجها، الموقع بيشتغل من غيرها.</p></article>
-    <article class="x-get x-rv" style="--d:350ms"><b>عربي وإنجليزي</b><p>الموقع بيتكلم لغتين، والزائر يختار اللي يريحه من زرار واحد.</p></article>
-  </div>
-</section>
-
-<section class="x-sec wrap" aria-labelledby="howTitle">
-  <div class="x-head x-rv">
-    <p class="x-kicker"><b>٠٤</b> إزاي بنشتغل</p>
-    <h2 class="x-h2" id="howTitle">تلات خطوات، ومش محتاج تفتح برنامج ولا تدفع قبل ما تشوف.</h2>
-  </div>
-  <ol class="x-steps">
-    <li class="x-rv" style="--d:0ms"><b>٠١</b><h3>تفتح الكتالوج</h3><p>١٧ مجال، وكل واحد له شكل جاهز بمنتجاته وأسعاره المبدئية. تختار اللي يشبه شغلك.</p></li>
-    <li class="x-rv" style="--d:90ms"><b>٠٢</b><h3>تشوفه حي على تليفونك</h3><p>الموقع بيفتح قدامك بمنتجات وأسعار حقيقية، وتغيّر الاسم والألوان وتشوف النتيجة في نفس اللحظة.</p></li>
-    <li class="x-rv" style="--d:180ms"><b>٠٣</b><h3>تستلمه شغّال</h3><p>لينك جاهز تبعته للزباين، والدومين لو عايزه، وصفحة تعديل لو حبيت تعدّل بنفسك.</p></li>
+<!-- ٣ · تلات خطوات -->
+<section class="wrap" style="padding-block:clamp(52px,6vw,88px)">
+  <p class="s-kick"><b data-en="02">٠٢</b><span data-en="How you open it">إزاي تفتحه</span></p>
+  <h2 class="s-h2" data-en="Three steps, and you do them yourself.">تلات خطوات، وانت اللي بتعملها.</h2>
+  <ol class="s-steps">
+    <li>
+      <b class="n" data-en="01">٠١</b>
+      <h3 data-en="Pick the look">اختار الشكل</h3>
+      <p data-en="21 looks. Open any one and see the products, prices and cart working.">٢١ شكل. تفتح أي واحد وتشوف المنتجات والأسعار والسلة بتشتغل.</p>
+    </li>
+    <li>
+      <b class="n" data-en="02">٠٢</b>
+      <h3 data-en="Type your name">حط اسمك</h3>
+      <p data-en="The name shows in the logo, the header and the order line as you type it.">الاسم بيظهر في اللوجو والعنوان وسطر الطلب في نفس اللحظة اللي بتكتب فيها.</p>
+    </li>
+    <li>
+      <b class="n" data-en="03">٠٣</b>
+      <h3 data-en="Open the store">افتح المتجر</h3>
+      <p data-en="The store goes live on a link of its own, and your dashboard is ready from day one.">المتجر بيطلع على لينك بتاعك، ولوحة التحكم جاهزة من أول يوم.</p>
+    </li>
   </ol>
+  <div class="s-acts"><a class="s-cta" href="/start" data-cta="create"><span data-en="Open your store">افتح متجرك</span><i>←</i></a></div>
+  <p class="s-note"><b data-en="No code, no hosting, nothing to pay on this page.">مفيش كود، مفيش استضافة، ومفيش دفع على الصفحة.</b> <span data-en="If you get stuck on a step, we are on WhatsApp.">لو وقفت في خطوة، بنكون على واتساب.</span></p>
 </section>
 
-<section class="x-sec wrap" aria-labelledby="whoTitle">
-  <div class="x-head x-rv">
-    <p class="x-kicker"><b>٠٥</b> لمين</p>
-    <h2 class="x-h2" id="whoTitle">لمحل، لعيادة، لمكتب، ولأي حد عايز يبقى له مكان على النت.</h2>
-    <p class="x-sub">الكتالوج فيه ١٧ مجال جاهز. ومجالك مش موجود؟ بنعمله من الصفر بنفس الطريقة: تصميم، محتوى، وموقع بيشتغل.</p>
+<!-- ٤ · الشكل -->
+<section class="wrap" style="padding-block:0 clamp(52px,6vw,88px)" id="looks">
+  <p class="s-kick"><b data-en="03">٠٣</b><span data-en="The look">الشكل</span></p>
+  <h2 class="s-h2" data-en="21 looks, not one template for everyone.">٢١ شكل، ومش قالب واحد للكل.</h2>
+  <p class="s-sub" data-en="Colours, fonts and the order of the products, Arabic or Latin digits, and a moving line of text you edit from the dashboard. The look follows the goods, not the other way round.">ألوان وخطوط وترتيب المنتجات، وأرقام عربي أو إنجليزي، وشريط كلام بتعدّله من لوحة التحكم. الشكل بيتبع نوع البضاعة، مش العكس.</p>
+  <div class="s-looks">
+    <span class="s-look"><i style="background:#1f5d4c"></i><span data-en="Green">أخضر</span></span>
+    <span class="s-look"><i style="background:#7a3f22"></i><span data-en="Classic">كلاسيك</span></span>
+    <span class="s-look"><i style="background:#d8c48a"></i><span data-en="Night">ليلي</span></span>
+    <span class="s-look"><i style="background:#0d7d70"></i><span data-en="Light">فاتح</span></span>
+    <span class="s-look"><i style="background:#b81c3a"></i><span data-en="Bold">جريء</span></span>
+    <span class="s-look"><i style="background:#a83a10"></i><span data-en="Magazine">مجلة</span></span>
+    <span class="s-look"><i style="background:#131313"></i><span data-en="Minimal">بسيط</span></span>
+    <span class="s-look"><i style="background:#1d5fa8"></i><span data-en="Blue">أزرق</span></span>
+    <span class="s-look"><i style="background:#22335c"></i><span data-en="Royal">ملكي</span></span>
+    <span class="s-look"><i style="background:#a81f52"></i><span data-en="Rose">وردي</span></span>
+    <span class="s-look"><i style="background:#46551f"></i><span data-en="Earth">ترابي</span></span>
+    <span class="s-look"><i style="background:#d9cbb3"></i><span data-en="Atelier">أتيليه</span></span>
+    <span class="s-look"><i style="background:#ff5a1f"></i><span data-en="Signal">إشارة</span></span>
+    <span class="s-look"><i style="background:#c8ccd2"></i><span data-en="Agency">وكالة</span></span>
+    <span class="s-look"><i style="background:#b6cf74"></i><span data-en="Carbon">فحمي</span></span>
+    <span class="s-look"><i style="background:#3a3f42"></i><span data-en="Slate">رصاصي</span></span>
+    <span class="s-look"><i style="background:#1b3a6b"></i><span data-en="Navy">كحلي</span></span>
+    <span class="s-look"><i style="background:#4a2d80"></i><span data-en="Plum">بنفسجي</span></span>
+    <span class="s-look"><i style="background:#98361a"></i><span data-en="Clay">طوبي</span></span>
+    <span class="s-look"><i style="background:#8a6a24"></i><span data-en="Sand">رملي</span></span>
+    <span class="s-look"><i style="background:#7d1f33"></i><span data-en="Wine">خمري</span></span>
   </div>
-  <ul class="x-tags x-rv">
-    <li>كافيه ومطعم</li><li>حلاق وصالون</li><li>عيادة</li><li>متجر ملابس</li><li>مخبز وحلويات</li><li>جيم</li><li>مكتب ومقاولات</li><li>استوديو تصوير</li><li>شقق وعربيات للإيجار</li><li>مغسلة</li><li>صيدلية</li><li>شركة صغيرة</li>
-  </ul>
 </section>
 
-<section class="x-end wrap">
-  <div class="x-rv">
-    <h2 class="x-h2">شغلك يستاهل موقع شكله محترم.</h2>
-    <p>ابعت سؤال واحد على واتساب، أو افتح الكتالوج وشوف بنفسك الأول.</p>
-    <div class="x-cta"><a class="btn" href="https://wa.me/201501015999" target="_blank" rel="noopener">كمّل على واتساب</a><a class="btn-ghost" href="https://wa.me/201501015999">كلمنا على واتساب</a></div>
+<!-- ٥ · الدعم -->
+<section class="wrap" style="padding-block:0 clamp(52px,6vw,88px)">
+  <p class="s-kick"><b data-en="04">٠٤</b><span data-en="Support">الدعم</span></p>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:start">
+    <div>
+      <h2 class="s-h2" data-en="The person who built the platform is the one who answers.">اللي بنى المنصة هو اللي بيرد عليك.</h2>
+      <p class="s-sub" data-en="A direct WhatsApp line, no tickets and no bot. Ask before you open a store; you do not need an account to ask.">واتساب مباشر، من غير تذاكر ولا بوت. تسأل قبل ما تفتح متجر، ومش لازم يكون عندك حساب.</p>
+    </div>
+    <div style="border:1px solid #26262a;padding:20px">
+      <p style="margin:0;font-size:12px;letter-spacing:.12em;color:#8a867f" data-en="WHATSAPP">واتساب</p>
+      <a href="https://wa.me/201501015999" target="_blank" rel="noopener" dir="ltr" style="display:inline-block;margin-top:8px;font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);color:#f4f2ed;text-decoration:none">0150 101 5999</a>
+      <p style="margin:10px 0 0;font-size:12.5px;color:#8a867f;line-height:1.8" data-en="One number, from the first question to after the store is live.">رقم واحد، من أول سؤال لحد ما المتجر يشتغل.</p>
+    </div>
   </div>
 </section>
+
+<!-- ٦ · فلوسك -->
+<section class="wrap" style="padding-block:0 clamp(52px,6vw,88px)">
+  <p class="s-kick"><b data-en="05">٠٥</b><span data-en="Your money">فلوسك</span></p>
+  <h2 class="s-h2" data-en="Your money stays with you.">فلوسك تفضل عندك.</h2>
+  <div class="s-points">
+    <div>
+      <h3 data-en="No commission on orders">مفيش عمولة على الطلبات</h3>
+      <p data-en="The order is yours. Nothing is taken out of each sale.">الطلب بيدخل لك انت، ومفيش نسبة بتتخصم من كل بيعة.</p>
+    </div>
+    <div>
+      <h3 data-en="The total is calculated on our side">الإجمالي بيتحسب عندنا</h3>
+      <p data-en="The customer cannot change a price in the browser, and an order is refused if the total moved under it.">العميل مش بيعرف يغيّر السعر، والطلب مش بيتقبل لو الإجمالي اتغيّر.</p>
+    </div>
+    <div>
+      <h3 data-en="Cash on delivery, or a transfer you confirm">الدفع عند الاستلام، أو تحويل بتأكده انت</h3>
+      <p data-en="The customer transfers to a wallet or InstaPay and uploads the receipt; you are the one who confirms it.">العميل بيحوّل على محفظة أو InstaPay ويرفع صورة الإيصال، وانت اللي بتأكدها.</p>
+    </div>
+    <div>
+      <h3 data-en="A subscription with an end date you can see">اشتراك بتاريخ نهاية باين</h3>
+      <p data-en="The dashboard shows the subscription and its last day, so you know where you stand.">لوحة التحكم بتوريك الاشتراك وآخر يوم فيه، فانت عارف انت واقف فين.</p>
+    </div>
+  </div>
+  <p class="s-money" data-en="The price and the period are set for each store on its own, and you see both in the dashboard before you pay, with the subscription's end date.">السعر والمدة بيتحددوا لكل متجر لوحده، وبتشوفهم في لوحة التحكم قبل ما تدفع، ومعاهم تاريخ نهاية الاشتراك.</p>
+</section>
+
+<!-- ٧ · المتاجر: أقوى دليل عندنا -->
+<section class="wrap" style="padding-block:0 clamp(52px,6vw,88px)" id="stores">
+  <p class="s-kick"><b data-en="06">٠٦</b><span data-en="Ready stores">متاجر جاهزة</span></p>
+  <h2 class="s-h2" data-en="A store for every kind of goods, running right now.">متاجر لكل نوع بضاعة، شغالة دلوقتي.</h2>
+  <p class="s-sub" data-en="Not pictures in a portfolio. Each one is a store we built on the platform as a sample, with its products, prices and cart. Open it on your phone. The fastest way to start is from a store that already works, not a blank page.">مش صور في بورتفوليو. كل واحد فيهم متجر شغال بنيناه كتجربة على المنصة، بمنتجاته وأسعاره وسلته. افتحه من موبايلك. وأسرع طريق تبدأ بيه: متجر شغال، مش صفحة بيضا.</p>
+  <div class="s-grid">
+    <a class="s-store" href="/s/demo-shop" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/shop.webp" alt="سوبر ماركت البركة" loading="lazy"></span><span class="b"><b data-en="Al Baraka Market">سوبر ماركت البركة</b><em data-en="Supermarket">سوبر ماركت</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-726b4" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/clothes.webp" alt="بوتيك لمسة" loading="lazy"></span><span class="b"><b data-en="Lamsa Boutique">بوتيك لمسة</b><em data-en="Clothes">ملابس</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-95c48" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/elec.webp" alt="تك زون" loading="lazy"></span><span class="b"><b data-en="Tech Zone">تك زون</b><em data-en="Electronics">إلكترونيات</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-5f313" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/bakery.webp" alt="حلويات السعادة" loading="lazy"></span><span class="b"><b data-en="Sweet Happiness">حلويات السعادة</b><em data-en="Bakery">مخبوزات</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-d0e79" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/flowers.webp" alt="ورد الياسمين" loading="lazy"></span><span class="b"><b data-en="Yasmin Flowers">ورد الياسمين</b><em data-en="Flowers">ورد وهدايا</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-76689" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/pharmacy.webp" alt="صيدلية الشفاء" loading="lazy"></span><span class="b"><b data-en="Al Shifa Pharmacy">صيدلية الشفاء</b><em data-en="Pharmacy">صيدلية</em><i>↗</i></span></a>
+  </div>
+  <p class="s-more" style="margin-top:clamp(26px,3vw,38px)"><span data-en="And services too, in the same catalog:">وخدمات كمان، في نفس الكتالوج:</span></p>
+  <div class="s-grid" style="margin-top:12px">
+    <a class="s-store" href="/s/shop-e9197" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/barber.webp" alt="صالون الأناقة" loading="lazy"></span><span class="b"><b data-en="Elegance Salon">صالون الأناقة</b><em data-en="Barber">حلاق</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/caf-f5ed2" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/cafe.webp" alt="كافيه كورنر" loading="lazy"></span><span class="b"><b data-en="Corner Cafe">كافيه كورنر</b><em data-en="Cafe">كافيه</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-5c44f" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/beauty.webp" alt="مركز لمسة جمال" loading="lazy"></span><span class="b"><b data-en="Lamsa Beauty">مركز لمسة جمال</b><em data-en="Beauty">تجميل</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-f5490" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/gym.webp" alt="جيم القوة" loading="lazy"></span><span class="b"><b data-en="Power Gym">جيم القوة</b><em data-en="Gym">جيم</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/shop-68234" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/dental.webp" alt="عيادة د. أحمد" loading="lazy"></span><span class="b"><b data-en="Dr. Ahmed Dental">عيادة د. أحمد</b><em data-en="Dental">أسنان</em><i>↗</i></span></a>
+    <a class="s-store" href="/s/demo-laundry" target="_blank" rel="noopener"><span class="shot"><img src="assets/demos/laundry.webp" alt="مغسلة النور" loading="lazy"></span><span class="b"><b data-en="Al Nour Laundry">مغسلة النور</b><em data-en="Laundry">دراي كلين</em><i>↗</i></span></a>
+  </div>
+  <p class="s-note" data-en="Services are in the catalog too: appointment booking, opening hours, date-range bookings. Goods come first; the rest is there when you need it.">الخدمات موجودة في الكتالوج برضه: حجز مواعيد، مواعيد عمل، وحجوزات بالتواريخ. البضاعة هي اللي قدام، والباقي موجود لو محتاجه.</p>
+  <div class="s-acts"><a class="s-ghost" href="begin.html" data-en="Open the whole catalog →">افتح الكتالوج كله ←</a></div>
+</section>
+
+<!-- ٨ · اللينك -->
+<section class="wrap" style="padding-block:0 clamp(52px,6vw,88px)">
+  <p class="s-kick"><b data-en="07">٠٧</b><span data-en="The link">اللينك</span></p>
+  <h2 class="s-h2" data-en="One link, and it works everywhere.">لينك واحد، وبيشتغل في كل مكان.</h2>
+  <div class="s-points">
+    <div>
+      <h3 data-en="In your bio and on WhatsApp">في البايو وعلى واتساب</h3>
+      <p data-en="A short link in your store's name, for Instagram, Facebook, or any chat.">لينك قصير باسم متجرك، تحطه في انستجرام وفيسبوك وتبعته في أي محادثة.</p>
+    </div>
+    <div>
+      <h3 data-en="A QR code on the counter">QR على الكاشير</h3>
+      <p data-en="A code you print and put on the counter or the receipt, and the customer opens the store on his phone.">كود جاهز تطبعه وتحطه على الكاشير أو الفاتورة، والعميل يفتح المتجر من موبايله.</p>
+    </div>
+    <div>
+      <h3 data-en="A page for every product">صفحة لكل منتج</h3>
+      <p data-en="Every product has its own page and its own link, and search engines can read them.">كل منتج ليه صفحته ولينكه، ومحركات البحث بتقدر تقراها.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ٩ · التوصيل والدفع -->
+<section class="wrap" style="padding-block:0 clamp(52px,6vw,88px)">
+  <p class="s-kick"><b data-en="08">٠٨</b><span data-en="Delivery and payment">التوصيل والدفع</span></p>
+  <h2 class="s-h2" data-en="Delivery at your prices, and payment that reaches you.">توصيل بأسعارك، ودفع بيوصلك.</h2>
+  <div class="s-points">
+    <div>
+      <h3 data-en="Delivery zones with their own price">مناطق توصيل بأسعارها</h3>
+      <p data-en="You set each zone and its price, and a minimum order if you want one.">تحدد كل منطقة وسعرها، وحد أدنى للطلب لو حبيت.</p>
+    </div>
+    <div>
+      <h3 data-en="Pickup from the store">استلام من المتجر</h3>
+      <p data-en="If the customer is close, he picks it up himself.">لو العميل قريب، بيختار يستلم بنفسه.</p>
+    </div>
+    <div>
+      <h3 data-en="A receipt you confirm">إيصال بيتأكد منك</h3>
+      <p data-en="A transfer is not marked paid until you say so.">التحويل مش بيتحسب مدفوع غير لما انت تأكده.</p>
+    </div>
+  </div>
+  <p class="s-note" data-en="No card payment gateway is connected today. If you need one, that is a conversation, not a button.">مفيش بوابة دفع بالكارت متوصلة دلوقتي. لو محتاجها، بنتكلم فيها.</p>
+</section>
+
+<!-- ١٠ · الموبايل -->
+<section class="wrap" style="padding-block:0 clamp(52px,6vw,88px)" id="phone">
+  <p class="s-kick"><b data-en="09">٠٩</b><span data-en="Your phone">الموبايل</span></p>
+  <h2 class="s-h2" data-en="The dashboard in your pocket, with no app to install.">لوحة التحكم في جيبك، من غير تطبيق.</h2>
+  <div class="s-points">
+    <div>
+      <h3 data-en="Orders">الطلبات</h3>
+      <p data-en="See the new order and its details, and move it along.">تشوف الطلب الجديد وتفاصيله، وتغيّر حالته.</p>
+    </div>
+    <div>
+      <h3 data-en="Prices and photos">الأسعار والصور</h3>
+      <p data-en="Change a product or upload a photo straight from your phone.">تعدّل منتج أو ترفع صورة من موبايلك.</p>
+    </div>
+    <div>
+      <h3 data-en="Open and close">افتح واقفل</h3>
+      <p data-en="Close the store for a day and open it again, without deleting anything.">تقفل المتجر في يوم وتفتحه في يوم، من غير ما تمسح حاجة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ١١ · شريط السعر (التكرار التاني) -->
+<section class="wrap" style="padding-block:0">
+  <div class="s-strip">
+    <p><b data-en="The price depends on your store, and you know it before you pay.">السعر على حسب متجرك، وبتعرفه قبل ما تدفع.</b> <span data-en="No commission on orders, and no hidden fees that show up later.">مفيش عمولة على الطلبات، ومفيش رسوم مخفية بتظهر بعدين.</span></p>
+    <a class="s-cta" href="/start" data-cta="create"><span data-en="Open your store">افتح متجرك</span><i>←</i></a>
+  </div>
+</section>
+
+<!-- ١٢ · السعر -->
+<section class="wrap" style="padding-block:clamp(52px,6vw,88px)">
+  <p class="s-kick"><b data-en="10">١٠</b><span data-en="Price">السعر</span></p>
+  <h2 class="s-h2" data-en="How much? It depends on the store.">بكام؟ على حسب المتجر.</h2>
+  <p class="s-sub" data-en="There is no single price for every store. It depends on the store itself: how many products, the photos, the sections, delivery. You are told your price when your store is ready, and you see it in the dashboard.">مفيش سعر واحد لكل المتاجر. السعر بيعتمد على المتجر نفسه: عدد المنتجات، الصور، الأقسام، والتوصيل. بتعرف سعرك لما متجرك يبقى جاهز، وبتشوفه في لوحة التحكم.</p>
+  <div class="s-price">
+    <ul>
+      <li><b>·</b><span data-en="Your store on its own link">متجرك على لينك بتاعه</span></li>
+      <li><b>·</b><span data-en="The dashboard on your phone">لوحة التحكم من موبايلك</span></li>
+      <li><b>·</b><span data-en="21 looks, colours and fonts you change yourself">٢١ شكل، وألوان وخطوط بتغيّرها بنفسك</span></li>
+      <li><b>·</b><span data-en="Arabic and English on the same store">عربي وإنجليزي في نفس المتجر</span></li>
+      <li><b>·</b><span data-en="A WhatsApp line that answers">واتساب بيرد عليك</span></li>
+    </ul>
+    <div class="side">
+      <p class="big" data-en="You see the store working before you pay anything.">بتشوف المتجر شغال قبل ما تدفع أي حاجة.</p>
+      <p class="fine" data-en="No commission on orders, no hidden fees, and the subscription's end date is in the dashboard.">مفيش عمولة على الطلبات، ومفيش رسوم مخفية، وتاريخ نهاية الاشتراك في لوحة التحكم.</p>
+      <a class="s-cta" href="/start" data-cta="create" style="align-self:start"><span data-en="Open your store">افتح متجرك</span><i>←</i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ١٣ · أسئلة -->
+<section class="wrap" style="padding-block:0">
+  <p class="s-kick"><b data-en="11">١١</b><span data-en="Questions">أسئلة</span></p>
+  <h2 class="s-h2" data-en="The things people ask before they open one.">الحاجات اللي بتتسأل قبل ما حد يفتح متجر.</h2>
+  <div class="s-qa">
+    <details open>
+      <summary data-en="How much does it cost?">بكام؟</summary>
+      <p data-en="It depends on the store: how many products, the photos, the sections, delivery. You are told your price when your store is ready, and it shows in the dashboard with the subscription's end date.">على حسب المتجر: عدد المنتجات والصور والأقسام والتوصيل. بتعرف سعرك لما متجرك يبقى جاهز، وبيظهر في لوحة التحكم مع تاريخ نهاية الاشتراك.</p>
+    </details>
+    <details>
+      <summary data-en="Do I need to know any code?">محتاج أعرف برمجة؟</summary>
+      <p data-en="No. You pick a look, type your name, and everything after that is in the dashboard.">لا. تختار شكل، تحط اسمك، والباقي كله من لوحة التحكم.</p>
+    </details>
+    <details>
+      <summary data-en="Can I add products with photos, prices and sections?">أقدر أحط منتجات بصور وأسعار وأقسام؟</summary>
+      <p data-en="Yes. Each product gets a photo, a price, a section and a page of its own with its own link.">أيوه. كل منتج بياخد صورة وسعر وقسم، وصفحة لوحده بلينك خاص بيه.</p>
+    </details>
+    <details>
+      <summary data-en="How do orders reach me?">الطلبات بتوصلني إزاي؟</summary>
+      <p data-en="On the dashboard on your phone, with the customer's details, the items and the total, and you move each order along.">على لوحة التحكم من موبايلك، بتفاصيل العميل والمنتجات والإجمالي، وانت بتغيّر حالة كل طلب.</p>
+    </details>
+    <details>
+      <summary data-en="Can I take card payments?">أقدر أستقبل دفع بالكارت؟</summary>
+      <p data-en="Not today. Payment is cash on delivery, or a wallet or InstaPay transfer with a receipt you confirm yourself.">مش دلوقتي. الدفع عند الاستلام، أو تحويل على محفظة أو InstaPay بصورة إيصال بتأكدها انت.</p>
+    </details>
+    <details>
+      <summary data-en="I have a service business, not goods. Does it work?">عندي محل خدمة مش بضاعة، ينفع؟</summary>
+      <p data-en="Yes. The catalog has 11 service kinds: barber, clinic, gym, laundry, beauty, apartments and cars for rent, and more. Booking by date and time is built in.">أيوه. في الكتالوج ١١ نوع خدمة: حلاق، عيادة، جيم، مغسلة، تجميل، شقق وعربيات للإيجار وغيرهم. وحجز المواعيد بالتاريخ والوقت موجود جوه المتجر.</p>
+    </details>
+    <details>
+      <summary data-en="My kind of business is not in the catalog.">مجالي مش موجود في الكتالوج؟</summary>
+      <p data-en="Type it in the catalog and we build it the same way.">تكتبه في الكتالوج وإحنا نعمله بنفس الطريقة.</p>
+    </details>
+    <details>
+      <summary data-en="Arabic and English?">عربي وإنجليزي؟</summary>
+      <p data-en="Both on the same store, and the visitor picks with one button.">الاتنين في نفس المتجر، والزائر بيختار من زرار واحد.</p>
+    </details>
+    <details>
+      <summary data-en="What about a domain of my own?">الدومين بتاعي؟</summary>
+      <p data-en="The store opens on a link from us. If you want a domain in your name, we set it up with you.">المتجر بيطلع على لينك من عندنا. ولو عايز دومين باسمك، بنظبطه معاك.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ١٤ · الختام -->
+<section class="wrap s-end">
+  <h2 class="s-h2" data-en="Your store deserves to be online.">متجرك يستاهل يبقى على النت.</h2>
+  <p data-en="Open one and see it working before you decide. No account, no card.">افتح واحد وشوفه شغال قبل ما تقرر. مش محتاج حساب ولا كارت.</p>
+  <div class="s-acts">
+    <a class="s-cta" href="/start" data-cta="create"><span data-en="Open your store">افتح متجرك</span><i>←</i></a>
+    <a class="s-ghost" href="https://wa.me/201501015999" target="_blank" rel="noopener" data-en="Message us on WhatsApp">كلمنا على واتساب</a>
+  </div>
+</section>
+
 </main>
 
 <div class="wrap foot">
 <footer>
-  <span>Readysite · مواقع للمشاريع الصغيرة في مصر</span>
-  <span><a href="https://wa.me/201501015999">واتساب <span dir="ltr">0150 101 5999</span></a></span>
-<span class="fnav"><a href="dashboard.html">دخول أصحاب المواقع</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></span></footer>
+  <span data-en="Readysite · product stores for small businesses in Egypt">Readysite · متاجر للمشاريع الصغيرة في مصر</span>
+  <span><a href="https://wa.me/201501015999"><span data-en="WhatsApp">واتساب</span> <span dir="ltr">0150 101 5999</span></a></span>
+<span class="fnav"><a href="dashboard.html" data-en="Store owner sign in">دخول أصحاب المتاجر</a> · <a href="privacy.html" data-en="Privacy">الخصوصية</a> · <a href="terms.html" data-en="Terms">الشروط</a></span></footer>
 </div>
+
 <script>(function(){var r=document.documentElement;function stop(){r.classList.remove('rs-split')}
 ['pointerdown','keydown','wheel','focusin'].forEach(function(t){addEventListener(t,stop,{passive:true,capture:true})});
 var fx=document.querySelector('.splasher');
 if(fx)fx.addEventListener('animationend',function(e){if(e.animationName==='rs-retire')stop()});})();</script>
-<script src="assets/lang.js?v=v6" defer></script>
-<script src="assets/hero-css3d.js?v=1" defer></script>
+
+<!-- اللغة: كل عنصر فيه data-en بيتغيّر بيه. الأصل العربي بيتحفظ في data-ar قبل أي تبديل. -->
 <script>
-/* الحركة: السكشنز بتظهر وهي بتدخل الشاشة، والصور بتمشي أبطأ من الصفحة شوية.
-   كل ده بيتقفل لو الجهاز طالب حركة أقل. */
+(function(){
+  var KEY='rs_lang';
+  var lang='ar';
+  try{ lang=(new URLSearchParams(location.search).get('lang')||localStorage.getItem(KEY)||'ar')==='en'?'en':'ar'; }catch(e){}
+  var els=[].slice.call(document.querySelectorAll('[data-en]'));
+  els.forEach(function(el){ if(el.dataset.ar===undefined) el.dataset.ar=el.textContent; });
+  var titleEl=document.querySelector('title[data-en]');
+  var descEl=document.querySelector('meta[name="description"][data-en]');
+  var sw=document.getElementById('langsw');
+  function apply(l){
+    lang=l;
+    els.forEach(function(el){ if(el===titleEl||el===descEl) return; el.textContent = l==='en'?el.dataset.en:el.dataset.ar; });
+    if(titleEl) document.title = lang==='en'?titleEl.dataset.en:titleEl.dataset.ar;
+    if(descEl) descEl.setAttribute('content', lang==='en'?descEl.dataset.en:descEl.dataset.ar);
+    document.documentElement.lang=lang;
+    document.documentElement.dir = lang==='en'?'ltr':'rtl';
+    if(sw) [].forEach.call(sw.querySelectorAll('button'),function(b){ b.classList.toggle('on', b.dataset.lang===lang); });
+    try{ localStorage.setItem(KEY,lang); }catch(e){}
+  }
+  if(sw) sw.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('button[data-lang]'):null; if(b) apply(b.dataset.lang); });
+  apply(lang);
+})();
+</script>
+
+<script>
+/* الحركة: السكشنز بتظهر وهي بتدخل الشاشة. بتتقفل لو الجهاز طالب حركة أقل. */
 (function(){
   var motion=matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  var rv=[].slice.call(document.querySelectorAll('.x-rv'));
-  if(!motion||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('x-in')});return;}
-  /* اللي في أول شاشة مبيتخبّاش خالص: الحركة تحسين، والمحتوى لازم يتقرا من غيرها.
-     اللي تحت الشاشة بس هو اللي بيستنى دورُه. */
-  var vh0=innerHeight||800, below=[];
-  rv.forEach(function(e){
-    var r=e.getBoundingClientRect();
-    if(r.top>vh0*0.85){ below.push(e); e.classList.add('x-pre'); }
-    else { e.classList.add('x-in'); }
-  });
-  /* لو السكربت وقع في النص، مفيش حاجة تفضل مخفية */
-  setTimeout(function(){below.forEach(function(e){e.classList.add('x-in')})},4000);
-  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('x-in');io.unobserve(en.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
-  below.forEach(function(e){io.observe(e)});
-  var pars=[].slice.call(document.querySelectorAll('.x-par')),tick=false;
-  function move(){tick=false;var vh=innerHeight;
-    pars.forEach(function(img){var r=img.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;
-      var p=(r.top+r.height/2-vh/2)/vh;img.style.transform='translate3d(0,'+(p*-14).toFixed(2)+'px,0) scale(1.06)';});}
-  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(move)}},{passive:true});
-  addEventListener('resize',move);move();
+  var rv=[].slice.call(document.querySelectorAll('.s-rv'));
+  if(!motion||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('s-in')});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('s-in');io.unobserve(en.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  rv.forEach(function(e){io.observe(e)});
 })();
 </script>
 </body></html>

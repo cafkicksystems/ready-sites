@@ -19,9 +19,9 @@ header{padding:26px 0 0}
 .lang span{padding:2px 6px}
 .lang button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:2px 6px;border-radius:99px;cursor:pointer;line-height:1.2}
 .lang button.on{background:var(--cream);color:#0b0a09;padding:2px 9px}
-.btn{display:inline-flex;align-items:center;gap:9px;background:var(--or);color:#fff;font-weight:700;font-size:15px;padding:13px 26px;border-radius:99px}
+.btn{display:inline-flex;align-items:center;gap:9px;background:var(--or);color:#fff;font-weight:700;font-size:15px;padding:13px 26px;border-radius:0}
 .btn:hover{filter:brightness(1.08)}
-.btn-ghost{border:1px solid var(--edge);color:var(--cream);background:none;border-radius:99px;padding:12px 22px;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+.btn-ghost{border:1px solid var(--edge);color:var(--cream);background:none;border-radius:0;padding:12px 22px;font-size:14px;display:inline-flex;gap:8px;align-items:center}
 .btn-ghost:hover{border-color:var(--or)}
 
 /* hero */
