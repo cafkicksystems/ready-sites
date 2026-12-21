@@ -27,7 +27,10 @@ const arg = (name, dflt) => {
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : dflt;
 };
 const BASE = arg('base', 'https://readysites-eg.pages.dev').replace(/\/$/, '');
-const SHOP = arg('shop', 'hlwyat-alsaada');
+/* Default shop must be a real (non-demo) shop: a demo shop deliberately stops at the demo
+   message instead of the checkout form, so a run against one can never pass and a red smoke
+   means nothing. Fixture Cafe is ours, is not a demo, and has a product with variants. */
+const SHOP = arg('shop', 'fixture-cafe');
 const KEEP = args.includes('--keep');
 const SHOTS = args.includes('--shots');
 const PORT = 9333 + Math.floor(Math.random() * 200);
@@ -147,6 +150,7 @@ async function main() {
   ], { stdio: 'ignore' });
 
   let cdp;
+  let skipped = '';
   try {
     const ws = new WebSocket(await versionWs());
     await new Promise((res, rej) => {
@@ -162,7 +166,11 @@ async function main() {
 
     const shopUrl = `${BASE}/s/${SHOP}`;
 
-    /* 1. the shop opens and has something to add */
+    /* 1. the shop opens and has something to add. Start from an empty cart: clearing it through
+       the UI depends on the cart bar, which is hidden whenever a sheet or the product modal is
+       open, so a leftover item from probing used to survive and confuse every later assertion. */
+    await navigate(cdp, sid, shopUrl);
+    await evaluate(cdp, sid, `(function(){ try{ Object.keys(localStorage).filter(k=>/^rs_cart_/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){} return true; })();`);
     await navigate(cdp, sid, shopUrl);
     const adds = await waitFor(cdp, sid, "document.querySelectorAll('[data-add]').length", 15000, 'products');
     pass('open shop', `${adds} add buttons on ${shopUrl}`);
@@ -171,10 +179,15 @@ async function main() {
     /* 2. add to cart */
     await evaluate(cdp, sid, `
       const of = window.fetch;
+      /* keep the answer, and also the refusal: a red run has to say why the order did not land */
       window.fetch = async (...a) => {
         const r = await of(...a);
         try {
-          if (String(a[0]).includes('order_create')) window.__lastOrder = await r.clone().json();
+          if (String(a[0]).includes('order_create')) {
+            const body = await r.clone().text();
+            window.__lastOrder = { status: r.status, body: body };
+            try { window.__lastOrder.json = JSON.parse(body); } catch (e) {}
+          }
         } catch (e) {}
         return r;
       };
@@ -236,51 +249,67 @@ async function main() {
          find the card that opens the options sheet, clear what the search added,
          then pick the last option and add it. */
       const variant = await evaluate(cdp, sid, `
+        /* Only product cards ([data-open]) open the modal; [data-add] adds the plain product on
+           the spot, which is how a leftover plain item used to end up in the cart. The option must
+           be one that is not sold out: a disabled option swallows the click and the add then lands
+           on the plain product at its base price. */
         const sleep = ms => new Promise(r => setTimeout(r, ms));
-        const pmOn = () => { const pm = document.querySelector('#pm'); return !!(pm && pm.classList.contains('on')); };
-        const cards = [...document.querySelectorAll('[data-open],[data-add]')].slice(0, 20);
-        let target = null;
-        for (const c of cards) {
-          c.click();
-          await sleep(80);
-          if (pmOn()) {
-            if (document.querySelectorAll('#pm [data-vr]').length) { target = c; break; }
-            const x = document.getElementById('pmX'); if (x) x.click();
-            await sleep(60);
+        const closePm = () => { const x = document.getElementById('pmX'); if (x) x.click(); };
+        /* start from an empty cart: the add above left one plain item behind. The clear button is
+           #clrTop now (it was #clr before the cart sheet was rebuilt), and the old code still asked
+           for #clr, so it found nothing and cleared nothing. The bar is only reachable with no
+           sheet or modal open, and the sheet takes a moment to draw, so both are waited for. */
+        const until = async (fn, ms = 4000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await sleep(60); } return false; };
+        if (document.querySelector('#pm.on')) closePm();
+        if (document.querySelector('#sheet.on')) { const x = document.getElementById('closeSheet'); if (x) x.click(); }
+        await until(() => !document.querySelector('#pm.on') && !document.querySelector('#sheet.on'));
+        const bar0 = document.querySelector('#cartbar');
+        if (bar0 && bar0.classList.contains('on')) {
+          bar0.click();
+          if (await until(() => !!document.getElementById('clrTop'))) {
+            document.getElementById('clrTop').click();
+            await until(() => { const b = document.querySelector('#cartbar'); return !b || !b.classList.contains('on'); });
           }
+          const x2 = document.getElementById('closeSheet'); if (x2) x2.click();
+          await until(() => !document.querySelector('#sheet.on'));
         }
-        const clearCart = async () => {
-          if (pmOn()) document.getElementById('pmX').click();
-          const bar = document.querySelector('#cartbar');
-          if (bar && bar.classList.contains('on')) {
-            bar.click(); await sleep(200);
-            const clr = document.getElementById('clr'); if (clr) clr.click();
-            const x = document.getElementById('closeSheet'); if (x) x.click();
-            await sleep(200);
-          }
-        };
-        await clearCart();
+        const bar1 = document.querySelector('#cartbar');
+        const cartNow = Object.keys(localStorage).filter(k => /^rs_cart_/.test(k)).map(k => k + '=' + localStorage.getItem(k)).join(';');
+        if (bar1 && bar1.classList.contains('on')) return 'cart not empty: bar=' + bar1.className + ' cart=' + cartNow;
+        let target = null, optName = '', label = '';
+        const cards = [...document.querySelectorAll('[data-open]')].slice(0, 24);
+        for (const c of cards) {
+          c.click(); await sleep(150);
+          const pm = document.querySelector('#pm.on');
+          if (!pm) continue;
+          const opts = [...pm.querySelectorAll('[data-vr]')].filter(b => !b.disabled);
+          if (opts.length) { target = c; break; }
+          closePm(); await sleep(100);
+        }
         if (!target) {
           const plain = document.querySelector('[data-add]');
-          if (plain) { plain.click(); await sleep(120); }
+          if (plain) { plain.click(); await sleep(150); }
           return '';
         }
-        target.click();
-        await sleep(150);
-        const opts = [...document.querySelectorAll('#pm [data-vr]')];
-        const b = opts[opts.length - 1];
-        if (!b) return '';
-        const name = b.dataset.vr;
-        b.click();
-        await sleep(80);
+        const opts = [...document.querySelectorAll('#pm.on [data-vr]')].filter(b => !b.disabled);
+        const b = opts[0];
+        optName = b.dataset.vr;
+        b.click(); await sleep(150);
         const add = document.getElementById('pmAdd');
-        const label = (add.textContent || '').trim();
-        add.click();
-        await sleep(150);
-        return name + ' | ' + label;
+        label = (add.textContent || '').trim();
+        add.click(); await sleep(250);
+        return optName + ' | ' + label;
       `);
+      if (variant === 'cart not empty') throw new Error('the cart would not clear before the variant add');
       if (variant) pass('pick option', variant);
 
+      /* the cart bar is hidden while the product modal or the cart sheet is open, so close what
+         the add left open before waiting for the bar */
+      await evaluate(cdp, sid, `(function(){
+        const pm=document.querySelector('#pm.on'); if(pm){ const x=document.getElementById('pmX'); if(x) x.click(); }
+        const sh=document.querySelector('#sheet.on'); if(sh){ const x=document.getElementById('closeSheet'); if(x) x.click(); }
+        return true; })();`);
+      await sleep(300);
       const cartOn = await waitFor(cdp, sid,
         "document.querySelector('#cartbar') && document.querySelector('#cartbar').classList.contains('on')",
         8000, 'cart bar');
@@ -295,8 +324,19 @@ async function main() {
         const name = variant.split(' | ')[0];
         const line = await evaluate(cdp, sid,
           "return [...document.querySelectorAll('#sheetBody .ci')].map(e => e.innerText).join(' ~ ');");
+        const lines = await evaluate(cdp, sid,
+          "return document.querySelectorAll('#sheetBody .ci').length;");
+        if (lines !== 1) throw new Error('the cart holds ' + lines + ' lines after clearing and adding one variant, expected 1: ' + line.slice(0, 120));
         if (!line.includes(name)) throw new Error('cart line does not show the chosen option ' + name + ': ' + line.slice(0, 120));
-        pass('option in cart', name + ' appears on the cart line');
+        /* the price on the line must be the option's price, not the product's base price */
+        const want = (variant.split('·')[1] || '').match(/[0-9]+(?:[.,][0-9]+)?/);
+        if (want) {
+          const got = (line.match(/[0-9]+(?:[.,][0-9]+)?/g) || []).map(x => Number(String(x).replace(',', '.')));
+          if (!got.includes(Number(String(want[0]).replace(',', '.')))) {
+            throw new Error('cart line shows ' + line.replace(/\s+/g, ' ').slice(0, 100) + ' but the option costs ' + want[0]);
+          }
+        }
+        pass('option in cart', name + ' appears on the cart line at the option price');
       }
       await evaluate(cdp, sid, "document.querySelector('#next').click(); return true;");
       await waitFor(cdp, sid, "!!document.querySelector('#fName')", 8000, 'checkout form');
@@ -316,8 +356,18 @@ async function main() {
         return [okName, okPhone, okAddr].join(',');
       `);
       if (filled !== 'true,true,true') throw new Error('form fields missing: ' + filled);
-      order = await waitFor(cdp, sid, "window.__lastOrder && window.__lastOrder.code", 25000, 'order response');
-      if (!order) throw new Error('no order code');
+      /* stop as soon as the server answers, whether that is a code or a refusal */
+      for (let i = 0; i < 50 && !order; i++) {
+        const state = await evaluate(cdp, sid,
+          "return window.__lastOrder ? ((window.__lastOrder.json && window.__lastOrder.json.code) || 'answered') : '';");
+        if (state === 'answered') break;
+        order = state;
+        if (!order) await new Promise(r => setTimeout(r, 400));
+      }
+      if (!order) {
+        const why = await evaluate(cdp, sid, "return JSON.stringify(window.__lastOrder || {none:true}).slice(0, 400);");
+        throw new Error('no order code; the last order answer was: ' + why);
+      }
       pass('place order', 'code ' + order + ' on ' + SHOP);
       await shot(cdp, sid, 'done');
 
@@ -338,7 +388,12 @@ async function main() {
 
     if (order && !isBooking) console.log('ORDER ' + order + (KEEP ? ' (kept)' : ''));
   } catch (e) {
-    fail('walk', e.message);
+    /* A closed shop is not a defect: the server refuses the order with error "closed" and the
+       next opening time. Say so and skip, so a red smoke keeps meaning something. */
+    if (/"error"\s*:\s*"closed"/.test(String(e && e.message))) {
+      skipped = String(e.message).slice(0, 200);
+      results.push('SKIP walk — the shop is closed, so there is no order to place: ' + skipped);
+    } else fail('walk', e.message);
   } finally {
     try { if (cdp) await cdp.send('Browser.close'); } catch (e) {}
     try { chrome.kill('SIGKILL'); } catch (e) {}
@@ -346,7 +401,8 @@ async function main() {
   }
 
   console.log('\n' + results.join('\n'));
-  console.log(failed ? `\nSMOKE FAILED (${failed})` : '\nSMOKE OK');
+  if (skipped) console.log('\nSMOKE SKIPPED (shop closed, not a defect)');
+  else console.log(failed ? `\nSMOKE FAILED (${failed})` : '\nSMOKE OK');
   process.exit(failed ? 1 : 0);
 }
 
