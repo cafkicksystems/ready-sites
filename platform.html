@@ -172,7 +172,7 @@ textarea{min-height:64px;resize:vertical}
     render();
   }
   function showGate(email){
-    $('gate').hidden = false; $('panel').hidden = true; $('out').hidden = !!email;
+    $('gate').hidden = false; $('panel').hidden = true; $('out').hidden = !email;
     $('who').textContent = email || '';
     if(email) $('gate').querySelector('p').textContent = 'الحساب ' + email + ' مش مسجل كإدارة. سجل دخول بحساب تاني.';
   }
