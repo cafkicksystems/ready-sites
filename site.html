@@ -1196,7 +1196,11 @@ document.addEventListener('click',e=>{
   else if(t.dataset.open){ openProduct(t.dataset.open); }
 });
 function add(id,quiet){
-  const pr=byId(id); if(pr&&pr.sold_out&&!isSlotBook()){ toast(tx('err.sold')); return; }
+  const pr=byId(id);
+  /* محل لسه على رقم القالب: البوابة بترفض الحجز في الآخر. بنرفضه هنا من أول ضغطة
+     عشان العميل ما يمشيش في الحجز كله ويطلع من غير حاجة. السيرفر بيفضل يرفض كمان. */
+  if((isSlotBook()||isRental()) && orderGated()){ toast(tx(menuPending()?'gate.menu':gateOffKey())); return; }
+  if(pr&&pr.sold_out&&!isSlotBook()){ toast(tx('err.sold')); return; }
   if(isSlotBook()){ openBooking(id); return; }
   if(isRental()){
     /* المحل المقفول مؤقتًا: الزائر لسه شايف الوحدات، بس الحجز الجديد بيترفض
@@ -1248,6 +1252,7 @@ function setMeta(desc){
 }
 function openProduct(id){
   const p=byId(id); if(!p) return;
+  if(isSlotBook() && orderGated()){ toast(tx(menuPending()?'gate.menu':gateOffKey())); return; }
   if(isSlotBook()){ openBooking(id); return; }
   pmId=id; pmQty=1; pmVar=''; renderPm();
   pm.classList.add('on'); pmBg.classList.add('on');
