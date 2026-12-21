@@ -297,7 +297,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     const noMethod=!pm;
     const chipTxt=st==='chosen'
       ? (isTransfer?t('t.payTransferChip'):(isCash?t('t.payCashChip'):t('t.payChosen').replace('{x}',pm||'—')))
-      : (st?PAY_LBL()[st]||st:t('t.pickPay'));
+      : (isCash&&st!=='confirmed'?t('t.payCashChip'):(st?PAY_LBL()[st]||st:t('t.pickPay')));
     /* سطر التحويل لمحل عنده محفظة، بس للطلب اللي بيتحوّل فعلاً أو اللي لسه ماختارش */
     const showTransfer = !!set.handle && (isTransfer || noMethod);
     const openChoice = st==='' || st==='rejected';
@@ -307,10 +307,10 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     PAYMETHOD = isTransfer ? 'transfer' : (isCash ? pm : '');
     box.innerHTML = `<h3>${t('t.pay')}</h3>
       <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
-      ${st==='awaiting'?`<p class="t-pay-line">${t('t.payWait')}</p>`:''}
-      ${(st==='rejected'&&String(o.pay_note||'').trim())?`<p class="t-pay-note" style="color:#a12222;font-weight:700">${t('t.rejectWhy')} ${esc(o.pay_note)}</p>`:''}
-      ${st==='rejected'?`<p class="t-pay-line">${t('t.payAgain')}</p>`:''}
-      ${(isCash&&(st===''||st==='chosen'))?`<p class="t-pay-line">${t('t.payCash')}</p>`:''}
+      ${(st==='awaiting'&&!isCash)?`<p class="t-pay-line">${t('t.payWait')}</p>`:''}
+      ${(!isCash&&st==='rejected'&&String(o.pay_note||'').trim())?`<p class="t-pay-note" style="color:#a12222;font-weight:700">${t('t.rejectWhy')} ${esc(o.pay_note)}</p>`:''}
+      ${(!isCash&&st==='rejected')?`<p class="t-pay-line">${t('t.payAgain')}</p>`:''}
+      ${(isCash&&st!=='confirmed')?`<p class="t-pay-line">${t('t.payCash')}</p>`:''}
       ${(st==='chosen'&&isTransfer)?`<p class="t-pay-line">${t('t.payTransferLine')}</p>`:''}
       ${showTransfer?`<p class="t-pay-line">${t('t.transfer')} <b>${esc(money(o.total, s.currency))}</b> ${t('t.on')} <b dir="ltr">${esc(set.handle)}</b></p>`:''}
       ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
