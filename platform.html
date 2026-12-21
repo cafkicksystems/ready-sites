@@ -106,7 +106,7 @@ textarea{min-height:64px;resize:vertical}
 <script>
 (function(){
   var SB = window.SB;
-  var state = { tab: 'req', reqState: 'pending', billing: null };
+  var state = { tab: 'req', reqState: 'pending', billing: null, audit: {} };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -324,13 +324,25 @@ textarea{min-height:64px;resize:vertical}
     $('q').oninput = debounce(function(){ loadShops($('q').value); }, 350);
     loadShops('');
   }
+  function auditLine(r){
+    var a = state.audit && state.audit[r.slug];
+    if(!a) return '';
+    return '<div class="muted" style="margin-top:4px;font-size:.74rem">اتحط على اشتراك ' + dt(a.at) + ' — ' + esc(a.by || '—') + '</div>';
+  }
   function debounce(fn, ms){ var t; return function(){ clearTimeout(t); t = setTimeout(fn, ms); }; }
 
   async function loadShops(q){
     var out = $('shopsOut'); if(!out) return;
-    var j;
-    try { j = await SB.rpc('platform_shops', { p_query: q || '' }, true); }
+    var j, a = null;
+    try {
+      j = await SB.rpc('platform_shops', { p_query: q || '' }, true);
+      a = await SB.rpc('platform_audit_recent', { p_limit: 300 }, true).catch(function(){ return null; });
+    }
     catch(e){ fail(e); out.innerHTML = '<div class="empty">مش قادر أحمّل المحلات.</div>'; return; }
+    state.audit = {};
+    if(a && a.ok && a.rows) a.rows.forEach(function(x){
+      if(x.action === 'subscribe' && !state.audit[x.shop_slug]) state.audit[x.shop_slug] = x;
+    });
     if(!j || !j.ok){ out.innerHTML = '<div class="empty">مش مسموح.</div>'; return; }
     var rows = j.rows || [];
     if(!rows.length){ out.innerHTML = '<div class="empty">مفيش محلات بالبحث ده.</div>'; return; }
@@ -345,7 +357,9 @@ textarea{min-height:64px;resize:vertical}
             '<span><span class="k">المدة</span> ' + (r.period_days || '—') + '</span>' +
             '<span><span class="k">ينتهي</span> ' + dt(r.expires_at) + '</span></div>' +
           (r.pending ? '<div class="muted" style="margin-top:6px">' + r.pending + ' طلب مستني</div>' : '') +
+          auditLine(r) +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+            (!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
             '<button class="btn s" data-price="' + esc(r.slug) + '">السعر والمدة</button>' +
             (r.suspended ? '<button class="btn s" data-unsuspend="' + esc(r.slug) + '">فك الإيقاف</button>'
                          : '<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>') +
@@ -369,8 +383,10 @@ textarea{min-height:64px;resize:vertical}
             '<div style="margin-top:4px"><button class="btn s" data-price="' + esc(r.slug) + '">تعديل</button></div></td>' +
           '<td class="muted">' + dt(r.started_at) + '</td>' +
           '<td class="muted">' + dt(r.expires_at) + '</td>' +
-          '<td>' + shopPill(r) + (r.pending ? '<div class="muted">' + r.pending + ' طلب مستني</div>' : '') + '</td>' +
+          '<td>' + shopPill(r) + (r.pending ? '<div class="muted">' + r.pending + ' طلب مستني</div>' : '') +
+            auditLine(r) + '</td>' +
           '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            (!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
             (r.suspended
               ? '<button class="btn s" data-unsuspend="' + esc(r.slug) + '">فك الإيقاف</button>'
               : '<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>') +
@@ -392,6 +408,22 @@ textarea{min-height:64px;resize:vertical}
         var d = prompt('مدة الاشتراك بالأيام:', r.period_days || 30);
         if(d === null) return;
         act('platform_shop_price', { p_slug: r.slug, p_price: Number(p) || 0, p_period_days: Number(d) || 30 }, 'اتحفظ السعر.');
+      };
+    });
+    Array.prototype.forEach.call(out.querySelectorAll('[data-sub]'), function(b){
+      b.onclick = function(){
+        var r = bySlug[b.dataset.sub] || {};
+        var p = prompt('سعر الاشتراك للمحل ده (جنيه):', r.price || '');
+        if(p === null) return;
+        var d = prompt('مدة الاشتراك بالأيام:', r.period_days || 30);
+        if(d === null) return;
+        var price = Number(p) || 0, days = Number(d) || 0;
+        if(price <= 0 || days <= 0){ toast('السعر والمدة لازم يكونوا أكبر من صفر.'); return; }
+        var msg = 'هتحط «' + (r.name || r.slug) + '» (/s/' + (r.handle || r.slug) + ') على اشتراك بـ ' +
+                  price.toLocaleString('en-US') + ' ج.م لمدة ' + days + ' يوم.\n\n' +
+                  'المتجر مش هيتقفل، بس مش هيتفتح للطلب ولا يدخل البحث لحد ما تقبل أول دفعة.\n\nمتأكد؟';
+        if(!confirm(msg)) return;
+        act('platform_shop_subscribe', { p_slug: r.slug, p_price: price, p_period_days: days }, 'اتحط على اشتراك.');
       };
     });
     Array.prototype.forEach.call(out.querySelectorAll('[data-suspend]'), function(b){
