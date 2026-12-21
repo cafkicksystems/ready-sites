@@ -401,8 +401,24 @@ export async function onRequestGet(ctx) {
     html = html.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
   }
   const claimed = !!(data && data.shop && data.shop.claimed);
+  /* الاشتراك: المتجر اللي لسه مدفعش بيفضل موجود وصفحته بتتفتح، بس ماياخدش طلبات
+     ومايتفهرسش. السؤال بيتسأل لـpublic.shop_paid_ok مرة واحدة، ونفس الإجابة هي اللي
+     بتحكم الفهرسة وبوابة الصفحة — مفيش تعريف تاني لـ«متجر شغال» هنا. */
+  let billingLive = true;
+  try {
+    const br = await fetch(SB_URL + '/rest/v1/rpc/shop_paid_ok', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_slug: handle })
+    });
+    if (br.ok) billingLive = (await br.json()) !== false;
+  } catch (e) { billingLive = true; }
   /* الديمو بياخد نفس معاملة المحل اللي لسه مش متسجل: noindex، حتى لو عليه صاحب */
-  const indexable = claimed && !(data && data.shop && data.shop.demo) && !isTestHandle(handle);
+  const indexable = claimed && !(data && data.shop && data.shop.demo) && !isTestHandle(handle) && billingLive;
+  /* نفس الإجابة بتروح للصفحة نفسها: بوابة الطلب بتقفل، والكلام للعميل مختلف عن «رقم مش حقيقي» */
+  if (!billingLive) {
+    html = html.replace('</body>', '<script>window.__RS_BILLING=' + JSON.stringify({ live: false }).replace(/</g, '\\u003c') + ';</script></body>');
+  }
   /* مفيش كاش على الصفحة دي عند الحافة، والهيدر القديم كان بيقول ٣٠٠ ثانية.
      ده كان كلام مش حقيقي: أي حد يقراه بعد كده يفتكره وعد بكاش مش موجود.
      المقاسات (اتقاست ١١ ديسمبر ٢٠٢٦ على معاينة tpl، مش من توثيق المنصة):

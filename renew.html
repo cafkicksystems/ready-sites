@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اشتراك المتجر — Readysite</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="/fonts.css?v=45119eed">
+<style>
+:root{ --ink:#0f172a; --ink2:#5b6770; --line:#e4e7ec; --paper:#fff; --surface:#f6f7f9;
+  --accent:#1f6f5c; --accent2:#155847; --warn:#b45309; --danger:#b42318; --ok:#15803d;
+  --f:'Cairo',Tahoma,system-ui,sans-serif; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--f);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.3}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.in{max-width:720px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:800}
+.sp{flex:1}
+main{max-width:720px;margin:0 auto;padding:20px 16px 64px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:.6rem 1rem;cursor:pointer;font-size:.9rem;display:inline-block;text-decoration:none}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.p:hover{background:var(--accent2)}
+.btn[disabled]{opacity:.55;cursor:default}
+.pill{display:inline-block;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.pill.ok{background:#e7f5ee;color:var(--ok)}
+.pill.warn{background:#fdf3e2;color:var(--warn)}
+.pill.bad{background:#fdecea;color:var(--danger)}
+.pill.mut{background:#eef1f4;color:var(--ink2)}
+.muted{color:var(--ink2);font-size:.85rem}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:.82rem;font-weight:700;color:var(--ink2)}
+input[type=text],textarea{font:inherit;font-size:.92rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:10px;width:100%;background:var(--paper);color:var(--ink)}
+input[type=file]{font:inherit;font-size:.86rem}
+textarea{min-height:60px;resize:vertical}
+.hint{font-size:.8rem;color:var(--ink2)}
+.box{background:#f4f7f6;border:1px solid #dbe7e3;border-radius:12px;padding:14px;margin-bottom:14px}
+.big{font-size:1.35rem;font-weight:800}
+.num{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:1.05rem;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.85rem;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:none}
+.login{max-width:380px;margin:10vh auto 0;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="brand">Readysite</div>
+  <div class="sp"></div>
+  <a class="btn" href="/dashboard" id="dashLink" style="display:none">الداشبورد</a>
+</div></header>
+
+<main id="app">
+  <section id="gate" class="login" hidden>
+    <h1 style="font-size:1.25rem">اشتراك المتجر</h1>
+    <p class="muted">سجل دخول بنفس حساب المتجر عشان تشوف اشتراكك وتدفع.</p>
+    <button class="btn p" id="signin">تسجيل الدخول</button>
+  </section>
+  <section id="body" hidden></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="/app.js?v=ef40e698"></script>
+<script>
+(function(){
+  var SB = window.SB;
+  var params = new URLSearchParams(location.search);
+  var key = params.get('s') || params.get('shop') || '';
+  var st = { shop: null, slug: '', billing: null, rows: [], settings: null, pending: false };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function money(n){ var v = Number(n||0); return v ? v.toLocaleString('en-US') + ' ج.م' : ''; }
+  function dt(v){ if(!v) return '—'; var d = new Date(v); return isNaN(d) ? '—' : d.toLocaleDateString('ar-EG', { day:'2-digit', month:'short', year:'numeric' }); }
+  function daysLeft(v){ return v ? Math.floor((new Date(v).getTime() - Date.now())/86400000) : null; }
+  function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 3000); }
+
+  async function boot(){
+    if(!SB.auth.email()){ $('gate').hidden = false; return; }
+    var tok = await SB.auth.token();
+    if(!tok){ SB.auth.clear(); $('gate').hidden = false; return; }
+    if(!key){
+      $('gate').hidden = true;
+      $('body').hidden = false;
+      $('body').innerHTML = '<div class="card"><h1 style="font-size:1.1rem">محتاج لينك المتجر</h1><p class="muted">افتح الصفحة دي من الداشبورد، أو ضيف <span class="ltr">?s=</span> ولينك متجرك في آخر العنوان.</p></div>';
+      return;
+    }
+    $('gate').hidden = true; $('body').hidden = false;
+    $('body').innerHTML = '<div class="card"><div class="muted">جاري التحميل…</div></div>';
+    try { await load(); render(); } catch(e){
+      $('body').innerHTML = '<div class="card"><div class="muted">مش قادر أحمّل بيانات المتجر. جرّب تحديث الصفحة.</div></div>';
+    }
+  }
+  $('signin').onclick = async function(){
+    try { await window.AuthUI.open({ mode: 'in' }); await boot(); } catch(e){}
+  };
+
+  async function load(){
+    var pub = await SB.getShop(key);
+    if(!pub || !pub.shop || pub.shop.retired){ throw new Error('shop'); }
+    st.shop = pub.shop; st.slug = pub.shop.slug;
+    /* السعر والمدة على المحل نفسه، وبيتقروا من نفس المكان اللي الطلب بيتسجل منه */
+    var mine = await SB.rpc('shop_payments_mine', { p_slug: st.slug }, true);
+    if(!mine || !mine.ok) throw new Error('auth');
+    st.rows = mine.rows || [];
+    st.billing = mine.billing || {};
+    st.pending = !!(st.billing && st.billing.pending);
+  }
+
+  function render(){
+    var b = st.billing || {}, cfg = b.pay || {};
+    var d = daysLeft(b.expires_at);
+    var out = '';
+    out += '<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+      '<h1 style="font-size:1.15rem">' + esc(st.shop.name || 'متجرك') + '</h1>' + statePill(b, d) + '</div>' +
+      '<p class="muted" style="margin:6px 0 0">' +
+        (b.required
+          ? (b.suspended
+              ? 'المتجر موقوف دلوقتي. ' + (st.rows.length ? '' : '') + 'لما الدفع يتأكد بيرجع يشتغل تاني.'
+              : (d !== null && d >= 0
+                  ? 'اشتراكك شغال لحد ' + dt(b.expires_at) + ' — فاضل ' + d + ' يوم.'
+                  : (d !== null ? 'الاشتراك خلص يوم ' + dt(b.expires_at) + '. جدده عشان المتجر ياخد طلبات تاني.' : 'المتجر مستني أول دفعة عشان يشتغل.')))
+          : 'المتجر مش مربوط باشتراك دلوقتي.') + '</p></div>';
+
+    if(b.suspended){
+      out += '<div class="card"><h2 style="font-size:1rem;margin-bottom:6px">المتجر موقوف</h2>' +
+        (b.suspend_note ? '<p class="muted" style="margin:0 0 6px">السبب: ' + esc(b.suspend_note) + '</p>' : '') +
+        '<p class="muted" style="margin:0">عشان يترجع يشتغل، حوّل قيمة الاشتراك وارفع صورة التحويل تحت، ولما نتأكد من التحويل بيرجع يفتح.</p></div>';
+    }
+
+    /* the transfer instructions + the form */
+    var hasNumber = !!(cfg.instapay_handle || cfg.vodafone_handle);
+    var price = Number(b.price || 0);
+    if(st.pending){
+      out += '<div class="card"><h2 style="font-size:1rem;margin-bottom:6px">طلبك تحت المراجعة</h2>' +
+        '<p class="muted" style="margin:0">وصلنا طلب دفع منك، وبنراجعه. مش محتاج تبعت تاني — لو في حاجة هنكلمك على واتساب.</p></div>';
+    } else if(!hasNumber || !price){
+      out += '<div class="card"><h2 style="font-size:1rem;margin-bottom:6px">السعر لسه مااتحددش</h2>' +
+        '<p class="muted" style="margin:0">' + (hasNumber ? 'محتاجين نحدد سعر اشتراك متجرك الأول.' : 'بيانات التحويل مش متسجلة عندنا لسه.') + ' كلمنا على واتساب ونظبطها قبل ما تحوّل أي مبلغ.</p>' +
+        '<p style="margin:12px 0 0"><a class="btn" href="https://wa.me/201501015999" rel="noopener noreferrer">واتساب</a></p></div>';
+    } else {
+      out += '<div class="card">' +
+        '<h2 style="font-size:1rem;margin-bottom:10px">ادفع الاشتراك</h2>' +
+        '<div class="box">' +
+          (price ? '<div class="big">' + money(price) + '</div>' : '') +
+          '<div class="muted" style="margin-bottom:8px">' + (b.period_days || 30) + ' يوم' + (price ? ' من أول ما نتأكد من التحويل' : '') + '</div>' +
+          (cfg.instapay_handle ? '<div class="num"><span>إنستاباي:</span> <span class="ltr">' + esc(cfg.instapay_handle) + '</span>' +
+            '<button class="btn" type="button" data-copy="' + esc(cfg.instapay_handle) + '">نسخ</button></div>' +
+            (cfg.instapay_name ? '<div class="muted">باسم: ' + esc(cfg.instapay_name) + '</div>' : '') : '') +
+          (cfg.vodafone_handle ? '<div class="num" style="margin-top:8px"><span>فودافون كاش:</span> <span class="ltr">' + esc(cfg.vodafone_handle) + '</span>' +
+            '<button class="btn" type="button" data-copy="' + esc(cfg.vodafone_handle) + '">نسخ</button></div>' : '') +
+          (cfg.note ? '<div class="hint" style="margin-top:10px">' + esc(cfg.note) + '</div>' : '') +
+        '</div>' +
+        '<div class="field"><label>صورة التحويل</label>' +
+          '<input type="file" id="proof" accept="image/jpeg,image/png,image/webp"></div>' +
+        '<div class="field"><label>ملاحظة (اختياري)</label>' +
+          '<input type="text" id="note" placeholder="رقم عملية التحويل أو أي حاجة تحب تقولها"></div>' +
+        '<button class="btn p" id="send">ابعت الطلب</button>' +
+        '<p class="hint" style="margin:10px 0 0">مش بناخد دفع أونلاين على الصفحة. بتحوّل من تطبيق البنك أو المحفظة، وترفع صورة التحويل هنا، وإحنا بنأكدها بإيدينا.</p>' +
+      '</div>';
+    }
+
+    if(st.rows.length){
+      out += '<div class="card"><h2 style="font-size:1rem;margin-bottom:8px">طلباتك</h2><table><thead><tr>' +
+        '<th>التاريخ</th><th>المبلغ</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody>';
+      st.rows.forEach(function(r){
+        var pill = r.state === 'pending' ? '<span class="pill warn">تحت المراجعة</span>'
+          : r.state === 'approved' ? '<span class="pill ok">مقبول</span>' : '<span class="pill bad">مرفوض</span>';
+        out += '<tr><td class="muted">' + dt(r.created_at) + '</td>' +
+          '<td>' + (money(r.amount) || '—') + '</td><td>' + pill + '</td>' +
+          '<td class="muted">' + esc(r.state === 'rejected' ? (r.review_note || '') : (r.note || '')) + '</td></tr>';
+      });
+      out += '</tbody></table></div>';
+    }
+
+    $('body').innerHTML = out;
+    $('dashLink').style.display = 'inline-block';
+    $('dashLink').href = '/dashboard?site=' + encodeURIComponent(st.slug);
+
+    document.querySelectorAll('[data-copy]').forEach(function(btn){
+      btn.onclick = function(){
+        var v = btn.dataset.copy;
+        if(navigator.clipboard){ navigator.clipboard.writeText(v).then(function(){ toast('اتنسخ.'); }, function(){ toast(v); }); }
+        else toast(v);
+      };
+    });
+    if($('send')) $('send').onclick = send;
+  }
+
+  function statePill(b, d){
+    if(b.suspended) return '<span class="pill bad">موقوف</span>';
+    if(!b.required) return '<span class="pill mut">من غير اشتراك</span>';
+    if(d === null) return '<span class="pill warn">مستني الدفع</span>';
+    if(d < 0) return '<span class="pill bad">منتهي</span>';
+    if(d === 0) return '<span class="pill warn">بينتهي النهارده</span>';
+    if(d <= 5) return '<span class="pill warn">فاضل ' + d + ' يوم</span>';
+    return '<span class="pill ok">شغال</span>';
+  }
+
+  async function send(){
+    var btn = $('send');
+    var file = ($('proof').files || [])[0];
+    if(!file){ toast('ارفع صورة التحويل الأول.'); return; }
+    btn.disabled = true; btn.textContent = 'جاري الرفع…';
+    try {
+      var tok = await SB.auth.token();
+      if(!tok) throw new Error('الجلسة انتهت، سجل دخول تاني');
+      var ext = file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
+      var path = st.slug + '/' + Date.now() + '.' + ext;
+      var up = await fetch(SB.url + '/storage/v1/object/billing/' + path, {
+        method: 'POST',
+        headers: { apikey: SB.key, Authorization: 'Bearer ' + tok, 'Content-Type': file.type || 'image/jpeg' },
+        body: file
+      });
+      if(!up.ok){ throw new Error('الصورة مش راضية تترفع — جرّب صورة تانية أو صغيرة'); }
+      var j = await SB.rpc('shop_payment_create', {
+        p_slug: st.slug, p_method: 'instapay', p_proof_path: path, p_note: ($('note').value || '').trim()
+      }, true);
+      if(!j || !j.ok) throw new Error(
+        j && j.error === 'slow' ? 'في طلب لسه متسجل — استنى دقيقة وجرب' :
+        j && j.error === 'no_price' ? 'السعر لسه مااتحددش، كلمنا على واتساب' : 'مش قادر أسجل الطلب');
+      toast('وصلنا طلبك. هنراجعه ونرجعلك.');
+      await load(); render();
+    } catch(e){
+      toast(e.message || 'حصلت مشكلة');
+      btn.disabled = false; btn.textContent = 'ابعت الطلب';
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
