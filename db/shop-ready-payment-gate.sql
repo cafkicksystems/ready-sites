@@ -6,13 +6,12 @@
    and nothing else; shop_index already calls it, so there is no second definition of ready. */
 begin;
 
-create or replace function public.shop_paid_ok(p_slug text)
- returns boolean
- language sql
- stable
- security definer
- set search_path to 'public'
-as $function$
+CREATE OR REPLACE FUNCTION public.shop_paid_ok(p_slug text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
   /* TODO(payment-gate): return whether the platform has confirmed this shop's payment.
      Nothing else in the readiness test should need to change when this becomes real. */
   select true;
