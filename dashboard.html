@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=aa4ad105">
 <script src="app.js?v=ef40e698"></script>
-<script src="/i18n.js?v=22133e69"></script>
+<script src="/i18n.js?v=50060263"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <script src="/pause.js?v=03d9105b"></script>
 <style>
@@ -3092,7 +3092,7 @@ function paintInfo(){
     <h2>الدفع</h2>
     <p class="tiny muted" style="text-align:start" id="payHelpNote">${payHelpText()}</p>
     <div class="pay-methods" id="payMethods">${['إنستاباي','فودافون كاش','تحويل بنكي','كاش عند الاستلام'].map(m=>`<label class="pay-m"><input type="checkbox" value="${m}" ${(PAY.methods||[]).indexOf(m)>=0?'checked':''}> <span>${m}</span></label>`).join('')}</div>
-    <p class="tiny muted" style="text-align:start;margin:.35rem 0 0" id="payFallbackNote">${RS_T('dh.pay.fallback')}</p>
+    <p class="tiny muted" style="text-align:start;margin:.35rem 0 0" id="payFallbackNote"${((PAY&&Array.isArray(PAY.methods)&&PAY.methods.length)?' hidden':'')}>${RS_T('dh.pay.fallback')}</p>
     <div class="opt-row" style="margin-top:.5rem"><div><label>رقم أو حساب التحويل</label><input id="payHandle" dir="ltr" placeholder="01000000000 أو name@instapay" value="${esc(PAY.handle||'')}"></div></div>
     <div class="opt-row"><div><label>ملاحظة للعميل (اختياري)</label><input id="payNote" placeholder="حوّل المبلغ الأول وبعدين ارفع صورة الإيصال." value="${esc(PAY.note||'')}"></div></div>
     <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="paySave">حفظ إعدادات الدفع</button></div>
@@ -3256,7 +3256,12 @@ function paintInfo(){
     const row=x.closest('.area-row'); if(row) row.remove();
   });
   el.querySelectorAll('#payMethods input').forEach(b=>{
-    b.addEventListener('change',()=>{ const p=el.querySelector('#payHelpNote'); if(p) p.textContent=payHelpText(); });
+    b.addEventListener('change',()=>{
+      const p=el.querySelector('#payHelpNote'); if(p) p.textContent=payHelpText();
+      /* سطر «مفيش طريقة مختارة» بيختفي أول ما يبقى فيه طريقة مختارة */
+      const f=el.querySelector('#payFallbackNote');
+      if(f) f.hidden=Array.from(el.querySelectorAll('#payMethods input')).some(x=>x.checked);
+    });
   });
   const payBtn=el.querySelector('#paySave');
   if(payBtn) payBtn.onclick=async()=>{
