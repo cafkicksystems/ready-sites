@@ -3,12 +3,13 @@
 <title></title>
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="/app.css?v=ee6e9e99">
+<link rel="stylesheet" href="/app.css?v=aa4ad105">
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
-<script src="/app.js?v=1c305d17"></script>
-<script src="/i18n.js?v=7fc9d7ef"></script>
+<script src="/app.js?v=ef40e698"></script>
+<script src="/i18n.js?v=755432be"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
+<script src="/pause.js?v=03d9105b"></script>
 </head>
 <body data-layout="grid" data-hero="image">
 <input id="hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">
@@ -91,7 +92,9 @@ window.moneyHtml=function(n,cur){return '<b class="num">'+grp(n)+'</b><small cla
 window.fmtDay=function(iso){if(!iso)return '';const en=(window.RS_LANG&&RS_LANG()==='en');const d=new Date(String(iso)+'T00:00:00');return d.getDate()+' '+(en?MO_EN[d.getMonth()]:MO_AR[d.getMonth()]);};
 window.durLabel=function(min){min=Math.max(5,Number(min)||30);const h=Math.floor(min/60),m=min%60,A=n=>grp(n);
  if(window.RS_LANG&&RS_LANG()==='en'){ if(h&&m)return h+' h '+m+' min'; if(h)return h===1?'1 hour':h+' hours'; return m+' min'; }
- if(h&&m)return A(h)+' ساعة و'+A(m)+' دقيقة'; if(h)return h===1?'ساعة':A(h)+' ساعات'; return A(m)+' دقيقة';};
+ /* عربي طبيعي: ساعة، ساعتين، ٣ ساعات، ١١ ساعة — مش «ساعة ١٢٠» ولا «٢ ساعات» */
+ const hw=h===1?'ساعة':(h===2?'ساعتين':(h<=10?A(h)+' ساعات':A(h)+' ساعة'));
+ if(h&&m)return hw+' و'+A(m)+' دقيقة'; if(h)return hw; return A(m)+' دقيقة';};
 const PH=()=>{try{return window.viIcon?window.viIcon((shop&&shop.template)||'_','ph-ic'):''}catch(_){return ''}};
 const SVC_KEY='rs_svc_'+slug;
 let svcMode=(()=>{try{return localStorage.getItem(SVC_KEY)==='in'?'in':'take'}catch(_){return 'take'}})();
@@ -349,7 +352,13 @@ const payList=()=>{ const out=new Set();
   return out; };
 function payFormHtml(bk){
   if(bk||isRental()||mode==='dinein'||isLaundry()) return '';
-  const s=payList(); if(!s.size) return '';
+  const s=payList();
+  /* F-11P: محل مفيهوش أي طريقة دفع متظبطة كان قسم الدفع بيختفي خالص، والطلب بيكمل
+     بكاش عند الاستلام من غير ما العميل يشوف كلمة عن الدفع. السلوك زي ما هو (كاش
+     عند الاستلام)، بس بقى مكتوب في نفس المكان اللي الطريقة المتظبطة بتظهر فيه. */
+  if(!s.size) return `<label id="payLbl">${tx('form.pay')}</label>
+    <div class="seg one" role="group" aria-labelledby="payLbl"><button type="button" class="seg-b on" aria-pressed="true" disabled>${tx('pay.cod0')}</button></div>
+    <p class="tiny muted" style="margin:.3rem 0 0">${esc(tx('pay.fallback'))}</p>`;
   const canT=s.has('transfer'), canC=s.has('cod');
   if(payM==='transfer'&&!canT) payM='cod';
   if(payM!=='transfer'&&!canC) payM='transfer';
@@ -765,6 +774,20 @@ async function refreshShop(){
   }catch(e){}
 }
 
+/* شاشة الإيقاف: كلام المنصة، مش كلام صاحب المحل. سبب المشغّل داخلي ومش بيتعرض للزائر. */
+/* شاشة الإيقاف: شعار المنصة وسطر واحد، ومفيش أي حاجة تانية — لا تاريخ ولا سبب ولا تواصل.
+   أي إضافة هنا قرار منتج جديد، مش افتراضي. */
+function pauseNotice(){
+  const en=(window.RS_LANG&&RS_LANG()==='en');
+  const line=en?'This site is paused for now. We will be back soon.':'الموقع متوقف مؤقتًا، وهنرجع قريب';
+  document.documentElement.setAttribute('dir', en?'ltr':'rtl');
+  document.title=line;
+  document.body.innerHTML=`<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:1.4rem;background:#f7f7f5;text-align:center">
+    <img src="/readysite-mark.svg?v=1" alt="" width="64" height="64" style="display:block;opacity:.9">
+    <p style="margin:0;font-size:1.05rem;line-height:1.8;color:#3a3f3d">${esc(line)}</p>
+  </div>`;
+}
+
 async function boot(){
   let d;
   /* محاولة تانية صامتة قبل شاشة الخطأ: اللي جاي من لينك واتساب وبيشوف "مش قادرين نفتح المحل"
@@ -783,6 +806,18 @@ async function boot(){
   try{
     if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
     shop=d.shop; products=d.products||[];
+    /* OP-1P: إيقاف من المنصة. القرار كله في pause.js، والسيرفر بيحسبه كمان؛ الصفحة بتعيد
+       الحساب على أي رد قديم (كاش، تبويب مفتوح من امبارح) عشان موقع موقوف ما يفضلش شغال.
+       لو الفحص نفسه فشل، الصفحة بتكمل — الحاجز الحقيقي على السيرفر مش هنا. */
+    try{
+      const pst=await withTimeout(SB.rpc('shop_pause_state',{p_slug:slug}),4000);
+      const dec=window.RS_pauseDecision?window.RS_pauseDecision(pst):null;
+      /* قفل دائم = عنوان مش موجود: نفس النتيجة اللي الزائر بيشوفها للينك غلط */
+      if(shop&&shop.retired_at){ return fail(tx('err.nfTitle')); }
+      /* الترتيب المحسوم: قفل دائم = عنوان مش موجود (فوق)؛ وإلا إيقاف شغّال بيغلب أي إغلاق
+         مؤقت من صاحب المحل، لأن ده قرار المنصة؛ والإغلاق المؤقت لوحده زي ما هو. */
+      if(dec&&dec.paused){ pauseNotice(); return; }
+    }catch(e){ console.warn('pause check',e); }
     /* محل لسه ما ظبطش التوصيل: بيستقبل استلام بس، فالصفحة بتبدأ على الاستلام */
     if(shop && shop.pickup_only) mode='pickup';
     /* كارت الترابيزة: المحل اللي بيسمح بالقعدة بس، والرقم بيتحط قبل أول رسم */
@@ -1295,15 +1330,30 @@ function bkSettings(){
   const s=Object.assign({open:'10:00',close:'23:00',step:30,capacity:1,staff:[],closed_days:[],breaks:[],horizon:21},d,bset||{});
   /* الساعات من المحل، مش من إعدادات الحجز: قبل كده كانت صفحة المحل تقول ٦ الصبح ومواعيده
      توصل ١٠ بالليل لأن الاتنين بيقروا من مكانين مختلفين */
-  const hr=shopDayHours(bDate);
-  if(hr&&hr.closed){ s.dayClosed=true; }
-  else if(hr){ s.open=m2t(hr.o); s.close=m2t(hr.c); }
+  /* F-11P: ساعات صاحب المحل هي المصدر الوحيد للمواعيد. مفيش رجوع لافتراضي القالب:
+     لو المالك ما ظبطش الساعات وحفظها، مفيش مواعيد بتتعرض أصلاً. */
+  const hr=(shop && shop.hours_owner_set===true) ? shopDayHours(bDate) : null;
+  if(!hr){ s.noHours=true; s.open=null; s.close=null; }
+  else if(hr.closed){ s.dayClosed=true; s.open=null; s.close=null; }
+  else { s.open=m2t(hr.o); s.close=m2t(hr.c); }
   /* صاحب المحل ماكتبش مواعيد ومفيش بنية: المواعيد اللي تحت دي نافذة إعدادات الحجز،
      مش مواعيد المحل. بنقولها للعميل بدل ما نقدّم يوم كامل كأنه مواعيد المحل. */
   s.hoursUnknown = !hr;
   s.staff=Array.isArray(s.staff)?s.staff:[];
   s.closed_days=Array.isArray(s.closed_days)?s.closed_days:[];
   s.breaks=Array.isArray(s.breaks)?s.breaks:[];
+  /* F-11P: القفل هنا اتحاد نفس الإشارتين اللي السيرفر بيجمعهم في `shop_hours_for`:
+     الأيام المقفولة في ساعات صاحب المحل، والأيام اللي في إعدادات الحجز القديمة.
+     القفل بيفوز على الفتح في الحالتين، فالمتجر مايعرضش ميعاد على يوم السيرفر
+     بيرفضه. السيرفر هو المرجع؛ العرض هنا بس ما بيعرضش حاجة هتترفض.
+     قبل كده كانت ساعات المحل بتحل محل الإشارة القديمة بدل ما تتجمع معاها، فمحل
+     مقفول من الإعدادات القديمة كان بيعرض مواعيد والسيرفر يرفضها. */
+  const _legacy=(s.closed_days||[]).map(Number).filter(n=>n>=0&&n<=6);
+  const _struct=(shop && shop.hours_owner_set===true && Array.isArray(shop.hours_struct))
+    ? shop.hours_struct.filter(r=>r&&r.x).map(r=>Number(r.d)).filter(n=>n>=0&&n<=6) : [];
+  s.closed_days=[...new Set([..._legacy,..._struct])];
+  /* ولما اليوم نفسه يكون في القايمة دي، الشيت مايعرضش مواعيد خالص — مش بس الزرار يتقفل */
+  if(bkClosedDay(bDate||todayISO(),s)){ s.dayClosed=true; s.open=null; s.close=null; }
   return s;
 }
 const AR_D='٠١٢٣٤٥٦٧٨٩';
@@ -1358,7 +1408,10 @@ function bkDays(){
    المواعيد ما تتكسرش. */
 const durShown=(p)=>{ const raw=p&&p.dur_min; if(raw===null||raw===undefined||raw==='') return 0;
   const d=Number(raw); if(!isFinite(d)||d<=0) return 0; return Math.max(5,d); };
-const durSched=(p)=>durShown(p)||30;
+const durSched=(p)=>durShown(p);   /* F-11P: مفيش مدة مخترعة — خدمة بلا مدة = مفيش مواعيد */
+/* F-11P: مدة واحدة لكل خدمة، من إعداد صاحب المحل، ومفيش اختيار للزائر. */
+function durOptsOf(p){ const d=durShown(p); return d?[d]:[]; }
+const bkDurOf=(p)=>durSched(p);
 function bkCard(p){
   const s=bkSettings(), dur=durSched(p);
   const e=TPL().emoji||'📅';
@@ -1385,7 +1438,7 @@ function bkTotals(){ const sel=bkSel();
   const base=sel.reduce((s,p)=>s+Number(p.price||0),0);
   const per=bkPartyPricing()==='per_head';
   return { n:sel.length, perHead:per,
-  dur: sel.reduce((s,p)=>s+durSched(p),0),
+  dur: sel.reduce((s,p)=>s+bkDurOf(p),0),
   price: per ? base*Math.max(1,Number(bParty)||1) : base }; }
 function openBooking(id){
   const p=byId(id); if(!p) return;
@@ -1476,10 +1529,10 @@ function renderBookSheet(){
     document.getElementById('bkGo').onclick=submitBooking;
     return;
   }
-  const slots=[]; const open=t2m(s.open), closeRaw=t2m(s.close), stepN=Number(s.step)||30;
+  const slots=[]; const hasHours=(s.open!=null && s.close!=null); const open=hasHours?t2m(s.open):-1, closeRaw=hasHours?t2m(s.close):-1, stepN=Number(s.step)||30;
   /* محل بيقفل بعد نص الليل: القفل 00:00 معناه آخر اليوم مش أوله */
   const close = closeRaw<=open ? closeRaw+1440 : closeRaw;
-  if(dur>0 && !s.dayClosed) for(let m=open; m+dur<=close; m+=stepN){ slots.push({m, hm:m2t(m), free: bkSlotFree(m,dur,s)}); }
+  if(hasHours && dur>0 && !s.dayClosed) for(let m=open; m+dur<=close; m+=stepN){ slots.push({m, hm:m2t(m), free: bkSlotFree(m,dur,s)}); }
   const anyFree = slots.some(x=>x.free);
   const days=bkDays();
   const svcRows = products.map(p=>{
@@ -1487,14 +1540,14 @@ function renderBookSheet(){
     return `<button type="button" class="bk-svcrow${on?' on':''}" data-svc="${esc(p.id)}">
       <span class="bk-chk">${on?'✓':'+'}</span>
       <span class="bk-svcname">${esc(arNum(pname(p)))}</span>
-      <span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}${bkPerHead()?' <em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></button>`;
+      <span class="bk-svcmeta">${durShown(p)?esc(durLabel(bkDurOf(p)))+'\u00A0·\u00A0':''}${money(p.price,cur())}${bkPerHead()?' <em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></button>`;
   }).join('');
   const chosen=bkSel();
   const svcBlock = chosen.length
-    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${durShown(p)?esc(durLabel(durShown(p)))+' · ':''}${money(p.price,cur())}${bkPerHead()?' <em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">${tx('bk.change')}</button></div>`
+    ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${durShown(p)?esc(durLabel(bkDurOf(p)))+'\u00A0·\u00A0':''}${money(p.price,cur())}${bkPerHead()?' <em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">${tx('bk.change')}</button></div>`
     : `<div class="bk-svclist">${svcRows}</div>`;
   sheetBody.innerHTML = `<div class="bk-sec"><label>${chosen.length?tx('bk.chosenSvc'):tx('bk.pickSvc')}</label>${svcBlock}
-      <div class="bk-run"><b>${grp(T.n)} ${T.n===1?tx('bk.svcOne'):tx('bk.svcMany')}</b><span>${T.dur?esc(durLabel(T.dur))+' · '+money(T.price,shop.currency)+(bkPerHead()&&bParty>1?' · '+bkPerHeadNote(bkBase(),bParty):''):tx('bk.pickSvcFirst')}</span></div></div>
+      <div class="bk-run"><b>${grp(T.n)} ${T.n===1?tx('bk.svcOne'):tx('bk.svcMany')}</b><span>${T.dur?esc(durLabel(T.dur))+'\u00A0·\u00A0'+money(T.price,shop.currency)+(bkPerHead()&&bParty>1?' · '+bkPerHeadNote(bkBase(),bParty):''):tx('bk.pickSvcFirst')}</span></div></div>
     <div class="bk-sec"><label>${tx('bk.day')}</label><div class="bk-days">${days.map(d=>{
       const dt=new Date(d+'T00:00:00');
       const wd=(EN?WD_EN:WD_AR)[dt.getDay()];
@@ -1507,8 +1560,8 @@ function renderBookSheet(){
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">${tx('bk.anyStaff')}</button>
       ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(staffName(st))}</button>`).join('')}
     </div></div>`:''}
-    <div class="bk-sec"><label>${tx('bk.slot')}</label>${s.hoursUnknown?`<div class="tiny muted" style="margin:.1rem 0 .35rem">${tx('bk.hoursUnknown')}</div>`:''}${!dur?`<div class="empty tiny">${tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
-      :`<div class="empty tiny">${bParty>bkMaxHeads()?tx('bk.partyTooBig').replace('{n}',arNum(String(bkMaxHeads()))):tx('bk.noSlots')}</div>`)}</div>`;
+    <div class="bk-sec"><label>${tx('bk.slot')}</label>${s.noHours?`<div class="tiny muted" style="margin:.1rem 0 .35rem">${tx('bk.hoursUnset')}</div>`:''}${s.noHours?'':(!dur?`<div class="empty tiny">${chosen.length?tx('bk.durUnset'):tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
+      :`<div class="empty tiny">${bParty>bkMaxHeads()?tx('bk.partyTooBig').replace('{n}',arNum(String(bkMaxHeads()))):tx('bk.noSlots')}</div>`))}</div>`;
   sheetFoot.innerHTML = `<div class="bk-foot"><div><small>${tx('cart.total')}</small><b>${money(T.price,shop.currency)}</b>${bkPerHeadNote(bkBase(),bParty)}</div>
     <button class="btn btn-primary" id="bkNext" ${(bTime&&dur)?'':'disabled'}>${bTime?tx('bk.next'):tx('bk.pickSlotBtn')}</button></div>`;
   const chg=document.getElementById('bkChange');
@@ -1518,7 +1571,8 @@ function renderBookSheet(){
     if(i>=0) bSvcIds.splice(i,1); else bSvcIds.push(id);
     bTime=''; renderBookSheet();
   });
-  sheetBody.querySelectorAll('.bk-day').forEach(b=>b.onclick=()=>{ bDate=b.dataset.d; bTime=''; renderBookSheet(); });
+  /* أيام الشهر بس — شرائح المدة ليها معالجها هي، وما ينفعش تتحسب كيوم */
+  sheetBody.querySelectorAll('.bk-day:not([data-opt])').forEach(b=>b.onclick=()=>{ bDate=b.dataset.d; bTime=''; renderBookSheet(); });
   sheetBody.querySelectorAll('.bk-chip').forEach(b=>b.onclick=()=>{ bStaff=b.dataset.st; bTime=''; renderBookSheet(); });
   sheetBody.querySelectorAll('.bk-slot').forEach(b=>b.onclick=()=>{ bTime=b.dataset.t; renderBookSheet(); });
   /* the day strip sits low in the sheet: bring it fully above the sticky footer once, when the

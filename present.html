@@ -80,7 +80,7 @@
     @keyframes rs-studio-reveal{from{transform:translateY(4px)}to{transform:translateY(0)}}
   }
 </style>
-<script src="/app.js?v=1c305d17"></script>
+<script src="/app.js?v=ef40e698"></script>
 </head>
 <body>
 <div class="wrap">
@@ -155,7 +155,7 @@ async function render(d){
   else { $('call').style.display='none'; $('wa').style.display='none'; }
   $('svc').innerHTML=ps.map(p=>`<div><span><b>${esc(p.name)}</b>${p.descr?' — '+esc(p.descr):''}</span>${p.price>0?`<em>من ${ltr(ar(p.price))} ${esc(s.currency||'ج.م')}</em>`:''}</div>`).join('')||'<div><span>الخدمات هتظهر هنا</span></div>';
   $('gal').innerHTML=ps.filter(p=>p.image).slice(0,8).map(p=>`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`).join('');
-  $('svcSel').innerHTML='<option value="">اختار خدمة</option>'+ps.map(p=>`<option>${esc(p.name)}</option>`).join('');
+  $('svcSel').innerHTML='<option value="">اختار خدمة</option>'+ps.map(p=>`<option value="${esc(String(p.id))}">${esc(p.name)}</option>`).join('');
   $('info').innerHTML=`<div><b>المواعيد</b>${esc(s.hours||'—')}</div><div><b>العنوان</b>${esc(s.address||'—')}</div><div><b>الموبايل</b>${/[·•\u2026*]/.test(String(s.phone||''))?'اتصل من الزرار فوق':ltr(ar(s.phone||'—'))}</div>`;
   $('biName').textContent=name;
   $('biHours').textContent=s.hours||'—';
@@ -166,7 +166,7 @@ async function render(d){
      نفس إعدادات الحجز بتاعة المتجر (فتح/قفل/خطوة/سعة/موظفين/أيام قفل/استراحات)،
      والمواعيد اللي طلبها حد تاني بتتقفل. لو الإعدادات مش راجعة، الفورم بيرجع
      لخانة اليوم المكتوبة بإيد — مش بنقفل الطريق على الزائر. */
-  let bset=null, busy=[], bservices=[], selDay='', selTime='', selStaff='', durMin=30;
+  let bset=null, busy=[], bservices=[], selDay='', selTime='', selStaff='', durMin=30, selOpt=0;
   const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const t2m=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(v||''));return m?(+m[1])*60+(+m[2]):-1;};
@@ -213,8 +213,35 @@ async function render(d){
       staff.map(st=>`<button type="button" class="bk-chip${String(selStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(st.name||'')}</button>`).join('');
     $('staffs').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ selStaff=b.dataset.st; selTime=''; renderStaff(); renderSlots(); });
   }
+  /* F-11P: مدة واحدة لكل خدمة، من إعداد صاحب المحل. مفيش اختيار مدة للعميل. */
+  function durOptsOf(svc){
+    /* F-11P: مدة واحدة محفوظة. خدمة بلا مدة = مفيش مواعيد، مش ٣٠ دقيقة افتراضية */
+    const d=Math.round(Number(svc&&svc.dur_min)||0); return d>=5?[d]:[];
+  }
+  function paintOpts(svc){
+    let box=$('optBox');
+    const opts=durOptsOf(svc);
+    if(!box){
+      box=document.createElement('div'); box.id='optBox'; box.className='pick';
+      const anchor=$('svcSel'); if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+    /* المدة الافتراضية هي أول خيار للخدمة، مش ٣٠ دقيقة من الفراغ */
+    /* مدة واحدة: مفيش اختيار بيتعرض، والقيمة هي مدة الخدمة نفسها */
+    if(!svc){ box.hidden=true; box.innerHTML=''; return; }
+    box.hidden=true; box.innerHTML=''; durMin=opts[0]||0; selOpt=durMin;
+  }
+
+  /* F-11P: ساعات المحل من صاحب المحل بس. مفيش افتراضي قالب بيولّد مواعيد هنا. */
+  const ownerHours=(iso)=>{ if(!s||s.hours_owner_set!==true) return null;
+    const a=Array.isArray(s.hours_struct)?s.hours_struct:[]; if(!a.length) return null;
+    const row=a.find(x=>x&&Number(x.d)===wdOf(iso)); if(!row) return null;
+    if(row.x) return {closed:true};
+    const o=t2m(row.o), c=t2m(row.c); if(o<0||c<0||o===c) return null; return {o,c}; };
   function renderSlots(){
-    const open=t2m(bset.open), close=t2m(bset.close), step=Math.max(5,Number(bset.step)||30);
+    const oh=ownerHours(selDay);
+    if(!oh||oh.closed){ $('slots').innerHTML=''; $('slotNote').textContent=oh&&oh.closed?'المحل مقفول في اليوم ده.':'المحل لسه مظبطش مواعيد الحجز — كلمه على واتساب قبل ما تيجي.'; renderSum(); return; }
+    if(!durMin){ $('slots').innerHTML=''; $('slotNote').textContent='الخدمة دي مش متظبط لها مدة — كلمه على واتساب قبل ما تيجي.'; renderSum(); return; }
+    const open=oh.o, close=oh.c, step=Math.max(5,Number(bset.step)||30);
     let h='', any=false;
     for(let m=open;m+durMin<=close;m+=step){
       const f=freeAt(m); if(f) any=true;
@@ -228,9 +255,10 @@ async function render(d){
   /* الملخص جنب الفورم: اللي اختاره الزائر بالسعر، عشان الشاشة الكبيرة ما تبقاش فاضية ولزّار يعرف هو بيحجز إيه */
   function renderSum(){
     const box=$('biSum'); if(!box) return;
-    const nm=$('svcSel')?$('svcSel').value:'';
-    if(!nm&&!selDay){ box.innerHTML='<span class="empty-line">اختار الخدمة والميعاد وهتلاقيهم هنا.</span>'; return; }
-    const svc=(bservices||[]).find(x=>String(x.name)===String(nm))||ps.find(x=>String(x.name)===String(nm));
+    const sid=$('svcSel')?$('svcSel').value:'';
+    if(!sid&&!selDay){ box.innerHTML='<span class="empty-line">اختار الخدمة والميعاد وهتلاقيهم هنا.</span>'; return; }
+    const svc=(bservices||[]).find(x=>String(x.id)===String(sid))||ps.find(x=>String(x.id)===String(sid));
+    const nm=svc?svc.name:'';
     const rows=[];
     if(nm) rows.push(['الخدمة',esc(nm)]);
     if(svc&&Number(svc.price)>0) rows.push(['السعر',ltr(ar(svc.price))+' '+esc(s.currency||'ج.م')]);
@@ -260,9 +288,11 @@ async function render(d){
     for(let i=0;i<30;i++){ const iso=isoAdd(todayISO(),i); if(!closedDay(iso)){ selDay=iso; break; } }
     renderDays(); renderStaff(); renderSlots();
     $('svcSel').addEventListener('change',()=>{
-      const nm=$('svcSel').value, svc=bservices.find(x=>String(x.name)===String(nm))||ps.find(x=>String(x.name)===String(nm));
-      durMin=Math.max(5,Number(svc&&svc.dur_min)||30); selTime=''; renderSlots(); renderSum();
+      /* F-11P: الخدمة بتتحل بالمعرّف — نفس اللي السيرفر بيحله، ومفيش مطابقة بالاسم */
+      const sid=$('svcSel').value, svc=bservices.find(x=>String(x.id)===String(sid))||ps.find(x=>String(x.id)===String(sid));
+      selOpt=0; durMin=Math.round(Number(svc&&svc.dur_min)||0); paintOpts(svc); selTime=''; renderSlots(); renderSum();
     });
+    paintOpts(bservices[0]||ps[0]);
   }
   $('f').addEventListener('submit',async ev=>{
     ev.preventDefault();

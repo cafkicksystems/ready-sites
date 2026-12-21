@@ -1,0 +1,50 @@
+import { readFileSync } from 'node:fs';
+const html = readFileSync('dashboard.html', 'utf8');
+const grab = (name) => { const i = html.indexOf('function ' + name + '('); const j = html.indexOf('\n}', i); return html.slice(i, j + 2); };
+const fnLegacy = grab('legacyClosedDays');
+const fnRows = grab('hsRowsHtml');
+const reopenLine = (html.match(/const reopened=legacyClosedDays\(\)[^\n]*\n/) || [''])[0].trim();
+const patchLine = (html.match(/const patch=\{[^\n]*\n/) || [''])[0].trim();
+const out = [];
+out.push('F-11P dashboard save trace — STATIC MODEL, typed-in data, no browser, no database.');
+out.push('The two functions and the two expressions below are copied out of dashboard.html at run time,');
+out.push('so this file describes the code as it is, not a retyped copy of it.');
+out.push('');
+out.push('--- extracted: legacyClosedDays ---'); out.push(fnLegacy);
+out.push('--- extracted: reopened expression ---'); out.push(reopenLine);
+out.push('--- extracted: settings patch ---'); out.push(patchLine);
+out.push('');
+const FIX_LEGACY = [0];                 /* legacy closed: Sunday */
+const FIX_STRUCT = [
+  { d: 0, o: '10:00', c: '19:00' },      /* Sunday, saved in the new screen */
+  { d: 1, o: '10:00', c: '19:00' },      /* Monday */
+];
+const hsDays = (html.match(/const HS_DAYS=\[[^\]]*\];/) || [''])[0];
+const sandbox = { BSET: { closed_days: FIX_LEGACY }, SHOP: { hours_struct: FIX_STRUCT } };
+const make = new Function('BSET','SHOP', hsDays + '\n' + fnLegacy + '\n' + fnRows + '\nreturn {legacyClosedDays, hsRowsHtml};');
+const api = make(sandbox.BSET, sandbox.SHOP);
+const DAYS = new Function(hsDays + '\nreturn HS_DAYS;')();
+const name = (d) => DAYS[d];
+out.push('fixture: booking.closed_days = [' + FIX_LEGACY.join(',') + '] → ' + FIX_LEGACY.map(name).join(', ') + ' (closed in the old settings)');
+out.push('fixture: hours_struct saves ' + FIX_STRUCT.map(r => name(r.d) + ' ' + r.o + '-' + r.c).join(' and ') + ' in the new screen');
+out.push('labels come from HS_DAYS in dashboard.html, the same array the strip renders, so a number and its name cannot drift');
+out.push('');
+const rows = api.hsRowsHtml();
+const states = [...rows.matchAll(/data-d="(\d)"[\s\S]*?hs-xc"\s*([^>]*)>/g)].map(m => name(Number(m[1])) + ': ' + (/checked/.test(m[2]) ? 'closed' : 'open'));
+out.push('strip state as rendered:'); states.forEach(x => out.push('  ' + x));
+out.push('');
+const reopenFor = new Function('legacyClosedDays','hs','return ' + reopenLine.replace(/^const reopened=/,'').replace(/;$/,'') + ';');
+const strip = (hs) => hs.map(r => name(r.d) + ': ' + ((r.x || api.legacyClosedDays().indexOf(r.d) >= 0) ? 'closed' : 'open')).join(' · ');
+out.push('--- scenario A: the owner changes Monday only, an unrelated day ---');
+const A = [{ d: 0, o: '10:00', c: '19:00', x: true }, { d: 1, o: '11:00', c: '18:00', x: false }];
+out.push('  reopened = ' + JSON.stringify(reopenFor(api.legacyClosedDays, A).map(name)));
+out.push('  strip after the save: ' + strip(A));
+out.push('  ' + name(0) + ' is still closed: the settings patch below carries no closed_days key at all.');
+out.push('--- scenario B: the owner unchecks ' + name(0) + ' and sets its hours ---');
+const B = [{ d: 0, o: '10:00', c: '19:00', x: false }, { d: 1, o: '11:00', c: '18:00', x: false }];
+out.push('  reopened = ' + JSON.stringify(reopenFor(api.legacyClosedDays, B).map(name)));
+out.push('  ' + name(0) + ' is sent to shop_hours_reopen, which removes it from closed_days and nothing else.');
+out.push('');
+out.push('Supporting artifact only. The browser pass is the evidence for the requests and the displayed');
+out.push('state; this file models the two client functions without a DOM.');
+console.log(out.join('\n'));

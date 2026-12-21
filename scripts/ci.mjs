@@ -5,6 +5,10 @@ import vm from 'node:vm';
 import { checkI18nKeys } from './check-i18n-keys.mjs';
 import { checkAssetVersions } from './assets-version.mjs';
 import { checkWeeklyReport } from './check-weekly-report.mjs';
+import { checkOp1pGrantCoverage } from './test-op1p-grant-coverage.mjs';
+import { checkOp1pStructure } from './test-op1p-structure.mjs';
+import { checkF11pServer } from './test-f11p-server.mjs';
+import { execFileSync } from 'node:child_process';
 
 const root = process.cwd();
 const errors = [];
@@ -157,6 +161,56 @@ try {
   checkWeeklyReport(root);
   notes.push('weekly rental and appointment collections stay separate from lifetime totals');
 } catch (e) { errors.push('weekly report: ' + e.message); }
+
+try {
+  const g = checkOp1pGrantCoverage(root);
+  for (const f of g.fail) errors.push('op1p grant coverage: ' + f);
+  if (!g.fail.length) notes.push('op1p grants: ' + g.ok.length + ' assertions pass; insert reach captured and restored per column; pause columns excluded from the retained-reach loop');
+} catch (e) { errors.push('op1p grant coverage: ' + e.message); }
+try {
+  const f11 = checkF11pServer(root);
+  for (const f of f11.fail) errors.push('f11p server: ' + f);
+  if (!f11.fail.length) notes.push('f11p server: ' + f11.ok.length + ' assertions pass; no duration default survives in the file');
+} catch (e) { errors.push('f11p server: ' + e.message); }
+try {
+  execFileSync(process.execPath, ['scripts/test-f11p-server.mjs'], { cwd: root, stdio: 'pipe' });
+  notes.push('f11p server fixtures: every removal is caught by its named assertion');
+} catch (e) {
+  errors.push('f11p server fixtures: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
+}
+try {
+  execFileSync('python3', ['scripts/parse-f11p.py'], { cwd: root, stdio: 'pipe' });
+  notes.push('f11p parse: outer statements and all four PL/pgSQL bodies parse (pglast/libpg_query)');
+} catch (e) {
+  if (e.status === 3) notes.push('f11p parse: skipped, pglast is not installed here');
+  else errors.push('f11p parse: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => /FAILED|RESULT|control/.test(l)).join(' | '));
+}
+try {
+  execFileSync('python3', ['scripts/test-f11p-reschedule-fit.py'], { cwd: root, stdio: 'pipe' });
+  notes.push('f11p reschedule fit: two scenarios, and the single-service rule is shown to disagree');
+} catch (e) {
+  if (e.status === 3) notes.push('f11p reschedule fit: skipped, python3 unavailable');
+  else errors.push('f11p reschedule fit: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
+}
+try {
+  /* structural TEXT checks — not a parser; they catch the defect class a human review caught */
+  const st = checkOp1pStructure(root);
+  for (const f of st.fail) errors.push('op1p structure: ' + f);
+  if (!st.fail.length) notes.push('op1p structure: no comma before a closing paren, parens balance, dollar quotes balanced');
+} catch (e) { errors.push('op1p structure: ' + e.message); }
+try {
+  execFileSync(process.execPath, ['scripts/test-op1p-structure.mjs'], { cwd: root, stdio: 'pipe' });
+  notes.push('op1p structure fixtures: three defects, each caught by its named text check');
+} catch (e) {
+  errors.push('op1p structure fixtures: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
+}
+try {
+  /* the fixtures prove each assertion bites on the omission it names */
+  execFileSync(process.execPath, ['scripts/test-op1p-grant-fixtures.mjs'], { cwd: root, stdio: 'pipe' });
+  notes.push('op1p grant fixtures: four omissions, each caught by its named assertion');
+} catch (e) {
+  errors.push('op1p grant fixtures: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
+}
 
 notes.push('live security gates: run "node scripts/security-check.mjs" (network; proves create-shop and the auth layer on the deployed site)');
 console.log('pages checked: ' + pages.length);

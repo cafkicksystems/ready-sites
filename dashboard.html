@@ -4,10 +4,11 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=ee6e9e99">
-<script src="app.js?v=1c305d17"></script>
-<script src="/i18n.js?v=7fc9d7ef"></script>
+<link rel="stylesheet" href="app.css?v=aa4ad105">
+<script src="app.js?v=ef40e698"></script>
+<script src="/i18n.js?v=755432be"></script>
 <script src="qr.js?v=e5ded8eb"></script>
+<script src="/pause.js?v=03d9105b"></script>
 <style>
 .savebar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:.7rem 0;margin-top:.5rem;z-index:20}
@@ -195,6 +196,10 @@ const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
    ودي نفس القاعدة اللي المتجر بيعرض بيها السلة، فالخانة والموقع مبيقدروش يختلفوا */
 /* ساعات كل يوم: بتتحفظ في shops.hours_struct، والنص اللي فوق بيفضل زي ما صاحبه كتبه */
 const HS_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+/* F-11P: إشارة القفل القديمة (booking.closed_days) بتيجي مع إعدادات الحجز، والسيرفر
+   بيفهمها كقفل حتى لو فيه ساعات محفوظة لليوم. فبتتعرض على الشريط مقفولة زي ما هي،
+   والمالك بيفتحها بنفسه لو عايز — الفتح مش بيحصل بالسكوت. */
+function legacyClosedDays(){ const a=(BSET&&BSET.closed_days)||[]; return Array.isArray(a)?a.map(Number).filter(n=>n>=0&&n<=6):[]; }
 function hsRowsHtml(){
   const a=Array.isArray(SHOP&&SHOP.hours_struct)?SHOP.hours_struct:[];
   const rows=[];
@@ -202,12 +207,13 @@ function hsRowsHtml(){
     const r=a.find(x=>x&&Number(x.d)===d)||{};
     const o=/^\d{2}:\d{2}$/.test(String(r.o||''))?String(r.o):'';
     const c=/^\d{2}:\d{2}$/.test(String(r.c||''))?String(r.c):'';
+    const lg=legacyClosedDays().indexOf(d)>=0;
     rows.push(`<div class="hs-row" data-d="${d}">
       <span class="hs-d">${HS_DAYS[d]}</span>
       <input class="hs-o" type="time" step="60" aria-label="فتح ${HS_DAYS[d]}" value="${o}">
       <span class="hs-sep">-</span>
       <input class="hs-c" type="time" step="60" aria-label="قفل ${HS_DAYS[d]}" value="${c}">
-      <label class="hs-x"><input type="checkbox" class="hs-xc" ${r.x?'checked':''}> مقفول</label>
+      <label class="hs-x"><input type="checkbox" class="hs-xc" ${(r.x||lg)?'checked':''}> مقفول</label>
     </div>`);
   }
   return rows.join('');
@@ -264,6 +270,45 @@ document.addEventListener('input',e=>{
     ? ('المحل هيفهمها: <b>'+hourWords(p.o)+' — '+hourWords(p.c)+'</b> — كل يوم')
     : (String(t.value||'').trim()? 'مش قادرين نقراها — جرّب: ٩ ص - ١٢ م' : '');
 });
+/* F-11P (النطاق المخفّض): مدة واحدة لكل خدمة، من العمود الموجود `dur_min`. */
+function durOptionsOf(p){
+  const d=Math.round(Number(p&&p.dur_min)||0);
+  return d>=5?[d]:[];
+}
+function durServices(){ return (isSlot()||isRental())?(Array.isArray(PRODUCTS)?PRODUCTS.filter(p=>p&&p.active!==false):[]):[]; }
+function durRowsHtml(){
+  const list=durServices();
+  if(!list.length) return '<div class="empty tiny">مفيش خدمات لسه — ضيف خدمة الأول من تاب الخدمات.</div>';
+  return list.map(p=>{
+    const d=durOptionsOf(p)[0]||0;
+    return `<div class="dur-row" data-pid="${esc(String(p.id))}" style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.35rem 0;border-top:1px solid var(--border)"><span style="min-width:7rem;font-weight:700">${esc(p.name||'خدمة')}</span><span class="dur-opts"><input class="duropt" type="text" inputmode="decimal" data-pid="${esc(String(p.id))}" value="${d?arN(d):''}" placeholder="30" aria-label="مدة ${esc(p.name||'')}" style="width:4.2rem;padding:.4rem .5rem;border:1px solid var(--border);border-radius:.5rem"><span class="tiny muted">دقيقة</span></span></div>`;
+  }).join('');
+}
+function hoursMissingWarning(){
+  const a=Array.isArray(SHOP&&SHOP.hours_struct)?SHOP.hours_struct:[];
+  if(a.some(r=>r&&(r.x||(r.o&&r.c)))) return '';
+  return '<div class="warnbox">مفيش ساعات متظبطة للمحل. لحد ما تحدد ساعات يوم واحد على الأقل وتحفظ، الموقع مش هيعرض أي مواعيد للعميل.</div>';
+}
+function durMissingWarning(){
+  const missing=durServices().filter(p=>!durOptionsOf(p).length);
+  if(!missing.length) return '';
+  return '<div class="warnbox">خدمات من غير مدة: '+missing.map(p=>esc(p.name||'')).join('، ')+'. الخدمة اللي من غير مدة مش هتعرض مواعيد.</div>';
+}
+/* النص اللي الزائر بيقراه بيتولد من نفس الإعداد */
+function hoursTextAr(hs){
+  const rows=[]; for(let d=0;d<7;d++){ const r=(hs||[]).find(x=>Number(x.d)===d);
+    rows.push(r?(r.x?'مقفول':((r.o&&r.c)?hourWords(r.o)+' - '+hourWords(r.c):'مش متظبط')):'مش متظبط'); }
+  const uniq=[...new Set(rows)];
+  if(uniq.length===1) return rows[0];
+  return HS_DAYS.map((n,d)=>n+' '+rows[d]).join(' · ');
+}
+function hoursTextEn(hs){
+  const rows=[]; for(let d=0;d<7;d++){ const r=(hs||[]).find(x=>Number(x.d)===d);
+    rows.push(r?(r.x?'Closed':((r.o&&r.c)?r.o+'-'+r.c:'not set')):'not set'); }
+  const uniq=[...new Set(rows)];
+  if(uniq.length===1) return rows[0];
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,d)=>n+' '+rows[d]).join(' · ');
+}
 function hsPayload(el){
   return Array.from(el.querySelectorAll('#hsRows .hs-row')).map(row=>{
     const o=(row.querySelector('.hs-o').value||'').trim();
@@ -375,6 +420,7 @@ async function boot(){
     try{ SITE_KIND = await SB.rpc('shop_site_kind', { p_slug: SLUG }, true); }catch(e){ SITE_KIND='shop'; }
     if(SITE_KIND==='present'){ try{ const sr=await SB.rpc('site_requests_list', {}, true); SREQS=(sr&&sr.requests)||[]; }catch(e){ SREQS=[]; } }
     shell();
+    paintPauseBanner();
     startPolling();
   }catch(e){
     console.error(e);
@@ -382,6 +428,28 @@ async function boot(){
     errorScreen('مشكلة في الاتصال');
   }
 }
+/* OP-1P: إيقاف من المنصة. المالك لازم يشوفه، ويشوف السبب، ويعرف إن إغلاقه هو مش متأثر.
+   سبب المشغّل بيتعرض للمالك (محله هو) وبس — الزائر بيشوف إشعار المنصة من غير سبب. */
+async function paintPauseBanner(){
+  const host=document.getElementById('main');
+  if(!host) return;
+  let st=null;
+  /* سبب الإيقاف للمالك بس: الدالة دي بتتحقق من الملكية، والدالة العامة مبتعرضش السبب */
+  try{ st=await SB.rpc('shop_pause_owner',{p_slug:SLUG},true); }catch(e){ return; }
+  const dec=window.RS_pauseDecision?window.RS_pauseDecision(st):null;
+  if(!dec||!dec.paused) return;
+  const box=document.createElement('div');
+  box.id='pauseBanner';
+  box.setAttribute('role','status');
+  box.style.cssText='background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;border-radius:12px;padding:.8rem .95rem;margin-bottom:.9rem;font-size:.95rem;line-height:1.9';
+  /* كلام المالك وقت الإيقاف: تلات سطور بس، بالترتيب، والسبب في النص.
+     مفيش اسم مشغّل ولا هوية — المالك مش بيشوف مين عمل الحركة، ومفيش وعد بتاريخ رجوع. */
+  box.innerHTML='<div>الحساب موقوف من المنصه</div>'+
+    '<div style="margin:.3rem 0">'+(dec.reason?esc(dec.reason):'')+'</div>'+
+    '<div>ويرجي التواصل مع خدمه العملاء لتجديد الاشتراك</div>';
+  host.insertBefore(box, host.firstChild);
+}
+
 /* خروج في آخر صفحة كمان: الهيدر بيفضل فوق وبيتحرك مع الصفحة، فلما تكون واقف تحت
    في الإعدادات مكنش فيه أي حاجة تقول "اخرج" — دي كانت شكوى حقيقية من صاحب محل. */
 function addLogoutBottom(){
@@ -1585,8 +1653,17 @@ async function paintReminderState(){
     box.innerHTML='<b>التذكير التلقائي شغال</b><span>إشعار على المتصفح قبل الميعاد بساعة — مش رسالة واتساب.</span>'+gapLine;
   }
 }
-function dayStrip(day,s){
-  const open=bkMinutes(s.open), closeRaw=bkMinutes(s.close);
+function dayStrip(day,s,dateISO){
+  /* شريط اليوم عند صاحبه بياخد حدوده من ساعاته هو، مش من إعدادات الحجز ولا من قالب.
+     من غير ساعات محفوظة لليوم ده مفيش شريط خالص: نفس قاعدة المتجر — مفيش ساعات، مفيش مواعيد. */
+  const hsO=Array.isArray(SHOP&&SHOP.hours_struct)?SHOP.hours_struct:[];
+  const wdO=dateISO?new Date(String(dateISO)+'T00:00:00').getDay():-1;
+  const rowO=hsO.find(x=>x&&Number(x.d)===wdO);
+  const okO=rowO&&/^\d{1,2}:\d{2}$/.test(String(rowO.o||''))&&/^\d{1,2}:\d{2}$/.test(String(rowO.c||''));
+  if(!rowO||rowO.x||!okO){
+    return `<div class="dayslots" role="list" aria-label="مواعيد اليوم"><div class="tiny muted" style="padding:.6rem;grid-column:1/-1">${rowO&&rowO.x?'اليوم ده مقفول في ساعاتك.':'مفيش ساعات محفوظة لليوم ده — حددها من «إعدادات المواعيد» تحت.'}</div></div>`;
+  }
+  const open=bkMinutes(rowO.o), closeRaw=bkMinutes(rowO.c);
   const close=closeRaw<=open?closeRaw+1440:closeRaw;
   const step=Math.max(5,Number(s.step)||30), capRaw=Math.max(1,Number(s.capacity)||1), cap=(Array.isArray(s.staff)&&s.staff.length)?Math.min(capRaw,s.staff.length):capRaw;
   const live=(day||[]).filter(b=>b.status!=='cancelled'&&b.status!=='blocked');
@@ -1618,6 +1695,8 @@ function bkConflict(b){
   if(row && row.x) return en ? 'Closed day' : 'يوم مقفول';
   const okO = row && /^\d{2}:\d{2}$/.test(String(row.o||''));
   const okC = row && /^\d{2}:\d{2}$/.test(String(row.c||''));
+  /* مفيش ساعات لليوم ده = مفيش مواعيد أصلًا، فمفيش مقارنة بساعات قالب */
+  if(!row || (!okO && !okC)) return en ? 'No hours set for this day' : 'اليوم ده مفيش فيه ساعات محفوظة';
   const from = bkMinutes(okO ? row.o : s.open);
   const to = bkMinutes(okC ? row.c : s.close);
   if(to > from && (t < from || t >= to)) return en ? ('Outside hours ' + bkHM(from) + '-' + bkHM(to)) : ('بره المواعيد (' + bkHM(from) + '-' + bkHM(to) + ')');
@@ -1729,7 +1808,7 @@ function paintSlotBookings(){
       <div class="tiny muted" style="margin:.2rem 0 .35rem">${(window.RS_LANG&&RS_LANG()==='en')
         ? 'The whole day at once — the time, and under it the number of people '+(Array.isArray(s.staff)&&s.staff.length?'from the number of chairs (staff)':'from capacity')
         : 'اليوم كله مرة واحدة — الوقت وتحته عدد الأفراد '+((Array.isArray(s.staff)&&s.staff.length)?'من عدد الكراسي (الموظفين)':'من السعة')}</div>
-      ${dayStrip(day,s)}
+      ${dayStrip(day,s,BDAY)}
       <div id="dayList">${day.length?day.map(row).join(''):`<div class="empty tiny">مفيش مواعيد في اليوم ده.</div>`}</div>
     </div>
     <div class="sect"><h2>المواعيد الجاية</h2>
@@ -1740,26 +1819,29 @@ function paintSlotBookings(){
       ${BOOKINGS.filter(b=>b.b_date>=todayISO() && b.status!=='cancelled').length>15?`<div class="tiny muted" style="margin-top:.4rem">فاضل ${arN(BOOKINGS.filter(b=>b.b_date>=todayISO() && b.status!=='cancelled').length-15)} مواعيد جاية كمان — شوفهم في التقويم فوق</div>`:''}
     </div>
     <div class="sect"><h2>إعدادات المواعيد</h2>
-      <p class="tiny muted">دي المواعيد اللي بتظهر للعميل على الموقع: من كام لكام، كل قد إيه، وكام حد في نفس الوقت.</p>
+      <p class="tiny muted">القسم ده هو المصدر الوحيد لمواعيد المحل: ساعات كل يوم، وأوقات البداية، ومدد الخدمات. اليوم اللي من غير ساعات مش بيعرض مواعيد، ومفيش افتراضي من القالب.</p>
+      <label style="display:block;margin:.4rem 0 .35rem">ساعات كل يوم</label>
+      <div id="hsRows" class="hs-rows">${hsRowsHtml()}</div>
+      ${hoursMissingWarning()}
       <div class="opt-row">
-        <div><label>يفتح (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sOpen" value="${esc(s.open)}" placeholder="10:00"></div>
-        <div><label>يقفل (٢٤ ساعة)</label><input type="text" inputmode="numeric" dir="ltr" id="sClose" value="${esc(s.close)}" placeholder="23:00"></div>
-        <div><label>كل (دقايق)</label><input type="text" inputmode="decimal" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
+        <div><label>المواعيد كل (دقايق)</label><input type="text" inputmode="decimal" id="sStep" min="5" step="5" value="${Number(s.step)||30}"></div>
         <div><label>سعر المجموعة</label><select id="sPartyPricing"><option value="once" ${s.party_pricing==='per_head'?'':'selected'}>سعر واحد للحجز</option><option value="per_head" ${s.party_pricing==='per_head'?'selected':''}>السعر لكل فرد</option></select><div class="tiny muted" style="margin-top:.2rem">بيتحكم في إجمالي الحجز لما العميل يختار أكتر من فرد</div></div>
         <div><label>عدد الأفراد في نفس الوقت</label><input type="text" inputmode="decimal" id="sCap" min="1" value="${Number(s.capacity)||1}"><div class="tiny muted" style="margin-top:.2rem" id="sCapHint">${(s.staff||[]).length?'العدد ده بيتحسب لما مفيش موظفين — مع الموظفين كل موظف بياخد حجز واحد في الميعاد':'الحجز بأكتر من فرد بياخد من العدد ده'}</div></div>
         <div><label>الحجز لحد كام يوم لقدام</label><input type="text" inputmode="decimal" id="sHor" min="1" value="${Number(s.horizon)||21}"><div class="tiny muted" id="sHorHint" style="margin-top:.2rem">${horText(Number(s.horizon)||21)}</div></div>
       </div>
       <label>الموظفين (اسم في كل سطر، وتحب تحدد شيفت اكتب: أحمد | 16:00-22:00، والاسم بالإنجليزي بعده: أحمد | 16:00-22:00 | Ahmed)</label>
       <textarea id="sStaff" rows="3" placeholder="أحمد | 16:00-22:00 | Ahmed&#10;محمود">${esc(staffText)}</textarea>
-      <label style="margin-top:.6rem">أيام مقفولة</label>
-      <div class="opt-row" id="sClosed" style="display:flex;flex-wrap:wrap;gap:.35rem">${['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'].map((n,i)=>
-        `<button type="button" class="chip-cd${(s.closed_days||[]).map(Number).includes(i)?' on':''}" data-cd="${i}">${n}</button>`).join('')}</div>
+      <div class="tiny muted" style="margin-top:.5rem">الأيام المقفولة بتتحدد من صفوف الساعات فوق: علّم «مقفول» على اليوم.</div>
       <label style="margin-top:.6rem">فترة مقفولة في اليوم (اختياري)</label>
       <div class="opt-row">
         <div><label>من</label><input type="text" inputmode="numeric" dir="ltr" id="sBrkFrom" value="${esc(((s.breaks||[])[0]||{}).from||'')}" placeholder="16:00"></div>
         <div><label>لحد</label><input type="text" inputmode="numeric" dir="ltr" id="sBrkTo" value="${esc(((s.breaks||[])[0]||{}).to||'')}" placeholder="17:00"></div>
       </div>
-      <div style="margin-top:.6rem"><button class="btn btn-primary btn-block" id="sSave">حفظ الإعدادات</button></div>
+      <label style="margin-top:.9rem;display:block">مدة كل خدمة</label>
+      <p class="tiny muted" style="margin:0 0 .45rem">مدة واحدة لكل خدمة، والزائر مش هيشوف اختيار مدة. الخدمة اللي من غير مدة مش هتعرض مواعيد.</p>
+      <div id="hsDurs">${durRowsHtml()}</div>
+      ${durMissingWarning()}
+      <div style="margin-top:.6rem"><button class="btn btn-primary btn-block" id="sSave">حفظ المواعيد</button></div>
     </div>`;
   const setDay=d=>{ BDAY=d; RMOVE=null; paintSlotBookings(); };
   { const mvd=el.querySelector('#mvD'), freeBox=el.querySelector('#mvFree');
@@ -1949,23 +2031,60 @@ function paintSlotBookings(){
       if(en) row.name_en=en;
       staff.push(row);
     });
-    if(badShift){ toast('شيفت '+badShift+' لازم يكون بالشكل 16:00-22:00'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
-    const op=normTime(el.querySelector('#sOpen').value), clt=normTime(el.querySelector('#sClose').value);
-    if(!op||!clt){ toast('الوقت لازم يكون بالشكل 10:00 (٢٤ ساعة)'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
-    const cd=[...el.querySelectorAll('.chip-cd.on')].map(b=>Number(b.dataset.cd)).filter(n=>n>=0&&n<=6);
+    if(badShift){ toast('شيفت '+badShift+' لازم يكون بالشكل 16:00-22:00'); btn.disabled=false; btn.textContent='حفظ المواعيد'; return; }
+    /* F-11P: الساعات من صفوف كل يوم — مفيش حقلين مفتوح/مقفول تانيين. */
+    const hs=hsPayload(el);
+    const openRows=hs.filter(r=>!r.x&&r.o&&r.c);
+    if(!openRows.length){ toast('حدد ساعات يوم واحد على الأقل قبل الحفظ'); btn.disabled=false; btn.textContent='حفظ المواعيد'; return; }
+    const badRow=openRows.find(r=>!normTime(r.o)||!normTime(r.c));
+    if(badRow){ toast('ساعات '+HS_DAYS[badRow.d]+' مش مظبوطة — اكتبها بالشكل 10:00'); btn.disabled=false; btn.textContent='حفظ المواعيد'; return; }
+    const op=openRows.map(r=>normTime(r.o)).sort()[0];
+    const clt=openRows.map(r=>normTime(r.c)).sort().slice(-1)[0];
+    /* F-11P: الحفظ العام مابيبعتش `closed_days` خالص. الحفظ بيدمج المفاتيح اللي بتيجي،
+       فسكوتنا عن المفتاح بيسيب الإشارة القديمة زي ما هي — تغيير مدة أو يوم تاني مايفتحش
+       يوم مقفول بالغلط. الفتح ليه مسار واحد صريح تحت. */
+    const reopened=legacyClosedDays().filter(d=>{ const r=hs.find(x=>Number(x.d)===d); return !!(r && !r.x && r.o && r.c); });
+    /* مدة واحدة لكل خدمة، وبتتكتب في العمود الموجود dur_min */
+    const durMap={};
+    el.querySelectorAll('#hsDurs .duropt').forEach(inp=>{
+      const pid=String(inp.dataset.pid||''); const v=Math.round(numOf(inp.value)||0);
+      if(!pid||v<5||v>1440) return;
+      durMap[pid]=v;
+    });
+    const durBad=Object.keys(durMap).length===0;
+    if(durBad){ toast('حدد مدة خدمة واحدة على الأقل'); btn.disabled=false; btn.textContent='حفظ المواعيد'; return; }
+    PRODUCTS.forEach(p=>{ const v=durMap[String(p.id)]; if(v) p.dur_min=v; });
     const bf=normTime(el.querySelector('#sBrkFrom').value), bto=normTime(el.querySelector('#sBrkTo').value);
-    if((bf&&!bto)||(!bf&&bto)){ toast('الفترة المقفولة محتاجة وقت البداية والنهاية'); btn.disabled=false; btn.textContent='حفظ الإعدادات'; return; }
+    if((bf&&!bto)||(!bf&&bto)){ toast('الفترة المقفولة محتاجة وقت البداية والنهاية'); btn.disabled=false; btn.textContent='حفظ المواعيد'; return; }
     const breaks=(bf&&bto)?[{from:bf,to:bto}]:[];
     const horEl=el.querySelector('#sHor');
     if(horEl && !horEl.dataset.wired){ horEl.dataset.wired='1'; horEl.addEventListener('input',function(){ const h=Math.max(1,Math.min(60,numOf(this.value)||21)); const hint=el.querySelector('#sHorHint'); if(hint) hint.textContent=horText(h); }); }
     const ppEl=el.querySelector('#sPartyPricing');
-    const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff,closed_days:cd,breaks:breaks,horizon:Math.max(1,Math.min(60,numOf(el.querySelector('#sHor').value)||21)),party_pricing:(ppEl&&ppEl.value==='per_head')?'per_head':'once'};
+    const patch={open:op,close:clt,step:Math.max(5,numOf(el.querySelector('#sStep').value)||30),capacity:Math.max(1,numOf(el.querySelector('#sCap').value)||1),staff:staff,breaks:breaks,horizon:Math.max(1,Math.min(60,numOf(el.querySelector('#sHor').value)||21)),party_pricing:(ppEl&&ppEl.value==='per_head')?'per_head':'once'};
     try{
+      /* الساعات والمدد بتروح مع حفظ المحل، والإعدادات الباقية مع حفظها هي — مصدر واحد للساعات */
+      const shopPatch={hours_struct:hs, hours:hoursTextAr(hs), hours_en:hoursTextEn(hs)};
+      needOk(await SB.saveShop(SLUG,shopPatch,prodsPayload()),'schedule hours');
+      Object.assign(SHOP,shopPatch);
       const r=await SB.bookingSettings(SLUG,patch);
-      if(r&&r.ok){ BSET=r.settings||patch; toast('اتحفظت الإعدادات'); paintSlotBookings(); }
-      else toast('مش عارفين نحفظ');
-    }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
-    btn.disabled=false; btn.textContent='حفظ الإعدادات';
+      if(r&&r.ok){
+        BSET=r.settings||patch;
+        /* F-11P: الأيام اللي كانت مقفولة بالإشارة القديمة والمكان فتحها في الحفظ ده بالذات.
+           لو مفيش ولا يوم، مفيش نداء — فمفيش طريق يفتح يوم من غير ما المالك يفتحه. */
+        if(reopened.length){
+          const rr=await SB.hoursReopen(SLUG,reopened);
+          if(rr&&rr.ok){ BSET.closed_days=Array.isArray(rr.closed_days)?rr.closed_days:[]; }
+          else { toast('الساعات اتحفظت، والفتح محتاج محاولة تانية'); }
+        }
+        toast('اتحفظت المواعيد'); paintSlotBookings();
+      }
+      else { toast('مش عارفين نحفظ'); paintSlotBookings(); }
+    }catch(e){
+      /* F-11P: لو الحفظ فشل، الشريط بيرجع للي السيرفر شايفه. من غير كده المالك يشوف
+         يوم مفتوح على الشاشة والسيرفر لسه مقفوله، وده بالظبط اللي بنمنعه. */
+      console.error(e); toast(saveFailMsg(e)); try{ paintSlotBookings(); }catch(e2){}
+    }
+    btn.disabled=false; btn.textContent='حفظ المواعيد';
   };
   paintReminderState();
   try{ paintPaidCancels(); }catch(e){}
@@ -2839,11 +2958,11 @@ function paintInfo(){
       <div><label>واتساب</label><input id="iWa" aria-label="واتساب" value="${esc(SHOP.whatsapp||'')}" placeholder="201xxxxxxxxx" inputmode="tel"></div>
     </div>
     ${(String((SHOP&&SHOP.phone)||'').replace(/\D/g,'')&&!shopPhone())?`<div class="tiny muted" style="margin-top:.35rem">الرقم الافتراضي (01000000000) مش بيتعرض للعملاء — اكتب رقمك الحقيقي عشان يبان في صفحة المحل والفواتير.</div>`:''}
-    <div class="hs-wrap">
+    ${isOrderKind()?`<div class="hs-wrap">
       <label style="display:block;margin-bottom:.35rem">ساعات كل يوم</label>
       <p class="tiny muted" style="margin:0 0 .45rem">المواعيد اللي فوق هي اللي بتتعرض للعميل. اللي هنا بيحدد امتى الطلب بيقف كل يوم، ولو المحل بيقفل بعد نص الليل اكتب الساعة زي ما هي (مثال 03:00).</p>
       <div id="hsRows" class="hs-rows">${hsRowsHtml()}</div>
-    </div>
+    </div>`:''}
     <div class="opt-row">
       <div><label>مواعيد العمل</label><input id="iHours" aria-label="مواعيد العمل" value="${esc(SHOP.hours||'')}"></div>
       <div class="tiny" id="hoursPreview" style="grid-column:1/-1;color:#0f766e;font-weight:700">${hsPreviewHtml()}</div>
@@ -2955,8 +3074,9 @@ function paintInfo(){
   </div>
   <div class="sect" style="margin-top:.9rem">
     <h2>الدفع</h2>
-    <p class="tiny muted" style="text-align:start">لو مختارتش طريقة، الطلب بيكمل عادي والدفع بيتفق عليه مع العميل. لما تختار طريقة، العميل بيشوف حسابك على صفحة المتابعة ويرفع صورة الإيصال، والطلب يقف عندك "بانتظار تأكيد الدفع" لحد ما توافق.</p>
+    <p class="tiny muted" style="text-align:start">لما تختار طريقة، العميل بيشوف حسابك على صفحة المتابعة ويرفع صورة الإيصال، والطلب يقف عندك "بانتظار تأكيد الدفع" لحد ما توافق.</p>
     <div class="pay-methods" id="payMethods">${['إنستاباي','فودافون كاش','تحويل بنكي','كاش عند الاستلام'].map(m=>`<label class="pay-m"><input type="checkbox" value="${m}" ${(PAY.methods||[]).indexOf(m)>=0?'checked':''}> <span>${m}</span></label>`).join('')}</div>
+    <p class="tiny muted" style="text-align:start;margin:.35rem 0 0" id="payFallbackNote">لو مفيش أي طريقة مختارة، المحل بيستقبل الطلب بكاش عند الاستلام، والعميل بيشوفها مكتوبة على صفحة الطلب.</p>
     <div class="opt-row" style="margin-top:.5rem"><div><label>رقم أو حساب التحويل</label><input id="payHandle" dir="ltr" placeholder="01000000000 أو name@instapay" value="${esc(PAY.handle||'')}"></div></div>
     <div class="opt-row"><div><label>ملاحظة للعميل (اختياري)</label><input id="payNote" placeholder="حوّل المبلغ الأول وبعدين ارفع صورة الإيصال." value="${esc(PAY.note||'')}"></div></div>
     <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="paySave">حفظ إعدادات الدفع</button></div>
@@ -3210,10 +3330,9 @@ function paintInfo(){
       toast(nm? ('منطقة '+nm+' مش اتحفظت، لازم رقم موبايل حقيقي الأول') : 'لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ');
       el.querySelector('#iPhone').focus(); return; }
     CAP_HITS.length=0;
-    const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),hours_en:el.querySelector('#iHoursEn').value.trim(),
+    const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
-      hours:el.querySelector('#iHours').value.trim(),currency:el.querySelector('#iCur').value.trim()||'ج.م',
-      hours_struct:hsPayload(el),
+      currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim(),
       schedule_on:!!el.querySelector('#iSched').checked,
       prep_minutes:Math.min(240,Math.max(5,numOf(el.querySelector('#iPrep').value)||30)),
@@ -3226,6 +3345,12 @@ function paintInfo(){
         name:(r.querySelector('.an').value||'').trim(),
         fee:capMoney(r.querySelector('.af').value,500,'رسوم المنطقة')})).filter(a=>{
           const k=a.name.toLowerCase(); if(!a.name||seen.includes(k)) return false; seen.push(k); return true; }).slice(0,20); })()};
+    /* محل حجز أو إيجار: ساعاته بتتحفظ من قسم المواعيد — مصدر واحد، ومفيش كتابة من هنا */
+    if(isOrderKind()){
+      patch.hours=el.querySelector('#iHours').value.trim();
+      patch.hours_en=el.querySelector('#iHoursEn').value.trim();
+      patch.hours_struct=hsPayload(el);
+    }
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     const pl=prodsPayload();
     try{ await pruneProds(pl); }

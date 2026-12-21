@@ -4,7 +4,7 @@
    see the shop or the product, not a generic shell. One catch-all route owns both
    paths because Cloudflare Pages builds its router from the file path, and two dynamic
    segments in a row do not reach a nested file here. */
-import {closedShop,unknownShop} from '../closed-shop.js';
+import {unknownShop} from '../closed-shop.js';
 const SB_URL = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
 const SB_KEY = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 
@@ -354,7 +354,9 @@ export async function onRequestGet(ctx) {
   let data;
   try { data=(!badTail && /^[a-z0-9-]{1,40}$/.test(handle)) ? await shopData(handle) : null; }
   catch(e){return new Response('الصفحة مش متاحة دلوقتي. جرّب تاني.',{status:503,headers:{...SEC,'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}});}
-  if(data?.shop?.retired && !isFeed) return closedShop(data.shop,SEC);
+  /* القفل الدائم بيبقى زي عنوان مش موجود: نفس 404 ونفس صفحة «لينك المحل مش موجود».
+     قبل كده كان بيرجّع 200 وصفحة قفل باسم المحل، وده اللي اتغير بقرار المنتج. */
+  if(data?.shop?.retired && !isFeed) return unknownShop(SEC);
   if(!data && !isFeed) return unknownShop(SEC);
   if (data?.shop?.template === 'studio' && seg.length === 1) {
     return new Response(null,{status:302,headers:Object.assign({'location':origin+'/p/'+encodeURIComponent(data.shop.handle || handle),'cache-control':'no-store'},SEC)});

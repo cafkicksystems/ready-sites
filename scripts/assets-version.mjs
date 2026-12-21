@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
-export const ASSETS = ['app.js', 'app.css', 'site.css', 'i18n.js', 'qr.js', 'fonts.css'];
+export const ASSETS = ['app.js', 'app.css', 'site.css', 'i18n.js', 'qr.js', 'pause.js', 'fonts.css'];
 
 const refRe = new RegExp('(/?(' + ASSETS.map(a => a.replace('.', '\\.')).join('|') + '))\\?v=([0-9a-z]+)', 'g');
 const bareRe = new RegExp('(?:href|src)="(/?(' + ASSETS.map(a => a.replace('.', '\\.')).join('|') + '))(?!\\?v=)"', 'g');
