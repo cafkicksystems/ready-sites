@@ -3096,6 +3096,12 @@ function paintInfo(){
     <div class="opt-row" style="margin-top:.5rem"><div><label>رقم أو حساب التحويل</label><input id="payHandle" dir="ltr" placeholder="01000000000 أو name@instapay" value="${esc(PAY.handle||'')}"></div></div>
     <div class="opt-row"><div><label>ملاحظة للعميل (اختياري)</label><input id="payNote" placeholder="حوّل المبلغ الأول وبعدين ارفع صورة الإيصال." value="${esc(PAY.note||'')}"></div></div>
     <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="paySave">حفظ إعدادات الدفع</button></div>
+  <div class="sect" style="margin-top:.9rem">
+    <h2>لينك طلبات النهاردة</h2>
+    <p class="tiny muted" style="text-align:start">لينك ثابت تفتحه من موبايلك من غير تسجيل دخول. بيوري طلبات النهاردة بس — مش بيدي حد أي حاجة تانية في المحل.</p>
+    <div class="opt-row" style="margin-top:.5rem"><div><label>لينك الطلبات</label><input id="ordLink" dir="ltr" readonly placeholder="بيتحمّل..." value=""></div></div>
+    <div style="margin-top:.6rem"><button class="btn btn-ghost btn-block" id="ordCopy" type="button">انسخ اللينك</button></div>
+  </div>
   </div>
   <div class="savebar"><div class="tiny" id="phoneGate" style="display:none;color:#b45309;margin-bottom:.4rem;text-align:center">لازم تحط رقم موبايل حقيقي عشان تقدر تحفظ</div><button class="btn btn-primary btn-block" id="saveInfo">حفظ البيانات</button></div>
   <div class="sect" id="retireShop">
@@ -3264,6 +3270,9 @@ function paintInfo(){
     });
   });
   const payBtn=el.querySelector('#paySave');
+  const ordIn=el.querySelector('#ordLink'), ordBtn=el.querySelector('#ordCopy');
+  if(ordIn){ SB.rpc('shop_orders_link',{p_slug:SLUG},true).then(t=>{ if(t) ordIn.value=location.origin+'/orders?t='+t; }).catch(()=>{}); }
+  if(ordBtn) ordBtn.onclick=async()=>{ const v=ordIn.value; if(!v){ toast('اللينك لسه بيتحمّل'); return; } try{ await navigator.clipboard.writeText(v); toast('اتنسخ'); }catch(e){ ordIn.removeAttribute('readonly'); ordIn.select(); try{ document.execCommand('copy'); }catch(x){} ordIn.setAttribute('readonly',''); toast('اتنسخ'); } };
   if(payBtn) payBtn.onclick=async()=>{
     const methods=Array.from(el.querySelectorAll('#payMethods input:checked')).map(x=>x.value);
     const handle=el.querySelector('#payHandle').value.trim();
