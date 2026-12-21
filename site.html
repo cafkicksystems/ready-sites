@@ -7,7 +7,7 @@
 <script src="/assets/starter-en.js?v=1"></script>
 <script src="/assets/depth.js?v=1" defer></script>
 <script src="/app.js?v=ef40e698"></script>
-<script src="/i18n.js?v=5b03b9de"></script>
+<script src="/i18n.js?v=b2618cf7"></script>
 <script src="/qr.js?v=e5ded8eb"></script>
 <script src="/pause.js?v=03d9105b"></script>
 </head>
@@ -912,7 +912,7 @@ function paint(){
     ${waNum()?`<a class="cart-top wa-top" id="waTop" href="https://wa.me/${waNum()}" target="_blank" rel="noopener" aria-label="${tx('wa.orderAria')}">${I.wa}</a>`:''}
     ${canOrder()?`<button class="cart-top" id="cartBtn" aria-label="${tx('cart.btnAria')}">${I.cart}<span id="cartTxt"></span></button>`:''}
   </div></div></header>
-  ${shop.demo?`<div class="demo-bar"><b>${tx('demo.strip')}</b>${demoWa()?`<a class="demo-cta" target="_blank" rel="noopener" href="https://wa.me/${demoWa()}?text=${encodeURIComponent(demoMsg())}">${tx('demo.cta')}</a>`:''}<span class="demo-qr" id="demoQr"></span></div>`:''}
+  ${shop.demo?`<div class="demo-bar"><b>${tx('demo.strip')}</b><a class="demo-cta" href="/start">${tx('demo.cta')}</a><span class="demo-qr" id="demoQr"></span></div>`:''}
   <section class="hero"><div class="media">${shop.hero?`<img src="${esc(shop.hero)}" alt="${esc(sname())}">`:''}
     <div class="txt"><h1 dir="auto">${esc(sname())}</h1><p dir="auto">${esc(stag())}</p>
       <div class="acts"><a class="btn btn-primary" href="#menu">${isRental()?tx('shop.units'):(isBook()?tx('shop.services'):`${tx('shop.browse')}`)}</a>${phOk(shop.phone)?`<a class="btn btn-w" href="tel:${esc(window.phoneDigits?phoneDigits(phOk(shop.phone)):phOk(shop.phone))}">${I.phone.replace('<svg','<svg class="ic"')} ${tx('shop.call')}</a>`:''}</div>
