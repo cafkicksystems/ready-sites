@@ -442,17 +442,26 @@ let _ppDone=false;
 /* الفريم بيعرض محل من مجال قريب، مش مجال مضاد: كافيه جوّه بوتيك ملابس بيلخبط الزائر،
    وكافيه جنب مخبز هو اللي بيحصل في الشارع فعلاً. صفحة بتحط نفسها جوّه فريم بتبقى مراية مش ديمو */
 const PP_NEIGHBOUR={
-  cafe:     ['hlwyat-alsaada','حلويات السعادة','Sweet Happiness'],
-  bakery:   ['caf','Caf','Caf'],
-  barber:   ['mrkz-lmsa-jmal','مركز لمسة جمال','Touch Beauty Centre'],
-  beauty:   ['salwn-alanaqa','صالون الأناقة','Elegance Salon'],
+  /* الجار في الشارع، مش النشاط المضاد: كل قالب في المنصة ليه جار بيشبهه في الحياة،
+     والفريم بيعرضه بدل ما يعرض محل من مجال تاني. الاسم هنا لازم يطابق اسم المحل اللي بيفتح،
+     لأن اللينك بيقول «افتح <الاسم>» — اسم غلط بيبقى لينك بيكدب */
+  cafe:     ['hlwyat-alsaada','حلويات السعادة','Al-Saada Sweets'],
+  bakery:   ['caf','كافيه كورنر','Corner Cafe'],
+  shop:     ['hlwyat-alsaada','حلويات السعادة','Al-Saada Sweets'],
+  barber:   ['mrkz-lmsa-jmal','مركز لمسة جمال','Lamsa Beauty Center'],
+  beauty:   ['salwn-alanaqa','صالون الأناقة','Al-Anaqa Salon'],
   dental:   ['sydlya-alsfa','صيدلية الشفاء','Al-Shifa Pharmacy'],
   pharmacy: ['ayada-d-ahmd-llasnan','عيادة د. أحمد للأسنان','Dr. Ahmed Dental Clinic'],
-  clothes:  ['wrd-alyasmyn','ورد الياسمين','Al-Yasmin Flowers'],
-  flowers:  ['bwtyk-lmsa','بوتيك لمسة','Touch Boutique'],
-  carwash:  ['jym-alqwa','جيم القوة','Power Gym'],
-  gym:      ['mgsla-alnkba-2','مغسلة النخبة','Elite Laundry'],
-  elec:     ['caf','Caf','Caf']
+  clothes:  ['wrd-alyasmyn','ورد الياسمين','Yasmin Flowers'],
+  flowers:  ['bwtyk-lmsa','بوتيك لمسة','Lamsa Boutique'],
+  tailor:   ['bwtyk-lmsa','بوتيك لمسة','Lamsa Boutique'],
+  laundry:  ['demo-tailor','خياط الأناقة','Al-Anaqa Tailor'],
+  studio:   ['wrd-alyasmyn','ورد الياسمين','Yasmin Flowers'],
+  carwash:  ['jym-alqwa','جيم القوة','Al-Quwwa Gym'],
+  gym:      ['mgsla-alnkba-2','مغسلة النخبة','Elite Wash'],
+  elec:     ['caf','كافيه كورنر','Corner Cafe'],
+  apt:      ['demo-car','عربيات النخبة للإيجار','Elite Car Rental'],
+  car:      ['demo-apt','شقق النخبة للإيجار','Elite Apartments']
 };
 function ppPick(){
   const t=String(shop.template||'');
