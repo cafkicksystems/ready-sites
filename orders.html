@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>طلبات النهاردة</title>
+<style>
+:root{--bg:#0b0a09;--card:#161514;--line:#2a2724;--fg:#f4f2ed;--mut:#9c9c9c;--acc:#ff5a1f;--ok:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:14px 14px 40px}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+h1{font-size:1.15rem;margin:0}
+.date{color:var(--mut);font-size:.85rem}
+.count{background:var(--acc);color:#0b0a09;font-weight:800;border-radius:999px;padding:2px 10px;font-size:.85rem}
+.o{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.row{display:flex;align-items:center;gap:8px}
+.code{font-weight:800;font-size:1.05rem}
+.time{color:var(--mut);font-size:.85rem}
+.chip{margin-inline-start:auto;font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid var(--line)}
+.chip.new{color:var(--acc);border-color:var(--acc)}
+.chip.open{color:var(--warn);border-color:var(--warn)}
+.chip.done{color:var(--ok);border-color:var(--ok)}
+.chip.off{color:var(--mut)}
+.items{color:var(--fg);font-size:.92rem;margin-top:6px;opacity:.92}
+.meta{color:var(--mut);font-size:.85rem;margin-top:4px}
+.total{font-weight:800;margin-top:6px}
+a.call{color:var(--acc);text-decoration:none;font-weight:700}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;color:var(--mut);text-align:center}
+.note b{color:var(--fg)}
+.refresh{width:100%;margin-top:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1 id="shop">طلبات النهاردة</h1><span class="date" id="date"></span><span class="count" id="count" hidden></span></header>
+<div id="list"></div>
+<button class="refresh" id="reload" type="button">تحديث</button>
+<script>
+(function(){
+  var SB='https://qsowtwpnpgbvfhdpeeox.supabase.co';
+  var KEY='sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
+  var token='';
+  try{ token=(new URLSearchParams(location.search).get('t')||'').trim(); }catch(e){}
+  var list=document.getElementById('list'), shopEl=document.getElementById('shop'),
+      dateEl=document.getElementById('date'), countEl=document.getElementById('count');
+  var STATUS={'new':['جديد','new'],'preparing':['بيتجهز','open'],'ready':['جاهز','open'],
+    'done':['تم التسليم','done'],'delivered':['تم التسليم','done'],'completed':['تم التسليم','done'],
+    'cancelled':['ملغي','off'],'canceled':['ملغي','off'],'refused':['مرفوض','off']};
+  function el(tag,cls,txt){var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;}
+  function money(n,cur){ try{ return (Number(n)||0).toLocaleString('en-US')+' '+(cur||'ج.م'); }catch(e){ return (n||0)+' '+(cur||''); } }
+  function timeOf(iso){ try{ var d=new Date(iso); return d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}); }catch(e){ return ''; } }
+  function itemsText(items){
+    if(!items) return '';
+    var arr=Array.isArray(items)?items:(items.items||[]);
+    if(!Array.isArray(arr)) return '';
+    return arr.map(function(it){
+      if(!it) return '';
+      var n=it.name||it.n||it.title||'';
+      var q=it.qty||it.q||1;
+      var v=it.variant?(' ('+it.variant+')'):'';
+      return (n?n+v:'')+(q>1?' × '+q:'');
+    }).filter(Boolean).join(' · ');
+  }
+  function note(msg,strong){
+    list.innerHTML='';
+    var n=el('div','note');
+    if(strong){ n.appendChild(el('b',null,strong)); n.appendChild(document.createElement('br')); }
+    n.appendChild(document.createTextNode(msg));
+    list.appendChild(n);
+  }
+  function paint(data){
+    list.innerHTML='';
+    var s=(data&&data.shop)||{};
+    shopEl.textContent=s.name||'طلبات النهاردة';
+    var d=(data&&data.day)||'';
+    dateEl.textContent=d?d.split('-').reverse().join('/'):'';
+    var orders=(data&&data.orders)||[];
+    countEl.hidden=false; countEl.textContent=String(orders.length);
+    if(!orders.length){ note('مفيش طلبات وصلت النهاردة لحد دلوقتي.','الهدوء'); return; }
+    orders.forEach(function(o){
+      var card=el('div','o');
+      var row=el('div','row');
+      row.appendChild(el('span','code','#'+(o.code||'')));
+      row.appendChild(el('span','time',timeOf(o.at)));
+      var st=STATUS[String(o.status||'')]||[o.status||'','off'];
+      row.appendChild(el('span','chip '+st[1],st[0]));
+      card.appendChild(row);
+      var it=itemsText(o.items); if(it) card.appendChild(el('div','items',it));
+      var meta=[];
+      if(o.customer) meta.push(o.customer);
+      if(o.when_text) meta.push(o.when_text);
+      if(o.area) meta.push(o.area);
+      if(meta.length) card.appendChild(el('div','meta',meta.join(' · ')));
+      if(o.address) card.appendChild(el('div','meta',o.address));
+      if(o.phone){
+        var p=el('div','meta');
+        var a=el('a','call','اتصل بـ '+(o.customer||'العميل'));
+        a.href='tel:'+String(o.phone).replace(/[^\d+]/g,'');
+        p.appendChild(a); p.appendChild(document.createTextNode(' — '+o.phone));
+        card.appendChild(p);
+      }
+      card.appendChild(el('div','total',money(o.total,s.currency)));
+      list.appendChild(card);
+    });
+  }
+  function fail(msg,strong){ note(msg,strong); countEl.hidden=true; }
+  async function load(){
+    if(!token){ fail('اللينك ناقص. خده كامل من لوحة المحل.','اللينك مش صالح'); return; }
+    try{
+      var r=await fetch(SB+'/rest/v1/rpc/shop_orders_today',{method:'POST',
+        headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({p_token:token})});
+      if(!r.ok) throw new Error('http '+r.status);
+      var data=await r.json();
+      if(!data){ fail('اللينك ده مش مربوط بمحل. اطلب لينك جديد من لوحة المحل.','اللينك مش صالح'); return; }
+      paint(data);
+    }catch(e){ fail('مش قادرين نجيب الطلبات دلوقتي. جرّب زرار تحديث تحت.','مشكلة في الاتصال'); }
+  }
+  document.getElementById('reload').onclick=load;
+  load();
+  setInterval(function(){ if(!document.hidden) load(); },60000);
+})();
+</script>
+</body>
+</html>
