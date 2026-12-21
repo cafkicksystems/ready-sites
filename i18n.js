@@ -35,7 +35,7 @@
 
       'demo.b': 'نموذج تجريبي',
       /* سطر واحد تحت منيو النموذج بدل البلوك اللي كان بيعرض موبايل فيه محل تاني */
-      'demo.pitchQ': 'عايز موقع زي ده؟', 'demo.pitchCta': 'كلّمنا على واتساب',
+      'demo.pitchQ': 'عايز موقع زي ده؟', 'demo.pitchCta': 'اعمل متجرك في دقيقة',
       'demo.refuseOrder': 'ده نموذج تجريبي — الطلبات مش بتتسجل.', 'demo.refuseBook': 'ده نموذج تجريبي — الحجوزات مش بتتسجل.', 'demo.t': 'ده محل للعرض، الطلبات هنا للتجربة ومش بتوصل لحد',
       'demo.strip': 'ده نموذج تجريبي لمحل زيك', 'demo.qr': 'امسحه من موبايلك', 'demo.qrAlt': 'كود يفتح النموذج على الموبايل',
       'demo.cta': 'افتح متجرك انت كمان',
@@ -1627,7 +1627,7 @@
       'rt.unavail': 'Unavailable', 'rt.pickAvail': 'Pick available dates', 'rt.minPick': '{u} chosen, minimum {m}', 'rt.pickDates': 'Pick your dates', 'rt.pickDatesHint': 'Pick pickup and return dates to see availability', 'rt.bookedNear': 'Booked nearby:',
 
       'demo.b': 'Demo shop',
-      'demo.pitchQ': 'Want a site like this?', 'demo.pitchCta': 'Message us on WhatsApp',
+      'demo.pitchQ': 'Want a site like this?', 'demo.pitchCta': 'Open your store in a minute',
       'demo.refuseOrder': 'This is a demo — orders are not recorded.', 'demo.refuseBook': 'This is a demo — bookings are not recorded.', 'demo.t': 'A sample store, orders here are for testing and reach no one',
       'demo.strip': 'This is a demo shop like yours', 'demo.qr': 'Scan it onto your phone', 'demo.qrAlt': 'Code that opens the demo on a phone',
       'demo.cta': 'Open your own store',
