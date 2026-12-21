@@ -55,7 +55,10 @@ const isTestHandle = (h) => /^fixture-/i.test(String(h || ''));
    Two rules Google enforces and we were breaking: a sold-out item stays in the feed marked
    out_of_stock, because an item that disappears and comes back loses its listing; and an item
    with no photo is left out, because an entry without an image_link is rejected every time it
-   is read. A listing that never validates is not a listing. */
+   is read. A listing that never validates is not a listing.
+   Leaving it out is the decision (main, 2026-12-21), not an oversight: a shop photo repeated on
+   every product reads worse to a buyer than the item not being there, and the dashboard already
+   tells the owner the photo is missing. Do not add a hero-image fallback here. */
 export function feedXml(data, handle, origin) {
   const s = (data && data.shop) || {};
   const en = String(s.lang || 'ar').toLowerCase() === 'en';
