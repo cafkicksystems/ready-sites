@@ -212,6 +212,24 @@ try {
   errors.push('op1p grant fixtures: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
 }
 
+/* 8. the dashboard's language switch must repaint every data tab.
+   A tab left out of the repaint list keeps the HTML it was drawn with, and the page's text
+   translator only swaps whole nodes that match a dictionary entry — so a composed line
+   ("2 orders", "19 Dec 2026") stays in the old language beside English labels. That is the
+   half-translated English seen on 21 Dec 2026 on the customers tab, which was not in the list.
+   Form tabs are exempt on purpose: repainting them would wipe the owner's unsaved typing. */
+try {
+  const dash = read('dashboard.html');
+  const tabs = [...dash.matchAll(/class="tab[^"]*" data-t="([a-z]+)"/g)].map(m => m[1]);
+  const map = (dash.match(/var REPAINT=\{([\s\S]*?)\};/) || [])[1] || '';
+  const repainted = [...map.matchAll(/([a-z]+):'paint/g)].map(m => m[1]);
+  const keepTyping = ['design', 'info'];
+  const missing = tabs.filter(t => !repainted.includes(t) && !keepTyping.includes(t));
+  if (!tabs.length) errors.push('dashboard.html: no tabs found to check against the language repaint list');
+  else if (missing.length) errors.push('dashboard.html: tab(s) missing from the language repaint list: ' + missing.join(', '));
+  else notes.push('language switch repaints every data tab (' + repainted.length + '), form tabs keep typing');
+} catch (e) { errors.push('language repaint list: ' + e.message); }
+
 notes.push('live security gates: run "node scripts/security-check.mjs" (network; proves create-shop and the auth layer on the deployed site)');
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);

@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=aa4ad105">
 <script src="app.js?v=ef40e698"></script>
-<script src="/i18n.js?v=50060263"></script>
+<script src="/i18n.js?v=7cccaac4"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <script src="/pause.js?v=03d9105b"></script>
 <style>
@@ -3685,18 +3685,20 @@ boot();
       L=(b.dataset.lang==='en')?'en':'ar';
       try{ localStorage.setItem('rs_lang',L); }catch(e2){}
       paintAll();
-      /* التواريخ والأرقام والعدّ بتتنسّق بكود مش بترجمة، فلازم اللوحة ترسم تاني بعد التغيير،
-         وإلا الشاشة تفضل نصها بلغة ونصها بلغة. تبويبات البيانات بس — تبويبات الفورم فيها كتابة المالك.
-         ملاحظة من ١١ ديسمبر ٢٠٢٦: شوفنا مرة واحدة لوحة التقارير بعنوانها العربي وأرقامها
-         وعملتها بالإنجليزي ("3 orders" و"EGP") بعد التبديل. إعادة الرسم صلّحتها، ومحاولات
-         إعادة الإنتاج (EN ثم AR واللوحة على الشاشة) طلعت صح كل مرة. مش عارفين السبب لحد الآن،
-         ولو رجعت تاني فمكان الشك هنا: البلوك ده بياكل أي خطأ في try/catch، فلو paintReports
-         وقعت اللوحة تفضل بالشكل القديم من غير ما حد يعرف. */
+      /* التواريخ والأرقام والعدّ بتتنسّق بكود مش بترجمة، فلازم اللوحة النشطة ترسم تاني بعد
+         التغيير. الطبقة اللي بتترجم نص الصفحة بتطابق عقدة النص كلها بس، فالسطر المركّب
+         («2 طلبين»، «19 ديسمبر 2026»، «منها 195 ج.م لسه ما اتحصّلوش») ما بيتترجمش كله،
+         وبيطلع نص عربي وجنبها إنجليزي — بالظبط اللي اتشاف في ٢١ ديسمبر على تاب العملاء:
+         التاب ده ماكانش في القايمة، فاللوحة فضلت مرسومة بالعربي والطبقة ترجمت اللابل اللي
+         ليها مفتاح وسابت السطور المركّبة. القايمة تحت لازم تغطي كل تاب بيانات؛ فحص
+         scripts/ci.mjs بيمنع تاب جديد من غير سطر هنا.
+         تبويبات الفورم (التصميم، بيانات المحل) مش بتترسم تاني — فيها كتابة المالك لسه متحفظة. */
+      var REPAINT={orders:'paintOrders',products:'paintProducts',reports:'paintReports',customers:'paintCustomers',
+                   week:'paintWeek',sreq:'paintSiteRequests'};
       var cur=document.querySelector('.tab.on'), t=cur&&cur.dataset.t;
       try{
-        if(t==='orders' && typeof paintOrders==='function') paintOrders();
-        else if(t==='products' && typeof paintProducts==='function') paintProducts();
-        else if(t==='reports' && typeof paintReports==='function') paintReports();
+        var rf=REPAINT[t], rfn=rf&&window[rf];
+        if(typeof rfn==='function') rfn();
         if(typeof paintStats==='function') paintStats();
         if(typeof paintChecklist==='function') paintChecklist();
         if(typeof paintClosedBar==='function') paintClosedBar();
