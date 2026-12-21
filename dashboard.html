@@ -202,11 +202,14 @@ const HS_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعا�
 function legacyClosedDays(){ const a=(BSET&&BSET.closed_days)||[]; return Array.isArray(a)?a.map(Number).filter(n=>n>=0&&n<=6):[]; }
 function hsRowsHtml(){
   const a=Array.isArray(SHOP&&SHOP.hours_struct)?SHOP.hours_struct:[];
+  /* محل ساعاته مكتوبة كنص بس: الشاشة كانت بتطلع كل يوم مقفول، وأول حفظ يمسح الساعات
+     الشغالة. بنملأ الأيام من النص اللي صاحبه كتبه، وبنستخدمه كمرجع للحفظ. */
+  const hsSeed=(!a.length && SHOP && SHOP.hours) ? hsParseText(SHOP.hours) : null;
   const rows=[];
   for(let d=0;d<7;d++){
     const r=a.find(x=>x&&Number(x.d)===d)||{};
-    const o=/^\d{2}:\d{2}$/.test(String(r.o||''))?String(r.o):'';
-    const c=/^\d{2}:\d{2}$/.test(String(r.c||''))?String(r.c):'';
+    const o=/^\d{2}:\d{2}$/.test(String(r.o||''))?String(r.o):(hsSeed?hsSeed.o:'');
+    const c=/^\d{2}:\d{2}$/.test(String(r.c||''))?String(r.c):(hsSeed?hsSeed.c:'');
     const lg=legacyClosedDays().indexOf(d)>=0;
     rows.push(`<div class="hs-row" data-d="${d}">
       <span class="hs-d">${HS_DAYS[d]}</span>
@@ -333,6 +336,9 @@ function hsPayload(el){
     if(!x && !(o&&c)) return null;
     return {d:Number(row.dataset.d), o:o||'', c:c||'', x:x};
   }).filter(Boolean);
+  /* شاشة لسه ما اتحمّلتش أو كل الأيام فاضية: ما نكتبش ساعات فاضية فوق ساعات شغالة */
+  if(!out.length && Array.isArray(SHOP&&SHOP.hours_struct) && SHOP.hours_struct.length) return SHOP.hours_struct;
+  return out;
 }
 const foodFixed = () => !!(SHOP && (typeof SHOP.menu_forced!=='undefined'
   ? SHOP.menu_forced
