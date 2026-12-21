@@ -311,14 +311,15 @@ function hoursTextEn(hs){
 }
 /* الشرح بيوصف اللي بيحصل فعلًا: التحويل ليه إيصال وموافقة، وكاش عند الاستلام مفيش.
    بيتبني من المفاتيح المختارة دلوقتي، وبيتحدث مع أي تغيير قبل الحفظ. */
+/* كاش عند الاستلام مش محتاج رقم تحويل، وباقي الطرق (إنستاباي/فودافون/بنك) محتاجة */
+function payIsCod(x){ return /عند الاستلام|الاستلام|on delivery|delivery|cod/i.test(String(x||'')); }
 function payHelpText(picked){
   let list=Array.isArray(picked)?picked:null;
   if(!list){
     const boxes=Array.from(document.querySelectorAll('#payMethods input'));
     list=boxes.length?boxes.filter(b=>b.checked).map(b=>String(b.value||'')):((PAY&&Array.isArray(PAY.methods))?PAY.methods:[]);
   }
-  const isCod=(x)=>/عند الاستلام|الاستلام|on delivery|delivery|cod/i.test(x);
-  const hasCod=list.some(isCod), hasTransfer=list.some(x=>!isCod(x));
+  const hasCod=list.some(payIsCod), hasTransfer=list.some(x=>!payIsCod(x));
   const parts=[];
   if(hasTransfer) parts.push(RS_T('dh.pay.help.transfer'));
   if(hasCod) parts.push(RS_T('dh.pay.help.cod'));
@@ -3261,7 +3262,8 @@ function paintInfo(){
   if(payBtn) payBtn.onclick=async()=>{
     const methods=Array.from(el.querySelectorAll('#payMethods input:checked')).map(x=>x.value);
     const handle=el.querySelector('#payHandle').value.trim();
-    if(methods.length && !handle){ toast('اكتب رقم أو حساب التحويل'); el.querySelector('#payHandle').focus(); return; }
+    /* الرقم مطلوب للتحويل بس: كاش عند الاستلام مالوش حساب تحوّل عليه، وكان بيمنع الحفظ */
+    if(methods.some(m=>!payIsCod(m)) && !handle){ toast('اكتب رقم أو حساب التحويل'); el.querySelector('#payHandle').focus(); return; }
     payBtn.disabled=true; payBtn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
       const r=await SB.paySet(SLUG,methods,handle,el.querySelector('#payNote').value.trim());
