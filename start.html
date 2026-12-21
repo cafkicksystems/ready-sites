@@ -479,7 +479,7 @@ footer a{color:var(--ink-2)}
     return head+'\n'+foot;
   }
   function paintHandoff(){
-    $('step').innerHTML='<div class="card"><h2>ابعت الاختيارات على واتساب</h2><p class="hint">الرسالة بتوصل جاهزة باللي اخترته. مفيش أي دفع على الصفحة دي، والسعر بنتفق عليه في المحادثة.</p>'
+    $('step').innerHTML='<div class="card"><h2>خلّص موقعك</h2><p class="hint">دوس الزرار وهنعمل الموقع بمحتواه على طول، وتاخد اللينك والداشبورد. مفيش أي دفع على الصفحة دي.</p>'
       +'<div class="f"><div><label for="nm">اسم المحل</label><input id="nm" value="'+esc(S.name)+'"></div>'
       +'<div><label for="ow">اسمك</label><input id="ow" autocomplete="name" value="'+esc(S.owner||'')+'"><div class="err" id="e-ow">اكتب اسمك</div></div>'
       +'<div><label for="ph">الموبايل / واتساب</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
