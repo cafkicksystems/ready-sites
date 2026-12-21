@@ -23,9 +23,10 @@ const SHOP_BASE = {
 
 const STUB = `
 (() => {
-  const mode = (location.search.match(/pay=(none|instapay|both)/) || [,'none'])[1];
-  const M = { none: [], instapay: ['إنستاباي'], both: ['إنستاباي','كاش عند الاستلام'] }[mode];
-  const SHOP = Object.assign(${JSON.stringify(SHOP_BASE)}, { pay: { methods: M, handle: '', note: '' } });
+  const mode = (location.search.match(/pay=(none|instapay|both|fee)/) || [,'none'])[1];
+  const M = { none: [], instapay: ['إنستاباي'], both: ['إنستاباي','كاش عند الاستلام'], fee: [] }[mode];
+  const FEE = mode === 'fee' ? 50 : 0;
+  const SHOP = Object.assign(${JSON.stringify(SHOP_BASE)}, { cod_fee: FEE, pay: { methods: M, handle: '', note: '' } });
   const PRODUCTS = ${JSON.stringify(PRODUCTS)};
   const orig = window.fetch.bind(window);
   window.__mode = mode;
@@ -169,14 +170,24 @@ async function main() {
   await shot('pay-4-step-both.png', '#sheetBody');
   await submitAndReadPay('InstaPay and cash on delivery');
 
+  /* D: nothing configured but a cash-on-delivery fee set */
+  await orderRun('fee', 'cash on delivery fee set, nothing else');
+  await shot('pay-6-step-cod-fee.png', '#sheetBody');
+  await submitAndReadPay('cash on delivery fee set');
+
   /* dashboard line */
   await nav('http://127.0.0.1:' + PORT + '/dashboard?site=pay-shop&pay=none');
   await waitFor('!!document.querySelector(\'.tab[data-t="info"]\')');
   await ev(`(()=>{const t=document.querySelector('.tab[data-t="info"]'); t.click(); return true;})()`);
   await sleep(900);
   const dash = await ev(`(()=>{const n=document.getElementById('payFallbackNote');return n?{text:n.textContent.trim(),visible:n.offsetHeight>0}:null;})()`);
-  push('dashboard fallback line: ' + JSON.stringify(dash));
+  push('dashboard fallback line (ar): ' + JSON.stringify(dash));
   await shotRange('pay-5-dashboard-line.png', '#payMethods', '#payFallbackNote');
+  await ev(`(()=>{const b=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.trim()==='EN'); if(b) b.click(); return !!b;})()`);
+  await sleep(900);
+  const dashEn = await ev(`(()=>{const n=document.getElementById('payFallbackNote');return n?{text:n.textContent.trim(),visible:n.offsetHeight>0}:null;})()`);
+  push('dashboard fallback line (en): ' + JSON.stringify(dashEn));
+  await shotRange('pay-7-dashboard-line-en.png', '#payMethods', '#payFallbackNote');
 
   writeFileSync(join(OUT, 'pay-browser-capture.txt'), log.join('\n') + '\n');
 }
