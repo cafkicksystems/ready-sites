@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=aa4ad105">
 <script src="app.js?v=ef40e698"></script>
-<script src="/i18n.js?v=ee6893ee"></script>
+<script src="/i18n.js?v=22133e69"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <script src="/pause.js?v=03d9105b"></script>
 <style>
@@ -308,6 +308,21 @@ function hoursTextEn(hs){
   const uniq=[...new Set(rows)];
   if(uniq.length===1) return rows[0];
   return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,d)=>n+' '+rows[d]).join(' · ');
+}
+/* الشرح بيوصف اللي بيحصل فعلًا: التحويل ليه إيصال وموافقة، وكاش عند الاستلام مفيش.
+   بيتبني من المفاتيح المختارة دلوقتي، وبيتحدث مع أي تغيير قبل الحفظ. */
+function payHelpText(picked){
+  let list=Array.isArray(picked)?picked:null;
+  if(!list){
+    const boxes=Array.from(document.querySelectorAll('#payMethods input'));
+    list=boxes.length?boxes.filter(b=>b.checked).map(b=>String(b.value||'')):((PAY&&Array.isArray(PAY.methods))?PAY.methods:[]);
+  }
+  const isCod=(x)=>/عند الاستلام|الاستلام|on delivery|delivery|cod/i.test(x);
+  const hasCod=list.some(isCod), hasTransfer=list.some(x=>!isCod(x));
+  const parts=[];
+  if(hasTransfer) parts.push(RS_T('dh.pay.help.transfer'));
+  if(hasCod) parts.push(RS_T('dh.pay.help.cod'));
+  return parts.join(' ');
 }
 function hsPayload(el){
   return Array.from(el.querySelectorAll('#hsRows .hs-row')).map(row=>{
@@ -3074,7 +3089,7 @@ function paintInfo(){
   </div>
   <div class="sect" style="margin-top:.9rem">
     <h2>الدفع</h2>
-    <p class="tiny muted" style="text-align:start">${RS_T('dh.pay.help')}</p>
+    <p class="tiny muted" style="text-align:start" id="payHelpNote">${payHelpText()}</p>
     <div class="pay-methods" id="payMethods">${['إنستاباي','فودافون كاش','تحويل بنكي','كاش عند الاستلام'].map(m=>`<label class="pay-m"><input type="checkbox" value="${m}" ${(PAY.methods||[]).indexOf(m)>=0?'checked':''}> <span>${m}</span></label>`).join('')}</div>
     <p class="tiny muted" style="text-align:start;margin:.35rem 0 0" id="payFallbackNote">${RS_T('dh.pay.fallback')}</p>
     <div class="opt-row" style="margin-top:.5rem"><div><label>رقم أو حساب التحويل</label><input id="payHandle" dir="ltr" placeholder="01000000000 أو name@instapay" value="${esc(PAY.handle||'')}"></div></div>
@@ -3239,6 +3254,9 @@ function paintInfo(){
     const x=e.target.closest('.area-x'); if(!x) return;
     const row=x.closest('.area-row'); if(row) row.remove();
   });
+  el.querySelectorAll('#payMethods input').forEach(b=>{
+    b.addEventListener('change',()=>{ const p=el.querySelector('#payHelpNote'); if(p) p.textContent=payHelpText(); });
+  });
   const payBtn=el.querySelector('#paySave');
   if(payBtn) payBtn.onclick=async()=>{
     const methods=Array.from(el.querySelectorAll('#payMethods input:checked')).map(x=>x.value);
@@ -3247,7 +3265,7 @@ function paintInfo(){
     payBtn.disabled=true; payBtn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
       const r=await SB.paySet(SLUG,methods,handle,el.querySelector('#payNote').value.trim());
-      if(r&&r.ok){ PAY={methods:methods,handle:handle,note:el.querySelector('#payNote').value.trim()}; toast(methods.length?'اتحفظت إعدادات الدفع':'الدفع اتوقف — الطلبات بتكمل من غير دفع أونلاين'); }
+      if(r&&r.ok){ PAY={methods:methods,handle:handle,note:el.querySelector('#payNote').value.trim()}; toast(methods.length?'اتحفظت إعدادات الدفع':RS_T('dh.pay.none.saved')); }
       else toast('مش عارفين نحفظ');
     }catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
     payBtn.disabled=false; payBtn.textContent='حفظ إعدادات الدفع';

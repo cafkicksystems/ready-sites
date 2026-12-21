@@ -175,7 +175,26 @@ async function main() {
   await shot('pay-6-step-cod-fee.png', '#sheetBody');
   await submitAndReadPay('cash on delivery fee set');
 
-  /* dashboard line */
+  /* dashboard line, in each payment state and each language */
+  for (const m of ['none','instapay','both']) {
+    await nav('http://127.0.0.1:' + PORT + '/dashboard?site=pay-shop&pay=' + m);
+    await waitFor('!!document.querySelector(\'.tab[data-t="info"]\')');
+    await ev(`(()=>{const t=document.querySelector('.tab[data-t="info"]'); t.click(); return true;})()`);
+    await sleep(800);
+    await ev(`(()=>{try{localStorage.setItem('rs_lang','ar');}catch(e){} return true;})()`);
+    await nav('http://127.0.0.1:' + PORT + '/dashboard?site=pay-shop&pay=' + m);
+    await sleep(800);
+    await waitFor('!!document.querySelector(\'.tab[data-t="info"]\')');
+    await ev(`(()=>{const t=document.querySelector('.tab[data-t="info"]'); t.click(); return true;})()`);
+    await sleep(700);
+    const ar = await ev(`(()=>{const h=document.getElementById('payHelpNote');const n=document.getElementById('payFallbackNote');const boxes=Array.from(document.querySelectorAll('#payMethods input'));return {help:h?h.textContent.trim():null,fallback:n?n.textContent.trim():null,checked:boxes.filter(b=>b.checked).map(b=>b.value),payMethods:(typeof PAY!=='undefined'&&PAY&&PAY.methods)||null};})()`);
+    await ev(`(()=>{const b=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.trim()==='EN'); if(b) b.click(); return true;})()`);
+    await sleep(1500);
+    const en = await ev(`(()=>{const h=document.getElementById('payHelpNote');return h?h.textContent.trim():null;})()`);
+    push('dashboard ' + m + ' ar: ' + JSON.stringify(ar));
+    push('dashboard ' + m + ' en: ' + JSON.stringify(en));
+    if (m !== 'none') await shotRange('pay-help-' + m + '.png', '#payMethods', '#payFallbackNote');
+  }
   await nav('http://127.0.0.1:' + PORT + '/dashboard?site=pay-shop&pay=none');
   await waitFor('!!document.querySelector(\'.tab[data-t="info"]\')');
   await ev(`(()=>{const t=document.querySelector('.tab[data-t="info"]'); t.click(); return true;})()`);
