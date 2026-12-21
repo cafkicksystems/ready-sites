@@ -50,9 +50,13 @@ const isTestHandle = (h) => /^fixture-/i.test(String(h || ''));
 
 /* /s/<handle>/feed.xml — the shop's products as an RSS 2.0 product feed with the Google
    namespace, so an owner can hand the URL to a catalogue. Public data only: what the shop
-   page already shows. Sold-out items are left out, and a menu-only shop's items are listed
-   as products to read, with no cart or ordering claim. */
-function feedXml(data, handle, origin) {
+   page already shows. A menu-only shop's items are listed as products to read, with no cart
+   or ordering claim.
+   Two rules Google enforces and we were breaking: a sold-out item stays in the feed marked
+   out_of_stock, because an item that disappears and comes back loses its listing; and an item
+   with no photo is left out, because an entry without an image_link is rejected every time it
+   is read. A listing that never validates is not a listing. */
+export function feedXml(data, handle, origin) {
   const s = (data && data.shop) || {};
   const en = String(s.lang || 'ar').toLowerCase() === 'en';
   const shopName = (en && s.name_en) ? s.name_en : (s.name || '');
@@ -62,25 +66,30 @@ function feedXml(data, handle, origin) {
   const money = n => (Number(n) || 0).toFixed(2) + ' ' + cur;
   const base = origin + '/s/' + encodeURIComponent(handle);
   const items = ((data && data.products) || [])
-    .filter(p => p && p.name && !p.sold_out && p.active !== false)
+    .filter(p => p && p.name && p.active !== false)
     .map(p => {
       const nm = (en && p.name_en) ? p.name_en : p.name;
       const ds = (en && p.descr_en) ? p.descr_en : (p.descr || '');
       const cat = (en && p.category_en) ? p.category_en : (p.category || '');
       const link = base + '/p/' + encodeURIComponent(String(p.id));
       const img = (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? p.image : '';
+      /* بند من غير صورة بيترفض عند جوجل في كل قراءة — فمش بنبعته أصلاً */
+      if (!img) return '';
+      /* المنتج اللي كل مقاساته خلصت برضه مش متاح، زي المنتج اللي اتعلّم خلص */
+      const fp = fromPriceOf(p);
+      const soldOut = !!p.sold_out || !!fp.allSold;
       return '    <item>\n' +
         '      <g:id>' + esc(String(p.id)) + '</g:id>\n' +
         '      <title>' + esc(nm) + '</title>\n' +
         (ds ? '      <description>' + esc(ds) + '</description>\n' : '') +
         '      <link>' + esc(link) + '</link>\n' +
-        (img ? '      <g:image_link>' + esc(img) + '</g:image_link>\n' : '') +
-        '      <g:price>' + esc(money(fromPriceOf(p).price)) + '</g:price>\n' +
-        '      <g:availability>in_stock</g:availability>\n' +
+        '      <g:image_link>' + esc(img) + '</g:image_link>\n' +
+        '      <g:price>' + esc(money(fp.price)) + '</g:price>\n' +
+        '      <g:availability>' + (soldOut ? 'out_of_stock' : 'in_stock') + '</g:availability>\n' +
         '      <g:condition>new</g:condition>\n' +
         (cat ? '      <g:product_type>' + esc(cat) + '</g:product_type>\n' : '') +
         '    </item>';
-    }).join('\n');
+    }).filter(Boolean).join('\n');
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n  <channel>\n' +
     '    <title>' + esc(shopName) + '</title>\n' +

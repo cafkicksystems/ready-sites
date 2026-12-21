@@ -250,6 +250,15 @@ try {
   else notes.push('language switch repaints every data tab (' + repainted.length + '), form tabs keep typing');
 } catch (e) { errors.push('language repaint list: ' + e.message); }
 
+/* the product feed Google reads: a sold-out item used to be dropped and an imageless item used to
+   ship with no g:image_link, so Google rejected it on every read */
+try {
+  execFileSync(process.execPath, ['scripts/test-feed.mjs'], { cwd: root, stdio: 'pipe' });
+  notes.push('product feed: sold-out items stay marked out_of_stock, imageless items are left out, every item has an image');
+} catch (e) {
+  errors.push('product feed: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
+}
+
 notes.push('live security gates: run "node scripts/security-check.mjs" (network; proves create-shop and the auth layer on the deployed site)');
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);
