@@ -737,6 +737,7 @@ function shell(){
   const rt=isRental();
   main.innerHTML = `
     <div class="stats" id="stats"></div>
+    <div id="live"></div>
     <div id="setup"></div>
     <div class="tabs">
       <button class="tab on" data-t="orders">${isSlot()?'المواعيد':(rt?'الحجوزات':'الطلبات')}</button>
@@ -943,7 +944,97 @@ function setupSteps(){
   const st=window.RS_SETUP_STEPS(SHOP,PRODUCTS,t);
   return st.concat(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', t_en:'Old-style items are still there', tab:'products'}]:[]);
 }
+/* موقعك شغال ولا لأ + حالة الاشتراك: نفس المصدر اللي الكونسول بيقرا منه —
+   shop_paid_ok للدفع (البوابة والاشتراك)، وأعمدة sub_* على صف المحل نفسه اللي الكونسول بيقراه.
+   الداشبورد مبيحسبش الدفع بنفسه، عشان الشاشة والكونسول ما يختلفوش. */
+let LIVE_PAID=null;
+function livePaid(){
+  if(LIVE_PAID!==null) return Promise.resolve(LIVE_PAID);
+  return SB.rpc('shop_paid_ok',{p_slug:SLUG},true).then(function(v){ LIVE_PAID=!!v; return LIVE_PAID; })
+    .catch(function(){ LIVE_PAID=true; return true; });
+}
+function liveState(){
+  const ph=String((SHOP&&SHOP.phone)||'').replace(/\D/g,'');
+  const hs=(SHOP&&SHOP.hours_struct)||[];
+  return {
+    phone: ph.length>=8 && ph!=='01000000000' && !/0{6}$/.test(ph),
+    hours: Array.isArray(hs) && hs.some(r=>r&&(r.x===true||(String(r.o||'').trim()&&String(r.c||'').trim()))),
+    product: (PRODUCTS||[]).some(p=>p&&p.active!==false&&!p.fromTemplate&&/^https:\/\//.test(String(p.image||''))),
+    paid: LIVE_PAID===true
+  };
+}
+function subState(){
+  const s=SHOP||{};
+  if(!s.sub_required) return {none:true};
+  const until=s.sub_expires_at?new Date(s.sub_expires_at):null;
+  const started=!!s.sub_started_at;
+  const suspended=!!s.sub_suspended_at;
+  const active=started&&!suspended&&(!until||until.getTime()>Date.now());
+  return {none:false,active:active,suspended:suspended,started:started,until:until,price:s.sub_price,days:s.sub_period_days};
+}
+function liveGo(where){
+  const tabBtn=(t)=>{ const b=document.querySelector('.tab[data-t="'+t+'"]'); if(b) b.click(); };
+  const focus=(id)=>{ const el=document.getElementById(id); if(el){ el.scrollIntoView({block:'center'}); try{el.focus();}catch(e){} } };
+  if(where==='phone'){ tabBtn('info'); setTimeout(()=>focus('iPhone'),60); }
+  else if(where==='hours'){ tabBtn('info'); setTimeout(()=>focus('iHours'),60); }
+  else if(where==='product'){ tabBtn('products'); setTimeout(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/أضف منتج/.test(x.textContent)); if(b) b.scrollIntoView({block:'center'}); },60); }
+  else if(where==='pay'){ location.href='/renew?s='+encodeURIComponent(SHOP.handle||SLUG); }
+}
+async function paintLive(){
+  const box=document.getElementById('live'); if(!box) return;
+  await livePaid();
+  const st=liveState(), sub=subState(), ok=st.phone&&st.hours&&st.product&&st.paid;
+  const url=siteUrl();
+  const card='border-radius:16px;padding:.95rem 1rem;margin:.2rem 0 .9rem;border:1px solid';
+  const head='font-weight:900;font-size:1.02rem;margin:0 0 .25rem';
+  const renew='/renew?s='+encodeURIComponent(SHOP.handle||SLUG);
+  /* سطر الاشتراك: مكانه مع حالة الموقع، لأنه أهم حاجة على الشاشة لما المحل مستني دفع */
+  let subHtml='';
+  if(!sub.none){
+    if(!sub.active){
+      subHtml='<div style="margin-top:.6rem;padding-top:.6rem;border-top:1px dashed #e6ded3">'
+        +'<b style="display:block">'+(sub.suspended?'اشتراكك موقوف':'اشتراكك محتاج يتدفع')+'</b>'
+        +'<span class="tiny muted" style="display:block;margin:.15rem 0 .45rem">الموقع بيفضل شغال لعملائك اللي معاهم اللينك، بس مش بيظهر في البحث لحد ما يتدفع.</span>'
+        +'<a class="btn btn-primary btn-sm" href="'+esc(renew)+'">ادفع الاشتراك'+(sub.price?(' · '+moneyStat(Number(sub.price),SHOP.currency)):'')+'</a>'
+        +'</div>';
+    } else if(sub.until){
+      subHtml='<div style="margin-top:.6rem;padding-top:.6rem;border-top:1px dashed #e6ded3">'
+        +'<b style="display:block">اشتراكك شغال لحد '+esc(fmtDay(sub.until.toISOString().slice(0,10)))+'</b>'
+        +'<a class="btn btn-ghost btn-sm" style="margin-top:.35rem" href="'+esc(renew)+'">جدّد الاشتراك</a></div>';
+    }
+  }
+  if(ok){
+    box.innerHTML='<div style="'+card+';border-color:#bbe3c9;background:#f2fbf5">'
+      +'<p style="'+head+';color:#146c43">✓ موقعك شغال</p>'
+      +'<p class="tiny muted" style="margin:0 0 .5rem">ده لينك متجرك — ابعته لعملائك، وأي حد يفتحه يقدر يطلب.</p>'
+      +'<p class="tiny" dir="ltr" style="margin:0 0 .55rem;word-break:break-all;font-weight:700">'+esc(url)+'</p>'
+      +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">'
+        +'<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="'+esc(url)+'">افتح الموقع ↗</a>'
+        +'<button type="button" class="btn btn-ghost btn-sm" id="liveCopy">انسخ اللينك</button>'
+        +'<canvas id="qrCanvas" width="0" height="0" role="img" style="display:block;width:132px;height:132px;image-rendering:pixelated;background:#fff;border-radius:10px" aria-label="QR"></canvas>'
+      +'</div>'+subHtml+'</div>';
+    try{ drawShopQR(box); }catch(e){}
+    const cp=document.getElementById('liveCopy');
+    if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(url); cp.textContent='اتنسخ ✓'; }catch(e){ cp.textContent='اضغط مطول وانسخ'; } };
+    return;
+  }
+  const row=(key,label,hint)=>'<li style="margin:.35rem 0"><button type="button" data-live-go="'+key+'" style="width:100%;text-align:right;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
+      +'<b style="display:block">'+label+'</b><span class="tiny muted">'+hint+'</span></button></li>';
+  const payRow='<li style="margin:.35rem 0"><button type="button" data-live-go="pay" style="width:100%;text-align:right;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
+      +'<b style="display:block">'+(sub.suspended?'اشتراكك موقوف':'فعّل اشتراكك')+'</b><span class="tiny muted">'+(sub.price?('الاشتراك '+moneyStat(Number(sub.price),SHOP.currency)+(sub.days?(' كل '+arN(Number(sub.days))+' يوم'):'')):'افتح صفحة الدفع وارفع إيصال التحويل')+'</span></button></li>';
+  box.innerHTML='<div style="'+card+';border-color:#f0dcc0;background:#fffaf2">'
+    +'<p style="'+head+'">موقعك لسه مش شغال</p>'
+    +'<p class="tiny muted" style="margin:0 0 .5rem">كمّل اللي ناقص وهيفتح على طول — كل سطر بيوديك على مكانه.</p>'
+    +'<ul style="list-style:none;margin:0;padding:0">'
+      +(!st.phone?row('phone','اكتب رقم موبايلك','العملاء بيكلموك عليه، ومن غيره الطلب مقفول'):'')
+      +(!st.hours?row('hours','حدد مواعيد العمل','المواعيد بتقول للعميل امتى بيطلب'):'')
+      +(!st.product?row('product','ضيف صنف واحد بصورته','القالب مش محسوب — صنفك انت اللي بيتباع'):'')
+      +(!st.paid?payRow:'')
+    +'</ul></div>';
+  box.querySelectorAll('[data-live-go]').forEach(b=>b.onclick=()=>liveGo(b.dataset.liveGo));
+}
 function paintChecklist(){
+  try{ paintLive(); }catch(e){ console.warn('live',e); }
   const box=document.getElementById('setup'); if(!box) return;
   const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
   /* الشيك ليست أول شاشة بيشوفها صاحب المحل، فكل حاجة فيها بلغة الصفحة:
