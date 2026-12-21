@@ -1021,7 +1021,7 @@ async function paintLive(){
   const row=(key,label,hint)=>'<li style="margin:.35rem 0"><button type="button" data-live-go="'+key+'" style="width:100%;text-align:right;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
       +'<b style="display:block">'+label+'</b><span class="tiny muted">'+hint+'</span></button></li>';
   const payRow='<li style="margin:.35rem 0"><button type="button" data-live-go="pay" style="width:100%;text-align:right;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
-      +'<b style="display:block">'+(sub.suspended?'اشتراكك موقوف':'فعّل اشتراكك')+'</b><span class="tiny muted">'+(sub.price?('الاشتراك '+moneyStat(Number(sub.price),SHOP.currency)+(sub.days?(' كل '+arN(Number(sub.days))+' يوم'):'')):'افتح صفحة الدفع وارفع إيصال التحويل')+'</span></button></li>';
+      +'<b style="display:block">فعّل اشتراكك</b><span class="tiny muted">'+(sub.suspended?'اشتراكك موقوف — ':'')+(sub.price?('الاشتراك '+moneyStat(Number(sub.price),SHOP.currency)+(sub.days?(' كل '+arN(Number(sub.days))+' يوم'):'')):'افتح صفحة الدفع وارفع إيصال التحويل')+'</span></button></li>';
   box.innerHTML='<div style="'+card+';border-color:#f0dcc0;background:#fffaf2">'
     +'<p style="'+head+'">موقعك لسه مش شغال</p>'
     +'<p class="tiny muted" style="margin:0 0 .5rem">كمّل اللي ناقص وهيفتح على طول — كل سطر بيوديك على مكانه.</p>'
