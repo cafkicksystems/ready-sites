@@ -162,49 +162,69 @@ try {
   notes.push('weekly rental and appointment collections stay separate from lifetime totals');
 } catch (e) { errors.push('weekly report: ' + e.message); }
 
-try {
+/* Draft SQL that is deliberately not on main yet: the operator-pause and owner-hours drafts are
+   still under review. Their checks skip with one line naming what was skipped and why, so a red
+   build always means a real failure. Nothing is switched off permanently — the moment the file is
+   on disk the same checks run unchanged. */
+const DRAFTS = {
+  op1p: { file: 'db/proposed/op1p-operator-pause.sql', checks: 'op1p grant coverage, op1p structure, op1p structure fixtures, op1p grant fixtures' },
+  f11p: { file: 'db/proposed/f11p-owner-hours.sql', checks: 'f11p server, f11p server fixtures, f11p parse, f11p reschedule fit' }
+};
+const draftOnDisk = k => existsSync(join(root, DRAFTS[k].file));
+const draftNoted = new Set();
+const skipDraft = k => { if (!draftNoted.has(k)) { draftNoted.add(k); notes.push(DRAFTS[k].checks + ': skipped — ' + DRAFTS[k].file + ' is a draft under review and is not on main'); } };
+
+if (!draftOnDisk('op1p')) skipDraft('op1p');
+else try {
   const g = checkOp1pGrantCoverage(root);
   for (const f of g.fail) errors.push('op1p grant coverage: ' + f);
   if (!g.fail.length) notes.push('op1p grants: ' + g.ok.length + ' assertions pass; insert reach captured and restored per column; pause columns excluded from the retained-reach loop');
 } catch (e) { errors.push('op1p grant coverage: ' + e.message); }
-try {
+if (!draftOnDisk('f11p')) skipDraft('f11p');
+else try {
   const f11 = checkF11pServer(root);
   for (const f of f11.fail) errors.push('f11p server: ' + f);
   if (!f11.fail.length) notes.push('f11p server: ' + f11.ok.length + ' assertions pass; no duration default survives in the file');
 } catch (e) { errors.push('f11p server: ' + e.message); }
-try {
+if (!draftOnDisk('f11p')) skipDraft('f11p');
+else try {
   execFileSync(process.execPath, ['scripts/test-f11p-server.mjs'], { cwd: root, stdio: 'pipe' });
   notes.push('f11p server fixtures: every removal is caught by its named assertion');
 } catch (e) {
   errors.push('f11p server fixtures: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
 }
-try {
+if (!draftOnDisk('f11p')) skipDraft('f11p');
+else try {
   execFileSync('python3', ['scripts/parse-f11p.py'], { cwd: root, stdio: 'pipe' });
   notes.push('f11p parse: outer statements and all four PL/pgSQL bodies parse (pglast/libpg_query)');
 } catch (e) {
   if (e.status === 3) notes.push('f11p parse: skipped, pglast is not installed here');
   else errors.push('f11p parse: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => /FAILED|RESULT|control/.test(l)).join(' | '));
 }
-try {
+if (!draftOnDisk('f11p')) skipDraft('f11p');
+else try {
   execFileSync('python3', ['scripts/test-f11p-reschedule-fit.py'], { cwd: root, stdio: 'pipe' });
   notes.push('f11p reschedule fit: two scenarios, and the single-service rule is shown to disagree');
 } catch (e) {
   if (e.status === 3) notes.push('f11p reschedule fit: skipped, python3 unavailable');
   else errors.push('f11p reschedule fit: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
 }
-try {
+if (!draftOnDisk('op1p')) skipDraft('op1p');
+else try {
   /* structural TEXT checks — not a parser; they catch the defect class a human review caught */
   const st = checkOp1pStructure(root);
   for (const f of st.fail) errors.push('op1p structure: ' + f);
   if (!st.fail.length) notes.push('op1p structure: no comma before a closing paren, parens balance, dollar quotes balanced');
 } catch (e) { errors.push('op1p structure: ' + e.message); }
-try {
+if (!draftOnDisk('op1p')) skipDraft('op1p');
+else try {
   execFileSync(process.execPath, ['scripts/test-op1p-structure.mjs'], { cwd: root, stdio: 'pipe' });
   notes.push('op1p structure fixtures: three defects, each caught by its named text check');
 } catch (e) {
   errors.push('op1p structure fixtures: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
 }
-try {
+if (!draftOnDisk('op1p')) skipDraft('op1p');
+else try {
   /* the fixtures prove each assertion bites on the omission it names */
   execFileSync(process.execPath, ['scripts/test-op1p-grant-fixtures.mjs'], { cwd: root, stdio: 'pipe' });
   notes.push('op1p grant fixtures: four omissions, each caught by its named assertion');
