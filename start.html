@@ -617,13 +617,17 @@ footer a{color:var(--ink-2)}
 
   $('startBtn').onclick=function(e){ e.preventDefault(); go(1); };
   paint();
-  /* زائر راجع وعنده جلسة: نقرا اختياراته ونروح على خطوة الشكل */
+  /* زائر راجع: يا إما جايب الجلسة في اللينك (رسالة التأكيد بترجع هنا مش على صفحة تانية)،
+     يا إما عنده جلسة محفوظة. في الحالتين بنقرا اختياراته ونروح على آخر خطوة جاهزة. */
   (async function(){
     try{
+      try{ if(SB.auth&&SB.auth.adoptHash) SB.auth.adoptHash(); }catch(e){ console.warn('hash',e); }
       var sess=SB.auth&&SB.auth.get&&SB.auth.get();
       if(!sess) return;
       user=sess;
-      if(await restore()) go(3);
+      var back=await restore();
+      var complete=back&&S.tpl&&(S.name||'').length>=2&&(S.phone||'').replace(/\D/g,'').length>=8;
+      if(complete) go(5); else if(back) go(3);
     }catch(e){ console.warn('boot',e); }
   })();
   window.__rsRestep=function(){ paint(); };

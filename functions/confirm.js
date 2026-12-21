@@ -12,7 +12,10 @@ export async function onRequestGet({ request }) {
   const u = new URL(request.url);
   const token = u.searchParams.get('token_hash') || u.searchParams.get('token') || '';
   const type = u.searchParams.get('type') || 'signup';
-  const done = (hash) => Response.redirect(new URL('/welcome' + (hash || ''), u.origin).toString(), 302);
+  /* a signup confirmation lands back in the funnel, where his saved choices are waiting and the
+     last step is one button; a password recovery still lands on /welcome, which owns that flow */
+  const landing = (type === 'recovery') ? '/welcome' : '/start';
+  const done = (hash) => Response.redirect(new URL(landing + (hash || ''), u.origin).toString(), 302);
   if (!token) return done('#error_code=missing_token');
   const target = SB_URL + '/auth/v1/verify?token=' + encodeURIComponent(token) +
     '&type=' + encodeURIComponent(type) +
