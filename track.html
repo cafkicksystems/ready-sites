@@ -224,7 +224,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
   <div class="t-card t-hide" id="rev" style="margin-top:12px"></div>
   <p class="t-credit"><a href="/" target="_blank" rel="noopener">ready-sites</a></p>
 </div>
-<script src="/i18n.js?v=e61f7cf5"></script>
+<script src="/i18n.js?v=5b03b9de"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -264,7 +264,11 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
   function fmt(ts){ try{ return window.dmyTime(ts); }catch(e){ return ''; } }
 
   /* ---- الدفع بالتحويل: الحالة، وطرق الدفع من إعدادات المحل، ورفع صورة الإيصال ---- */
-  const PAY_LBL=()=>({chosen:t('t.pickPay'),awaiting:t('t.payAwait'),confirmed:t('t.payOk'),rejected:t('t.payNo')});
+  /* الحالة والطريقة حاجتين مختلفتين. «اتحدد» معناها العميل اختار طريقة، والطريقة نفسها هي اللي
+     بتقول هل فيه تحويل ولا كاش. قبل كده «اتحدد» كانت بتاخد كلام «اختار طريقة الدفع وارفع الإيصال»،
+     وسطر التحويل كان بيتطبع لأي محل عنده محفظة — فعميل الدفع عند الاستلام كان بياخد رقم تحويل
+     بمبلغ الطلب، وده اللي ممكن يخليه يدفع مرتين. */
+  const PAY_LBL=()=>({awaiting:t('t.payAwait'),confirmed:t('t.payOk'),rejected:t('t.payNo')});
   let PAYSET=null, PAYMETHOD='';
   async function loadPay(slug){
     if(PAYSET!==null) return PAYSET;
@@ -286,20 +290,35 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
        اللي بيتشال هو زرار الرفع بس، لما يبقى مفيش طريقة دفع متظبطة يرفع عليها */
     box.classList.remove('t-hide');
     const st=o.pay_state||'';
-    const chipTxt=st?PAY_LBL()[st]||st:t('t.pickPay');
-    const canUpload = st==='' || st==='rejected' || st==='chosen';
-    const canTake = canUpload && methods.length>0;
+    /* طريقة الطلب نفسه، مش إعدادات المحل: المحل ممكن يكون عنده محفظة وبرضه العميل دافع كاش */
+    const pm=String(o.pay_method||'').toLowerCase();
+    const isTransfer=pm==='transfer';
+    const isCash=pm==='cash'||pm==='cod';
+    const noMethod=!pm;
+    const chipTxt=st==='chosen'
+      ? (isTransfer?t('t.payTransferChip'):(isCash?t('t.payCashChip'):t('t.payChosen').replace('{x}',pm||'—')))
+      : (st?PAY_LBL()[st]||st:t('t.pickPay'));
+    /* سطر التحويل لمحل عنده محفظة، بس للطلب اللي بيتحوّل فعلاً أو اللي لسه ماختارش */
+    const showTransfer = !!set.handle && (isTransfer || noMethod);
+    const openChoice = st==='' || st==='rejected';
+    const canPick = openChoice && noMethod && methods.length>0;
+    const canUpload = (openChoice || st==='chosen') && (isTransfer || noMethod);
+    /* طريقة معروفة من الطلب نفسه: الرفع يمشي بيها من غير ما العميل يختار تاني */
+    PAYMETHOD = isTransfer ? 'transfer' : (isCash ? pm : '');
     box.innerHTML = `<h3>${t('t.pay')}</h3>
       <div class="t-pay-state ${st||'none'}">${esc(chipTxt)}</div>
       ${st==='awaiting'?`<p class="t-pay-line">${t('t.payWait')}</p>`:''}
       ${(st==='rejected'&&String(o.pay_note||'').trim())?`<p class="t-pay-note" style="color:#a12222;font-weight:700">${t('t.rejectWhy')} ${esc(o.pay_note)}</p>`:''}
       ${st==='rejected'?`<p class="t-pay-line">${t('t.payAgain')}</p>`:''}
-      ${set.handle?`<p class="t-pay-line">${t('t.transfer')} <b>${esc(money(o.total, s.currency))}</b> ${t('t.on')} <b dir="ltr">${esc(set.handle)}</b></p>`:''}
+      ${(isCash&&(st===''||st==='chosen'))?`<p class="t-pay-line">${t('t.payCash')}</p>`:''}
+      ${(st==='chosen'&&isTransfer)?`<p class="t-pay-line">${t('t.payTransferLine')}</p>`:''}
+      ${showTransfer?`<p class="t-pay-line">${t('t.transfer')} <b>${esc(money(o.total, s.currency))}</b> ${t('t.on')} <b dir="ltr">${esc(set.handle)}</b></p>`:''}
       ${set.note?`<p class="t-pay-note">${esc(set.note)}</p>`:''}
-      ${canTake?`<div class="t-pay-methods">${methods.map(m=>`<button type="button" class="t-pay-m" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
-      <label class="t-pay-file">${t('t.receipt')}<input type="file" id="payFile" accept="image/jpeg,image/png,image/webp" hidden></label>
+      ${canPick?`<div class="t-pay-methods">${methods.map(m2=>`<button type="button" class="t-pay-m${PAYMETHOD===m2?' on':''}" data-m="${esc(m2)}">${esc(m2)}</button>`).join('')}</div>`:''}
+      ${canUpload?`<label class="t-pay-file">${t('t.receipt')}<input type="file" id="payFile" accept="image/jpeg,image/png,image/webp" hidden></label>
       <button type="button" class="t-btn p" id="payGo" disabled>${t('t.upload')}</button>
-      <p class="t-pay-note" id="payMsg"></p>`:(canUpload&&!methods.length?`<p class="t-pay-note">${t('t.payNoMethods')}</p>`:'')}`;
+      <p class="t-pay-note" id="payMsg"></p>`:''}
+      ${(canUpload&&!methods.length&&!isTransfer)?`<p class="t-pay-note">${t('t.payNoMethods')}</p>`:''}`;
     box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ PAYMETHOD=b.dataset.m; box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); const g=document.getElementById('payGo'); if(g) g.disabled=!(document.getElementById('payFile').files[0]); /* التحذير بيختفي أول ما يختار */ const mg=document.getElementById('payMsg'); if(mg&&mg.textContent===t('t.pickFirst')) mg.textContent=''; });
     const fileIn=document.getElementById('payFile'), go=document.getElementById('payGo'), msg=document.getElementById('payMsg');
     if(fileIn) fileIn.onchange=async()=>{ const f=fileIn.files[0]; if(!f){ go.disabled=true; return; }
