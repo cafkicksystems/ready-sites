@@ -1384,8 +1384,8 @@ function bkCard(p){
   </article>`;
 }
 function bkSel(){ return bSvcIds.map(x=>byId(x)).filter(Boolean); }
-/* سعر المجموعة بيتبع نوع النشاط: 'per_head' يعني السعر لكل فرد، و'once' يعني سعر واحد للحجز.
-   الشيت والسيرفر بيقروا نفس الإعداد، فالرقم اللي العميل بيشوفه هو اللي بيتحاسب عليه. */
+/* سعر المجموعة بيتبع إعداد المحل: 'per_head' يعني السعر لكل فرد، و'once' يعني سعر واحد للحجز.
+   مفيش استنتاج من نوع النشاط — الشيت والسيرفر بيقروا نفس الإعداد، فالرقم اللي العميل بيشوفه هو اللي بيتحاسب عليه. */
 function bkPartyPricing(){ const s=bkSettings(); return (s&&s.party_pricing)==='per_head'?'per_head':'once'; }
 /* السعر الأساسي قبل ضرب عدد الأفراد: عشان السطر يوضّح «السعر × الأفراد» مش رقم سحري */
 function bkBase(){ return bkSel().reduce((s,p)=>s+Number(p.price||0),0); }

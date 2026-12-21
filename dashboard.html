@@ -1897,8 +1897,8 @@ function paintSlotBookings(){
         /* الكارت والشرايط بيقروا من BOOKINGS المحلي: من غير ما نحدّثه بيفضل يعرض العدد القديم
            والرسالة بتقول إن الزيادة تمت — نفس فكرة إن الشاشة تقول حاجة والحقيقة حاجة تانية */
         const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.padd));
-        if(row) row.party_size=Number(r.party)||(Number(row.party_size||1)+1);
-        toast('زوّدنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); paintStats();
+        if(row){ row.party_size=Number(r.party)||(Number(row.party_size||1)+1); if(r.total!=null) row.total=Number(r.total); }
+        toast('زوّدنا فرد — '+arN(Number(r.party))+' أفراد'+(r.per_head?' · '+money(Number(r.total),SHOP.currency):'')); await paintSlotBookings(); paintStats();
       }
       else if(r&&r.error==='full'){
         const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.padd));
@@ -1978,7 +1978,7 @@ function paintSlotBookings(){
   el.querySelectorAll('[data-psub]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     try{ const r=await SB.bookingPartyAdd(SLUG,b.dataset.psub,-1);
-      if(r&&r.ok===true){ const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.psub)); if(row) row.party_size=Number(r.party)||Math.max(1,Number(row.party_size||1)-1); toast('قلّلنا فرد — '+arN(Number(r.party))+' أفراد'); await paintSlotBookings(); paintStats(); }
+      if(r&&r.ok===true){ const row=BOOKINGS.find(z=>String(z.id)===String(b.dataset.psub)); if(row){ row.party_size=Number(r.party)||Math.max(1,Number(row.party_size||1)-1); if(r.total!=null) row.total=Number(r.total); } toast('قلّلنا فرد — '+arN(Number(r.party))+' أفراد'+(r.per_head?' · '+money(Number(r.total),SHOP.currency):'')); await paintSlotBookings(); paintStats(); }
       else if(r&&r.error==='min'){ toast('الحجز لازم يفضل فرد واحد على الأقل'); }
       else { toast('مش عارفين نقلّل — مفيش حاجة اتغيرت'); }
     }catch(e){ console.error(e); toast('مش عارفين نقلّل — مفيش حاجة اتغيرت'); }
