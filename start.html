@@ -484,8 +484,11 @@ footer a{color:var(--ink-2)}
       +'<div><label for="ow">اسمك</label><input id="ow" autocomplete="name" value="'+esc(S.owner||'')+'"><div class="err" id="e-ow">اكتب اسمك</div></div>'
       +'<div><label for="ph">الموبايل / واتساب</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
       +'<ul class="sum" id="sum"></ul>'
-      +'<a class="btn btn-p go" id="wa" href="#" target="_blank" rel="noopener">افتح واتساب وابعت</a>'
-      +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p></div>';
+      +'<div class="capbox" id="cap2"></div>'
+      +'<button class="btn btn-p go" id="mk" type="button">اعمل موقعي دلوقتي</button>'
+      +'<a class="btn btn-ghost go" id="wa" href="#" target="_blank" rel="noopener">أو كلّمنا على واتساب</a>'
+      +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p>'
+      +'<div id="mkOut"></div></div>';
     var sum=function(){
       var rows=[['النشاط',nm('t',tplNow().label||'—')],['الشكل',((window.__rsL||'ar')==='en'&&structNow().ne)?structNow().ne:structNow().n],['الثيم',nm('p',presetNow().name||'—')],['الخط',nm('f',fontNow().n)],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
@@ -495,6 +498,54 @@ footer a{color:var(--ink-2)}
       if(id==='nm') S.name=this.value.trim(); if(id==='ow') S.owner=this.value.trim(); if(id==='ph') S.phone=this.value.trim();
       sum();
     });});
+    /* الموقع بيتعمل من هنا، مش من محادثة: نفس مسار build.html — كابتشا، إنشاء،
+       وبعدها محتوى القالب يتكتب على المحل الجديد عشان يطلع بصفحة وسلة وطلبات */
+    var cap2=null, cap2Ready=false;
+    var mountCap2=function(){
+      if(cap2Ready||!window.RS_CAP) return;
+      cap2Ready=true;
+      RS_CAP.mount($('cap2')).then(function(g){ cap2=g; }).catch(function(){});
+    };
+    $('mk').onclick=async function(){
+      var okName=(S.name||'').length>=2;
+      var okPh=(S.phone||'').replace(/\D/g,'').length>=8;
+      $('e-ow').classList.toggle('on',!((S.owner||'').length>=2));
+      $('e-ph').classList.toggle('on',!okPh);
+      if(!okName){ toast('اكتب اسم المحل الأول'); var n=$('nm'); if(n){n.focus();} return; }
+      if(!okPh){ toast('اكتب رقم موبايل حقيقي — العملاء هيكلموك عليه'); var p2=$('ph'); if(p2){p2.focus();} return; }
+      var b=$('mk'); b.disabled=true; var lbl=b.textContent;
+      b.innerHTML='<span class="spin"></span> بنجهز الموقع...';
+      try{
+        mountCap2();
+        var tok='';
+        if(window.RS_CAP) tok=await RS_CAP.tokenOnce($('cap2'),25000);
+        var theme=window.RS_templateTheme(S.tpl,S.preset);
+        var created=await SB.createShop(S.tpl,S.name,theme,tok);
+        if(created&&created.existing){
+          var h0=created.handle||created.slug;
+          $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">موقعك موجود خلاص — اللينك تحت.</p>'
+            +'<a class="btn btn-p go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(h0)+'">افتح موقعك ↗</a>'
+            +'<a class="btn btn-ghost go" href="/dashboard.html?site='+encodeURIComponent(created.slug)+'">افتح الداشبورد</a>';
+          b.disabled=false; b.textContent=lbl; return;
+        }
+        var built=window.RS_templateContent(S.tpl,S.name,theme,S.phone);
+        await SB.saveShop(created.slug,built.shop,built.products);
+        var handle=created.handle||created.slug;
+        $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">موقعك جاهز. ده اللينك اللي تبعته لعملائك:</p>'
+          +'<a class="btn btn-p go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(handle)+'">افتح موقعك ↗</a>'
+          +'<p class="hintline" dir="ltr" style="word-break:break-all">'+esc(location.origin+'/s/'+handle)+'</p>'
+          +'<a class="btn btn-ghost go" href="/dashboard.html?site='+encodeURIComponent(created.slug)+'">افتح الداشبورد وحط منتجاتك</a>';
+        b.textContent='تم ✓'; b.disabled=true;
+        return;
+      }catch(e){
+        console.error(e);
+        var m=(e&&e.code==='captcha')?'مش قادرين نتأكد إنك مش روبوت — جرّب تاني':'حصلت مشكلة وإحنا بنعمل الموقع — جرّب تاني';
+        toast(m);
+        if(window.RS_CAP) RS_CAP.reset($('cap2'));
+        b.disabled=false; b.textContent=lbl;
+      }
+    };
+    mountCap2();
     $('wa').onclick=function(e){
       var okName=(S.name||'').length>=2, okOwner=(S.owner||'').length>=2, okPh=(S.phone||'').replace(/\D/g,'').length>=8;
       $('e-ow').classList.toggle('on',!okOwner); $('e-ph').classList.toggle('on',!okPh);
