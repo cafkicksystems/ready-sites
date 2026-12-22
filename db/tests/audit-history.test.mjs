@@ -20,12 +20,6 @@ CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$
   select jsonb_build_object('email', coalesce(current_setting('request.jwt.claim.email',true),''),
                             'sub', coalesce(current_setting('request.jwt.claim.sub',true),''))$$;
 CREATE TABLE public.platform_admins (email text primary key, note text, display_name text, created_at timestamptz default now());
-CREATE TABLE public.platform_audit (
-  id bigint generated always as identity primary key, at timestamptz not null default now(),
-  by_email text not null default '', display_name text, action text not null,
-  shop_slug text not null default '', detail jsonb not null default '{}'::jsonb);
-alter table public.platform_audit enable row level security;
-revoke all on public.platform_audit from public, anon, authenticated;
 alter table public.platform_admins enable row level security;
 revoke all on public.platform_admins from public, anon, authenticated;
 CREATE TABLE shops(slug text primary key, handle text, name text, owner_user uuid, owner_key text, template text,
@@ -50,9 +44,19 @@ INSERT INTO shops(slug,handle,name,owner_user,template,sub_required,sub_price,su
   VALUES ('zzqa-hist','zzqa-hist','QA','11111111-1111-1111-1111-111111111111','shop',true,500,30, now() - interval '5 days', now() + interval '25 days');
 INSERT INTO shop_payments(shop_slug, method, amount, period_days, state) VALUES ('zzqa-hist','instapay',500,30,'pending');
 `);
+/* الأساس الحقيقي: الجدول وRLS والصلاحيات بتيجي من الترحيلات نفسها، مش من الفيكستشر.
+   platform-subscribe.sql هو اللي بيعمل platform_audit وبيقفلها، وaudit-history.sql
+   بيبني فوقه. الفيكستشر مابيكتبش أي حالة أمنية بنفسه. */
+await db.exec(readFileSync(new URL('../platform-subscribe.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'utf8'));   // مرتين لازم يعدي
+await db.exec(readFileSync(new URL('../platform-team-read.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-team-read.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-team.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-team.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-recent-team.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-recent-team.sql', import.meta.url), 'utf8'));
 await db.exec(`insert into public.platform_team(email, display_name, note) values ('staff@example.invalid','Nour (team)','support')`);
 
 const as = async (role, email = '') => {
@@ -94,6 +98,24 @@ const anonGrants = {
 };
 console.log('anonymous catalog privileges: ' + JSON.stringify(anonGrants));
 assert.deepEqual(anonGrants, { page: false, legacy: false, table: false }, 'anon holds no grant on any route');
+
+/* اللي الصفحة بتقراه عشان تفتح: admin وteam لكل هوية، وكل واحد بيشوف نفسه بس */
+const whoami = async (email) => {
+  await as('authenticated', email);
+  const r = await one(`select public.platform_whoami() as w`);
+  await db.exec('reset role');
+  return r;
+};
+const wAdmin = await whoami('admin@example.invalid');
+assert.equal(wAdmin.admin, true, 'an admin is admin');
+assert.equal(wAdmin.team, true, 'and is also team');
+const wTeam = await whoami('staff@example.invalid');
+assert.equal(wTeam.admin, false, 'a team member is not an admin');
+assert.equal(wTeam.team, true, 'but is team, so the screen opens read-only');
+const wOwner = await whoami('owner@example.invalid');
+assert.equal(wOwner.admin, false, 'a shop owner is not admin');
+assert.equal(wOwner.team, false, 'and not team, so the gate still closes on him');
+await as('anon');   // نرجّع الدور للحالة اللي السطور اللي بعدها بتفترضها
 const anonAttempt = await routes.page();
 assert.equal(anonAttempt.ok, false, 'the anonymous call is denied');
 console.log('anonymous call result: ' + verdict(anonAttempt));
@@ -183,6 +205,29 @@ const seen = (await db.query(`select public.platform_audit_page(50) as r`)).rows
 const actions = [...new Set(seen.rows.map(r => r.action))].sort();
 console.log('a team member sees these actions: ' + JSON.stringify(actions));
 assert.ok(actions.includes('plan_extend') && actions.includes('plan_edit'), 'the new events are visible to the team');
+
+/* التنزيه في السيرفر على التلات قراءات: عضو الفريق مايشوفش الأرقام المالية
+   من أي باب، والمشرف يشوفها. platform_audit_recent كان الباب المفتوح. */
+const readers = ['platform_audit_team(50)','platform_audit_page(50)','platform_audit_recent(50)'];
+const moneyKeys = ['price','price_from','price_to','amount','approved_amount','ref','note','proof_path'];
+await as('authenticated', 'staff@example.invalid');
+for (const r of readers) {
+  const rows = (await db.query(`select ${r} as r`)).rows[0].r.rows;
+  const edit = rows.find(x => x.action === 'plan_edit' && x.detail.field === 'price');
+  const keys = Object.keys(edit.detail);
+  console.log('team ' + r + ' -> ' + JSON.stringify(edit.detail) + ' money_hidden=' + edit.money_hidden);
+  assert.deepEqual(keys, ['field'], 'team sees the field name only through ' + r);
+  assert.equal(edit.money_hidden, true, 'and is told something was withheld through ' + r);
+  assert.ok(!moneyKeys.some(k => k in edit.detail), 'no money key leaks through ' + r);
+}
+await as('authenticated', 'admin@example.invalid');
+for (const r of ['platform_audit_page(50)','platform_audit_recent(50)']) {
+  const rows = (await db.query(`select ${r} as r`)).rows[0].r.rows;
+  const edit = rows.find(x => x.action === 'plan_edit' && x.detail.field === 'price');
+  console.log('admin ' + r + ' -> ' + JSON.stringify(edit.detail));
+  assert.equal(edit.detail.price_to, 900, 'the admin sees the new price through ' + r);
+  assert.equal(edit.detail.price_from, 500, 'and the old one through ' + r);
+}
 
 console.log('Audit history: extension and plan edits each write their own row with the acting account and the display name as it was at the time;');
 console.log('team members read the history through both readers and can do nothing else; a shop owner and an anonymous caller are denied on the paginated endpoint, the legacy reader and the table itself, by grant and by the function guard.');

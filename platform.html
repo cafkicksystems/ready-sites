@@ -74,6 +74,13 @@ textarea{min-height:64px;resize:vertical}
 .login h1{font-size:1.3rem;margin-bottom:6px}
 .login p{color:var(--ink2);font-size:.88rem;margin:0 0 18px}
 @media (max-width:700px){ .hide-sm{display:none} th,td{padding:8px 6px} }
+  /* القراءة فقط لفريق الشراكة: الشاشة بتفتح والسجل بيتقرا، وأي زر بيعمل حاجة مش موجود */
+  body.ro [data-ok], body.ro [data-no], body.ro [data-price], body.ro [data-sub],
+  body.ro [data-suspend], body.ro [data-restore], body.ro [data-grant], body.ro #s_save { display: none !important; }
+  body.ro #s_instapay, body.ro #s_name, body.ro #s_vodafone, body.ro #s_req, body.ro #s_note { pointer-events: none; opacity: .7; }
+  body.ro .roNote { display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px;
+    background: #fdf3d7; color: #7a5a00; font-size: .74rem; border: 1px solid #f0dfa8; }
+  .roNote { display: none; }
 </style>
 </head>
 <body>
@@ -95,6 +102,7 @@ textarea{min-height:64px;resize:vertical}
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="req" aria-selected="true">طلبات الدفع<span class="count" id="cReq">0</span></button>
       <button class="tab" role="tab" data-tab="shops" aria-selected="false">المحلات</button>
+      <button class="tab" role="tab" data-tab="hist" aria-selected="false">السجل</button>
       <button class="tab" role="tab" data-tab="set" aria-selected="false">الإعدادات</button>
     </div>
     <div id="view"></div>
@@ -106,7 +114,7 @@ textarea{min-height:64px;resize:vertical}
 <script>
 (function(){
   var SB = window.SB;
-  var state = { tab: 'req', reqState: 'pending', billing: null, audit: {} };
+  var state = { tab: 'req', reqState: 'pending', billing: null, audit: {}, ro: false };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -163,8 +171,17 @@ textarea{min-height:64px;resize:vertical}
     var tok = await SB.auth.token();
     if(!tok){ SB.auth.clear(); return showGate(''); }
     var w = await SB.rpc('platform_whoami', {}, true).catch(function(){ return null; });
-    if(!w || !w.admin){ return showGate(email); }
+    /* الإدارة بتشوف وتعمل، وفريق الشراكة بيقرا بس. الصلاحية نفسها في القاعدة:
+       كل الدوال اللي بتغيّر حاجة بترفض غير المشرف، فالواجهة مش هي الحماية. */
+    if(!w || (!w.admin && !w.team)){ return showGate(email); }
+    state.ro = !w.admin;
+    document.body.classList.toggle('ro', state.ro);
     $('who').textContent = w.email || email;
+    if(state.ro){
+      var tag = document.createElement('span');
+      tag.className = 'roNote'; tag.textContent = 'قراءة فقط';
+      $('who').appendChild(tag);
+    }
     $('out').hidden = false;
     $('gate').hidden = true;
     $('panel').hidden = false;
@@ -192,11 +209,68 @@ textarea{min-height:64px;resize:vertical}
   function render(){
     if(state.tab === 'req') return renderRequests();
     if(state.tab === 'shops') return renderShops();
+    if(state.tab === 'hist') return renderHistory();
     return renderSettings();
   }
 
+  /* ---------- السجل (قراءة فقط، للإدارة والفريق) ----------
+     الشاشة دي بتقرا platform_audit_page وبس: مفيش قايمة محلات، ولا بحث، ولا أسعار،
+     ولا إيميلات أصحاب محلات. عشان كده الفريق يقدر يقرا السجل من غير ما يشوف
+     المحلات نفسها. مفيش أي زر بيعمل حاجة على الشاشة دي أصلًا. */
+  function money0(v){ return (v === undefined || v === null) ? '—' : String(v); }
+  var ACT_LABEL = {
+    payment_request: 'طلب دفع', payment_accept: 'قبول دفع', payment_reject: 'رفض دفع',
+    plan_extend: 'تمديد خطة', plan_edit: 'تعديل خطة', subscribe: 'اشتراك',
+    shop_suspend: 'إيقاف محل', shop_restore: 'فك إيقاف'
+  };
+  async function renderHistory(){
+    var v = $('view');
+    v.innerHTML = '<div class="card"><div class="empty">جاري التحميل…</div></div>';
+    var j;
+    try {
+      /* الفريق بيقرا النسخة المنزوعة الأرقام المالية، والمشرف بيقرا الكاملة */
+      j = state.ro
+        ? await SB.rpc('platform_audit_team', { p_limit: 300 }, true)
+        : await SB.rpc('platform_audit_page', { p_limit: 300 }, true)
+            .catch(function(){ return SB.rpc('platform_audit_recent', { p_limit: 300 }, true); });
+    } catch(e) { j = null; }
+    if(!j || !j.ok){ v.innerHTML = '<div class="card"><div class="empty">مش مسموح.</div></div>'; return; }
+    var rows = j.rows || [];
+    var html = '<div class="card"><div class="empty" style="text-align:start;margin-bottom:10px">السجل — قراءة فقط</div>';
+    if(!rows.length){ html += '<div class="empty">مفيش أحداث لسه.</div></div>'; v.innerHTML = html; return; }
+    html += '<div style="overflow:auto"><table><thead><tr>' +
+      '<th>الوقت</th><th>الحدث</th><th>الحساب</th><th>الاسم وقتها</th><th>المحل</th>' +
+      '</tr></thead><tbody>' + rows.map(function(r){
+        var act = ACT_LABEL[r.action] || r.action;
+        var det = r.detail && r.detail.field ? ' (' + esc(String(r.detail.field)) + ')' : '';
+        if(r.detail && r.detail.days) det += ' · ' + esc(String(r.detail.days)) + ' يوم';
+        var money = '';
+        if(state.ro){
+          if(r.money_hidden) money = ' <span class="muted" style="font-size:.72rem">تفاصيل مالية عند الإدارة</span>';
+        } else {
+          /* الإدارة بتشوف الأرقام على الصف نفسه */
+          var d = r.detail || {};
+          var bits = [];
+          if(d.price_from !== undefined || d.price_to !== undefined) bits.push('السعر: ' + money0(d.price_from) + ' ← ' + money0(d.price_to));
+          if(d.days_from !== undefined || d.days_to !== undefined) bits.push('المدة: ' + (d.days_from === undefined ? '—' : d.days_from) + ' ← ' + (d.days_to === undefined ? '—' : d.days_to));
+          if(d.amount !== undefined) bits.push('المبلغ: ' + money0(d.amount));
+          if(d.ref) bits.push('المرجع: ' + esc(String(d.ref)));
+          if(d.note) bits.push('ملاحظة: ' + esc(String(d.note)));
+          if(bits.length) money = '<div class="muted" style="font-size:.76rem;margin-top:2px">' + bits.join(' · ') + '</div>';
+        }
+        return '<tr><td class="muted">' + esc(dt(r.at)) + '</td>' +
+               '<td>' + esc(act) + esc(det) + money + '</td>' +
+               '<td class="ltr">' + esc(r.by || '') + '</td>' +
+               '<td>' + esc(r.name || '—') + '</td>' +
+               '<td class="ltr">' + esc(r.shop_slug || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    v.innerHTML = html;
+  }
+
   /* ---------- requests ---------- */
+  function roOff(html){ return state.ro ? '' : html; }
   function decision(r){
+    if(state.ro) return '';
     return '<div class="dec" data-row="' + r.id + '">' +
       '<label>المبلغ<input type="number" min="0" step="1" data-amt value="' + esc(Number(r.amount||0)) + '"></label>' +
       '<label>المدة (يوم)<input type="number" min="1" max="3650" step="1" data-days value="' + esc(Number(r.period_days||30)) + '"></label>' +
@@ -323,6 +397,7 @@ textarea{min-height:64px;resize:vertical}
     });
   }
   async function review(id, ok, opt, btn){
+    if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
     btn.disabled = true;
     try {
       var j = await SB.rpc('platform_payment_review', {
@@ -380,12 +455,12 @@ textarea{min-height:64px;resize:vertical}
           (r.pending ? '<div class="muted" style="margin-top:6px">' + r.pending + ' طلب مستني</div>' : '') +
           auditLine(r) +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
-            (!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
+            roOff(!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
             '<button class="btn s" data-price="' + esc(r.slug) + '">السعر والمدة</button>' +
             (r.suspended ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="manual">فك الإيقاف اليدوي</button>'
                          : '<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>') +
-            (r.expired ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="expiry">فك وقف الانتهاء</button>' : '') +
-            '<button class="btn s" data-grant="' + esc(r.slug) + '">+٣٠ يوم</button>' +
+            roOff(r.expired ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="expiry">فك وقف الانتهاء</button>' : '') +
+            roOff('<button class="btn s" data-grant="' + esc(r.slug) + '">+٣٠ يوم</button>') +
             '<a class="btn s" href="/renew?s=' + encodeURIComponent(r.handle || r.slug) + '" target="_blank" rel="noopener">رابط الدفع</a>' +
           '</div></div>';
       });
@@ -402,7 +477,7 @@ textarea{min-height:64px;resize:vertical}
           '<td>' + (Number(r.price||0) > 0
             ? money(r.price) + '<div class="muted">' + (r.period_days || 30) + ' يوم</div>'
             : '<span class="pill warn">مفيش سعر</span>') +
-            '<div style="margin-top:4px"><button class="btn s" data-price="' + esc(r.slug) + '">تعديل</button></div></td>' +
+            roOff('<div style="margin-top:4px"><button class="btn s" data-price="' + esc(r.slug) + '">تعديل</button></div>') + '</td>' +
           '<td class="muted">' + dt(r.started_at) + '</td>' +
           '<td class="muted">' + dt(r.expires_at) + '</td>' +
           '<td>' + shopPill(r) + (r.pending ? '<div class="muted">' + r.pending + ' طلب مستني</div>' : '') +
@@ -410,8 +485,8 @@ textarea{min-height:64px;resize:vertical}
           '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
             (!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
             (r.suspended
-              ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="manual">فك الإيقاف اليدوي</button>'
-              : '<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>') +
+              ? roOff('<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="manual">فك الإيقاف اليدوي</button>')
+              : roOff('<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>')) +
             (r.expired ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="expiry">فك وقف الانتهاء</button>' : '') +
             '<button class="btn s" data-grant="' + esc(r.slug) + '">+٣٠ يوم</button>' +
             '<a class="btn s" href="/renew?s=' + encodeURIComponent(r.handle || r.slug) + '" target="_blank" rel="noopener">رابط الدفع</a>' +
@@ -471,6 +546,7 @@ textarea{min-height:64px;resize:vertical}
     });
   }
   async function act(fn, body, okMsg){
+    if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
     try {
       var j = await SB.rpc(fn, body, true);
       if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
@@ -507,9 +583,10 @@ textarea{min-height:64px;resize:vertical}
       '<div class="field"><label style="display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink)">' +
         '<input type="checkbox" id="s_req" style="width:auto" ' + (req ? 'checked' : '') + '> المتجر الجديد مايشتغلش غير بعد ما تقبل الدفع</label>' +
         '<span class="hint">مقفول = أي متجر بيفتح بيشتغل على طول زي النهاردة. مفتوح = المتجر بيفضل موجود وصفحته بتتفتح، بس ماياخدش طلبات ومايدخلش البحث لحد ما تقبل الدفع.</span></div>' +
-      '<button class="btn p" id="s_save">حفظ</button>' +
+      roOff('<button class="btn p" id="s_save">حفظ</button>') +
       '</div>';
     $('s_save').onclick = async function(){
+      if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
       var btn = $('s_save'); btn.disabled = true;
       try {
         var j = await SB.rpc('billing_set', { p: {
