@@ -190,7 +190,13 @@ function pickImageFor(btn){
   }
   _imgPick._row=row; _imgPick.value=''; _imgPick.click();
 }
-const siteUrl = () => location.origin + (SHOP?.template==='studio'?'/p/':'/s/') + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
+/* لينك المتجر اللي صاحب المحل بيفتحه: بياخد مفتاح المعاينة بتاعه، عشان المتجر
+   اللي لسه مش منشور يفتح له هو بس. مفتاح المعاينة ما بيتبعتش لغيره ولا بيتحط في أي مشاركة. */
+const siteUrl = () => {
+  const base = location.origin + (SHOP?.template==='studio'?'/p/':'/s/') + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
+  const k = SHOP && SHOP.owner_key;
+  return k ? base + '?preview=' + encodeURIComponent(k) : base;
+};
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
 /* مينيو-بس: القاعدة في مكان واحد (public.shop_menu_forced) وبتوصل هنا مع المحل كـ menu_forced،
    ودي نفس القاعدة اللي المتجر بيعرض بيها السلة، فالخانة والموقع مبيقدروش يختلفوا */
@@ -1009,7 +1015,7 @@ async function paintLive(){
     if(!sub.active){
       subHtml='<div style="margin-top:.6rem;padding-top:.6rem;border-top:1px dashed #e6ded3">'
         +'<b style="display:block">'+(sub.suspended?'اشتراكك موقوف':'اشتراكك محتاج يتدفع')+'</b>'
-        +'<span class="tiny muted" style="display:block;margin:.15rem 0 .45rem">الموقع بيفضل شغال لعملائك اللي معاهم اللينك، بس مش بيظهر في البحث لحد ما يتدفع.</span>'
+        +'<span class="tiny muted" style="display:block;margin:.15rem 0 .45rem">الموقع مش بيفتح لغريب لحد ما نراجع الدفع. إنت تقدر تفتحه وتشوف شغلك من الزرار اللي تحت في أي وقت.</span>'
         +'<a class="btn btn-primary btn-sm" href="'+esc(renew)+'">ادفع الاشتراك'+(sub.price?(' · '+moneyStat(Number(sub.price),SHOP.currency)):'')+'</a>'
         +'</div>';
     } else if(sub.until){

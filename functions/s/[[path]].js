@@ -103,6 +103,35 @@ export function feedXml(data, handle, origin) {
     '  </channel>\n</rss>\n';
 }
 
+
+/* المتجر اللي لسه مش منشور: مستني مراجعة الدفع أو مرفوض. القرار من القاعدة،
+   وصاحب المحل بيشوفه بمفتاح المعاينة اللي في الداشبورد، والغريب ما بيشوفهوش. */
+async function shopPublished(handle, previewKey) {
+  try {
+    const rpc = (fn, body) => fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(r => r.ok ? r.json() : null);
+    const paid = await rpc('shop_paid_ok', { p_slug: handle });
+    if (paid === true) return true;
+    if (!previewKey) return false;
+    const ok = await rpc('shop_preview_ok', { p_slug: handle, p_key: String(previewKey) });
+    return ok === true;
+  } catch (e) { return false; }
+}
+
+function notPublished(SEC) {
+  const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
+    '<title>المحل لسه مش منشور</title>' +
+    '<style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#faf7f0;color:#211c16;font:16px Cairo,sans-serif;padding:24px}' +
+    'main{max-width:34rem}h1{font-size:1.6rem;margin:0 0 .6rem}p{line-height:1.9;margin:0 0 .8rem}a{color:#1f5d4c}</style></head><body><main>' +
+    '<h1>المحل لسه مش منشور</h1>' +
+    '<p>اللينك ده متسجل، بس المتجر لسه مش فاتح للعملاء. لو ده متجرك، افتحه من الداشبورد.</p>' +
+    '<p><a href="/start">اعمل متجرك انت كمان</a></p></main></body></html>';
+  return new Response(html, { status: 404, headers: Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }, SEC) });
+}
 async function shopData(handle) {
   try {
     const r = await fetch(SB_URL + '/rest/v1/rpc/shop_public', {
@@ -370,6 +399,14 @@ export async function onRequestGet(ctx) {
      قبل كده كان بيرجّع 200 وصفحة قفل باسم المحل، وده اللي اتغير بقرار المنتج. */
   if(data?.shop?.retired && !isFeed) return unknownShop(SEC);
   if(!data && !isFeed) return unknownShop(SEC);
+  /* غير المنشور: ٤٠٤ بصفحة تقول الحقيقة، ولو صاحب المحل معاه مفتاح المعاينة بيفتح */
+  if (data?.shop) {
+    const key = new URL(request.url).searchParams.get('preview') || '';
+    const ok = await shopPublished(data.shop.handle || handle, key);
+    if (!ok) return isFeed
+      ? new Response('Not found', { status: 404, headers: Object.assign({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }, SEC) })
+      : notPublished(SEC);
+  }
   if (data?.shop?.template === 'studio' && seg.length === 1) {
     return new Response(null,{status:302,headers:Object.assign({'location':origin+'/p/'+encodeURIComponent(data.shop.handle || handle),'cache-control':'no-store'},SEC)});
   }
