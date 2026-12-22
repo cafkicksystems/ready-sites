@@ -1,3 +1,5 @@
+begin;
+
 -- مسار الفلوس في لوحة الشريك + حالة انتهاء الاشتراك + توقيع الفاعل في السجل.
 -- كل ده على قاعدة الإنتاج بس لما يتراجع ويوافق شهاب على النسخة بالظبط.
 
@@ -328,6 +330,13 @@ begin
   if not exists (select 1 from shops where slug = p_slug and owner_user = auth.uid()) then
     return jsonb_build_object('ok',false,'error','auth');
   end if;
+  /* العد والحجز خطوتين، فمطالبين في نفس اللحظة ممكن يشوفوا آخر مكان فاضي
+     وياخدوه الاتنين. القفل بيتاخد قبل العد وبيفضل لآخر المعاملة، فاللي بيستنى
+     بيعد بعد ما التاني حجز. الترتيب ثابت (المحل بعدين الـIP) عشان مايحصلش deadlock. */
+  perform pg_advisory_xact_lock(hashtextextended('upl:' || p_slug, 0));
+  if coalesce(p_ip_hash,'') <> '' then
+    perform pg_advisory_xact_lock(hashtextextended('upl-ip:' || p_ip_hash, 0));
+  end if;
   /* الاحتفاظ يوم واحد: السجل ده عدّاد مش أرشيف */
   delete from public.payment_upload_log where at < now() - interval '1 day';
   select count(*) into v_shop from public.payment_upload_log
@@ -391,15 +400,11 @@ begin
     'checks', v);
 end $function$;
 revoke all on function public.deploy_preflight() from public, anon, authenticated;
-
--- (١٠) فحص الانتهاء كل ربع ساعة
-select cron.unschedule('plan-expiry-15m') where exists (select 1 from cron.job where jobname = 'plan-expiry-15m');
-/* الجدولة محتاجة pg_cron. لو مش موجود، الفشل بيقول اسمه وقت التطبيق مش وقت التشغيل. */
-do $preflight$
+do $preflight_grant$
 begin
-  if not exists (select 1 from pg_extension where extname = 'pg_cron') then
-    raise exception 'preflight failed: pg_cron is not installed in this database, so the expiry job cannot be scheduled. Install the extension, or run public.platform_apply_expiry() from an external scheduler and remove this block.'
-      using errcode = 'feature_not_supported';
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'grant execute on function public.deploy_preflight() to service_role';
   end if;
-  perform cron.schedule('plan-expiry-15m', '*/15 * * * *', $$select public.platform_apply_expiry()$$);
-end $preflight$;
+end $preflight_grant$;
+
+commit;

@@ -9,7 +9,7 @@ const RUN = openRun(TARGET);
 const db = new PGlite({ dataDir: RUN.dir, extensions: { pgcrypto } });
 
 await db.exec('create extension if not exists pgcrypto; create role anon; create role authenticated;');
-let file = readFileSync(new URL('../partner-money-path.sql', import.meta.url),'utf8').split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0];
+let file = readFileSync(new URL('../partner-money-path.sql', import.meta.url),'utf8');
 // نبني الجزء الخاص بالسر والتوقيع بس (الباقي محتاج جداول)
 const sigPart = file.split('-- (٩ب)')[1].split('-- نفس الدالة، بس لازم تيجي موقعة من السيرفر')[0];
 await db.exec('-- (٩ب)'+sigPart);

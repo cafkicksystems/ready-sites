@@ -53,7 +53,7 @@ const beforeRows = (await db.query(`select p.pronargs::int as n from pg_proc p j
 console.log('shop_payment_create in the old database: ' + JSON.stringify(beforeRows));
 assert.deepEqual(beforeRows, [3, 4, 8], 'the old database starts with three legacy overloads');
 
-await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8').split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0]);
+await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8'));
 
 /* ١) الكتالوج: واحدة بس، وبالتوقيع */
 const defs = (await db.query(`select p.pronargs::int as n, p.prosrc as src
@@ -129,6 +129,15 @@ assert.equal((pre.checks || []).find(c => c.name === 'payment_create_single_sign
 assert.equal((pre.checks || []).find(c => c.name === 'payment_create_unsigned_absent').ok, true, 'no unsigned definition');
 assert.equal((pre.checks || []).find(c => c.name === 'unique_indexes').ok, true, 'the unique indexes exist');
 assert.equal((pre.checks || []).find(c => c.name === 'proof_secret').ok, true, 'the signing secret exists');
+
+/* صلاحيات الفحص: anon ممنوع، والمالك مسموح */
+const anonPre = await one(`select has_function_privilege('anon', p.oid, 'execute') from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='deploy_preflight'`);
+const ownerPre = await one(`select has_function_privilege(current_user, p.oid, 'execute') from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='deploy_preflight'`);
+console.log('deploy_preflight execute — anon: ' + anonPre + ', owner: ' + ownerPre);
+assert.equal(anonPre, false, 'anon cannot execute the deploy preflight');
+assert.equal(ownerPre, true, 'the deploying role can');
 
 console.log('Payment guards: one signed shop_payment_create and no unsigned one, verified from the catalog and from effective grants;');
 console.log('the expiry audit records only shops that changed in that run; the upload gate refuses with a named limit and a retry time;');

@@ -34,7 +34,7 @@ CREATE FUNCTION is_platform_admin() RETURNS boolean LANGUAGE sql STABLE AS $$sel
 INSERT INTO shops(slug,handle,name,owner_user,template) VALUES ('zzqa-race','zzqa-race','QA race','11111111-1111-1111-1111-111111111111','shop');
 `);
 await db.exec('create extension if not exists pgcrypto;');
-await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8').split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0]);
+await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8'));
 
 const insert = (sha, ref) => db.query(
   `insert into shop_payments(shop_slug, method, amount, period_days, proof_path, proof_sha256, payment_ref, payer_phone, state)

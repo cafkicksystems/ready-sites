@@ -44,7 +44,7 @@ const one = async (sql, args = []) => Object.values((await db.query(sql, args)).
 
 await db.exec("create extension if not exists pgcrypto;");
 let file = readFileSync(process.env.PARTNER_SQL || new URL('../partner-money-path.sql', import.meta.url), 'utf8');
-file = file.split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0];   // الكرون مش موجود في PGlite
+file = file;   // الكرون مش موجود في PGlite
 await db.exec(file);
 await db.exec(file);  // التطبيق مرتين لازم يعدي
 

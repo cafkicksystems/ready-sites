@@ -86,7 +86,7 @@ INSERT INTO shops(slug,handle,name,owner_user,template,sub_required,sub_price,su
 SELECT 'zzqa-c'||i, 'zzqa-c'||i, 'QA c'||i, '11111111-1111-1111-1111-111111111111', 'shop', true, 500, 30
 FROM generate_series(1,6) i;
 `);
-await admin.query(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8').split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0]);
+await admin.query(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8'));
 
 /* كل مطالب = جلسة لوحده */
 const caller = async () => {

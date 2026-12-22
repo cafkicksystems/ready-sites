@@ -39,7 +39,7 @@ CREATE FUNCTION hours_owner_set(h jsonb) RETURNS boolean LANGUAGE sql IMMUTABLE 
   $$select coalesce(jsonb_array_length(coalesce(h,'[]'::jsonb)) > 0, false)$$;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 `);
-await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8').split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0]);
+await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../sitemap-paid-only.sql', import.meta.url), 'utf8'));
 
 const ready = (slug, phone) => `('${slug}','${slug}','QA ${slug}','11111111-1111-1111-1111-111111111111','shop',
