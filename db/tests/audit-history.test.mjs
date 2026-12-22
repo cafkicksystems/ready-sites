@@ -53,6 +53,10 @@ await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'ut
 await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'utf8'));   // مرتين لازم يعدي
 await db.exec(readFileSync(new URL('../platform-team-read.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../platform-team-read.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-team.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-team.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-recent-team.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-audit-recent-team.sql', import.meta.url), 'utf8'));
 await db.exec(`insert into public.platform_team(email, display_name, note) values ('staff@example.invalid','Nour (team)','support')`);
 
 const as = async (role, email = '') => {
@@ -201,6 +205,29 @@ const seen = (await db.query(`select public.platform_audit_page(50) as r`)).rows
 const actions = [...new Set(seen.rows.map(r => r.action))].sort();
 console.log('a team member sees these actions: ' + JSON.stringify(actions));
 assert.ok(actions.includes('plan_extend') && actions.includes('plan_edit'), 'the new events are visible to the team');
+
+/* التنزيه في السيرفر على التلات قراءات: عضو الفريق مايشوفش الأرقام المالية
+   من أي باب، والمشرف يشوفها. platform_audit_recent كان الباب المفتوح. */
+const readers = ['platform_audit_team(50)','platform_audit_page(50)','platform_audit_recent(50)'];
+const moneyKeys = ['price','price_from','price_to','amount','approved_amount','ref','note','proof_path'];
+await as('authenticated', 'staff@example.invalid');
+for (const r of readers) {
+  const rows = (await db.query(`select ${r} as r`)).rows[0].r.rows;
+  const edit = rows.find(x => x.action === 'plan_edit' && x.detail.field === 'price');
+  const keys = Object.keys(edit.detail);
+  console.log('team ' + r + ' -> ' + JSON.stringify(edit.detail) + ' money_hidden=' + edit.money_hidden);
+  assert.deepEqual(keys, ['field'], 'team sees the field name only through ' + r);
+  assert.equal(edit.money_hidden, true, 'and is told something was withheld through ' + r);
+  assert.ok(!moneyKeys.some(k => k in edit.detail), 'no money key leaks through ' + r);
+}
+await as('authenticated', 'admin@example.invalid');
+for (const r of ['platform_audit_page(50)','platform_audit_recent(50)']) {
+  const rows = (await db.query(`select ${r} as r`)).rows[0].r.rows;
+  const edit = rows.find(x => x.action === 'plan_edit' && x.detail.field === 'price');
+  console.log('admin ' + r + ' -> ' + JSON.stringify(edit.detail));
+  assert.equal(edit.detail.price_to, 900, 'the admin sees the new price through ' + r);
+  assert.equal(edit.detail.price_from, 500, 'and the old one through ' + r);
+}
 
 console.log('Audit history: extension and plan edits each write their own row with the acting account and the display name as it was at the time;');
 console.log('team members read the history through both readers and can do nothing else; a shop owner and an anonymous caller are denied on the paginated endpoint, the legacy reader and the table itself, by grant and by the function guard.');
