@@ -48,3 +48,21 @@ export function openRun(name) {
   process.on('unhandledRejection', (e) => { finish(); console.error(e); process.exit(1); });
   return { dir, finish };
 }
+
+/* هدف حقيقي محلي (جلسات متعددة) — للاختبار اللي محتاج تزامن فعلي.
+   نفس الحارس: لازم يتسلّمه اللي بيشغّل، وممنوع أي حاجة بتشبه الإنتاج، والمنفذ محلي. */
+export function requireLocalPg(argv = process.argv.slice(2)) {
+  const i = argv.indexOf('--pg');
+  const target = i >= 0 ? String(argv[i + 1] || '').trim() : '';
+  if (!target) {
+    throw new Error('refused: no local cluster was handed to this run; pass --pg pg:local:<port>');
+  }
+  if (REAL.test(target)) {
+    throw new Error('refused: the target looks like a real endpoint; this runner only runs on a disposable local instance');
+  }
+  const m = /^pg:local:(\d{4,5})$/.exec(target);
+  if (!m) throw new Error('refused: target must be pg:local:<port>, a disposable local cluster');
+  const port = Number(m[1]);
+  if (port < 1024 || port > 65535) throw new Error('refused: port out of range for a local cluster');
+  return port;
+}
