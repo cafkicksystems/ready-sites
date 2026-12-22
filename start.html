@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>موقع محلك — Readysite</title>
-<meta name="description" content="اختار نشاطك، شوف شكل الموقع، وكلمني على واتساب. متاجر جاهزة لأصحاب المحلات في مصر.">
+<meta name="description" content="اختار نشاطك، شوف شكل المتجر، وافتح متجرك بنفسك في دقايق. متاجر جاهزة لأصحاب المحلات في مصر.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://readysites-eg.pages.dev/start">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
@@ -169,8 +169,8 @@ footer a{color:var(--ink-2)}
 
   <section class="hero">
    <div class="hero-t">
-    <h1>موقع محلك جاهز، ومعاه داشبورد</h1>
-    <p class="lede">اختار نشاطك، شوف شكله، وكلمني على واتساب.</p>
+    <h1>متجر محلك على النت، ومعاه داشبورد</h1>
+    <p class="lede">اختار نشاطك، شوف شكله، وافتح متجرك.</p>
     <div class="cta">
       <a class="btn btn-p" href="#flow" id="startBtn">ابدأ</a>
       <a class="btn btn-g" href="https://readysites-eg.pages.dev/s/hlwyat-alsaada" target="_blank" rel="noopener">شوف متجر شغال</a>
@@ -208,7 +208,7 @@ footer a{color:var(--ink-2)}
     <ol class="steps3">
       <li><span class="n">١</span><span><b>تعمل حساب</b> <span class="t">بإيميل وباسورد، وده اللي هتدخل بيه على الداشبورد بعد كده.</span></span></li>
       <li><span class="n">٢</span><span><b>تختار نشاطك وشكل الموقع</b> <span class="t">اللون والخط وشكل الأرقام، وتشوف المعاينة قبل أي حاجة.</span></span></li>
-      <li><span class="n">٣</span><span><b>تبعت الاختيارات على واتساب</b> <span class="t">وأنا أبني المتجر وأبعتلك اللينك والداشبورد.</span></span></li>
+      <li><span class="n">٣</span><span><b>تحفظ متجرك وتاخد لينكه</b> <span class="t">المتجر بيتعمل على طول بلينك وداشبورد، وتكمّل بياناتك من موبايلك.</span></span></li>
     </ol>
   </section>
 
@@ -294,7 +294,7 @@ footer a{color:var(--ink-2)}
   var toastT=0;
   function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');t.textContent=''},2800); }
   function bar(){
-    var names=['حسابك','نشاطك','الشكل','المعاينة','واتساب'];
+    var names=['حسابك','نشاطك','الشكل','المعاينة','متجرك'];
     $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">'+k+' '+esc(n)+'</span>'; }).join('');
   }
   function go(n){ step=n; paint(); var f=$('flow'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -456,10 +456,10 @@ footer a{color:var(--ink-2)}
     var en=(window.__rsL||'ar')==='en';
     var itemsTxt=pn.length?pn.join(en?' and ':' و'):(en?'items from your trade':'أصناف من نشاطك');
     $('step').innerHTML='<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>المعاينة</h2><span class="tag">معاينة</span></div>'
-      +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي '+esc(itemsTxt)+'. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك.</p>'
+      +'<p class="hint">ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي '+esc(itemsTxt)+'. الخطوة الجاية بتحفظ المتجر بلينكه وداشبوره، ومحتواه بييجي منك بعدها.</p>'
       +'<div class="phone" style="max-width:260px"><div class="scr" style="aspect-ratio:390/620;overflow-y:auto">'+previewHtml()+'</div></div>'
       +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(defName(S.tpl)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
-      +'<button class="btn btn-p go" id="next4">كمّل على واتساب</button></div>';
+      +'<button class="btn btn-p go" id="next4">احفظ متجرك</button></div>';
     $('sh').addEventListener('input',function(){ S.name=this.value.trim(); });
     $('next4').onclick=function(){ saveLead(); go(5); };
   }
@@ -483,14 +483,14 @@ footer a{color:var(--ink-2)}
     return head+'\n'+foot;
   }
   function paintHandoff(){
-    $('step').innerHTML='<div class="card"><h2>خلّص موقعك</h2><p class="hint">دوس الزرار وهنعمل الموقع بمحتواه على طول، وتاخد اللينك والداشبورد. مفيش أي دفع على الصفحة دي.</p>'
+    $('step').innerHTML='<div class="card"><h2>متجرك</h2><p class="hint">دوس الزرار وهنحفظ متجرك بمحتواه، وتاخد لينكه وداشبوره. الدفع مش هنا: بتدفع الاشتراك من الداشبورد، والمتجر بيفتح للعملاء بعد ما أراجعه.</p>'
       +'<div class="f"><div><label for="nm">اسم المحل</label><input id="nm" value="'+esc(S.name)+'"></div>'
       +'<div><label for="ow">اسمك</label><input id="ow" autocomplete="name" value="'+esc(S.owner||'')+'"><div class="err" id="e-ow">اكتب اسمك</div></div>'
-      +'<div><label for="ph">الموبايل / واتساب</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
+      +'<div><label for="ph">الموبايل</label><input id="ph" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(S.phone||'')+'"><div class="err" id="e-ph">رقم ناقص</div></div></div>'
       +'<ul class="sum" id="sum"></ul>'
       +'<div class="capbox" id="cap2"></div>'
       +'<button class="btn btn-p go" id="mk" type="button">اعمل موقعي دلوقتي</button>'
-      +'<a class="btn btn-ghost go" id="wa" href="#" target="_blank" rel="noopener">أو كلّمنا على واتساب</a>'
+      +'<p class="hintline" style="margin-top:.7rem">واقف في حاجة؟ <a id="wa" href="https://wa.me/201501015999" target="_blank" rel="noopener">كلّمنا على واتساب</a></p>'
       +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p>'
       +'<div id="mkOut"></div></div>';
     var sum=function(){
@@ -514,9 +514,9 @@ footer a{color:var(--ink-2)}
        السيرفر نفسه بيرجّع existing لنفس صاحب المحل، وده حزام تاني على نفس الحزام. */
     try{
       if(S.shop_slug){
-        $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">موقعك اتعمل خلاص في مرة سابقة.</p>'
-          +'<a class="btn btn-p go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(S.shop_handle||S.shop_slug)+'">افتح موقعك ↗</a>'
-          +'<a class="btn btn-ghost go" href="/dashboard.html?site='+encodeURIComponent(S.shop_slug)+'">افتح الداشبورد</a>';
+        $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">متجرك محفوظ خلاص — كمّل من الداشبورد.</p>'
+          +'<a class="btn btn-p go" href="/dashboard.html?site='+encodeURIComponent(S.shop_slug)+'">افتح الداشبورد وكمّل</a>'
+          +'<a class="btn btn-ghost go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(S.shop_handle||S.shop_slug)+'">شوف متجرك ↗</a>';
       }
     }catch(e){}
     $('mk').onclick=async function(){
@@ -536,18 +536,19 @@ footer a{color:var(--ink-2)}
         var created=await SB.createShop(S.tpl,S.name,theme,tok);
         if(created&&created.existing){
           var h0=created.handle||created.slug;
-          $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">موقعك موجود خلاص — اللينك تحت.</p>'
-            +'<a class="btn btn-p go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(h0)+'">افتح موقعك ↗</a>'
-            +'<a class="btn btn-ghost go" href="/dashboard.html?site='+encodeURIComponent(created.slug)+'">افتح الداشبورد</a>';
+          $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">متجرك محفوظ خلاص — كمّل من الداشبورد.</p>'
+            +'<a class="btn btn-p go" href="/dashboard.html?site='+encodeURIComponent(created.slug)+'">افتح الداشبورد وكمّل</a>'
+            +'<a class="btn btn-ghost go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(h0)+'">شوف متجرك ↗</a>';
           b.disabled=false; b.textContent=lbl; return;
         }
         var built=window.RS_templateContent(S.tpl,S.name,theme,S.phone);
         await SB.saveShop(created.slug,built.shop,built.products);
         var handle=created.handle||created.slug;
-        $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">موقعك جاهز. ده اللينك اللي تبعته لعملائك:</p>'
-          +'<a class="btn btn-p go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(handle)+'">افتح موقعك ↗</a>'
-          +'<p class="hintline" dir="ltr" style="word-break:break-all">'+esc(location.origin+'/s/'+handle)+'</p>'
-          +'<a class="btn btn-ghost go" href="/dashboard.html?site='+encodeURIComponent(created.slug)+'">افتح الداشبورد وحط منتجاتك</a>';
+        $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">متجرك اتحفظ ✓ — فاضل ٤ حاجات قبل ما يشتغل للعملاء.</p>'
+          +'<p class="hint">رقمك، ومواعيدك، وصنف واحد بصورته، والاشتراك. كلها في الداشبورد، وكل سطر فيه بيوديك على مكانه. الاشتراك بتدفعه من هناك، وبعد ما أراجعه المتجر بيظهر في البحث ويستقبل طلبات.</p>'
+          +'<a class="btn btn-p go" href="/dashboard.html?site='+encodeURIComponent(created.slug)+'">افتح الداشبورد وكمّل</a>'
+          +'<a class="btn btn-ghost go" target="_blank" rel="noopener" href="/s/'+encodeURIComponent(handle)+'">شوف متجرك ↗</a>'
+          +'<p class="hintline" dir="ltr" style="word-break:break-all">'+esc(location.origin+'/s/'+handle)+'</p>';
         S.shop_slug=created.slug; saveLead();
         b.textContent='تم ✓'; b.disabled=true;
         return;
@@ -560,14 +561,8 @@ footer a{color:var(--ink-2)}
       }
     };
     mountCap2();
-    $('wa').onclick=function(e){
-      var okName=(S.name||'').length>=2, okOwner=(S.owner||'').length>=2, okPh=(S.phone||'').replace(/\D/g,'').length>=8;
-      $('e-ow').classList.toggle('on',!okOwner); $('e-ph').classList.toggle('on',!okPh);
-      if(!okName){ toast('اكتب اسم المحل'); e.preventDefault(); return; }
-      if(!okOwner||!okPh){ e.preventDefault(); return; }
-      this.href='https://wa.me/201501015999?text='+encodeURIComponent(waText());
-      saveLead();
-    };
+    /* واتساب بقى خط دعم للي واقف، مش آخر الخط: مفيش تحقق ولا رسالة اختيارات */
+    $('wa').onclick=function(){ try{ this.href='https://wa.me/201501015999?text='+encodeURIComponent(waText()); }catch(err){} };
   }
 
   /* ---------- الرجوع: الاختيارات المحفوظة على الحساب بتترجع زي ما هي ---------- */
@@ -648,8 +643,8 @@ footer a{color:var(--ink-2)}
   var EN = {
     'Readysite':'Ready Sites',
     'افتح متجر نموذج':'Open a sample shop',
-    'موقع محلك جاهز، ومعاه داشبورد':'Your shop site, ready, with a dashboard',
-    'اختار نشاطك، شوف شكله، وكلمني على واتساب.':'Pick your trade, see how it looks, and message me on WhatsApp.',
+    'متجر محلك على النت، ومعاه داشبورد':'Your shop online, with a dashboard',
+    'اختار نشاطك، شوف شكله، وافتح متجرك.':'Pick your trade, see how it looks, and open your store.',
     'ابدأ':'Start',
     'شوف متجر شغال':'See a live shop',
     'شكل المتجر من جوه الموبايل':'The shop on a phone',
@@ -669,8 +664,8 @@ footer a{color:var(--ink-2)}
     'بإيميل وباسورد، وده اللي هتدخل بيه على الداشبورد بعد كده.':'With an email and password. That is what you sign in to the dashboard with later.',
     'تختار نشاطك وشكل الموقع':'Pick your trade and the site look',
     'اللون والخط وشكل الأرقام، وتشوف المعاينة قبل أي حاجة.':'Colour, font and number style, and you see the preview before anything else.',
-    'تبعت الاختيارات على واتساب':'Send the choices on WhatsApp',
-    'وأنا أبني المتجر وأبعتلك اللينك والداشبورد.':'I build the shop and send you the link and the dashboard.',
+    'تحفظ متجرك وتاخد لينكه':'Save your store and get its link',
+    'المتجر بيتعمل على طول بلينك وداشبورد، وتكمّل بياناتك من موبايلك.':'The store is created right away with its link and dashboard, and you finish your details from your phone.',
     'Readysite ·':'Ready Sites ·',
     'واتساب 0150 101 5999':'WhatsApp 0150 101 5999',
     'الخصوصية':'Privacy',
@@ -712,12 +707,12 @@ footer a{color:var(--ink-2)}
     'معاينة':'Preview',
     'اسم المحل':'Shop name',
     'اسم محلك':'Your shop name',
-    'كمّل على واتساب':'Continue on WhatsApp',
+    'احفظ متجرك':'Save your store',
     'ابعت الاختيارات على واتساب':'Send the choices on WhatsApp',
     'الرسالة بتوصل جاهزة باللي اخترته. مفيش أي دفع على الصفحة دي، والسعر بنتفق عليه في المحادثة.':'The message arrives ready with what you picked. There is no payment on this page, and the price is agreed in the chat.',
     'اسمك':'Your name',
     'اكتب اسمك':'Write your name',
-    'الموبايل / واتساب':'Mobile / WhatsApp',
+    'الموبايل':'Mobile',
     'رقم ناقص':'Number is short',
     'افتح واتساب وابعت':'Open WhatsApp and send',
     'اختياراتك محفوظة على حسابك':'Your choices are saved on your account',
@@ -775,19 +770,28 @@ footer a{color:var(--ink-2)}
     'محلك':'Your shop',
     'أ ب ت ١٢٣':'Aa Bb Cc',
     'واتساب 0150 101 5999':'WhatsApp 0150 101 5999',
-    'اطلب على واتساب':'Order on WhatsApp'
+    'اطلب على واتساب':'Order on WhatsApp',
+    'متجرك':'Your store',
+    'واقف في حاجة؟':'Stuck with something?',
+    'كلّمنا على واتساب':'Message us on WhatsApp',
+    'دوس الزرار وهنحفظ متجرك بمحتواه، وتاخد لينكه وداشبوره. الدفع مش هنا: بتدفع الاشتراك من الداشبورد، والمتجر بيفتح للعملاء بعد ما أراجعه.':'Press the button and we save your store with its content, and you get its link and dashboard. Payment is not here: you pay the subscription from the dashboard, and the store opens to customers after I review it.',
+    'متجرك اتحفظ ✓ — فاضل ٤ حاجات قبل ما يشتغل للعملاء.':'Your store is saved ✓ — four things are left before it takes customers.',
+    'رقمك، ومواعيدك، وصنف واحد بصورته، والاشتراك. كلها في الداشبورد، وكل سطر فيه بيوديك على مكانه. الاشتراك بتدفعه من هناك، وبعد ما أراجعه المتجر بيظهر في البحث ويستقبل طلبات.':'Your number, your hours, one item with its photo, and the subscription. All in the dashboard, and each line takes you to where it is fixed. You pay the subscription there, and once I review it the store shows in search and takes orders.',
+    'افتح الداشبورد وكمّل':'Open the dashboard and finish',
+    'شوف متجرك ↗':'See your store ↗',
+    'متجرك محفوظ خلاص — كمّل من الداشبورد.':'Your store is saved — continue in the dashboard.'
   };
-  var BARW = {'حسابك':'Account','نشاطك':'Trade','الشكل':'Look','المعاينة':'Preview','واتساب':'WhatsApp'};
+  var BARW = {'حسابك':'Account','نشاطك':'Trade','الشكل':'Look','المعاينة':'Preview','متجرك':'Your store'};
   window.__rsTr=tr;
   var RULES = [
     [/^بعتنالك رسالة تأكيد على (.+) — افتح اللينك اللي جواها وارجع كمّل من هنا\.$/, 'We sent a confirmation email to $1. Open the link inside it and come back here to continue.'],
-    [/^ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي (.+)\. المتجر الحقيقي بيتعمل بعد ما نتفق، ومحتواه بييجي منك\.$/, 'This is your shop in your colour, font and numbers, with items from your trade. The real shop is built once we agree, and its content comes from you.'],
+    [/^ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي (.+)\. الخطوة الجاية بتحفظ المتجر بلينكه وداشبوره، ومحتواه بييجي منك بعدها\.$/, 'This is your shop in your colour, font and numbers, with items from your trade. The next step saves it with its link and dashboard, and its content comes from you after that.'],
     [/^(\d+) بند جاهز$/, '$1 items ready'],
     [/^(\d+) وحدة جاهز$/, '$1 units ready']
   ];
   function tr(core){
     if(EN[core]!=null) return EN[core];
-    var m=core.match(/^(\d+) (حسابك|نشاطك|الشكل|المعاينة|واتساب)$/);
+    var m=core.match(/^(\d+) (حسابك|نشاطك|الشكل|المعاينة|متجرك)$/);
     if(m) return m[1]+' '+BARW[m[2]];
     for(var i=0;i<RULES.length;i++) if(RULES[i][0].test(core)) return core.replace(RULES[i][0], RULES[i][1]);
     return null;
