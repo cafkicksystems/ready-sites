@@ -202,8 +202,8 @@ where not exists (select 1 from private.secrets where name = 'proof_hmac');
 create or replace function private.proof_sig(p_slug text, p_sha256 text, p_ref text, p_phone text, p_ts bigint)
 returns text language sql stable security definer set search_path to 'public', 'private' as $function$
   select encode(hmac(
-    (coalesce(p_slug,'')||'|'||coalesce(p_sha256,'')||'|'||coalesce(p_ref,'')||'|'||coalesce(p_phone,'')||'|'||coalesce(p_ts,0)::text),
-    (select value from private.secrets where name='proof_hmac'), 'sha256'), 'hex');
+    convert_to(coalesce(p_slug,'')||'|'||coalesce(p_sha256,'')||'|'||coalesce(p_ref,'')||'|'||coalesce(p_phone,'')||'|'||coalesce(p_ts,0)::text, 'UTF8'),
+    decode((select value from private.secrets where name='proof_hmac'), 'hex'), 'sha256'), 'hex');
 $function$;
 revoke all on function private.proof_sig(text,text,text,text,bigint) from public, anon, authenticated;
 
