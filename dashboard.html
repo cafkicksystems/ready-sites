@@ -1119,6 +1119,23 @@ function bkMoneyRows(){
     owedBack: cancPaid.filter(b=>!b.refunded_at),
     refunded: cancPaid.filter(b=>b.refunded_at) };
 }
+/* تعريف واحد للفلوس: «المحصّل» فلوس وصلت فعلًا، و«المتوقع» كل اللي لسه.
+   اللوحة فوق والتقارير كان كل واحد فيهم بيحسبها بطريقته، والنتيجة إن رقم فوق
+   ورقم تحت يختلفوا على نفس المحل. من هنا ورايح الاتنين بيقروا من الدالة دي.
+   قاعدة الوصول: تحويل اتأكد، أو كاش اتسلّم (الطلب نفسه اتقفل). */
+function rsCollected(o){
+  if(!o || o.status==='cancelled') return false;
+  if(o.pay_method==='transfer') return o.pay_state==='confirmed';
+  if(o.pay_method==='cod') return o.status==='done';
+  return o.pay_state==='confirmed';
+}
+function rsMoney(orders){
+  const live=(orders||[]).filter(o=>o&&o.status!=='cancelled');
+  const collected=live.filter(rsCollected);
+  const expected=live.filter(o=>!rsCollected(o));
+  const sum=a=>a.reduce((s,o)=>s+(Number(o.total)||0),0);
+  return {live, collected, expected, got:sum(collected), pending:sum(expected)};
+}
 function paintStats(){
   const n=v=>Number(v||0).toLocaleString('ar-EG-u-nu-latn');
   const sumOf=(rows,k)=>rows.reduce((a,x)=>a+(Number(x[k])||0),0);
@@ -1189,8 +1206,9 @@ function paintStats(){
   const fresh=liveAll.filter(o=>stt(o)!=='done'&&stt(o)!=='cancelled').length;
   const totalShown=liveAll.filter(o=>stt(o)!=='cancelled').length;
   const unconfirmed=o=>o.pay_method==='transfer'&&(o.pay_state||'awaiting')!=='confirmed';
-  const got=live.filter(o=>stt(o)==='done'&&!unconfirmed(o));
-  const exp=live.filter(o=>got.indexOf(o)<0);
+  const money=rsMoney(live);
+  const got=money.collected;
+  const exp=money.expected;
   const awaitO=live.filter(unconfirmed);
   document.getElementById('stats').innerHTML = `
     <div class="stat"><b>${n(fresh)}</b><span>محتاجة شغل</span></div>
@@ -2508,7 +2526,7 @@ function weeklyReport(){
   /* نفس تقسيمة كارت الفلوس فوق: المحصّل فلوس وصلت، والباقي متوقع لسه */
   /* المحصّل = تحويل متأكد (الفلوس وصلت ولو الطلب لسه بيتجهز) أو كاش اتسلّم.
      قبل كده كان بيشترط «اتسلّم» على التحويل المتأكد كمان، فالتقرير كان بيقلّل فلوس وصلت فعلًا */
-  const _collected=o=>(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+  const _collected=rsCollected;
   const _gotSum=live.filter(_collected).reduce((a,o)=>a+(Number(o.total)||0),0);
   /* واحد واتنين ليهم شكلهم في العربي، مش رقم ملزوق في كلمة */
   const countWord=(n,one,few)=>(n===1?one:RS_count(n,few));
@@ -2596,7 +2614,7 @@ function custRows(){
     if(o.status==='cancelled') c.cancel++;
     else {
       c.orders++; c.total+=Number(o.total)||0;
-      const collected=(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+      const collected=rsCollected(o);
       if(!collected) c.pending=(c.pending||0)+(Number(o.total)||0);
     }
     if(t>=new Date(c.lastT||0).getTime()){ c.lastT=o.created_at; c.lastItems=(o.items||[]).map(i=>i.name+' × '+i.qty).join(' · '); }
@@ -2690,7 +2708,7 @@ function paintReports(){
   const live=ORDERS.filter(o=>o.status!=='cancelled'&&inRange(o));
   const sum=live.reduce((s,o)=>s+(Number(o.total)||0),0);
   /* نفس قاعدة أرقام اللوحة: المحصّل = تحويل متأكد أو كاش اتسلّم، والباقي متوقع */
-  const isCollected=o=>(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+  const _collected=rsCollected;
   const gotSum=live.filter(isCollected).reduce((s,o)=>s+(Number(o.total)||0),0);
   const avg=live.length?Math.round(sum/live.length):0;
   const prod={};
@@ -2706,7 +2724,7 @@ function paintReports(){
     if(o.status==='cancelled') c.cancel++;
     else {
       c.orders++; c.total+=Number(o.total)||0;
-      const collected=(o.pay_method==='cod'&&o.status==='done')||(o.pay_method==='transfer'&&o.pay_state==='confirmed');
+      const collected=rsCollected(o);
       if(!collected) c.pending=(c.pending||0)+(Number(o.total)||0);
     }
   });
