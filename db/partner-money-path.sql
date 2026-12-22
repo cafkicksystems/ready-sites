@@ -216,6 +216,16 @@ begin
       from (select * from platform_audit order by id desc limit greatest(1, least(1000, coalesce(p_limit,300)))) a), '[]'::jsonb));
 end $function$;
 
+-- (٩د) معاينة صاحب المحل: المتجر اللي لسه مش منشور ما بيتفتحش لغريب، وصاحبه يشوفه بمفتاحه
+create or replace function public.shop_preview_ok(p_slug text, p_key text)
+returns boolean language sql stable security definer set search_path to 'public' as $function$
+  select coalesce((
+    select (coalesce(s.owner_key,'') <> '' and coalesce(p_key,'') = s.owner_key)
+    from shops s where s.slug = p_slug or lower(s.handle) = lower(p_slug) limit 1), false);
+$function$;
+revoke all on function public.shop_preview_ok(text,text) from public, anon, authenticated;
+grant execute on function public.shop_preview_ok(text,text) to anon, authenticated;
+
 revoke all on function public.platform_apply_expiry() from public, anon, authenticated;
 
 -- (٩ب) توقيع السيرفر على طلب الدفع: العميل ما يقدرش يعمل صف دفع بنفسه.
