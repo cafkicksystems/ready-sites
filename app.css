@@ -1123,7 +1123,10 @@ body[data-structure="a"] .grid .p-card:first-child{grid-column:auto;grid-row:aut
 /* محرر ساعات كل يوم في الداشبورد */
 .hs-wrap{margin:.8rem 0 .2rem}
 .hs-rows{display:grid;gap:.35rem}
-.hs-row{display:grid;grid-template-columns:5.2rem 1fr auto 1fr auto;align-items:center;gap:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.4rem .55rem}
+.hs-row{display:grid;grid-template-columns:5.2rem 1fr auto 1fr auto;align-items:center;gap:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.4rem .55rem;cursor:pointer}
+/* مقفول: الصف بيهدى شوية، والساعات اللي جواه مش بتتقرا كأنها شغالة */
+.hs-row.is-off input[type=time]{opacity:.45}
+.hs-x{padding:.3rem .45rem;border-radius:8px}
 .hs-d{font-size:.82rem;font-weight:700}
 .hs-row input[type=time]{padding:.35rem .4rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.85rem}
 .hs-sep{color:var(--muted)}

@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
-<link rel="stylesheet" href="app.css?v=4d2b2153">
+<link rel="stylesheet" href="app.css?v=b0b5c998">
 <script src="app.js?v=ef40e698"></script>
 <script src="/i18n.js?v=b75d91fc"></script>
 <script src="qr.js?v=e5ded8eb"></script>
@@ -211,7 +211,7 @@ function hsRowsHtml(){
     const o=/^\d{2}:\d{2}$/.test(String(r.o||''))?String(r.o):(hsSeed?hsSeed.o:'');
     const c=/^\d{2}:\d{2}$/.test(String(r.c||''))?String(r.c):(hsSeed?hsSeed.c:'');
     const lg=legacyClosedDays().indexOf(d)>=0;
-    rows.push(`<div class="hs-row" data-d="${d}">
+    rows.push(`<div class="hs-row${(r.x||lg)?' is-off':''}" data-d="${d}">
       <span class="hs-d">${HS_DAYS[d]}</span>
       <input class="hs-o" type="time" step="60" aria-label="فتح ${HS_DAYS[d]}" value="${o}">
       <span class="hs-sep">-</span>
@@ -221,6 +221,21 @@ function hsRowsHtml(){
   }
   return rows.join('');
 }
+/* الصف كله بيتقفل ويتفتح: على الموبايل مربع «مقفول» ١٣px وصعب يتلمس، وأصغر حاجة على
+   الشاشة اللي صاحب المحل بيستخدمها واقف. أي ضغطة على الصف — مش على حقل وقت ولا على
+   الكلمة نفسها (اللي بتشتغل من الـ label أصلاً) — بتقلب الحالة. */
+document.addEventListener('click',e=>{
+  const row=e.target.closest?e.target.closest('#hsRows .hs-row'):null;
+  if(!row) return;
+  if(e.target.closest('input,label,select')) return;
+  const x=row.querySelector('.hs-xc'); if(!x) return;
+  x.checked=!x.checked; x.dispatchEvent(new Event('change',{bubbles:true}));
+});
+document.addEventListener('change',e=>{
+  const x=e.target;
+  if(!x||!x.classList||!x.classList.contains('hs-xc')) return;
+  const row=x.closest('.hs-row'); if(row) row.classList.toggle('is-off',x.checked);
+});
 /* الساعات بكلام واضح: 06:00 -> ٦ الصبح، 12:00 -> ١٢ الضهر، 00:00 -> ١٢ بالليل.
    الغرض إن أي قراءة غلط للسطر اللي صاحبه كتبه تبان على الشاشة قبل ما تضيّع طلبات. */
 function hourWords(hm){
