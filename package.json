@@ -4,5 +4,8 @@
   "private": true,
   "dependencies": {
     "puppeteer-core": "^26.3.0"
+  },
+  "scripts": {
+    "test:pages": "node scripts/page-errors.mjs"
   }
 }
