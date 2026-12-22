@@ -2716,8 +2716,7 @@ function paintReports(){
   const live=ORDERS.filter(o=>o.status!=='cancelled'&&inRange(o));
   const sum=live.reduce((s,o)=>s+(Number(o.total)||0),0);
   /* نفس قاعدة أرقام اللوحة: المحصّل = تحويل متأكد أو كاش اتسلّم، والباقي متوقع */
-  const _collected=rsCollected;
-  const gotSum=live.filter(isCollected).reduce((s,o)=>s+(Number(o.total)||0),0);
+  const gotSum=live.filter(rsCollected).reduce((s,o)=>s+(Number(o.total)||0),0);
   const avg=live.length?Math.round(sum/live.length):0;
   const prod={};
   live.forEach(o=>(o.items||[]).forEach(i=>{ const k=i.name||'—'; prod[k]=prod[k]||{qty:0,rev:0}; prod[k].qty+=Number(i.qty)||0; prod[k].rev+=(Number(i.price)||0)*(Number(i.qty)||0); }));
