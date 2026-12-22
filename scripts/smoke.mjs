@@ -6,32 +6,44 @@
    built-in WebSocket (node >= 22).
 
    Usage:
-     node scripts/smoke.mjs                          # demo shop on the live site
-     node scripts/smoke.mjs --base http://localhost:8788 --shop hlwyat-alsaada
-     node scripts/smoke.mjs --keep                   # leave the order in place (debugging)
+     node scripts/smoke.mjs --base http://localhost:8788 --shop zzqa-smoke-1
+     node scripts/smoke.mjs --base https://readysites-eg.pages.dev --shop zzqa-smoke-1 --live
+     node scripts/smoke.mjs --base http://localhost:8788 --shop zzqa-smoke-1 --keep
 
-   It creates ONE real order on the demo shop (that is the point: the write path is
-   what breaks). Clean it up with the code it prints:
+   There is no default target: --base is required, and the run refuses to start without it.
+   The live site needs an explicit --live and a throwaway zzqa-* shop, because the run
+   creates ONE real order (that is the point: the write path is what breaks). Shops we
+   keep (the fixtures, the demos) are refused on the live site even with --live.
+   Clean the order up with the code it prints:
      delete from orders where code = '<CODE>';
-   Exit code 0 = all steps passed, 1 = something failed (prints which step).
+   Exit code 0 = all steps passed, 1 = something failed (prints which step), 2 = refused.
 */
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { checkSmokeTarget } from './_guard.mjs';
 
 const args = process.argv.slice(2);
 const arg = (name, dflt) => {
   const i = args.indexOf('--' + name);
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : dflt;
 };
-const BASE = arg('base', 'https://readysites-eg.pages.dev').replace(/\/$/, '');
-/* Default shop must be a real (non-demo) shop: a demo shop deliberately stops at the demo
+/* مفيش هدف افتراضي: الفحص بيكتب طلب حقيقي، فلازم اللي بيشغّله يقول فين وبإذن مين. */
+const BASE = arg('base', '');
+/* The shop must be a real (non-demo) shop: a demo shop deliberately stops at the demo
    message instead of the checkout form, so a run against one can never pass and a red smoke
-   means nothing. Fixture Cafe is ours, is not a demo, and has a product with variants. */
+   means nothing. */
 const SHOP = arg('shop', 'fixture-cafe');
+const LIVE = args.includes('--live');
 const KEEP = args.includes('--keep');
+try {
+  checkSmokeTarget({ base: BASE, shop: SHOP, live: LIVE });
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const SHOTS = args.includes('--shots');
 const PORT = 9333 + Math.floor(Math.random() * 200);
 const NAME = 'عميل تجربة';
