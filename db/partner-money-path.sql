@@ -207,15 +207,52 @@ revoke all on function public.platform_apply_expiry() from public, anon, authent
 create schema if not exists private;
 revoke all on schema private from public;
 create table if not exists private.secrets(name text primary key, value text not null, created_at timestamptz default now());
+
+/* pgcrypto مش في نفس المكان في كل قاعدة: في Supabase بيتثبّت في schema اسمه
+   extensions، وفي قواعد الاختبار المحلية بيروح لـpublic. النداء غير المؤهّل
+   لـhmac أو gen_random_bytes بيشتغل في واحدة ويفشل في التانية — وده اللي وقف
+   النشر على القاعدة الحقيقية. الحل: السكيما بتتحدد وقت التشغيل، والنداء دايمًا مؤهّل. */
+create or replace function private.pgcrypto_schema()
+returns text language sql stable as $fn$
+  select coalesce((
+    select n.nspname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where p.proname = 'gen_random_bytes' and n.nspname not in ('pg_catalog','information_schema')
+     order by (n.nspname = 'extensions') desc, (n.nspname = 'public') desc limit 1), 'public');
+$fn$;
+revoke all on function private.pgcrypto_schema() from public, anon, authenticated;
+
+create or replace function private.rand_hex(p_bytes integer)
+returns text language plpgsql stable as $fn$
+declare v text;
+begin
+  execute format('select encode(%I.gen_random_bytes($1), %L)', private.pgcrypto_schema(), 'hex')
+    using p_bytes into v;
+  return v;
+end $fn$;
+revoke all on function private.rand_hex(integer) from public, anon, authenticated;
+
+create or replace function private.hmac_hex(p_key_hex text, p_msg text)
+returns text language plpgsql stable as $fn$
+declare v text;
+begin
+  execute format('select encode(%I.hmac(convert_to($1, %L), decode($2, %L), %L), %L)',
+                 private.pgcrypto_schema(), 'UTF8', 'hex', 'sha256', 'hex')
+    using p_msg, p_key_hex into v;
+  return v;
+end $fn$;
+revoke all on function private.hmac_hex(text,text) from public, anon, authenticated;
+
 insert into private.secrets(name, value)
-select 'proof_hmac', encode(gen_random_bytes(32), 'hex')
+select 'proof_hmac', private.rand_hex(32)
 where not exists (select 1 from private.secrets where name = 'proof_hmac');
 
 create or replace function private.proof_sig(p_slug text, p_sha256 text, p_ref text, p_phone text, p_ts bigint)
 returns text language sql stable security definer set search_path to 'public', 'private' as $function$
-  select encode(hmac(
-    convert_to(coalesce(p_slug,'')||'|'||coalesce(p_sha256,'')||'|'||coalesce(p_ref,'')||'|'||coalesce(p_phone,'')||'|'||coalesce(p_ts,0)::text, 'UTF8'),
-    decode((select value from private.secrets where name='proof_hmac'), 'hex'), 'sha256'), 'hex');
+  /* نفس الصيغة اللي في السيرفر: slug|sha|ref|phone|ts، والمفتاح hex، والناتج hex.
+     النداء بيروح لـprivate.hmac_hex اللي بيعرف سكيما pgcrypto وقت التشغيل. */
+  select private.hmac_hex(
+    (select value from private.secrets where name = 'proof_hmac'),
+    coalesce(p_slug,'')||'|'||coalesce(p_sha256,'')||'|'||coalesce(p_ref,'')||'|'||coalesce(p_phone,'')||'|'||coalesce(p_ts,0)::text);
 $function$;
 revoke all on function private.proof_sig(text,text,text,text,bigint) from public, anon, authenticated;
 
