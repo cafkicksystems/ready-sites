@@ -47,13 +47,16 @@ const OTHER = '2027-01-16';
 await db.query(`insert into shops(slug,handle,name,owner_user,template,kind,hours,hours_struct,booking) values
   ('zzqa-hours','zzqa-hours','QA hours','11111111-1111-1111-1111-111111111111','shop','booking','١٠ ص - ٦ م',$1::jsonb,$2::jsonb),
   ('zzqa-nohours','zzqa-nohours','QA no hours','11111111-1111-1111-1111-111111111111','shop','booking','',$3::jsonb,$2::jsonb),
-  ('zzqa-closedday','zzqa-closedday','QA closed day','11111111-1111-1111-1111-111111111111','shop','booking','',$4,$2::jsonb)`,
-  [week('10:00', '18:00'), JSON.stringify({ open: '09:00', close: '21:00', step: 30, capacity: 2, staff: [], horizon: 60 }), '[]', week('10:00', '18:00', DOW)]);
+  ('zzqa-closedday','zzqa-closedday','QA closed day','11111111-1111-1111-1111-111111111111','shop','booking','',$4,$2::jsonb),
+  ('zzqa-midnight','zzqa-midnight','QA closes at midnight','11111111-1111-1111-1111-111111111111','shop','booking','',$5,$6::jsonb)`,
+  [week('10:00', '18:00'), JSON.stringify({ open: '09:00', close: '21:00', step: 30, capacity: 2, staff: [], horizon: 60 }), '[]', week('10:00', '18:00', DOW),
+   week('06:00', '00:00'), JSON.stringify({ open: '06:00', close: '23:00', step: 30, capacity: 2, staff: [], horizon: 60 })]);
 
 await db.query(`insert into products(slug,name,name_en,price,dur_min,sort,active) values
   ('zzqa-hours','قص','Cut',100,60,1,true),
   ('zzqa-nohours','قص','Cut',100,60,1,true),
-  ('zzqa-closedday','قص','Cut',100,60,1,true)`);
+  ('zzqa-closedday','قص','Cut',100,60,1,true),
+  ('zzqa-midnight','قص','Cut',100,60,1,true)`);
 
 const svc = async (slug) => JSON.stringify([{ id: (await one(`select id from products where slug=$1`, [slug])) }]);
 const book = async (slug, date, time, phone = '01000000001') =>
@@ -91,6 +94,21 @@ assert.equal((await one(`select public.booking_reschedule('zzqa-hours',$1,$2::da
   'reschedule to 09:00 refused');
 assert.equal((await one(`select public.booking_reschedule('zzqa-hours',$1,$2::date,'11:00','')`, [id, D])).ok, true,
   'reschedule to 11:00 accepted');
+
+/* ٦) محل بيقفل ١٢ بالليل: القفل 00:00 معناه آخر اليوم مش أوله، زي الصفحة بالحرف.
+   إعدادات الحجز بتقول ٦ الصبح - ١١ بالليل، وساعات المحل ٦ - ١٢. */
+const mh = await one(`select public.shop_hours_for('zzqa-midnight',$1::date)`, [D]);
+assert.deepEqual([mh.o, mh.c], ['06:00', '00:00'], 'hours run to midnight');
+assert.equal((await book('zzqa-midnight', D, '05:00', '01000000010')).error, 'hours', 'before opening refused');
+assert.equal((await book('zzqa-midnight', D, '23:00', '01000000011')).ok, true, '23:00 + 60 ends exactly at midnight');
+assert.equal((await book('zzqa-midnight', D, '23:30', '01000000012')).error, 'hours', '23:30 + 60 runs past midnight');
+assert.equal((await book('zzqa-midnight', D, '22:30', '01000000013')).ok, true, 'late slot that the old settings window refused');
+await asOwner();
+const mid = await one(`select id from bookings where slug='zzqa-midnight' and b_time='23:00' limit 1`);
+assert.equal((await one(`select public.booking_reschedule('zzqa-midnight',$1,$2::date,'23:30','')`, [mid, D])).error, 'hours',
+  'reschedule past midnight refused');
+assert.equal((await one(`select public.booking_reschedule('zzqa-midnight',$1,$2::date,'22:00','')`, [mid, D])).ok, true,
+  'reschedule to 22:00 accepted');
 
 console.log('booking hours: all checks passed');
 await db.close();

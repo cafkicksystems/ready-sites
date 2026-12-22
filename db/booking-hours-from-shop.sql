@@ -53,6 +53,7 @@ CREATE OR REPLACE FUNCTION public.booking_create_multi_ungated(p_slug text, p_se
 AS $function$
 declare
   v_set jsonb; v_cap int; v_step int; v_open time; v_close time; v_t time; v_end time;
+  v_om int; v_cm int; v_tm int; v_endm int;
   v_today date; v_now time; v_dur int; v_total numeric; v_items jsonb; v_names text; v_first bigint;
   v_staff text := coalesce(nullif(trim(p_staff),''),''); v_staff_name text := ''; v_free text;
   v_taken int; v_code text; v_id bigint; v_shop_hits int; v_phone_hits int; v_n int; v_broke int;
@@ -101,6 +102,11 @@ begin
     return jsonb_build_object('ok',false,'error','nohours');
   end if;
   v_open := (v_hours->>'o')::time; v_close := (v_hours->>'c')::time;
+  /* قفل بعد نص الليل: القفل 00:00، أو أي قفل قبل الفتح، معناه آخر اليوم مش أوله.
+     نفس قاعدة الصفحة (closeRaw<=open → +1440) عشان السيرفر مايرفضش ميعاد الصفحة بتعرضه. */
+  v_om := (extract(epoch from v_open)/60)::int;
+  v_cm := (extract(epoch from v_close)/60)::int;
+  if v_cm <= v_om then v_cm := v_cm + 1440; end if;
   v_step := greatest(coalesce((v_set->>'step')::int,30),5);
   v_cap := greatest(coalesce((v_set->>'capacity')::int,1),1);
   begin v_t := p_time::time; exception when others then return jsonb_build_object('ok',false,'error','invalid'); end;
@@ -108,17 +114,20 @@ begin
   v_now := (now() at time zone 'Africa/Cairo')::time;
   if p_date < v_today then return jsonb_build_object('ok',false,'error','past'); end if;
   if p_date = v_today and v_t < v_now then return jsonb_build_object('ok',false,'error','past'); end if;
-  if v_t < v_open or v_t >= v_close then return jsonb_build_object('ok',false,'error','hours'); end if;
+  v_tm := (extract(epoch from v_t)/60)::int;
+  if v_tm < v_om then v_tm := v_tm + 1440; end if;
+  if v_tm < v_om or v_tm >= v_cm then return jsonb_build_object('ok',false,'error','hours'); end if;
   /* a weekday the shop never opens */
   if jsonb_typeof(coalesce(v_set->'closed_days','[]'::jsonb)) = 'array'
      and (v_set->'closed_days') @> to_jsonb(extract(dow from p_date)::int) then
     return jsonb_build_object('ok',false,'error','closed');
   end if;
-  if ((extract(epoch from (v_t - v_open))/60)::int % v_step) <> 0 then
+  if ((v_tm - v_om) % v_step) <> 0 then
     return jsonb_build_object('ok',false,'error','slot');
   end if;
   v_end := v_t + (v_dur || ' minutes')::interval;
-  if v_end > v_close then return jsonb_build_object('ok',false,'error','hours'); end if;
+  v_endm := v_tm + v_dur;
+  if v_endm > v_cm then return jsonb_build_object('ok',false,'error','hours'); end if;
   /* a closed window inside the day: the booking may not run through it */
   if jsonb_typeof(coalesce(v_set->'breaks','[]'::jsonb)) = 'array' then
     select count(*) into v_broke from jsonb_array_elements(v_set->'breaks') e
@@ -190,6 +199,7 @@ CREATE OR REPLACE FUNCTION public.booking_reschedule(p_slug text, p_id bigint, p
 AS $function$
 declare
   v_dur int; v_set jsonb; v_cap int; v_step int; v_open time; v_close time; v_t time; v_end time;
+  v_om int; v_cm int; v_tm int; v_endm int;
   v_staff text := coalesce(nullif(trim(p_staff),''),''); v_staff_name text := ''; v_taken int; v_broke int; v_party int;
   v_sfrom text; v_sto text; v_hor int; v_staffs int; v_heads int; v_hours jsonb;
 begin
@@ -210,18 +220,26 @@ begin
     return jsonb_build_object('ok',false,'error','nohours');
   end if;
   v_open := (v_hours->>'o')::time; v_close := (v_hours->>'c')::time;
+  /* قفل بعد نص الليل: القفل 00:00، أو أي قفل قبل الفتح، معناه آخر اليوم مش أوله.
+     نفس قاعدة الصفحة (closeRaw<=open → +1440) عشان السيرفر مايرفضش ميعاد الصفحة بتعرضه. */
+  v_om := (extract(epoch from v_open)/60)::int;
+  v_cm := (extract(epoch from v_close)/60)::int;
+  if v_cm <= v_om then v_cm := v_cm + 1440; end if;
   v_step := greatest(coalesce((v_set->>'step')::int,30),5);
   v_cap := greatest(coalesce((v_set->>'capacity')::int,1),1);
   begin v_t := p_time::time; exception when others then return jsonb_build_object('ok',false,'error','invalid'); end;
   if p_date < (now() at time zone 'Africa/Cairo')::date then return jsonb_build_object('ok',false,'error','past'); end if;
-  if v_t < v_open or v_t >= v_close then return jsonb_build_object('ok',false,'error','hours'); end if;
+  v_tm := (extract(epoch from v_t)/60)::int;
+  if v_tm < v_om then v_tm := v_tm + 1440; end if;
+  if v_tm < v_om or v_tm >= v_cm then return jsonb_build_object('ok',false,'error','hours'); end if;
   if jsonb_typeof(coalesce(v_set->'closed_days','[]'::jsonb)) = 'array'
      and (v_set->'closed_days') @> to_jsonb(extract(dow from p_date)::int) then
     return jsonb_build_object('ok',false,'error','closed');
   end if;
-  if ((extract(epoch from (v_t - v_open))/60)::int % v_step) <> 0 then return jsonb_build_object('ok',false,'error','slot'); end if;
+  if ((v_tm - v_om) % v_step) <> 0 then return jsonb_build_object('ok',false,'error','slot'); end if;
   v_end := v_t + (v_dur || ' minutes')::interval;
-  if v_end > v_close then return jsonb_build_object('ok',false,'error','hours'); end if;
+  v_endm := v_tm + v_dur;
+  if v_endm > v_cm then return jsonb_build_object('ok',false,'error','hours'); end if;
   if jsonb_typeof(coalesce(v_set->'breaks','[]'::jsonb)) = 'array' then
     select count(*) into v_broke from jsonb_array_elements(v_set->'breaks') e
     where nullif(e->>'from','') is not null and nullif(e->>'to','') is not null
