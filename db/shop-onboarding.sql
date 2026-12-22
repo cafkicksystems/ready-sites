@@ -10,6 +10,10 @@
    اللي بيتحكم فيه هو الظهور في الفهرس العام، ولوحة صاحب المحل. */
 begin;
 
+/* العمود اللي بيقول إن صاحب المحل حفظ عنوانه بنفسه. من غيره، عنوان جايب نص القالب
+   بيتعامل كأنه لسه مااتلمسش. */
+alter table public.shops add column if not exists address_confirmed_at timestamptz;
+
 /* (١) الرقم: أرقام بس، ٨ على الأقل، ومش صف أصفار في الآخر (01000000000 بتاعة القوالب).
    بنحوّل الأرقام العربي-هندية (٠١٢) لأرقام عادية قبل الفحص، عشان صاحب المحل اللي
    كتب رقمه بالعربي مايترفضش بسبب شكل الرقم مش قيمته. */
@@ -27,24 +31,41 @@ $fn$;
 revoke all on function public.shop_phone_ok(text) from public;
 grant execute on function public.shop_phone_ok(text) to anon, authenticated;
 
-/* (٢) العنوان: مش فاضي، مش نص قالب جاهز، وفيه حرف واحد على الأقل (عربي أو لاتيني).
+/* (٢) العنوان: مش فاضي، وفيه حرف واحد على الأقل (عربي أو لاتيني).
    العنوان اللي أرقام بس زي «١٢» مش عنوان: الكوريير مايقدرش يوصله. لو حد كتب عنوان
    فيه حروف زي «١٢ شارع الاختبار، الجيزة» بيعدي عادي.
-   النصوص الجاهزة دي هي اللي القوالب بتحطها (app.js defaults) والمحل اللي سايبها
-   عمره ما عدّل عنوانه. */
+   مفيش قايمة نصوص قالب هنا: المحل اللي عنوانه الحقيقي صادف إنه زي نص القالب مايتخفيش.
+   اللي بيفرق بين «عنوان القالب» و«عنوان صاحبه» هو إشارة الحفظ، مش النص — شوف
+   shop_address_template و address_confirmed_at في shop_ready. */
 create or replace function public.shop_address_ok(p_address text) returns boolean
 language sql immutable as $fn$
   select coalesce((
     with v as (select btrim(coalesce(p_address,'')) as a)
-    select length(v.a) >= 3
-       and v.a not in ('شارع الهرم، الجيزة','شارع 9، المعادي','فيصل، الجيزة',
-                       'المهندسين، الجيزة','الشيخ زايد، الجيزة')
-       and v.a ~ '[ء-يa-zA-Z]'
-    from v
+    select length(v.a) >= 3 and v.a ~ '[ء-يa-zA-Z]' from v
   ), false);
 $fn$;
 revoke all on function public.shop_address_ok(text) from public;
 grant execute on function public.shop_address_ok(text) to anon, authenticated;
+
+/* نصوص القوالب نفسها — بتتستخدم بس عشان نعرف إن العنوان ده لسه مااتلمسش،
+   وبتتعدّى لو صاحب المحل حفظه بنفسه (address_confirmed_at). */
+create or replace function public.shop_address_template(p_address text) returns boolean
+language sql immutable as $fn$
+  select btrim(coalesce(p_address,'')) in ('شارع الهرم، الجيزة','شارع 9، المعادي','فيصل، الجيزة',
+                                            'المهندسين، الجيزة','الشيخ زايد، الجيزة');
+$fn$;
+revoke all on function public.shop_address_template(text) from public;
+grant execute on function public.shop_address_template(text) to anon, authenticated;
+
+/* العنوان مقبول = نصه مقبول، ومش عنوان قالب مااتحفظش. الحفظ نفسه (shop_save) هو
+   الإشارة: صاحب المحل اللي ضغط حفظ على بيانات المحل والعنوان فيه قيمة = أكّده. */
+create or replace function public.shop_address_ready(p_address text, p_confirmed_at timestamptz) returns boolean
+language sql immutable as $fn$
+  select public.shop_address_ok(p_address)
+     and (p_confirmed_at is not null or not public.shop_address_template(p_address));
+$fn$;
+revoke all on function public.shop_address_ready(text,timestamptz) from public;
+grant execute on function public.shop_address_ready(text,timestamptz) to anon, authenticated;
 
 /* (٣) الجاهزية نفسها، في مكان واحد: رقم حقيقي، عنوان حقيقي، مواعيد كتبها صاحب المحل،
    صنف واحد على الأقل بتاعه وبصورته، والدفع اللي المنصة أكدته. */
@@ -56,7 +77,7 @@ language plpgsql stable security definer set search_path to 'public' as $fn$
 declare v boolean;
 begin
   select public.shop_phone_ok(s.phone)
-     and public.shop_address_ok(s.address)
+     and public.shop_address_ready(s.address, s.address_confirmed_at)
      and coalesce(public.hours_owner_set(s.hours_struct), false)
      and exists (select 1 from products p
                   where p.slug = s.slug and coalesce(p.active, true)
@@ -81,7 +102,7 @@ begin
     return jsonb_build_object('ok',false,'error','auth');
   end if;
   v_phone := public.shop_phone_ok(s.phone);
-  v_addr  := public.shop_address_ok(s.address);
+  v_addr  := public.shop_address_ready(s.address, s.address_confirmed_at);
   v_hours := coalesce(public.hours_owner_set(s.hours_struct), false);
   v_prod  := exists (select 1 from products p
                       where p.slug = s.slug and coalesce(p.active, true)
@@ -91,7 +112,7 @@ begin
     jsonb_build_object('key','phone','done',v_phone,
       'label','رقم موبايل حقيقي للمحل','hint','رقم بيتواصل عليه العملاء، مش رقم القالب'),
     jsonb_build_object('key','address','done',v_addr,
-      'label','عنوان المحل','hint','شارع وحي، مش رقم لوحده ومش عنوان القالب'),
+      'label','عنوان المحل','hint','شارع وحي، مش رقم لوحده — واحفظ البيانات عشان يتأكد'),
     jsonb_build_object('key','hours','done',v_hours,
       'label','مواعيد المحل','hint','اكتب مواعيدك انت من بيانات المحل'),
     jsonb_build_object('key','product','done',v_prod,

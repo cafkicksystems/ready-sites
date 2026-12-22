@@ -50,6 +50,10 @@ begin
     whatsapp = coalesce(p_shop->>'whatsapp', whatsapp),
     hours = coalesce(p_shop->>'hours', hours),
     address = coalesce(p_shop->>'address', address),
+    /* الحفظ نفسه هو تأكيد العنوان: صاحب المحل اللي حفظ بيانات المحل والعنوان فيه قيمة
+       أكّده، حتى لو النص زي نص القالب بالظبط. ده اللي بيفرق بين عنوان القالب اللي
+       محدش لمسه وعنوان حقيقي صادف إنه بنفس الكلمات. */
+    address_confirmed_at = case when nullif(btrim(coalesce(p_shop->>'address','')),'') is not null then now() else address_confirmed_at end,
     currency = coalesce(p_shop->>'currency', currency),
     theme = coalesce(p_shop->'theme', theme),
     hero = coalesce(p_shop->>'hero', hero), lang = case when coalesce(p_shop->>'lang','') in ('ar','en') then p_shop->>'lang' else lang end, name_en = case when p_shop ? 'name_en' then nullif(p_shop->>'name_en','') else name_en end, tagline_en = case when p_shop ? 'tagline_en' then nullif(p_shop->>'tagline_en','') else tagline_en end, address_en = case when p_shop ? 'address_en' then nullif(p_shop->>'address_en','') else address_en end, hours_en = case when p_shop ? 'hours_en' then nullif(p_shop->>'hours_en','') else hours_en end,

@@ -28,7 +28,8 @@ CREATE TABLE shops(
   sub_required boolean default false, sub_price numeric, sub_period_days int,
   sub_started_at timestamptz, sub_expires_at timestamptz, sub_suspended_at timestamptz, sub_suspended_note text,
   closed boolean default false, updated_at timestamptz default now(),
-  phone text, address text, hours_struct jsonb default '[]'::jsonb, lang text default 'ar');
+  phone text, address text, hours_struct jsonb default '[]'::jsonb, lang text default 'ar',
+  address_confirmed_at timestamptz);
 CREATE TABLE products(
   id bigserial primary key, slug text, name text, active boolean default true,
   from_template boolean default false, image text, sort int default 0);
@@ -54,10 +55,10 @@ const OWNER = '11111111-1111-1111-1111-111111111111';
 const OTHER = '22222222-2222-2222-2222-222222222222';
 const HOURS = '[{"d":0,"o":"10:00","c":"18:00","x":false},{"d":1,"o":"10:00","c":"18:00","x":false}]';
 
-const mk = (slug, phone, address) => db.query(
-  `insert into shops(slug,handle,name,owner_user,template,phone,address,hours_struct,sub_required,sub_expires_at)
-   values ($1,$1,'QA',$2,'shop',$3,$4,$5::jsonb,true, now() + interval '30 days')`,
-  [slug, OWNER, phone, address, HOURS]);
+const mk = (slug, phone, address, confirmed) => db.query(
+  `insert into shops(slug,handle,name,owner_user,template,phone,address,hours_struct,sub_required,sub_expires_at,address_confirmed_at)
+   values ($1,$1,'QA',$2,'shop',$3,$4,$5::jsonb,true, now() + interval '30 days',$6)`,
+  [slug, OWNER, phone, address, HOURS, confirmed || null]);
 
 await mk('zzqa-full', '01012345678', '١٢ شارع الاختبار، الجيزة');
 await mk('zzqa-enaddr', '01012345678', '12 El Nile St, Giza');
@@ -68,6 +69,8 @@ await mk('zzqa-tpladdr', '01012345678', 'شارع الهرم، الجيزة');
 await mk('zzqa-badphone', '01000000000', 'شارع التحرير، الدقي');
 await mk('zzqa-tmplprod', '01012345678', 'شارع التحرير، الدقي');
 await mk('zzqa-noimg', '01012345678', 'شارع التحرير، الدقي');
+/* نص القالب مرتين: مرة محدش لمسه، ومرة صاحب المحل حفظه بنفسه */
+await mk('zzqa-tplconf', '01012345678', 'شارع الهرم، الجيزة', new Date().toISOString());
 
 await db.exec(`insert into products(slug,name,image,from_template) values
   ('zzqa-full','قص','https://example.invalid/a.jpg',false),
@@ -78,7 +81,8 @@ await db.exec(`insert into products(slug,name,image,from_template) values
   ('zzqa-tpladdr','قص','https://example.invalid/f.jpg',false),
   ('zzqa-badphone','قص','https://example.invalid/g.jpg',false),
   ('zzqa-tmplprod','قص','https://example.invalid/h.jpg',true),
-  ('zzqa-noimg','قص','',false)`);
+  ('zzqa-noimg','قص','',false),
+  ('zzqa-tplconf','قص','https://example.invalid/i.jpg',false)`);
 
 /* (١) فحص الرقم */
 const ph = async (p) => one(`select public.shop_phone_ok($1) as v`, [p]);
@@ -94,9 +98,12 @@ assert.equal(await ad('١٢ شارع الاختبار، الجيزة'), true, 'a
 assert.equal(await ad('12 El Nile St, Giza'), true, 'an English address passes');
 assert.equal(await ad('12'), false, 'a bare number is not an address');
 assert.equal(await ad('١٢'), false, 'a bare Arabic-Indic number is not an address');
-assert.equal(await ad('شارع الهرم، الجيزة'), false, 'the template address is a placeholder');
+/* النص لوحده مابيقررش: نص القالب ممكن يكون عنوان حقيقي. القرار في shop_address_ready */
+assert.equal(await ad('شارع الهرم، الجيزة'), true, 'the text itself is not refused for being a template string');
+assert.equal(await one(`select public.shop_address_template($1) as v`, ['شارع الهرم، الجيزة']), true, 'but it is recognised as template text');
+assert.equal(await one(`select public.shop_address_template($1) as v`, ['شارع التحرير، الدقي']), false, 'a real address is not template text');
 assert.equal(await ad('   '), false, 'whitespace is empty');
-console.log('phone and address rules: arabic and english pass, template strings and bare numbers do not');
+console.log('phone and address rules: arabic and english pass, bare numbers do not, and a template string counts only when nobody saved it');
 
 /* (٣) الجاهزية نفسها */
 const ready = async (s) => one(`select public.shop_ready($1) as v`, [s]);
@@ -104,7 +111,8 @@ assert.equal(await ready('zzqa-full'), true, 'phone, address, hours, own product
 assert.equal(await ready('zzqa-arphone'), true, 'an Arabic-digit phone does not block readiness');
 assert.equal(await ready('zzqa-noaddr'), false, 'no address: not ready');
 assert.equal(await ready('zzqa-numaddr'), false, 'number-only address: not ready');
-assert.equal(await ready('zzqa-tpladdr'), false, 'template address: not ready');
+assert.equal(await ready('zzqa-tpladdr'), false, 'template address nobody saved: not ready');
+assert.equal(await ready('zzqa-tplconf'), true, 'the same text saved by the owner: ready');
 assert.equal(await ready('zzqa-badphone'), false, 'template phone: not ready');
 assert.equal(await ready('zzqa-tmplprod'), false, 'a product that came from the template does not count');
 assert.equal(await ready('zzqa-noimg'), false, 'a product without its own photo does not count');
@@ -113,7 +121,7 @@ assert.equal(await ready('zzqa-missing'), false, 'an unknown slug is not ready')
 /* (٤) الفهرس العام: الجاهز بس، والباقي مش بيتشال منه حاجة تانية */
 const idx = (await db.query(`select public.shop_index() as j`)).rows[0].j;
 const listed = idx.map(r => r.handle).sort();
-assert.deepEqual(listed, ['zzqa-arphone','zzqa-enaddr','zzqa-full'], 'only the ready shops are listed');
+assert.deepEqual(listed, ['zzqa-arphone','zzqa-enaddr','zzqa-full','zzqa-tplconf'], 'only the ready shops are listed');
 console.log('public index lists exactly: ' + JSON.stringify(listed));
 
 /* (٥) قائمة التجهيز لصاحب المحل، ومحدش تاني */
@@ -146,7 +154,7 @@ assert.equal(admin.ok, true, 'the platform admin can read any shop');
 
 /* (٦) تعريف واحد: القائمة والفهرس مايختلفوش أبداً */
 await as(OWNER);
-for (const s of ['zzqa-full','zzqa-noaddr','zzqa-numaddr','zzqa-tpladdr','zzqa-badphone','zzqa-tmplprod','zzqa-noimg']) {
+for (const s of ['zzqa-full','zzqa-noaddr','zzqa-numaddr','zzqa-tpladdr','zzqa-tplconf','zzqa-badphone','zzqa-tmplprod','zzqa-noimg']) {
   const j = await one(`select public.shop_onboarding($1) as j`, [s]);
   const r = await ready(s);
   assert.equal(j.ready, r, 'checklist and shop_ready agree for ' + s);
