@@ -162,8 +162,12 @@ tr:last-child td{border-bottom:0}
         '</div>' +
         '<div class="field"><label>صورة التحويل</label>' +
           '<input type="file" id="proof" accept="image/jpeg,image/png,image/webp"></div>' +
+        '<div class="field"><label>رقم عملية التحويل</label>' +
+          '<input type="text" id="ref" dir="ltr" autocomplete="off" placeholder="الرقم اللي في رسالة التحويل"><div class="err" id="e-ref">اكتب رقم التحويل</div></div>' +
+        '<div class="field"><label>الموبايل اللي حوّلت منه</label>' +
+          '<input type="text" id="phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"><div class="err" id="e-phone">رقم ناقص</div></div>' +
         '<div class="field"><label>ملاحظة (اختياري)</label>' +
-          '<input type="text" id="note" placeholder="رقم عملية التحويل أو أي حاجة تحب تقولها"></div>' +
+          '<input type="text" id="note" placeholder="أي حاجة تحب تقولها"></div>' +
         '<button class="btn p" id="send">ابعت الطلب</button>' +
         '<p class="hint" style="margin:10px 0 0">مش بناخد دفع أونلاين على الصفحة. بتحوّل من تطبيق البنك أو المحفظة، وترفع صورة التحويل هنا، وإحنا بنأكدها بإيدينا.</p>' +
       '</div>';
@@ -209,25 +213,39 @@ tr:last-child td{border-bottom:0}
   async function send(){
     var btn = $('send');
     var file = ($('proof').files || [])[0];
+    var ref = ($('ref').value || '').trim().toUpperCase().replace(/\s+/g,'');
+    var phone = ($('phone').value || '').replace(/\D/g,'');
+    $('e-ref').classList.toggle('on', ref.length < 4);
+    $('e-phone').classList.toggle('on', phone.length < 8);
     if(!file){ toast('ارفع صورة التحويل الأول.'); return; }
+    if(ref.length < 4){ toast('اكتب رقم عملية التحويل زي ما هو في رسالة البنك.'); $('ref').focus(); return; }
+    if(phone.length < 8){ toast('اكتب رقم الموبايل اللي حوّلت منه.'); $('phone').focus(); return; }
     btn.disabled = true; btn.textContent = 'جاري الرفع…';
     try {
       var tok = await SB.auth.token();
       if(!tok) throw new Error('الجلسة انتهت، سجل دخول تاني');
-      var ext = file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
-      var path = st.slug + '/' + Date.now() + '.' + ext;
-      var up = await fetch(SB.url + '/storage/v1/object/billing/' + path, {
-        method: 'POST',
-        headers: { apikey: SB.key, Authorization: 'Bearer ' + tok, 'Content-Type': file.type || 'image/jpeg' },
-        body: file
-      });
-      if(!up.ok){ throw new Error('الصورة مش راضية تترفع — جرّب صورة تانية أو صغيرة'); }
-      var j = await SB.rpc('shop_payment_create', {
-        p_slug: st.slug, p_method: 'instapay', p_proof_path: path, p_note: ($('note').value || '').trim()
-      }, true);
-      if(!j || !j.ok) throw new Error(
-        j && j.error === 'slow' ? 'في طلب لسه متسجل — استنى دقيقة وجرب' :
-        j && j.error === 'no_price' ? 'السعر لسه مااتحددش، كلمنا على واتساب' : 'مش قادر أسجل الطلب');
+      /* الصورة بتروح للسيرفر: هو اللي بيحسب بصمتها ويوقّع الطلب، والمتصفح ما يقدرش يعمل صف دفع */
+      var fd = new FormData();
+      fd.append('proof', file); fd.append('slug', st.slug); fd.append('ref', ref);
+      fd.append('phone', phone); fd.append('note', ($('note').value || '').trim()); fd.append('method', 'instapay');
+      var res = await fetch('/api/proof', { method:'POST', headers:{ Authorization:'Bearer '+tok }, body: fd });
+      var j = await res.json().catch(function(){ return {}; });
+      if(!j || !j.ok){
+        var why = j && j.error;
+        throw new Error(
+          why === 'replay'   ? 'الصورة دي اتبعتت قبل كده — ابعت صورة التحويل التانية لو حوّلت تاني' :
+          why === 'ref_used' ? 'رقم التحويل ده متسجل في طلب تاني — راجع الرقم أو كلمنا' :
+          why === 'slow'     ? 'في طلب لسه متسجل — استنى دقيقة وجرب' :
+          why === 'ref'      ? 'اكتب رقم عملية التحويل' :
+          why === 'phone'    ? 'اكتب رقم الموبايل اللي حوّلت منه' :
+          why === 'big'      ? 'الصورة كبيرة — صوّرها أصغر وجرب' :
+          why === 'type'     ? 'الصورة لازم تكون JPG أو PNG أو WEBP' :
+          why === 'proof'    ? 'الملف مش راضي يتقرا — جرّب صورة تانية' :
+          why === 'upload'   ? 'الصورة مش راضية تترفع — جرّب صورة تانية أو أصغر' :
+          why === 'no_price' ? 'السعر لسه مااتحددش، كلمنا' :
+          'مش قادرين نسجل الطلب دلوقتي — جرّب تاني'
+        );
+      }
       toast('وصلنا طلبك. هنراجعه ونرجعلك.');
       await load(); render();
     } catch(e){
