@@ -198,6 +198,17 @@ const siteUrl = () => {
   return PREVIEW_KEY ? base + '?preview=' + encodeURIComponent(PREVIEW_KEY) : base;
 };
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
+/* معاينة التصميم لازم تفتح المتجر نفسه، مش الصفحة الرئيسية: /site.html بيتحوّل لـ/site،
+   و/site بيدوّر على shop أو s ومالوش دعوة بـsite، فبيرجّع الرئيسية. الرابط هنا هو مسار
+   المتجر الحقيقي، ومفتاح المعاينة وpv بيمشوا كباراميترات عليه. */
+const previewUrl = (pvJson) => {
+  const base = location.origin + (SHOP?.template==='studio'?'/p/':'/s/') + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
+  const q = new URLSearchParams();
+  if (PREVIEW_KEY) q.set('preview', PREVIEW_KEY);
+  if (pvJson) q.set('pv', pvJson);
+  const qs = q.toString();
+  return qs ? base + '?' + qs : base;
+};
 /* مينيو-بس: القاعدة في مكان واحد (public.shop_menu_forced) وبتوصل هنا مع المحل كـ menu_forced،
    ودي نفس القاعدة اللي المتجر بيعرض بيها السلة، فالخانة والموقع مبيقدروش يختلفوا */
 /* ساعات كل يوم: بتتحفظ في shops.hours_struct، والنص اللي فوق بيفضل زي ما صاحبه كتبه */
@@ -3024,7 +3035,7 @@ function paintDesign(){
     fontPage:!!pick.fontPage, band:{on:!!pick.bandOn,text:String(pick.bandText||'').slice(0,240)}}; }
   function preview(now){
     clearTimeout(tmr);
-    tmr=setTimeout(()=>{ const u=new URL('site.html',location.href); u.searchParams.set('site',SLUG); u.searchParams.set('pv',JSON.stringify(Object.assign(themeObj(),{num:numStyle,structure:(pick.structure||(SHOP&&SHOP.structure)||'a')}))); $('prev').src=u.href; }, now?0:350);
+    tmr=setTimeout(()=>{ $('prev').src=previewUrl(JSON.stringify(Object.assign(themeObj(),{num:numStyle,structure:(pick.structure||(SHOP&&SHOP.structure)||'a')}))); }, now?0:350);
   }
   preview(true);
   (function(){
