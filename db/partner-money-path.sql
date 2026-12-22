@@ -223,6 +223,18 @@ returns boolean language sql stable security definer set search_path to 'public'
     select (coalesce(s.owner_key,'') <> '' and coalesce(p_key,'') = s.owner_key)
     from shops s where s.slug = p_slug or lower(s.handle) = lower(p_slug) limit 1), false);
 $function$;
+-- (٩هـ) مفتاح المعاينة لصاحب المحل: shop_admin بيشيل owner_key عن قصد،
+-- فبنطلعه من هنا لصاحب المحل نفسه بس، عشان يقدر يفتح متجره قبل ما ينشر
+create or replace function public.shop_preview_key(p_slug text)
+returns text language sql stable security definer set search_path to 'public' as $function$
+  select s.owner_key from shops s
+   where (s.slug = p_slug or lower(s.handle) = lower(p_slug))
+     and s.owner_user = auth.uid()
+   limit 1;
+$function$;
+revoke all on function public.shop_preview_key(text) from public, anon;
+grant execute on function public.shop_preview_key(text) to authenticated;
+
 revoke all on function public.shop_preview_ok(text,text) from public, anon, authenticated;
 grant execute on function public.shop_preview_ok(text,text) to anon, authenticated;
 

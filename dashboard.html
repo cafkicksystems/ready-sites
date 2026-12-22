@@ -192,10 +192,10 @@ function pickImageFor(btn){
 }
 /* لينك المتجر اللي صاحب المحل بيفتحه: بياخد مفتاح المعاينة بتاعه، عشان المتجر
    اللي لسه مش منشور يفتح له هو بس. مفتاح المعاينة ما بيتبعتش لغيره ولا بيتحط في أي مشاركة. */
+let PREVIEW_KEY='';
 const siteUrl = () => {
   const base = location.origin + (SHOP?.template==='studio'?'/p/':'/s/') + encodeURIComponent((SHOP && SHOP.handle) || SLUG);
-  const k = SHOP && SHOP.owner_key;
-  return k ? base + '?preview=' + encodeURIComponent(k) : base;
+  return PREVIEW_KEY ? base + '?preview=' + encodeURIComponent(PREVIEW_KEY) : base;
 };
 const tplOf = () => (window.TEMPLATES||{})[SHOP&&SHOP.template]||{};
 /* مينيو-بس: القاعدة في مكان واحد (public.shop_menu_forced) وبتوصل هنا مع المحل كـ menu_forced،
@@ -458,6 +458,8 @@ async function boot(){
     applyTheme(SHOP.theme||{});
     document.title = 'داشبورد · ' + SHOP.name;
     document.getElementById('dname').innerHTML = esc(SHOP.name)+'<small>داشبورد المحل</small>';
+    /* مفتاح المعاينة بييجي من دالة بتتأكد إن اللي بيسأل هو صاحب المحل */
+    try { PREVIEW_KEY = (await SB.rpc('shop_preview_key',{p_slug:SLUG},true)) || ''; } catch(e){ PREVIEW_KEY=''; }
     document.getElementById('openSite').href = siteUrl();
     addLogout(); addLogoutBottom();
     try{ SITE_KIND = await SB.rpc('shop_site_kind', { p_slug: SLUG }, true); }catch(e){ SITE_KIND='shop'; }
