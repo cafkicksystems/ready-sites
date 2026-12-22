@@ -25,3 +25,26 @@ export const refuseBeforeConnect = (fn) => {
   touched = true;
   return { refused: false, message: 'guard did not refuse', touched };
 };
+
+import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+/* قاعدة مؤقتة على القرص: بتتعمل قبل التشغيل وبتتشال في الآخر،
+   في النجاح وفي الفشل، والسطرين بيطبعوا عشان التمحي بيبان مش يتقال. */
+export function openRun(name) {
+  const dir = mkdtempSync(join(tmpdir(), 'rs-test-' + name + '-'));
+  console.log('target created: ' + dir);
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    try { rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+    console.log('target removed: ' + dir + (existsSync(dir) ? ' (STILL THERE)' : ''));
+    if (existsSync(dir)) process.exitCode = 1;
+  };
+  process.on('exit', finish);
+  process.on('uncaughtException', (e) => { finish(); console.error(e); process.exit(1); });
+  process.on('unhandledRejection', (e) => { finish(); console.error(e); process.exit(1); });
+  return { dir, finish };
+}

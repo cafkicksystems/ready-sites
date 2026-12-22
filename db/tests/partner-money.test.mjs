@@ -2,12 +2,13 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { requireTarget } from './_target.mjs';
+import { requireTarget, openRun } from './_target.mjs';
 /* مفيش تشغيل من غير هدف مؤقت: الحارس بيتنادى قبل أي اتصال */
 const TARGET = requireTarget();
+const RUN = openRun(TARGET);
 
-const db = new PGlite({ extensions: { pgcrypto }, debug: 0 });
-void TARGET;
+const db = new PGlite({ dataDir: RUN.dir, extensions: { pgcrypto } });
+
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated;
 CREATE SCHEMA auth;
@@ -110,3 +111,4 @@ console.log('Local SQL (PGlite, synthetic data): replay, reference reuse, slow, 
 console.log('approval extends without reopening; expiry is a stored stop that extension does not clear;');
 console.log('restore clears one reason at a time; audit rows keep the actor name from the moment of the action.');
 await db.close();
+RUN.finish();
