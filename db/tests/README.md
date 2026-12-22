@@ -1,0 +1,11 @@
+# اختبارات القاعدة
+
+كل اختبار هنا بيشتغل على قاعدة مؤقتة محلية (PGlite) ببيانات صناعية، وبيتقفل وبيتمسح في الآخر.
+مفيش أي بيانات اعتماد في البيئة، ومفيش مسار تاني للإنتاج.
+
+    node db/tests/partner-money.test.mjs --db pglite:mem:zzqa-run-1
+    node db/tests/proof-signature.test.mjs --db pglite:mem:zzqa-run-1
+    node db/tests/target-guard.test.mjs
+
+الحارس `_target.mjs` بيرفض التشغيل قبل أي اتصال لو مفيش `--db`، أو لو الهدف شكله عنوان حقيقي،
+أو لو مش `pglite:mem:<name>`. أي عدّاء جديد لازم يعدي من الحارس ده الأول.

@@ -2,8 +2,12 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { requireTarget } from './_target.mjs';
+/* مفيش تشغيل من غير هدف مؤقت: الحارس بيتنادى قبل أي اتصال */
+const TARGET = requireTarget();
 
-const db = new PGlite({ extensions: { pgcrypto } });
+const db = new PGlite({ extensions: { pgcrypto }, debug: 0 });
+void TARGET;
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated;
 CREATE SCHEMA auth;

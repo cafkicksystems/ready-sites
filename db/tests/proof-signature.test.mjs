@@ -2,7 +2,11 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-const db = new PGlite({ extensions: { pgcrypto } });
+import { requireTarget } from './_target.mjs';
+/* مفيش تشغيل من غير هدف مؤقت: الحارس بيتنادى قبل أي اتصال */
+const TARGET = requireTarget();
+const db = new PGlite({ extensions: { pgcrypto }, debug: 0 });
+void TARGET;
 await db.exec('create extension if not exists pgcrypto; create role anon; create role authenticated;');
 let file = readFileSync(new URL('../partner-money-path.sql', import.meta.url),'utf8').split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0];
 // نبني الجزء الخاص بالسر والتوقيع بس (الباقي محتاج جداول)
