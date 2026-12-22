@@ -187,6 +187,35 @@ returns boolean language sql stable security definer set search_path to 'public'
     from shops s where s.slug = p_slug or lower(s.handle) = lower(p_slug) limit 1), false);
 $function$;
 
+-- (٩ج) شاشات الشريك: تفاصيل طلب الدفع (المرجع والموبايل والبصمة) وسجل باسم الفاعل
+create or replace function public.platform_payment_detail(p_id bigint)
+returns jsonb language plpgsql security definer set search_path to 'public' as $function$
+declare p shop_payments;
+begin
+  if not public.is_platform_admin() then return jsonb_build_object('ok',false,'error','auth'); end if;
+  select * into p from shop_payments where id = p_id;
+  if not found then return jsonb_build_object('ok',false,'error','not_found'); end if;
+  return jsonb_build_object('ok', true,
+    'id', p.id, 'shop_slug', p.shop_slug, 'state', p.state,
+    'ref', coalesce(p.payment_ref,''), 'phone', coalesce(p.payer_phone,''),
+    'sha256', coalesce(p.proof_sha256,''), 'bytes', p.proof_bytes,
+    'proof_path', coalesce(p.proof_path,''), 'note', coalesce(p.note,''),
+    'amount', p.amount, 'period_days', p.period_days, 'approved_amount', p.approved_amount,
+    'created_at', p.created_at, 'reviewed_at', p.reviewed_at, 'reviewed_by', coalesce(p.reviewed_by,''),
+    'review_note', coalesce(p.review_note,''), 'starts_at', p.starts_at, 'expires_at', p.expires_at);
+end $function$;
+
+create or replace function public.platform_audit_page(p_limit integer default 300)
+returns jsonb language plpgsql security definer set search_path to 'public' as $function$
+begin
+  if not public.is_platform_admin() then return jsonb_build_object('ok',false,'error','auth'); end if;
+  return jsonb_build_object('ok', true,
+    'rows', coalesce((select jsonb_agg(jsonb_build_object(
+        'at', a.at, 'by', a.by_email, 'name', coalesce(a.display_name,''),
+        'action', a.action, 'shop_slug', a.shop_slug, 'detail', a.detail) order by a.id desc)
+      from (select * from platform_audit order by id desc limit greatest(1, least(1000, coalesce(p_limit,300)))) a), '[]'::jsonb));
+end $function$;
+
 revoke all on function public.platform_apply_expiry() from public, anon, authenticated;
 
 -- (٩ب) توقيع السيرفر على طلب الدفع: العميل ما يقدرش يعمل صف دفع بنفسه.

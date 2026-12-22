@@ -247,6 +247,7 @@ textarea{min-height:64px;resize:vertical}
           (r.note ? '<div class="muted" style="margin-top:6px">' + esc(r.note) + '</div>' : '') +
           '<div style="margin-top:10px">' + proofImg(r) + '</div>' +
           '<div style="margin-top:10px">' + (r.state === 'pending' ? decision(r) : '<span class="muted">' + esc(r.review_note || '') + '</span>') + '</div>' +
+          '<div style="margin-top:8px"><button class="btn s" data-detail="' + esc(String(r.id)) + '">تفاصيل التحويل</button><div data-dbox="' + esc(String(r.id)) + '"></div></div>' +
         '</div>';
       });
       html += '</div>';
@@ -265,7 +266,8 @@ textarea{min-height:64px;resize:vertical}
           '<td>' + proofImg(r) + '</td>' +
           '<td class="muted">' + dt(r.created_at) + '</td>' +
           '<td>' + statePill(r) + (r.expires_at ? '<div class="muted">لحد ' + dt(r.expires_at) + '</div>' : '') + '</td>' +
-          '<td>' + (r.state === 'pending' ? decision(r) : '<span class="muted">' + esc(r.review_note || '') + '</span>') + '</td>' +
+          '<td>' + (r.state === 'pending' ? decision(r) : '<span class="muted">' + esc(r.review_note || '') + '</span>') +
+            '<div style="margin-top:6px"><button class="btn s" data-detail="' + esc(String(r.id)) + '">تفاصيل التحويل</button><div data-dbox="' + esc(String(r.id)) + '"></div></div></td>' +
         '</tr>';
       });
       html += '</tbody></table></div>';
@@ -282,6 +284,25 @@ textarea{min-height:64px;resize:vertical}
   }
   function bindReq(){
     var v = $('view');
+    Array.prototype.forEach.call(v.querySelectorAll('[data-detail]'), function(b){
+      b.onclick = async function(){
+        var box = v.querySelector('[data-dbox="' + b.dataset.detail + '"]');
+        if(!box) return;
+        if(box.innerHTML){ box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="muted">بنقرا…</div>';
+        try{
+          var j = await SB.rpc('platform_payment_detail', { p_id: Number(b.dataset.detail) }, true);
+          if(!j || !j.ok){ box.innerHTML = '<div class="muted">مش قادر أقرا التفاصيل.</div>'; return; }
+          box.innerHTML = '<div class="muted" style="margin-top:6px;font-size:.78rem;line-height:1.9">' +
+            '<div>رقم التحويل: <b class="ltr">' + esc(j.ref || '—') + '</b></div>' +
+            '<div>موبايل الدافع: <b class="ltr">' + esc(j.phone || '—') + '</b></div>' +
+            '<div>بصمة الصورة: <span class="ltr" style="font-size:.7rem;word-break:break-all">' + esc((j.sha256 || '—').slice(0,32)) + '…</span></div>' +
+            '<div>حجم الصورة: ' + (j.bytes ? esc(String(j.bytes)) + ' بايت' : '—') + '</div>' +
+            (j.reviewed_by ? '<div>راجعه: <span class="ltr">' + esc(j.reviewed_by) + '</span>' + (j.reviewed_at ? ' · ' + dt(j.reviewed_at) : '') + '</div>' : '') +
+            '</div>';
+        }catch(e){ box.innerHTML = '<div class="muted">مش قادر أقرا التفاصيل.</div>'; }
+      };
+    });
     Array.prototype.forEach.call(v.querySelectorAll('[data-req]'), function(b){
       b.onclick = function(){ state.reqState = b.dataset.req; renderRequests(); };
     });
@@ -327,7 +348,7 @@ textarea{min-height:64px;resize:vertical}
   function auditLine(r){
     var a = state.audit && state.audit[r.slug];
     if(!a) return '';
-    return '<div class="muted" style="margin-top:4px;font-size:.74rem">اتحط على اشتراك ' + dt(a.at) + ' — ' + esc(a.by || '—') + '</div>';
+    return '<div class="muted" style="margin-top:4px;font-size:.74rem">اتحط على اشتراك ' + dt(a.at) + ' — ' + esc(a.name || a.by || '—') + (a.name && a.by && a.name !== a.by ? ' · ' + esc(a.by) : '') + '</div>';
   }
   function debounce(fn, ms){ var t; return function(){ clearTimeout(t); t = setTimeout(fn, ms); }; }
 
@@ -336,7 +357,7 @@ textarea{min-height:64px;resize:vertical}
     var j, a = null;
     try {
       j = await SB.rpc('platform_shops', { p_query: q || '' }, true);
-      a = await SB.rpc('platform_audit_recent', { p_limit: 300 }, true).catch(function(){ return null; });
+      a = await SB.rpc('platform_audit_page', { p_limit: 300 }, true).catch(function(){ return SB.rpc('platform_audit_recent', { p_limit: 300 }, true).catch(function(){ return null; }); });
     }
     catch(e){ fail(e); out.innerHTML = '<div class="empty">مش قادر أحمّل المحلات.</div>'; return; }
     state.audit = {};
@@ -361,8 +382,9 @@ textarea{min-height:64px;resize:vertical}
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
             (!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
             '<button class="btn s" data-price="' + esc(r.slug) + '">السعر والمدة</button>' +
-            (r.suspended ? '<button class="btn s" data-unsuspend="' + esc(r.slug) + '">فك الإيقاف</button>'
+            (r.suspended ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="manual">فك الإيقاف اليدوي</button>'
                          : '<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>') +
+            (r.expired ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="expiry">فك وقف الانتهاء</button>' : '') +
             '<button class="btn s" data-grant="' + esc(r.slug) + '">+٣٠ يوم</button>' +
             '<a class="btn s" href="/renew?s=' + encodeURIComponent(r.handle || r.slug) + '" target="_blank" rel="noopener">رابط الدفع</a>' +
           '</div></div>';
@@ -388,8 +410,9 @@ textarea{min-height:64px;resize:vertical}
           '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
             (!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
             (r.suspended
-              ? '<button class="btn s" data-unsuspend="' + esc(r.slug) + '">فك الإيقاف</button>'
+              ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="manual">فك الإيقاف اليدوي</button>'
               : '<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>') +
+            (r.expired ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="expiry">فك وقف الانتهاء</button>' : '') +
             '<button class="btn s" data-grant="' + esc(r.slug) + '">+٣٠ يوم</button>' +
             '<a class="btn s" href="/renew?s=' + encodeURIComponent(r.handle || r.slug) + '" target="_blank" rel="noopener">رابط الدفع</a>' +
           '</div></td>' +
@@ -433,8 +456,15 @@ textarea{min-height:64px;resize:vertical}
         act('platform_shop_suspend', { p_slug: b.dataset.suspend, p_suspend: true, p_note: note }, 'اتوقف المحل.');
       };
     });
-    Array.prototype.forEach.call(out.querySelectorAll('[data-unsuspend]'), function(b){
-      b.onclick = function(){ act('platform_shop_suspend', { p_slug: b.dataset.unsuspend, p_suspend: false, p_note: '' }, 'رجع شغال.'); };
+    Array.prototype.forEach.call(out.querySelectorAll('[data-restore]'), function(b){
+      b.onclick = function(){
+        var kind = b.dataset.kind || 'all';
+        var msg = kind === 'expiry'
+          ? 'هتفك وقف الانتهاء بس. أي إيقاف يدوي هيفضل زي ما هو.\n\nمتأكد؟'
+          : (kind === 'manual' ? 'هتفك الإيقاف اليدوي بس. وقف الانتهاء هيفضل زي ما هو.\n\nمتأكد؟' : 'هتفك كل وقف.\n\nمتأكد؟');
+        if(!confirm(msg)) return;
+        act('platform_shop_restore', { p_slug: b.dataset.restore, p_kind: kind }, 'اتفك الوقف.');
+      };
     });
     Array.prototype.forEach.call(out.querySelectorAll('[data-grant]'), function(b){
       b.onclick = function(){ act('platform_shop_grant', { p_slug: b.dataset.grant, p_days: 30 }, 'اتضاف ٣٠ يوم.'); };
