@@ -965,7 +965,26 @@ function setupSteps(){
   /* الستة الأساسيين من window.RS_SETUP_STEPS — نفس الدالة اللي صفحة البداية بتقراها، عشان اللوحة هناك
      ما تقولش "جاهز" واللي هنا لسه ناقص. البند الزيادة خاص بالداشبورد: أصناف النوع القديم. */
   const st=window.RS_SETUP_STEPS(SHOP,PRODUCTS,t);
-  return st.concat(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', t_en:'Old-style items are still there', tab:'products'}]:[]);
+  const out=st.concat(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', t_en:'Old-style items are still there', tab:'products'}]:[]);
+  return mergeServerSteps(out);
+}
+/* الحقيقة من السيرفر: البنود اللي الفهرس العام بيحكم فيها (رقم، عنوان، مواعيد، صنف بصورته، الدفع)
+   بتاخد علامتها من shop_onboarding مش من حساب الصفحة. من غير كده البطاقة كانت بتعلّم
+   «مواعيد العمل» صح والفهرس لسه بيقول ناقص، وده أسوأ من مفيش بطاقة. */
+function mergeServerSteps(st){
+  if(!ONB || !Array.isArray(ONB.items)) return st;
+  const by={}; ONB.items.forEach(function(i){ by[i.key]=i; });
+  const map={phone:'phone', addr:'address', hours:'hours', photo:'product'};
+  const out=st.map(function(x){
+    const k=map[x.k];
+    if(k && by[k]) return Object.assign({}, x, {ok:!!by[k].done});
+    return x;
+  });
+  /* الدفع مش في القايمة المحلية أصلاً: بيظهر بس لو السيرفر قال لسه مش متأكد */
+  if(by.payment && !by.payment.done && !out.some(function(x){ return x.k==='payment'; })){
+    out.push({k:'payment', ok:false, t:'الدفع', t_en:'Payment', tab:'info'});
+  }
+  return out;
 }
 /* موقعك شغال ولا لأ + حالة الاشتراك: نفس المصدر اللي الكونسول بيقرا منه —
    shop_paid_ok للدفع (البوابة والاشتراك)، وأعمدة sub_* على صف المحل نفسه اللي الكونسول بيقراه.
@@ -1086,7 +1105,9 @@ async function paintLive(){
 function paintChecklist(){
   try{ paintLive(); }catch(e){ console.warn('live',e); }
   const box=document.getElementById('setup'); if(!box) return;
-  const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
+  const st=setupSteps(), done=st.filter(x=>x.ok).length;
+  /* «جاهز» = السيرفر بيقول جاهز. لو لسه مفيش رد، بنمشي على البنود بس ومش بنكتب ✓ الجاهزية. */
+  const all=done===st.length && (!ONB || ONB.ready===true);
   /* الشيك ليست أول شاشة بيشوفها صاحب المحل، فكل حاجة فيها بلغة الصفحة:
      العنوان، العدّاد، البنود، وزرار الإصلاح */
   const en = !!(window.RS_LANG && RS_LANG()==='en');
