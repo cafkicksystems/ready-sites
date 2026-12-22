@@ -13,7 +13,9 @@ create or replace function public.platform_audit_team(p_limit integer default 30
 returns jsonb language plpgsql security definer set search_path to 'public' as $f$
 declare v_rows jsonb;
 begin
-  if not public.is_platform_team() then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
+  if not (public.is_platform_admin() or public.is_platform_team()) then
+    return jsonb_build_object('ok', false, 'error', 'auth');
+  end if;
   with page as (
     select * from public.platform_audit
      order by id desc
@@ -48,7 +50,9 @@ create or replace function public.platform_audit_page(p_limit integer default 30
 returns jsonb language plpgsql security definer set search_path to 'public' as $function$
 declare v_admin boolean := public.is_platform_admin();
 begin
-  if not public.is_platform_team() then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
+  if not (public.is_platform_admin() or public.is_platform_team()) then
+    return jsonb_build_object('ok', false, 'error', 'auth');
+  end if;
   return jsonb_build_object('ok', true,
     'rows', coalesce((
       select jsonb_agg(jsonb_build_object(
