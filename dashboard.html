@@ -3218,6 +3218,10 @@ function paintInfo(){
     <div style="display:none">
     </div>
     <label>العنوان</label><input id="iAddr" aria-label="العنوان" value="${esc(SHOP.address||'')}">
+    <label class="tiny" style="display:flex;align-items:center;gap:.4rem;margin:.35rem 0 .1rem;font-weight:600">
+      <input type="checkbox" id="iAddrOk" ${SHOP.address_confirmed_at?'checked':''} aria-label="العنوان ده صح">
+      <span>العنوان ده صح — أنا متأكد إنه عنوان محلي</span></label>
+    <p class="tiny muted" style="margin:0 0 .5rem">بيتأكد لما تحط العنوان بنفسك. العنوان اللي لسه على نص القالب مش بيتحسب عنوانك لحد ما تأكده هنا.</p>
     <details class="pen" style="margin-top:.7rem"><summary class="tiny muted">إنجليزي (اختياري) — بيظهر للزائر اللي بيفتح المتجر بالإنجليزي</summary>
       <label>اسم المحل</label><input id="iNameEn" dir="ltr" aria-label="اسم المحل بالإنجليزي" value="${esc(SHOP.name_en||'')}" placeholder="Happy Sweets">
       <label>وصف قصير</label><input id="iTagEn" dir="ltr" aria-label="وصف قصير بالإنجليزي" value="${esc(SHOP.tagline_en||'')}" placeholder="Fresh cakes every day">
@@ -3556,6 +3560,8 @@ function paintInfo(){
       el.querySelector('#iPhone').focus(); return; }
     CAP_HITS.length=0;
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),
+      /* التأكيد بيتبعت بس لما الصاحب يعلّم عليه — مفيش استنتاج من الحفظ */
+      ...(el.querySelector('#iAddrOk') && el.querySelector('#iAddrOk').checked ? {address_confirmed:true} : {}),
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
       currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim(),

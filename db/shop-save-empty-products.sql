@@ -4,6 +4,11 @@
 -- دلوقتي: null = مش مبعوت (سيب المنتجات)، [] = امسح كل منتجات المحل،
 -- ومصفوفة فيها منتجات = زي ما كانت بالظبط. سطر واحد اتغير في الشرط.
 
+/* العمود اللي بيختم إن صاحب المحل حفظ عنوانه، وبيتضاف هنا مع الدالة في نفس الملف
+   ونفس المعاملة: لو الدالة اتطبقت قبل العمود، كل حفظ بيقع بـ42703 لحد ما العمود
+   ييجي. الترتيب الآمن: الملف ده الأول، وبعده shop-onboarding.sql. */
+alter table public.shops add column if not exists address_confirmed_at timestamptz;
+
 CREATE OR REPLACE FUNCTION public.shop_save(p_slug text, p_shop jsonb, p_products jsonb)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -19,7 +24,7 @@ begin
   if jsonb_typeof(p_shop) = 'object' then
     select coalesce(array_agg(k order by k), '{}') into v_unknown
     from jsonb_object_keys(p_shop) as k
-    where k not in ('name','tagline','phone','whatsapp','hours','address','currency','theme','hero','lang',
+    where k not in ('name','tagline','phone','whatsapp','hours','address','address_confirmed','currency','theme','hero','lang',
                     'name_en','tagline_en','address_en','hours_en','delivery_fee','min_order','closed',
                     'delivery_areas','schedule_on','prep_minutes','social','gallery');
     if array_length(v_unknown, 1) > 0 then
@@ -50,10 +55,19 @@ begin
     whatsapp = coalesce(p_shop->>'whatsapp', whatsapp),
     hours = coalesce(p_shop->>'hours', hours),
     address = coalesce(p_shop->>'address', address),
-    /* الحفظ نفسه هو تأكيد العنوان: صاحب المحل اللي حفظ بيانات المحل والعنوان فيه قيمة
-       أكّده، حتى لو النص زي نص القالب بالظبط. ده اللي بيفرق بين عنوان القالب اللي
-       محدش لمسه وعنوان حقيقي صادف إنه بنفس الكلمات. */
-    address_confirmed_at = case when nullif(btrim(coalesce(p_shop->>'address','')),'') is not null then now() else address_confirmed_at end,
+    /* تأكيد صريح مش مستنتج: صاحب المحل بيعلّم على «العنوان ده صح» في بيانات المحل،
+       والحفظ بيبعت address_confirmed=true. مفيش استنتاج من أي حفظ تاني: الحفظ اللي
+       بيغيّر رقم أو مواعيد مابيختمش، والقيمة اللي زي نص القالب مايتأكدش إنها صح
+       لمجرد إنها اتحفظت. الحفظ المرفوض مابيوصلش للسطر ده أصلاً. */
+    address_confirmed_at = case
+      /* تأكيد صريح في نفس الحفظ = ختم جديد */
+      when coalesce((p_shop->>'address_confirmed')::boolean, false)
+       and nullif(btrim(coalesce(p_shop->>'address','')),'') is not null then now()
+      /* العنوان اتغيّر من غير تأكيد = الختم القديم بيتشال، عشان مايفضلش يشهد لعنوان تاني */
+      when p_shop ? 'address'
+       and btrim(coalesce(p_shop->>'address','')) is distinct from btrim(coalesce(address,'')) then null
+      /* الحفظ مالمسش العنوان = التأكيد القايم بيفضل زي ما هو */
+      else address_confirmed_at end,
     currency = coalesce(p_shop->>'currency', currency),
     theme = coalesce(p_shop->'theme', theme),
     hero = coalesce(p_shop->>'hero', hero), lang = case when coalesce(p_shop->>'lang','') in ('ar','en') then p_shop->>'lang' else lang end, name_en = case when p_shop ? 'name_en' then nullif(p_shop->>'name_en','') else name_en end, tagline_en = case when p_shop ? 'tagline_en' then nullif(p_shop->>'tagline_en','') else tagline_en end, address_en = case when p_shop ? 'address_en' then nullif(p_shop->>'address_en','') else address_en end, hours_en = case when p_shop ? 'hours_en' then nullif(p_shop->>'hours_en','') else hours_en end,
