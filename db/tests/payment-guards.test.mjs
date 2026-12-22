@@ -18,6 +18,11 @@ const one = async (sql, args = []) => Object.values((await db.query(sql, args)).
 
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated;
+/* دور النشر من الخطة: الترحيل بيتطبّق بدور المالك (postgres في Supabase)، والـAPI
+   بتشتغل بـservice_role. الاتنين بيتعملوا هنا، وكمان دور مالوش أي صلاحية زيادة
+   عن الافتراضي عشان نثبت إنه مرفوض. */
+CREATE ROLE service_role;
+CREATE ROLE zzqa_public_only;
 CREATE SCHEMA auth;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$select jsonb_build_object('email', coalesce(current_setting('request.jwt.claim.email',true),''))$$;
@@ -130,14 +135,25 @@ assert.equal((pre.checks || []).find(c => c.name === 'payment_create_unsigned_ab
 assert.equal((pre.checks || []).find(c => c.name === 'unique_indexes').ok, true, 'the unique indexes exist');
 assert.equal((pre.checks || []).find(c => c.name === 'proof_secret').ok, true, 'the signing secret exists');
 
-/* صلاحيات الفحص: anon ممنوع، والمالك مسموح */
-const anonPre = await one(`select has_function_privilege('anon', p.oid, 'execute') from pg_proc p
-  join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='deploy_preflight'`);
-const ownerPre = await one(`select has_function_privilege(current_user, p.oid, 'execute') from pg_proc p
-  join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='deploy_preflight'`);
-console.log('deploy_preflight execute — anon: ' + anonPre + ', owner: ' + ownerPre);
-assert.equal(anonPre, false, 'anon cannot execute the deploy preflight');
-assert.equal(ownerPre, true, 'the deploying role can');
+/* صلاحيات الفحص الفعلية: المصفوفة كلها، مش نصها.
+   دور النشر = دور المالك اللي بيطبّق الترحيل (postgres في Supabase)، وservice_role
+   للـAPI. الاتنين مسموحين؛ anon و authenticated والدور اللي مالوش صلاحية زيادة مرفوضين. */
+const preExec = async (role) => one(`select has_function_privilege($1, p.oid, 'execute') from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='deploy_preflight'`, [role]);
+const matrix = {
+  anon: await preExec('anon'),
+  authenticated: await preExec('authenticated'),
+  zzqa_public_only: await preExec('zzqa_public_only'),
+  service_role: await preExec('service_role'),
+  owner: await one(`select has_function_privilege(current_user, p.oid, 'execute') from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='deploy_preflight'`)
+};
+console.log('deploy_preflight effective execute rights: ' + JSON.stringify(matrix));
+assert.equal(matrix.anon, false, 'anon is refused');
+assert.equal(matrix.authenticated, false, 'authenticated is refused');
+assert.equal(matrix.zzqa_public_only, false, 'a role with only default privileges is refused');
+assert.equal(matrix.service_role, true, 'service_role, the API deploy role, is allowed');
+assert.equal(matrix.owner, true, 'the role that applies the migration is allowed');
 
 console.log('Payment guards: one signed shop_payment_create and no unsigned one, verified from the catalog and from effective grants;');
 console.log('the expiry audit records only shops that changed in that run; the upload gate refuses with a named limit and a retry time;');
