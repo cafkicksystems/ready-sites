@@ -11,10 +11,10 @@
 | `platform_payments(...)` | طلبات الدفع | `db/platform-billing.sql` | `shop_payments`، `platform_admins` |
 | `platform_billing_get(...)` | إعدادات الفوترة للمحل | `db/platform-billing.sql` | `shops`، `shop_payments` |
 | `billing_set(...)` | تغيير السعر والمدة | `db/platform-billing.sql` | `shops.sub_price`, `sub_period_days`، `platform_audit` |
-| `platform_audit_recent(...)` | آخر الأحداث | `db/platform-subscribe.sql` | `platform_audit` |
+| `platform_audit_recent(...)` | آخر الأحداث | `db/audit-history.sql` (بيعيد تعريفها) | `platform_audit`, `platform_team` |
 | `platform_payment_review(...)` | قبول أو رفض طلب | `db/partner-money-path.sql` (بيعيد تعريفها) | `shop_payments` بحالة `pending`، `shops.sub_*`، `platform_audit` بعمود `display_name` |
 | `platform_payment_detail(...)` | «تفاصيل التحويل» | `db/partner-money-path.sql` | `shop_payments.payment_ref`, `payer_phone`, `proof_sha256`, `proof_bytes` |
-| `platform_audit_page(...)` | صفحة السجل | `db/partner-money-path.sql` | `platform_audit.display_name` |
+| `platform_audit_page(...)` | صفحة السجل | `db/audit-history.sql` (بيعيد تعريفها) | `platform_audit.display_name`, `platform_team` |
 | `platform_shop_suspend(...)` | وقف محل | `db/partner-money-path.sql` (بيعيد تعريفها) | `shops.sub_suspended_at`, `sub_suspended_note` |
 | `platform_shop_restore(...)` | فك الوقف بنوعه | `db/partner-money-path.sql` | `shops.sub_suspended_at`, `sub_expired_at` |
 
@@ -44,7 +44,9 @@
 2. `db/sitemap-paid-only.sql`
 3. `db/partner-money-cron.sql` — الجدولة بس. لو `pg_cron` مش موجود بيفشل باسمه.
    لو الانتهاء هيشتغل من مجدول خارجي، الملف ده مايتطبّقش.
-4. `select public.deploy_preflight();` — كل بند لازم يكون `ok` قبل النشر، إلا بند
+4. `db/audit-history.sql` — فريق الشراكة، وأحداث التمديد وتعديل الخطة، وقراءة السجل
+   للفريق. بيترحّل بعد partner-money-path.sql لأنه بيعيد تعريف صفحة السجل.
+5. `select public.deploy_preflight();` — كل بند لازم يكون `ok` قبل النشر، إلا بند
    `pg_cron` لو اخترت مجدول خارجي.
 
 ## الأسرار: فين بيتكتب إيه
