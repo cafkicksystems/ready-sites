@@ -74,6 +74,13 @@ textarea{min-height:64px;resize:vertical}
 .login h1{font-size:1.3rem;margin-bottom:6px}
 .login p{color:var(--ink2);font-size:.88rem;margin:0 0 18px}
 @media (max-width:700px){ .hide-sm{display:none} th,td{padding:8px 6px} }
+  /* القراءة فقط لفريق الشراكة: الشاشة بتفتح والسجل بيتقرا، وأي زر بيعمل حاجة مش موجود */
+  body.ro [data-ok], body.ro [data-no], body.ro [data-price], body.ro [data-sub],
+  body.ro [data-suspend], body.ro [data-restore], body.ro [data-grant], body.ro #s_save { display: none !important; }
+  body.ro #s_instapay, body.ro #s_name, body.ro #s_vodafone, body.ro #s_req, body.ro #s_note { pointer-events: none; opacity: .7; }
+  body.ro .roNote { display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px;
+    background: #fdf3d7; color: #7a5a00; font-size: .74rem; border: 1px solid #f0dfa8; }
+  .roNote { display: none; }
 </style>
 </head>
 <body>
@@ -106,7 +113,7 @@ textarea{min-height:64px;resize:vertical}
 <script>
 (function(){
   var SB = window.SB;
-  var state = { tab: 'req', reqState: 'pending', billing: null, audit: {} };
+  var state = { tab: 'req', reqState: 'pending', billing: null, audit: {}, ro: false };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -163,8 +170,17 @@ textarea{min-height:64px;resize:vertical}
     var tok = await SB.auth.token();
     if(!tok){ SB.auth.clear(); return showGate(''); }
     var w = await SB.rpc('platform_whoami', {}, true).catch(function(){ return null; });
-    if(!w || !w.admin){ return showGate(email); }
+    /* الإدارة بتشوف وتعمل، وفريق الشراكة بيقرا بس. الصلاحية نفسها في القاعدة:
+       كل الدوال اللي بتغيّر حاجة بترفض غير المشرف، فالواجهة مش هي الحماية. */
+    if(!w || (!w.admin && !w.team)){ return showGate(email); }
+    state.ro = !w.admin;
+    document.body.classList.toggle('ro', state.ro);
     $('who').textContent = w.email || email;
+    if(state.ro){
+      var tag = document.createElement('span');
+      tag.className = 'roNote'; tag.textContent = 'قراءة فقط';
+      $('who').appendChild(tag);
+    }
     $('out').hidden = false;
     $('gate').hidden = true;
     $('panel').hidden = false;
@@ -197,6 +213,7 @@ textarea{min-height:64px;resize:vertical}
 
   /* ---------- requests ---------- */
   function decision(r){
+    if(state.ro) return '';
     return '<div class="dec" data-row="' + r.id + '">' +
       '<label>المبلغ<input type="number" min="0" step="1" data-amt value="' + esc(Number(r.amount||0)) + '"></label>' +
       '<label>المدة (يوم)<input type="number" min="1" max="3650" step="1" data-days value="' + esc(Number(r.period_days||30)) + '"></label>' +
@@ -323,6 +340,7 @@ textarea{min-height:64px;resize:vertical}
     });
   }
   async function review(id, ok, opt, btn){
+    if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
     btn.disabled = true;
     try {
       var j = await SB.rpc('platform_payment_review', {
@@ -471,6 +489,7 @@ textarea{min-height:64px;resize:vertical}
     });
   }
   async function act(fn, body, okMsg){
+    if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
     try {
       var j = await SB.rpc(fn, body, true);
       if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
@@ -510,6 +529,7 @@ textarea{min-height:64px;resize:vertical}
       '<button class="btn p" id="s_save">حفظ</button>' +
       '</div>';
     $('s_save').onclick = async function(){
+      if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
       var btn = $('s_save'); btn.disabled = true;
       try {
         var j = await SB.rpc('billing_set', { p: {

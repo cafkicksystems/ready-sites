@@ -51,6 +51,8 @@ await db.exec(readFileSync(new URL('../platform-subscribe.sql', import.meta.url)
 await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'utf8'));   // مرتين لازم يعدي
+await db.exec(readFileSync(new URL('../platform-team-read.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../platform-team-read.sql', import.meta.url), 'utf8'));
 await db.exec(`insert into public.platform_team(email, display_name, note) values ('staff@example.invalid','Nour (team)','support')`);
 
 const as = async (role, email = '') => {
@@ -92,6 +94,24 @@ const anonGrants = {
 };
 console.log('anonymous catalog privileges: ' + JSON.stringify(anonGrants));
 assert.deepEqual(anonGrants, { page: false, legacy: false, table: false }, 'anon holds no grant on any route');
+
+/* اللي الصفحة بتقراه عشان تفتح: admin وteam لكل هوية، وكل واحد بيشوف نفسه بس */
+const whoami = async (email) => {
+  await as('authenticated', email);
+  const r = await one(`select public.platform_whoami() as w`);
+  await db.exec('reset role');
+  return r;
+};
+const wAdmin = await whoami('admin@example.invalid');
+assert.equal(wAdmin.admin, true, 'an admin is admin');
+assert.equal(wAdmin.team, true, 'and is also team');
+const wTeam = await whoami('staff@example.invalid');
+assert.equal(wTeam.admin, false, 'a team member is not an admin');
+assert.equal(wTeam.team, true, 'but is team, so the screen opens read-only');
+const wOwner = await whoami('owner@example.invalid');
+assert.equal(wOwner.admin, false, 'a shop owner is not admin');
+assert.equal(wOwner.team, false, 'and not team, so the gate still closes on him');
+await as('anon');   // نرجّع الدور للحالة اللي السطور اللي بعدها بتفترضها
 const anonAttempt = await routes.page();
 assert.equal(anonAttempt.ok, false, 'the anonymous call is denied');
 console.log('anonymous call result: ' + verdict(anonAttempt));
