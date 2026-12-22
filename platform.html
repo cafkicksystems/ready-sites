@@ -217,6 +217,7 @@ textarea{min-height:64px;resize:vertical}
      الشاشة دي بتقرا platform_audit_page وبس: مفيش قايمة محلات، ولا بحث، ولا أسعار،
      ولا إيميلات أصحاب محلات. عشان كده الفريق يقدر يقرا السجل من غير ما يشوف
      المحلات نفسها. مفيش أي زر بيعمل حاجة على الشاشة دي أصلًا. */
+  function money0(v){ return (v === undefined || v === null) ? '—' : String(v); }
   var ACT_LABEL = {
     payment_request: 'طلب دفع', payment_accept: 'قبول دفع', payment_reject: 'رفض دفع',
     plan_extend: 'تمديد خطة', plan_edit: 'تعديل خطة', subscribe: 'اشتراك',
@@ -243,7 +244,20 @@ textarea{min-height:64px;resize:vertical}
         var act = ACT_LABEL[r.action] || r.action;
         var det = r.detail && r.detail.field ? ' (' + esc(String(r.detail.field)) + ')' : '';
         if(r.detail && r.detail.days) det += ' · ' + esc(String(r.detail.days)) + ' يوم';
-        var money = r.money_hidden ? ' <span class="muted" style="font-size:.72rem">تفاصيل مالية عند الإدارة</span>' : '';
+        var money = '';
+        if(state.ro){
+          if(r.money_hidden) money = ' <span class="muted" style="font-size:.72rem">تفاصيل مالية عند الإدارة</span>';
+        } else {
+          /* الإدارة بتشوف الأرقام على الصف نفسه */
+          var d = r.detail || {};
+          var bits = [];
+          if(d.price_from !== undefined || d.price_to !== undefined) bits.push('السعر: ' + money0(d.price_from) + ' ← ' + money0(d.price_to));
+          if(d.days_from !== undefined || d.days_to !== undefined) bits.push('المدة: ' + (d.days_from === undefined ? '—' : d.days_from) + ' ← ' + (d.days_to === undefined ? '—' : d.days_to));
+          if(d.amount !== undefined) bits.push('المبلغ: ' + money0(d.amount));
+          if(d.ref) bits.push('المرجع: ' + esc(String(d.ref)));
+          if(d.note) bits.push('ملاحظة: ' + esc(String(d.note)));
+          if(bits.length) money = '<div class="muted" style="font-size:.76rem;margin-top:2px">' + bits.join(' · ') + '</div>';
+        }
         return '<tr><td class="muted">' + esc(dt(r.at)) + '</td>' +
                '<td>' + esc(act) + esc(det) + money + '</td>' +
                '<td class="ltr">' + esc(r.by || '') + '</td>' +
