@@ -28,7 +28,7 @@ const o = (total, pay_method, pay_state, status, day, customer, phone) => ({
   id: total + '-' + day, total, pay_method, pay_state, status, customer, phone,
   created_at: `2026-12-${String(day).padStart(2, '0')}T12:00:00Z`, items: []
 });
-/* the sixteen demo-elite rows; the two uncollected ones belong to ياسمين and نور */
+/* the sixteen demo-elite rows; the two uncollected ones belong to customer-5 and customer-6 */
 const ORDERS = [
   o(130, 'transfer', 'confirmed', 'done', 19, 'customer-1', '01000000001'),
   o(65,  'instapay', 'confirmed', 'done', 18, 'customer-2', '01000000002'),
