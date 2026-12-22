@@ -36,3 +36,35 @@ revoke all on function public.platform_audit_team(integer) from public, anon;
 grant execute on function public.platform_audit_team(integer) to authenticated;
 
 commit;
+
+/* القارئ القديم (platform_audit_page) لسه حي ومسموح لفريق الشراكة، وكان بيرجّع
+   detail كامل — يعني عضو الفريق يقدر ينادي الدالة على طول ويشوف المرجع والمبلغ
+   والملاحظة، حتى لو الشاشة بتاعته منزوعة. التنزيه لازم يكون في السيرفر مش في
+   الصفحة: المشرف بياخد التفاصيل الكاملة زي ما هي، والفريق بياخد نفس القايمة
+   المسموحة، وغيرهم بيترفض. */
+begin;
+
+create or replace function public.platform_audit_page(p_limit integer default 300)
+returns jsonb language plpgsql security definer set search_path to 'public' as $function$
+declare v_admin boolean := public.is_platform_admin();
+begin
+  if not public.is_platform_team() then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
+  return jsonb_build_object('ok', true,
+    'rows', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'at', a.at, 'by', a.by_email, 'name', coalesce(a.display_name, ''),
+        'action', a.action, 'shop_slug', a.shop_slug,
+        'detail', case when v_admin then a.detail else
+          coalesce((select jsonb_object_agg(e.key, e.value) from jsonb_each(a.detail) e
+                     where e.key in ('days','from','to','manual','kind','field','expires_at','period_days')), '{}'::jsonb)
+        end,
+        'money_hidden', case when v_admin then false else
+          exists (select 1 from jsonb_each(a.detail) e
+                   where e.key not in ('days','from','to','manual','kind','field','expires_at','period_days'))
+        end) order by a.id desc)
+      from (select * from public.platform_audit order by id desc limit greatest(1, least(1000, coalesce(p_limit, 300)))) a), '[]'::jsonb));
+end $function$;
+revoke all on function public.platform_audit_page(integer) from public, anon;
+grant execute on function public.platform_audit_page(integer) to authenticated;
+
+commit;
