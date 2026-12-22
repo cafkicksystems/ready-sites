@@ -1307,8 +1307,9 @@ function bkSettings(){
   s.staff=Array.isArray(s.staff)?s.staff:[];
   s.closed_days=Array.isArray(s.closed_days)?s.closed_days:[];
   s.breaks=Array.isArray(s.breaks)?s.breaks:[];
-  /* F-11P: القفل هنا اتحاد نفس الإشارتين اللي السيرفر بيجمعهم في `shop_hours_for`:
-     الأيام المقفولة في ساعات صاحب المحل، والأيام اللي في إعدادات الحجز القديمة.
+  /* F-11P: القفل هنا اتحاد نفس الإشارتين اللي السيرفر بيجمعهم في مسار الحجز
+     (booking_create_multi_ungated و booking_reschedule): الأيام المقفولة في ساعات
+     صاحب المحل من `shop_hours_for`، والأيام اللي في إعدادات الحجز القديمة.
      القفل بيفوز على الفتح في الحالتين، فالمتجر مايعرضش ميعاد على يوم السيرفر
      بيرفضه. السيرفر هو المرجع؛ العرض هنا بس ما بيعرضش حاجة هتترفض.
      قبل كده كانت ساعات المحل بتحل محل الإشارة القديمة بدل ما تتجمع معاها، فمحل
@@ -1583,6 +1584,7 @@ async function submitBooking(){
       else if(err==='gate'){ toast(tx(gateOffKey())); }
       else if(err==='menu'){ toast(tx('gate.menu')); }
       else if(err==='hours'||err==='slot'){ toast(tx('bk.errSlot')); bStep='pick'; renderBookSheet(); }
+      else if(err==='nohours'){ toast(tx('bk.hoursUnset')); bStep='pick'; renderBookSheet(); }
       else { toast(tx('bk.errGen')); }
       btn.disabled=false; btn.textContent=tx('bk.confirm'); return;
     }
