@@ -8,6 +8,7 @@
     node db/tests/money-unique.test.mjs --db pglite:mem:zzqa-run-1
     node db/tests/sitemap-paid.test.mjs --db pglite:mem:zzqa-run-1
     node db/tests/payment-guards.test.mjs --db pglite:mem:zzqa-run-1
+    node db/tests/proof-handler.test.mjs
     node db/tests/money-concurrent.test.mjs --pg pg:local:55440
     node db/tests/target-guard.test.mjs
     node db/tests/env-report.mjs

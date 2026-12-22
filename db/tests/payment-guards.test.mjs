@@ -37,15 +37,21 @@ CREATE TABLE shop_payments(
 CREATE FUNCTION is_platform_admin() RETURNS boolean LANGUAGE sql STABLE AS $$select false$$;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-/* قاعدة قايمة من قبل: النسخة القديمة بدون توقيع موجودة فعلاً. بنعملها هنا مرة واحدة،
-   وبعدين بنطبّق الترحيل ونشوف بيشيلها ولا لأ. */
+/* قاعدة قايمة من قبل: النسختين القديمتين موجودتين فعلاً — الأصلية بأربع أرجومنتس
+   (اللي كانت في الكتالوج بعد الحادثة) والتمانيات بدون توقيع. بنعملهم هنا، وبعدين
+   بنطبّق الترحيل ونشوف بيشيلهم ولا لأ. */
+CREATE FUNCTION public.shop_payment_create(p_slug text, p_method text, p_proof_path text, p_note text)
+RETURNS jsonb LANGUAGE sql AS $$ select jsonb_build_object('ok', false, 'error', 'legacy-four') $$;
 CREATE FUNCTION public.shop_payment_create(p_slug text, p_method text, p_proof_path text, p_note text,
   p_ref text, p_phone text, p_sha256 text, p_bytes integer)
-RETURNS jsonb LANGUAGE sql AS $$ select jsonb_build_object('ok', false, 'error', 'legacy-stub') $$;
+RETURNS jsonb LANGUAGE sql AS $$ select jsonb_build_object('ok', false, 'error', 'legacy-eight') $$;
+CREATE FUNCTION public.shop_payment_create(p_slug text, p_method text, p_proof_path text)
+RETURNS jsonb LANGUAGE sql AS $$ select jsonb_build_object('ok', false, 'legacy-three') $$;
 `);
-const before = await one(`select count(*)::int from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-  where n.nspname='public' and p.proname='shop_payment_create'`);
-assert.equal(before, 1, 'the old database starts with the unsigned overload present');
+const beforeRows = (await db.query(`select p.pronargs::int as n from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace
+  where ns.nspname='public' and p.proname='shop_payment_create' order by p.pronargs`)).rows.map(r => r.n);
+console.log('shop_payment_create in the old database: ' + JSON.stringify(beforeRows));
+assert.deepEqual(beforeRows, [3, 4, 8], 'the old database starts with three legacy overloads');
 
 await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8').split('-- (١٠) فحص الانتهاء كل ربع ساعة')[0]);
 
@@ -58,8 +64,8 @@ assert.equal(defs.length, 1, 'exactly one definition remains');
 assert.equal(defs[0].n, 10, 'and it is the one that takes the signature');
 assert.match(defs[0].src, /proof_sig/, 'the remaining one verifies the signature');
 assert.equal((await one(`select count(*)::int from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace
-  where ns.nspname='public' and p.proname='shop_payment_create' and p.pronargs=8`)), 0,
-  'the unsigned overload is gone from the catalog');
+  where ns.nspname='public' and p.proname='shop_payment_create' and p.pronargs <> 10`)), 0,
+  'no overload other than the signed one survives, whatever its signature was');
 
 /* الصلاحيات الفعلية: anon ما يقدرش ينفّذ أي نسخة، والمسجّل يقدر ينفّذ الموقّعة بس */
 const anonExec = await one(`select count(*)::int from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace

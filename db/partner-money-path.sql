@@ -218,10 +218,25 @@ $function$;
 revoke all on function private.proof_sig(text,text,text,text,bigint) from public, anon, authenticated;
 
 -- نفس الدالة، بس لازم تيجي موقعة من السيرفر
-/* النسخة القديمة بدون توقيع بتتشال من القاعدة نفسها، مش بس من الملف.
-   لو قاعدة قايمة عندها الدالة دي، وجودها معناه إن أي حد بيوصل لها بيكتب صف دفع
-   من غير توقيع — كل الحماية التانية ساعتها ديكور. */
+/* النسخ القديمة بتتشال من القاعدة نفسها، مش بس من الملف.
+   التوقيعات اللي شفناها في الكتالوج: أربع أرجومنتس (الأصلية)، وتمانيات (بالبصمة
+   بدون توقيع). الاتنين بيشالوا بالاسم، وبعديهم حلقة بتشيل أي overload تاني غير
+   الموقّعة — عشان مانكونش بنتمنى إن مفيش غيرهم. */
+drop function if exists public.shop_payment_create(text, text, text, text);
 drop function if exists public.shop_payment_create(text, text, text, text, text, text, text, integer);
+
+do $drop_legacy$
+declare r record;
+begin
+  for r in
+    select p.oid::regprocedure as sig
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'shop_payment_create' and p.pronargs <> 10
+  loop
+    execute 'drop function ' || r.sig;
+    raise notice 'dropped legacy overload %', r.sig;
+  end loop;
+end $drop_legacy$;
 
 create or replace function public.shop_payment_create(p_slug text, p_method text default 'instapay'::text,
   p_proof_path text default ''::text, p_note text default ''::text, p_ref text default ''::text,
