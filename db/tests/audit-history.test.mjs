@@ -20,12 +20,6 @@ CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$
   select jsonb_build_object('email', coalesce(current_setting('request.jwt.claim.email',true),''),
                             'sub', coalesce(current_setting('request.jwt.claim.sub',true),''))$$;
 CREATE TABLE public.platform_admins (email text primary key, note text, display_name text, created_at timestamptz default now());
-CREATE TABLE public.platform_audit (
-  id bigint generated always as identity primary key, at timestamptz not null default now(),
-  by_email text not null default '', display_name text, action text not null,
-  shop_slug text not null default '', detail jsonb not null default '{}'::jsonb);
-alter table public.platform_audit enable row level security;
-revoke all on public.platform_audit from public, anon, authenticated;
 alter table public.platform_admins enable row level security;
 revoke all on public.platform_admins from public, anon, authenticated;
 CREATE TABLE shops(slug text primary key, handle text, name text, owner_user uuid, owner_key text, template text,
@@ -50,6 +44,10 @@ INSERT INTO shops(slug,handle,name,owner_user,template,sub_required,sub_price,su
   VALUES ('zzqa-hist','zzqa-hist','QA','11111111-1111-1111-1111-111111111111','shop',true,500,30, now() - interval '5 days', now() + interval '25 days');
 INSERT INTO shop_payments(shop_slug, method, amount, period_days, state) VALUES ('zzqa-hist','instapay',500,30,'pending');
 `);
+/* الأساس الحقيقي: الجدول وRLS والصلاحيات بتيجي من الترحيلات نفسها، مش من الفيكستشر.
+   platform-subscribe.sql هو اللي بيعمل platform_audit وبيقفلها، وaudit-history.sql
+   بيبني فوقه. الفيكستشر مابيكتبش أي حالة أمنية بنفسه. */
+await db.exec(readFileSync(new URL('../platform-subscribe.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../partner-money-path.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../audit-history.sql', import.meta.url), 'utf8'));   // مرتين لازم يعدي
