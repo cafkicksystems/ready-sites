@@ -971,6 +971,33 @@ function setupSteps(){
    shop_paid_ok للدفع (البوابة والاشتراك)، وأعمدة sub_* على صف المحل نفسه اللي الكونسول بيقراه.
    الداشبورد مبيحسبش الدفع بنفسه، عشان الشاشة والكونسول ما يختلفوش. */
 let LIVE_PAID=null;
+/* قائمة التجهيز من السيرفر: shop_onboarding هي نفس الدالة اللي الفهرس العام بيقرا منها
+   (shop_ready). الداشبورد مبيحسبش «جاهز» بنفسه عشان الشاشة تقول حاجة والفهرس يقول غيرها. */
+let ONB=null;
+function onbLabel(k,en){
+  const L={phone:['رقم موبايل حقيقي','Your mobile number'],
+           address:['عنوان المحل','Shop address'],
+           hours:['مواعيد المحل','Your hours'],
+           product:['صنف واحد بصورته','One item with its photo'],
+           payment:['الدفع','Payment']};
+  const v=L[k]; return v?(en?v[1]:v[0]):k;
+}
+function paintOnbLine(){
+  const el=document.getElementById('onbLine'); if(!el) return;
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
+  SB.rpc('shop_onboarding',{p_slug:SLUG},true).then(function(j){
+    ONB=(j&&j.ok)?j:null;
+    const box=document.getElementById('onbLine'); if(!box) return;
+    if(!ONB){ box.innerHTML=''; return; }
+    if(ONB.ready===true){
+      box.innerHTML='<span class="onbok">'+(en?'Listed in the platform index ✓':'ظاهر في فهرس المنصة ✓')+'</span>';
+      return;
+    }
+    const miss=(ONB.missing||[]).map(function(k){ return onbLabel(k,en); }).join(en?', ':'، ');
+    box.innerHTML='<span class="onbno">'+(en?'Not listed in the platform index yet':'مش ظاهر في فهرس المنصة لسه')
+      +(miss?(en?' — missing: ':' — ناقص: ')+esc(miss):'')+'</span>';
+  }).catch(function(){ ONB=null; const box=document.getElementById('onbLine'); if(box) box.innerHTML=''; });
+}
 function livePaid(){
   if(LIVE_PAID!==null) return Promise.resolve(LIVE_PAID);
   return SB.rpc('shop_paid_ok',{p_slug:SLUG},true).then(function(v){ LIVE_PAID=!!v; return LIVE_PAID; })
@@ -1073,6 +1100,7 @@ function paintChecklist(){
     <div class="hd"><b>${hd}</b><span class="cnt">${cnt}</span></div>
     ${all?'':'<div class="bar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'}
     <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc((en&&x.t_en)||x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">${fix}</button>`}</li>`).join('')}</ul>
+    <div id="onbLine" class="tiny" style="margin-top:.45rem"></div>
   </div>`;
   /* an empty shop needs the guidance first; once there is a product the list comes first */
   const pp=document.getElementById('p-products');
@@ -1081,6 +1109,7 @@ function paintChecklist(){
     if(has){ if(pp.nextElementSibling!==box) pp.parentNode.insertBefore(box, pp.nextElementSibling); }
     else { const tabs=box.parentNode.querySelector('.tabs'); if(tabs&&tabs.nextElementSibling!==box) box.parentNode.insertBefore(box, tabs.nextElementSibling); }
   }
+  paintOnbLine();
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
     const t=b.dataset.go, tabBtn=main.querySelector('.tab[data-t="'+t+'"]'); if(tabBtn) tabBtn.click();
     const p=document.getElementById('p-'+t); if(p) p.scrollIntoView({behavior:'smooth',block:'start'});
