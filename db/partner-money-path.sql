@@ -189,6 +189,77 @@ $function$;
 
 revoke all on function public.platform_apply_expiry() from public, anon, authenticated;
 
+-- (٩ب) توقيع السيرفر على طلب الدفع: العميل ما يقدرش يعمل صف دفع بنفسه.
+-- السر بيتولد جوه القاعدة وقت التطبيق، ويتقرا مرة واحدة ويتحط في بيئة Pages،
+-- وعمره ما يدخل الريبو ولا رسالة.
+create schema if not exists private;
+revoke all on schema private from public;
+create table if not exists private.secrets(name text primary key, value text not null, created_at timestamptz default now());
+insert into private.secrets(name, value)
+select 'proof_hmac', encode(gen_random_bytes(32), 'hex')
+where not exists (select 1 from private.secrets where name = 'proof_hmac');
+
+create or replace function private.proof_sig(p_slug text, p_sha256 text, p_ref text, p_phone text, p_ts bigint)
+returns text language sql stable security definer set search_path to 'public', 'private' as $function$
+  select encode(hmac(
+    (coalesce(p_slug,'')||'|'||coalesce(p_sha256,'')||'|'||coalesce(p_ref,'')||'|'||coalesce(p_phone,'')||'|'||coalesce(p_ts,0)::text),
+    (select value from private.secrets where name='proof_hmac'), 'sha256'), 'hex');
+$function$;
+revoke all on function private.proof_sig(text,text,text,text,bigint) from public, anon, authenticated;
+
+-- نفس الدالة، بس لازم تيجي موقعة من السيرفر
+create or replace function public.shop_payment_create(p_slug text, p_method text default 'instapay'::text,
+  p_proof_path text default ''::text, p_note text default ''::text, p_ref text default ''::text,
+  p_phone text default ''::text, p_sha256 text default ''::text, p_bytes integer default null,
+  p_ts bigint default 0, p_sig text default ''::text)
+returns jsonb language plpgsql security definer set search_path to 'public' as $function$
+declare s shops; v_id bigint; v_path text; v_ref text; v_hash text; v_phone text; v_want text;
+begin
+  if auth.uid() is null then return jsonb_build_object('ok',false,'error','auth'); end if;
+  select * into s from shops where slug = p_slug and owner_user = auth.uid();
+  if not found then return jsonb_build_object('ok',false,'error','auth'); end if;
+  if s.retired_at is not null or s.erase_pending then return jsonb_build_object('ok',false,'error','closed'); end if;
+  if coalesce(s.sub_price, 0) <= 0 then return jsonb_build_object('ok',false,'error','no_price'); end if;
+  v_ref := upper(regexp_replace(coalesce(p_ref,''), '\s', '', 'g'));
+  if length(v_ref) < 4 then return jsonb_build_object('ok',false,'error','ref'); end if;
+  v_phone := regexp_replace(coalesce(p_phone,''), '\D', '', 'g');
+  if length(v_phone) < 8 then return jsonb_build_object('ok',false,'error','phone'); end if;
+  v_hash := lower(coalesce(p_sha256,''));
+  if v_hash !~ '^[0-9a-f]{64}$' then return jsonb_build_object('ok',false,'error','proof'); end if;
+  v_path := nullif(trim(coalesce(p_proof_path,'')), '');
+  if v_path is null or split_part(v_path, '/', 1) <> s.slug then
+    return jsonb_build_object('ok',false,'error','path');
+  end if;
+  /* التوقيع: لازم من سيرفرنا، وفي آخر عشر دقايق بس */
+  if coalesce(p_ts,0) < (extract(epoch from now())::bigint - 600) then
+    return jsonb_build_object('ok',false,'error','stale');
+  end if;
+  v_want := private.proof_sig(s.slug, v_hash, v_ref, v_phone, p_ts);
+  if coalesce(p_sig,'') = '' or p_sig <> v_want then
+    return jsonb_build_object('ok',false,'error','unsigned');
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('pay:' || s.slug, 0));
+  if exists (select 1 from shop_payments where proof_sha256 = v_hash) then
+    return jsonb_build_object('ok',false,'error','replay');
+  end if;
+  if exists (select 1 from shop_payments where lower(payment_ref) = lower(v_ref) and state <> 'rejected') then
+    return jsonb_build_object('ok',false,'error','ref_used');
+  end if;
+  if exists (select 1 from shop_payments where shop_slug = s.slug and state = 'pending'
+               and created_at > now() - interval '2 minutes') then
+    return jsonb_build_object('ok',false,'error','slow');
+  end if;
+  insert into shop_payments(shop_slug, user_id, method, amount, period_days, proof_path, note,
+                            payment_ref, payer_phone, proof_sha256, proof_bytes)
+  values (s.slug, auth.uid(), left(coalesce(nullif(trim(p_method),''),'instapay'), 20),
+          s.sub_price, coalesce(s.sub_period_days, 30), v_path, left(coalesce(p_note,''), 300),
+          v_ref, v_phone, v_hash, p_bytes)
+  returning id into v_id;
+  perform public.platform_audit_log('payment_request', s.slug,
+    jsonb_build_object('id', v_id, 'ref', v_ref, 'amount', s.sub_price, 'period_days', coalesce(s.sub_period_days,30)));
+  return jsonb_build_object('ok',true,'id',v_id,'amount',s.sub_price,'period_days',coalesce(s.sub_period_days,30));
+end $function$;
+
 -- (١٠) فحص الانتهاء كل ربع ساعة
 select cron.unschedule('plan-expiry-15m') where exists (select 1 from cron.job where jobname = 'plan-expiry-15m');
 select cron.schedule('plan-expiry-15m', '*/15 * * * *', $$select public.platform_apply_expiry()$$);
