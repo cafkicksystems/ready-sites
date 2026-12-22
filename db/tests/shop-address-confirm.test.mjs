@@ -108,8 +108,10 @@ assert.equal(await readyOf(dbB), true, '5: a good address is never hidden for la
 /* (٦) حفظ مرفوض: مفيش ختم */
 await dbB.query(`select set_config('request.jwt.claim.sub','',false)`);
 const refused = await one(dbB, `select public.shop_save('zzqa-save',$1::jsonb,null)`, [JSON.stringify({ address: 'شارع الهرم، الجيزة', address_confirmed: true })]);
+const stampAfterRefusal = await stamp(dbB);
+console.log('6 refused save carrying the flag and template text -> returned=' + JSON.stringify(refused) + ' stamp=' + (!!stampAfterRefusal));
 assert.equal(refused, false, '6: the save is refused');
-assert.equal(await stamp(dbB), null, '6: and nothing was stamped');
+assert.equal(stampAfterRefusal, null, '6: and nothing was stamped');
 await dbB.query(`select set_config('request.jwt.claim.sub',$1,false)`, [OWNER]);
 
 /* (٧) الانتقال: تأكيد عنوان حقيقي، بعدين استبداله بنص قالب من غير تأكيد */
