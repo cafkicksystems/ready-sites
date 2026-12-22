@@ -6,6 +6,8 @@
 const SB = 'https://qsowtwpnpgbvfhdpeeox.supabase.co';
 const ANON = 'sb_publishable_i5nzMClBOBjJ4nA8BLw2Tw_0cPKbP5P';
 const BUCKET = 'billing';
+/* حد الرفع بيتحسب في القاعدة (payment_upload_gate) قبل ما البايتات تتخزن،
+   ولو الرفع اترفض الصورة بتتشال من التخزين — مفيش إيصال مرفوض بيفضل قاعد. */
 const MAX_BYTES = 6 * 1024 * 1024;
 const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -51,6 +53,24 @@ export async function onRequestPost({ request, env }) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const sha = await sha256Hex(bytes);
 
+  /* الحد: ٦ رفعات لكل محل في ١٠ دقايق، و٢٠ لكل IP في الساعة. الرد 429 ومعه
+     retry_after بالثواني، والرسالة واحدة للاتنين عشان مايتقالش لمين الحد. */
+  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+  const ipHash = ip ? await sha256Hex(new TextEncoder().encode(secret.slice(0, 16) + '|' + ip.split(',')[0].trim())) : '';
+  const gateRes = await fetch(`${SB}/rest/v1/rpc/payment_upload_gate`, {
+    method: 'POST',
+    headers: { apikey: ANON, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ p_slug: slug, p_ip_hash: ipHash })
+  });
+  const gate = await gateRes.json().catch(() => ({ ok: false, error: 'gate' }));
+  if (!gate || gate.ok !== true) {
+    const code = gate && gate.error === 'auth' ? 401 : 429;
+    return json({ ok: false, error: gate && gate.error === 'auth' ? 'auth' : 'busy',
+                  retry_after: (gate && gate.retry_after) || 600,
+                  window: (gate && gate.window) || '10 minutes',
+                  limit: (gate && gate.limit) || 6 }, code);
+  }
+
   const ts = Math.floor(Date.now() / 1000);
   const ext = type === 'image/png' ? 'png' : (type === 'image/webp' ? 'webp' : 'jpg');
   const path = `${slug}/${ts}-${sha.slice(0, 12)}.${ext}`;
@@ -72,7 +92,20 @@ export async function onRequestPost({ request, env }) {
     })
   });
   const out = await rpc.json().catch(() => ({ ok: false, error: 'rpc' }));
-  return json(out, rpc.ok ? 200 : 502);
+  /* الرفض بعد التخزين: الصورة بتتشال. لو الشيل نفسه فشل بنقول كده في الرد
+     بدل ما نسيب الملف ونقول إنه اتشال. */
+  if (!rpc.ok || !out || out.ok !== true) {
+    let cleaned = false;
+    try {
+      const del = await fetch(`${SB}/storage/v1/object/${BUCKET}/${path}`, {
+        method: 'DELETE',
+        headers: { apikey: ANON, authorization: `Bearer ${token}` }
+      });
+      cleaned = del.ok;
+    } catch (e) { cleaned = false; }
+    return json(Object.assign({}, out || { ok: false, error: 'rpc' }, { proof_deleted: cleaned }), rpc.ok ? 200 : 502);
+  }
+  return json(out, 200);
 }
 
 export async function onRequestGet() {
