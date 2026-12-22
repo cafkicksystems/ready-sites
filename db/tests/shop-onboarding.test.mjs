@@ -29,7 +29,7 @@ CREATE TABLE shops(
   sub_started_at timestamptz, sub_expires_at timestamptz, sub_suspended_at timestamptz, sub_suspended_note text,
   closed boolean default false, updated_at timestamptz default now(),
   phone text, address text, hours_struct jsonb default '[]'::jsonb, lang text default 'ar',
-  address_confirmed_at timestamptz);
+  address_confirmed_at timestamptz, address_confirmed_value text);
 CREATE TABLE products(
   id bigserial primary key, slug text, name text, active boolean default true,
   from_template boolean default false, image text, sort int default 0);
@@ -56,9 +56,9 @@ const OTHER = '22222222-2222-2222-2222-222222222222';
 const HOURS = '[{"d":0,"o":"10:00","c":"18:00","x":false},{"d":1,"o":"10:00","c":"18:00","x":false}]';
 
 const mk = (slug, phone, address, confirmed) => db.query(
-  `insert into shops(slug,handle,name,owner_user,template,phone,address,hours_struct,sub_required,sub_expires_at,address_confirmed_at)
-   values ($1,$1,'QA',$2,'shop',$3,$4,$5::jsonb,true, now() + interval '30 days',$6)`,
-  [slug, OWNER, phone, address, HOURS, confirmed || null]);
+  `insert into shops(slug,handle,name,owner_user,template,phone,address,hours_struct,sub_required,sub_expires_at,address_confirmed_at, address_confirmed_value)
+   values ($1,$1,'QA',$2,'shop',$3,$4,$5::jsonb,true, now() + interval '30 days',$6,$7)`,
+  [slug, OWNER, phone, address, HOURS, confirmed ? new Date().toISOString() : null, confirmed ? address : null]);
 
 await mk('zzqa-full', '01012345678', '١٢ شارع الاختبار، الجيزة');
 await mk('zzqa-enaddr', '01012345678', '12 El Nile St, Giza');

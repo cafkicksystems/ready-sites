@@ -8,6 +8,9 @@
    ونفس المعاملة: لو الدالة اتطبقت قبل العمود، كل حفظ بيقع بـ42703 لحد ما العمود
    ييجي. الترتيب الآمن: الملف ده الأول، وبعده shop-onboarding.sql. */
 alter table public.shops add column if not exists address_confirmed_at timestamptz;
+/* النص اللي التأكيد اتدّى له. الختم لوحده ماكانش كفاية: علامة محفوظة من نص قديم كانت
+   بتشهد لنص جديد. دلوقتي التأكيد مربوط بالنص نفسه، والقاعدة بتقارنهم. */
+alter table public.shops add column if not exists address_confirmed_value text;
 
 CREATE OR REPLACE FUNCTION public.shop_save(p_slug text, p_shop jsonb, p_products jsonb)
  RETURNS boolean
@@ -17,8 +20,19 @@ CREATE OR REPLACE FUNCTION public.shop_save(p_slug text, p_shop jsonb, p_product
 AS $function$
 declare
   v_unknown text[];
+  v_addr text;
+  v_confirm text;
 begin
   if auth.uid() is null or not exists (select 1 from shops where slug = p_slug and owner_user = auth.uid()) then return false; end if;
+
+  /* التأكيد قيمة مش علامة: لازم يكون نص العنوان اللي في نفس الحفظ.
+     علامة true محفوظة من نص قديم مابتعبرش تأكيد، وبتترفض بدل ما تتحوّل لختم على نص تاني. */
+  v_addr := nullif(btrim(coalesce(p_shop->>'address','')),'');
+  if p_shop ? 'address_confirmed' then
+    if jsonb_typeof(p_shop->'address_confirmed') <> 'string' then return false; end if;
+    v_confirm := nullif(btrim(p_shop->>'address_confirmed'),'');
+    if v_confirm is null or v_confirm is distinct from v_addr then return false; end if;
+  end if;
 
   /* مفاتيح مش معروفة: تتسجل بدل ما تتشال في صمت */
   if jsonb_typeof(p_shop) = 'object' then
@@ -60,14 +74,18 @@ begin
        بيغيّر رقم أو مواعيد مابيختمش، والقيمة اللي زي نص القالب مايتأكدش إنها صح
        لمجرد إنها اتحفظت. الحفظ المرفوض مابيوصلش للسطر ده أصلاً. */
     address_confirmed_at = case
-      /* تأكيد صريح في نفس الحفظ = ختم جديد */
-      when coalesce((p_shop->>'address_confirmed')::boolean, false)
-       and nullif(btrim(coalesce(p_shop->>'address','')),'') is not null then now()
+      /* تأكيد صريح على نفس النص = ختم جديد */
+      when v_confirm is not null then now()
       /* العنوان اتغيّر من غير تأكيد = الختم القديم بيتشال، عشان مايفضلش يشهد لعنوان تاني */
       when p_shop ? 'address'
        and btrim(coalesce(p_shop->>'address','')) is distinct from btrim(coalesce(address,'')) then null
       /* الحفظ مالمسش العنوان = التأكيد القايم بيفضل زي ما هو */
       else address_confirmed_at end,
+    address_confirmed_value = case
+      when v_confirm is not null then v_addr
+      when p_shop ? 'address'
+       and btrim(coalesce(p_shop->>'address','')) is distinct from btrim(coalesce(address,'')) then null
+      else address_confirmed_value end,
     currency = coalesce(p_shop->>'currency', currency),
     theme = coalesce(p_shop->'theme', theme),
     hero = coalesce(p_shop->>'hero', hero), lang = case when coalesce(p_shop->>'lang','') in ('ar','en') then p_shop->>'lang' else lang end, name_en = case when p_shop ? 'name_en' then nullif(p_shop->>'name_en','') else name_en end, tagline_en = case when p_shop ? 'tagline_en' then nullif(p_shop->>'tagline_en','') else tagline_en end, address_en = case when p_shop ? 'address_en' then nullif(p_shop->>'address_en','') else address_en end, hours_en = case when p_shop ? 'hours_en' then nullif(p_shop->>'hours_en','') else hours_en end,

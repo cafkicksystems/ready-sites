@@ -57,15 +57,19 @@ $fn$;
 revoke all on function public.shop_address_template(text) from public;
 grant execute on function public.shop_address_template(text) to anon, authenticated;
 
-/* العنوان مقبول = نصه مقبول، ومش عنوان قالب مااتحفظش. الحفظ نفسه (shop_save) هو
-   الإشارة: صاحب المحل اللي ضغط حفظ على بيانات المحل والعنوان فيه قيمة = أكّده. */
-create or replace function public.shop_address_ready(p_address text, p_confirmed_at timestamptz) returns boolean
+/* العنوان مقبول = نصه مقبول، ومش عنوان قالب مااتحفظش. التأكيد مربوط بالقيمة نفسها:
+   الختم بيشهد للنص اللي اتأكد، مش لأي نص جاي بعده. الختم القديم اللي ملهوش قيمة
+   محفوظة (صفوف قبل العمود) بيتحسب على النص الحالي زي ما كان، عشان مفيش محل يتخفي. */
+drop function if exists public.shop_address_ready(text, timestamptz);
+create or replace function public.shop_address_ready(p_address text, p_confirmed_at timestamptz, p_confirmed_value text) returns boolean
 language sql immutable as $fn$
   select public.shop_address_ok(p_address)
-     and (p_confirmed_at is not null or not public.shop_address_template(p_address));
+     and (not public.shop_address_template(p_address)
+          or (p_confirmed_at is not null
+              and btrim(coalesce(p_confirmed_value, p_address)) = btrim(coalesce(p_address,''))));
 $fn$;
-revoke all on function public.shop_address_ready(text,timestamptz) from public;
-grant execute on function public.shop_address_ready(text,timestamptz) to anon, authenticated;
+revoke all on function public.shop_address_ready(text,timestamptz,text) from public;
+grant execute on function public.shop_address_ready(text,timestamptz,text) to anon, authenticated;
 
 /* (٣) الجاهزية نفسها، في مكان واحد: رقم حقيقي، عنوان حقيقي، مواعيد كتبها صاحب المحل،
    صنف واحد على الأقل بتاعه وبصورته، والدفع اللي المنصة أكدته. */
@@ -77,7 +81,7 @@ language plpgsql stable security definer set search_path to 'public' as $fn$
 declare v boolean;
 begin
   select public.shop_phone_ok(s.phone)
-     and public.shop_address_ready(s.address, s.address_confirmed_at)
+     and public.shop_address_ready(s.address, s.address_confirmed_at, s.address_confirmed_value)
      and coalesce(public.hours_owner_set(s.hours_struct), false)
      and exists (select 1 from products p
                   where p.slug = s.slug and coalesce(p.active, true)
@@ -102,7 +106,7 @@ begin
     return jsonb_build_object('ok',false,'error','auth');
   end if;
   v_phone := public.shop_phone_ok(s.phone);
-  v_addr  := public.shop_address_ready(s.address, s.address_confirmed_at);
+  v_addr  := public.shop_address_ready(s.address, s.address_confirmed_at, s.address_confirmed_value);
   v_hours := coalesce(public.hours_owner_set(s.hours_struct), false);
   v_prod  := exists (select 1 from products p
                       where p.slug = s.slug and coalesce(p.active, true)

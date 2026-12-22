@@ -78,7 +78,7 @@ assert.equal(await readyOf(dbB), false, '1: template text, unconfirmed, is not r
 assert.equal(await listed(dbB), false, '1: and is not in the index');
 
 /* (٢) نفس النص، تأكيد صريح من غير تغيير */
-await setAddr(dbB, { address: 'شارع الهرم، الجيزة', address_confirmed: true });
+await setAddr(dbB, { address: 'شارع الهرم، الجيزة', address_confirmed: 'شارع الهرم، الجيزة' });
 console.log('2 template, explicitly confirmed -> stamp=' + (!!(await stamp(dbB))) + ' ready=' + await readyOf(dbB) + ' listed=' + await listed(dbB));
 assert.ok(await stamp(dbB), '2: an explicit confirmation stamps even when the text did not change');
 assert.equal(await readyOf(dbB), true, '2: and the shop is ready');
@@ -92,7 +92,7 @@ console.log('3 phone-only save -> stamp unchanged=' + ((await stamp(dbB))?.getTi
 assert.equal((await stamp(dbB))?.getTime(), beforeStamp?.getTime(), '3: a save that does not touch the address keeps the confirmation as it was');
 
 /* (٤) عنوان حقيقي بتأكيد */
-await setAddr(dbB, { address: 'شارع التحرير، الدقي', address_confirmed: true });
+await setAddr(dbB, { address: 'شارع التحرير، الدقي', address_confirmed: 'شارع التحرير، الدقي' });
 console.log('4 real address, confirmed -> stamp=' + (!!(await stamp(dbB))) + ' ready=' + await readyOf(dbB));
 assert.ok(await stamp(dbB), '4: stamped');
 assert.equal(await readyOf(dbB), true, '4: ready');
@@ -105,7 +105,7 @@ console.log('5 real address, unconfirmed -> stamp=' + (!!stamp5) + ' ready=' + a
 assert.equal(stamp5, null, '5: no stamp');
 assert.equal(await readyOf(dbB), true, '5: a good address is never hidden for lack of a tick');
 
-/* (٦) حفظ مرفوض: مفيش ختم */
+/* (٦) علامة محفوظة من نص قديم: true مش تأكيد، والحفظ بيترفض بدل ما يختم نص جديد */
 await dbB.query(`select set_config('request.jwt.claim.sub','',false)`);
 const refused = await one(dbB, `select public.shop_save('zzqa-save',$1::jsonb,null)`, [JSON.stringify({ address: 'شارع الهرم، الجيزة', address_confirmed: true })]);
 const stampAfterRefusal = await stamp(dbB);
@@ -116,7 +116,7 @@ await dbB.query(`select set_config('request.jwt.claim.sub',$1,false)`, [OWNER]);
 
 /* (٧) الانتقال: تأكيد عنوان حقيقي، بعدين استبداله بنص قالب من غير تأكيد */
 await setRaw(dbB, `update shops set address='شارع التحرير، الدقي' where slug='zzqa-save'`);
-await setAddr(dbB, { address: 'شارع التحرير، الدقي', address_confirmed: true });
+await setAddr(dbB, { address: 'شارع التحرير، الدقي', address_confirmed: 'شارع التحرير، الدقي' });
 assert.equal(await readyOf(dbB), true, '7: confirmed real address is ready');
 assert.equal(await listed(dbB), true, '7: and listed');
 await setAddr(dbB, { address: 'شارع الهرم، الجيزة' });
@@ -124,6 +124,24 @@ console.log('7 after replacing it with template text, unconfirmed -> stamp=' + (
 assert.equal(await stamp(dbB), null, '7: the old confirmation is cleared when the address changes without one');
 assert.equal(await readyOf(dbB), false, '7: the shop drops out of readiness');
 assert.equal(await listed(dbB), false, '7: and out of the index');
+
+/* (٨) تأكيد بنص عنوان تاني (العلامة القديمة اتنقلت بنص مختلف) — بيترفض، والختم مايتغيّرش */
+await setRaw(dbB, `update shops set address='شارع التحرير، الدقي', address_confirmed_at=now(), address_confirmed_value='شارع التحرير، الدقي' where slug='zzqa-save'`);
+const mism = await one(dbB, `select public.shop_save('zzqa-save',$1::jsonb,null)`, [JSON.stringify({ address: 'شارع الهرم، الجيزة', address_confirmed: 'شارع التحرير، الدقي' })]);
+const stamp8 = await one(dbB, `select address_confirmed_value from shops where slug='zzqa-save'`);
+console.log('8 confirmation carrying a different address -> returned=' + JSON.stringify(mism) + ' confirmed_value=' + JSON.stringify(stamp8) + ' ready=' + await readyOf(dbB));
+assert.equal(mism, false, '8: a confirmation for another value is refused');
+assert.equal(stamp8, 'شارع التحرير، الدقي', '8: and the stamp still points at the text it was given for');
+
+/* (٩) ختم على نص، والنص اتغيّر بعده من غير حفظ: الختم مابيشهدش للنص الجديد */
+await setRaw(dbB, `update shops set address='شارع الهرم، الجيزة' where slug='zzqa-save'`);
+console.log('9 stamp on one value, template text written behind it -> ready=' + await readyOf(dbB));
+assert.equal(await readyOf(dbB), false, '9: a stamp bound to another value does not vouch for new text');
+
+/* (١٠) صف قديم: ختم من غير قيمة محفوظة — بيتحسب على النص الحالي، عشان مفيش محل يتخفي */
+await setRaw(dbB, `update shops set address='شارع الهرم، الجيزة', address_confirmed_value=null where slug='zzqa-save'`);
+console.log('10 legacy stamp with no stored value -> ready=' + await readyOf(dbB));
+assert.equal(await readyOf(dbB), true, '10: a stamp from before the value column keeps counting');
 
 console.log('address confirmation: explicit, bound to the value, cleared when the value changes without it.');
 await dbA.close(); await dbB.close();

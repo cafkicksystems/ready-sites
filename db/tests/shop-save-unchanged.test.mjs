@@ -84,14 +84,14 @@ assert.equal(noAuthB, false, 'and it refuses');
 for (const db of [dbA, dbB]) await db.query(`select set_config('request.jwt.claim.sub',$1,false)`, [OWNER]);
 /* النداء اللي بيأكد العنوان بيمشي بالعلم الصريح، والقديمة مابتعرفش العلم ده أصلاً */
 await dbA.query(`select public.shop_save('zzqa-save', $1::jsonb, null)`, [JSON.stringify({ address: 'شارع الهرم، الجيزة' })]);
-await dbB.query(`select public.shop_save('zzqa-save', $1::jsonb, null)`, [JSON.stringify({ address: 'شارع الهرم، الجيزة', address_confirmed: true })]);
-const colA = (await dbA.query(`select count(*)::int as n from information_schema.columns where table_name='shops' and column_name='address_confirmed_at'`)).rows[0].n;
+await dbB.query(`select public.shop_save('zzqa-save', $1::jsonb, null)`, [JSON.stringify({ address: 'شارع الهرم، الجيزة', address_confirmed: 'شارع الهرم، الجيزة' })]);
+const colA = (await dbA.query(`select count(*)::int as n from information_schema.columns where table_name='shops' and column_name like 'address_confirmed%'`)).rows[0].n;
 const stampB = await one(dbB, `select address_confirmed_at from shops where slug='zzqa-save'`);
 assert.equal(colA, 0, 'the old function has no such column');
 assert.ok(stampB, 'the new function stamped the saved address');
 
 console.log('answers compared call by call: ' + Object.keys(results).length + ' calls, identical before and after');
-console.log('the only difference: shops.address_confirmed_at exists and is stamped on a save that carries an address');
+console.log('the only difference: shops.address_confirmed_at and address_confirmed_value exist, and a save that carries the address as its confirmation stamps both');
 console.log('shop_save: same answers, same refusals, one extra column written.');
 await dbA.close(); await dbB.close();
 RUN.finish();
