@@ -31,6 +31,37 @@ const CFG = { host: '127.0.0.1', port: PORT, user: 'zzqa', password: 'zzqa-place
 
 const admin = new pg.Client(CFG);
 await admin.connect();
+
+/* إثبات على عملية القاعدة نفسها: بنقرا بيئتها من /proc مش بنفترضها.
+   postmaster هو اللي بيورّث البيئة لكل backend، فبنقرا بيئته هو. */
+{
+  const { readdirSync } = await import('node:fs');
+  /* LC_MESSAGES مش موروث: القاعدة نفسها بتحطه؛ أي حاجة تانية لازم تكون من القايمة */
+  const allow = (process.env.RS_ALLOW_ENV || '').split(/\s+/).filter(Boolean).concat(['LC_MESSAGES']);
+  const hits = [];
+  for (const pid of readdirSync('/proc')) {
+    if (!/^\d+$/.test(pid)) continue;
+    try {
+      const cmd = readFileSync('/proc/' + pid + '/cmdline', 'utf8').replace(/\0/g, ' ');
+      if (!cmd.includes(DIR)) continue;
+      if (!cmd.includes('postgres')) continue;
+      let names = [];
+      try { names = readFileSync('/proc/' + pid + '/environ', 'utf8').split('\0').filter(Boolean).map((kv) => kv.split('=')[0]).sort(); }
+      catch (e) { names = ['<unreadable:' + e.code + '>']; }
+      hits.push({ pid, names });
+    } catch (e) {}
+  }
+  console.log('database processes found for this cluster: ' + hits.length);
+  for (const h of hits) console.log('  pid ' + h.pid + ' environment: ' + JSON.stringify(h.names));
+  assert.ok(hits.length > 0, 'the cluster process was found');
+  if (allow.length) {
+    for (const h of hits) {
+      const extra = h.names.filter((n) => !allow.includes(n));
+      assert.equal(extra.length, 0, 'the database process inherited nothing beyond the allowlist: ' + extra.join(','));
+    }
+    console.log('the database process inherits only the launcher allowlist: ' + allow.join(', '));
+  }
+}
 await admin.query(`
 CREATE ROLE anon; CREATE ROLE authenticated;
 CREATE SCHEMA auth;

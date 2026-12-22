@@ -1,4 +1,6 @@
 /* تبويب العملاء مقابل اللوحة: بيقرا القاعدة من الداشبورد نفسه، مش نسخة منها.
+   أسماء العملاء هنا بدائل (customer-1..8) مش أسماء ناس: الأسماء الحقيقية جاية من
+   داشبورد محل شغال، وملهاش لازمة في إثبات قاعدة فلوس.
    كل عميل لازم رقمه = نفس القاعدة على طلباته، والمجموع = اللي اللوحة بتقوله.
    الستاشر طلب بتوع demo-elite، والاتنين اللي لسه ما اتحصّلوش ١٦٠ و١٠٠.
    اللي مش مثبت هنا: مين صاحب أي طلب في الحقيقة — التوزيع في الملف ده مبني،
@@ -28,22 +30,22 @@ const o = (total, pay_method, pay_state, status, day, customer, phone) => ({
 });
 /* the sixteen demo-elite rows; the two uncollected ones belong to ياسمين and نور */
 const ORDERS = [
-  o(130, 'transfer', 'confirmed', 'done', 19, 'أحمد سيد', '01000000001'),
-  o(65,  'instapay', 'confirmed', 'done', 18, 'منى عبد الله', '01000000002'),
-  o(175, 'instapay', 'confirmed', 'done', 17, 'سارة حسن', '01000000003'),
-  o(100, 'transfer', 'awaiting',  'new',  16, 'نور الشربيني', '01000000006'),
-  o(160, 'transfer', 'awaiting',  'new',  15, 'ياسمين خالد', '01000000005'),
-  o(120, 'transfer', 'confirmed', 'done', 10, 'كريم فتحي', '01000000004'),
-  o(140, 'cod',      'confirmed', 'done', '09', 'أحمد سيد', '01000000001'),
-  o(90,  'instapay', 'confirmed', 'done', '08', 'منى عبد الله', '01000000002'),
-  o(110, 'transfer', 'confirmed', 'done', '07', 'سارة حسن', '01000000003'),
-  o(150, 'cod',      'confirmed', 'done', '06', 'كريم فتحي', '01000000004'),
-  o(130, 'instapay', 'confirmed', 'done', '05', 'محمود علي', '01000000007'),
-  o(100, 'transfer', 'confirmed', 'done', '04', 'محمود علي', '01000000007'),
-  o(160, 'cod',      'confirmed', 'done', '03', 'عمر صلاح', '01000000008'),
-  o(105, 'instapay', 'confirmed', 'done', '02', 'عمر صلاح', '01000000008'),
-  o(95,  'transfer', 'confirmed', 'done', '01', 'أحمد سيد', '01000000001'),
-  o(210, 'instapay', 'confirmed', 'done', '01', 'كريم فتحي', '01000000004')
+  o(130, 'transfer', 'confirmed', 'done', 19, 'customer-1', '01000000001'),
+  o(65,  'instapay', 'confirmed', 'done', 18, 'customer-2', '01000000002'),
+  o(175, 'instapay', 'confirmed', 'done', 17, 'customer-3', '01000000003'),
+  o(100, 'transfer', 'awaiting',  'new',  16, 'customer-6', '01000000006'),
+  o(160, 'transfer', 'awaiting',  'new',  15, 'customer-5', '01000000005'),
+  o(120, 'transfer', 'confirmed', 'done', 10, 'customer-4', '01000000004'),
+  o(140, 'cod',      'confirmed', 'done', '09', 'customer-1', '01000000001'),
+  o(90,  'instapay', 'confirmed', 'done', '08', 'customer-2', '01000000002'),
+  o(110, 'transfer', 'confirmed', 'done', '07', 'customer-3', '01000000003'),
+  o(150, 'cod',      'confirmed', 'done', '06', 'customer-4', '01000000004'),
+  o(130, 'instapay', 'confirmed', 'done', '05', 'customer-7', '01000000007'),
+  o(100, 'transfer', 'confirmed', 'done', '04', 'customer-7', '01000000007'),
+  o(160, 'cod',      'confirmed', 'done', '03', 'customer-8', '01000000008'),
+  o(105, 'instapay', 'confirmed', 'done', '02', 'customer-8', '01000000008'),
+  o(95,  'transfer', 'confirmed', 'done', '01', 'customer-1', '01000000001'),
+  o(210, 'instapay', 'confirmed', 'done', '01', 'customer-4', '01000000004')
 ];
 custRows = new Function('rsCollected', 'ORDERS', 'window', grab('custRows') + '; return custRows;')(rsCollected, ORDERS, window);
 const sum = a => a.reduce((s, x) => s + Number(x.total || 0), 0);
@@ -52,7 +54,7 @@ assert.equal(header.got, 1780); assert.equal(header.pending, 260);
 
 const rows = custRows() || [];
 const tab = Object.fromEntries(rows.map(c => [c.name, (c.pending || 0)]));
-const EXPECT = { 'أحمد سيد': 0, 'منى عبد الله': 0, 'سارة حسن': 0, 'كريم فتحي': 0, 'ياسمين خالد': 160, 'نور الشربيني': 100, 'محمود علي': 0, 'عمر صلاح': 0 };
+const EXPECT = { 'customer-1': 0, 'customer-2': 0, 'customer-3': 0, 'customer-4': 0, 'customer-5': 160, 'customer-6': 100, 'customer-7': 0, 'customer-8': 0 };
 console.log('customers tab, per customer (rule read from dashboard.html):');
 for (const [n, v] of Object.entries(EXPECT)) console.log('  ' + n + ': ' + (tab[n] === undefined ? 'MISSING' : tab[n]));
 const total = Object.values(tab).reduce((a, b) => a + b, 0);

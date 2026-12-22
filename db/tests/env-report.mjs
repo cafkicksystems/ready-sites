@@ -16,6 +16,13 @@ for (const n of names) console.log('  ' + n + '  [' + valueClass(env[n]) + ']');
 const suspects = names.filter((n) => NAME_SUSPECT.test(n));
 console.log('names that look like credentials or endpoints: ' + (suspects.length ? suspects.join(', ') : 'none'));
 
+const allow = (env.RS_ALLOW_ENV || '').split(/\s+/).filter(Boolean);
+if (allow.length) {
+  const extra = names.filter((n) => !allow.includes(n));
+  console.log('allowlist from the launcher: ' + allow.join(', '));
+  console.log('names outside the allowlist: ' + (extra.length ? extra.join(', ') : 'none'));
+  assert.equal(extra.length, 0, 'the run inherited nothing beyond the documented allowlist');
+}
 const leaking = names.filter((n) => VALUE_PROD.test(env[n] || ''));
 console.log('variables whose value matches a production endpoint, connection string or key shape: ' + (leaking.length ? leaking.join(', ') : 'none'));
 assert.equal(leaking.length, 0, 'no inherited value carries a production endpoint, connection string or key');
