@@ -29,16 +29,9 @@ AS $function$
     and not coalesce(erase_pending, false)
     and not coalesce(is_demo, false)
     and coalesce(handle,'') not like 'fixture-%'
-    /* الجاهزية: رقم حقيقي، ومواعيد كتبها صاحب المحل، وصنف واحد على الأقل بتاعه وبصورته،
-       والدفع اللي المنصة أكدته (shop_paid_ok — مكان واحد بس للحتة دي) */
-    and regexp_replace(coalesce(phone,''), '\D', '', 'g') ~ '^[0-9]{8,}$'
-    and regexp_replace(coalesce(phone,''), '\D', '', 'g') !~ '0{6}$'
-    and coalesce(public.hours_owner_set(hours_struct), false)
-    and exists (select 1 from products p
-                 where p.slug = s.slug and coalesce(p.active, true)
-                   and not coalesce(p.from_template, false)
-                   and coalesce(p.image,'') ~ '^https://')
-    and public.shop_paid_ok(s.slug);
+    /* الجاهزية في مكان واحد: shop_ready في shop-onboarding.sql. الملف ده بيتطبق
+       بعده، وبيعتمد عليه. أي تعديل على معنى «جاهز» يحصل هناك وبس. */
+    and public.shop_ready(s.slug);
 $function$;
 
 commit;

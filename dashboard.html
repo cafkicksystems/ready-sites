@@ -965,12 +965,62 @@ function setupSteps(){
   /* الستة الأساسيين من window.RS_SETUP_STEPS — نفس الدالة اللي صفحة البداية بتقراها، عشان اللوحة هناك
      ما تقولش "جاهز" واللي هنا لسه ناقص. البند الزيادة خاص بالداشبورد: أصناف النوع القديم. */
   const st=window.RS_SETUP_STEPS(SHOP,PRODUCTS,t);
-  return st.concat(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', t_en:'Old-style items are still there', tab:'products'}]:[]);
+  const out=st.concat(samplesLeft()?[{k:'samples', ok:false, t:'أصناف النوع القديم لسه موجودة', t_en:'Old-style items are still there', tab:'products'}]:[]);
+  return mergeServerSteps(out);
+}
+/* الحقيقة من السيرفر: البنود اللي الفهرس العام بيحكم فيها (رقم، عنوان، مواعيد، صنف بصورته، الدفع)
+   بتاخد علامتها من shop_onboarding مش من حساب الصفحة. من غير كده البطاقة كانت بتعلّم
+   «مواعيد العمل» صح والفهرس لسه بيقول ناقص، وده أسوأ من مفيش بطاقة. */
+function mergeServerSteps(st){
+  if(!ONB || !Array.isArray(ONB.items)) return st;
+  const by={}; ONB.items.forEach(function(i){ by[i.key]=i; });
+  const map={phone:'phone', addr:'address', hours:'hours', photo:'product'};
+  const out=st.map(function(x){
+    const k=map[x.k];
+    if(k && by[k]) return Object.assign({}, x, {ok:!!by[k].done});
+    return x;
+  });
+  /* الدفع مش في القايمة المحلية أصلاً: بيظهر بس لو السيرفر قال لسه مش متأكد */
+  if(by.payment && !by.payment.done && !out.some(function(x){ return x.k==='payment'; })){
+    out.push({k:'payment', ok:false, t:'الدفع', t_en:'Payment', tab:'info'});
+  }
+  return out;
 }
 /* موقعك شغال ولا لأ + حالة الاشتراك: نفس المصدر اللي الكونسول بيقرا منه —
    shop_paid_ok للدفع (البوابة والاشتراك)، وأعمدة sub_* على صف المحل نفسه اللي الكونسول بيقراه.
    الداشبورد مبيحسبش الدفع بنفسه، عشان الشاشة والكونسول ما يختلفوش. */
 let LIVE_PAID=null;
+/* قائمة التجهيز من السيرفر: shop_onboarding هي نفس الدالة اللي الفهرس العام بيقرا منها
+   (shop_ready). الداشبورد مبيحسبش «جاهز» بنفسه عشان الشاشة تقول حاجة والفهرس يقول غيرها. */
+let ONB=null, ONB_SIG='';
+function onbLabel(k,en){
+  const L={phone:['رقم موبايل حقيقي','Your mobile number'],
+           address:['عنوان المحل','Shop address'],
+           hours:['مواعيد المحل','Your hours'],
+           product:['صنف واحد بصورته','One item with its photo'],
+           payment:['الدفع','Payment']};
+  const v=L[k]; return v?(en?v[1]:v[0]):k;
+}
+function paintOnbLine(){
+  const el=document.getElementById('onbLine'); if(!el) return;
+  const en=!!(window.RS_LANG && RS_LANG()==='en');
+  SB.rpc('shop_onboarding',{p_slug:SLUG},true).then(function(j){
+    ONB=(j&&j.ok)?j:null;
+    /* البنود نفسها بتاخد علاماتها من الرد ده، فلما الرد يوصل لازم البطاقة ترسم تاني.
+       بنقارن بصمة الرد عشان مايحصلش لف: الرسم التاني بيطلب نفس الرد، والبصمة بتبقى زي ما هي. */
+    const sig=ONB?JSON.stringify({r:ONB.ready===true,m:ONB.missing||[]}):'none';
+    if(sig!==ONB_SIG){ ONB_SIG=sig; try{ paintChecklist(); }catch(e){ console.error('onb repaint',e); } }
+    const box=document.getElementById('onbLine'); if(!box) return;
+    if(!ONB){ box.innerHTML=''; return; }
+    if(ONB.ready===true){
+      box.innerHTML='<span class="onbok">'+(en?'Listed in the platform index ✓':'ظاهر في فهرس المنصة ✓')+'</span>';
+      return;
+    }
+    const miss=(ONB.missing||[]).map(function(k){ return onbLabel(k,en); }).join(en?', ':'، ');
+    box.innerHTML='<span class="onbno">'+(en?'Not listed in the platform index yet':'مش ظاهر في فهرس المنصة لسه')
+      +(miss?(en?' — missing: ':' — ناقص: ')+esc(miss):'')+'</span>';
+  }).catch(function(){ ONB=null; const box=document.getElementById('onbLine'); if(box) box.innerHTML=''; });
+}
 function livePaid(){
   if(LIVE_PAID!==null) return Promise.resolve(LIVE_PAID);
   return SB.rpc('shop_paid_ok',{p_slug:SLUG},true).then(function(v){ LIVE_PAID=!!v; return LIVE_PAID; })
@@ -1059,7 +1109,9 @@ async function paintLive(){
 function paintChecklist(){
   try{ paintLive(); }catch(e){ console.warn('live',e); }
   const box=document.getElementById('setup'); if(!box) return;
-  const st=setupSteps(), done=st.filter(x=>x.ok).length, all=done===st.length;
+  const st=setupSteps(), done=st.filter(x=>x.ok).length;
+  /* «جاهز» = السيرفر بيقول جاهز. لو لسه مفيش رد، بنمشي على البنود بس ومش بنكتب ✓ الجاهزية. */
+  const all=done===st.length && (!ONB || ONB.ready===true);
   /* الشيك ليست أول شاشة بيشوفها صاحب المحل، فكل حاجة فيها بلغة الصفحة:
      العنوان، العدّاد، البنود، وزرار الإصلاح */
   const en = !!(window.RS_LANG && RS_LANG()==='en');
@@ -1073,6 +1125,7 @@ function paintChecklist(){
     <div class="hd"><b>${hd}</b><span class="cnt">${cnt}</span></div>
     ${all?'':'<div class="bar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'}
     <ul>${st.map(x=>`<li class="${x.ok?'ok':''}"><span class="dot">${x.ok?'✓':'•'}</span><span>${esc((en&&x.t_en)||x.t)}</span>${x.ok?'':`<button data-go="${x.tab}">${fix}</button>`}</li>`).join('')}</ul>
+    <div id="onbLine" class="tiny" style="margin-top:.45rem"></div>
   </div>`;
   /* an empty shop needs the guidance first; once there is a product the list comes first */
   const pp=document.getElementById('p-products');
@@ -1081,6 +1134,7 @@ function paintChecklist(){
     if(has){ if(pp.nextElementSibling!==box) pp.parentNode.insertBefore(box, pp.nextElementSibling); }
     else { const tabs=box.parentNode.querySelector('.tabs'); if(tabs&&tabs.nextElementSibling!==box) box.parentNode.insertBefore(box, tabs.nextElementSibling); }
   }
+  paintOnbLine();
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
     const t=b.dataset.go, tabBtn=main.querySelector('.tab[data-t="'+t+'"]'); if(tabBtn) tabBtn.click();
     const p=document.getElementById('p-'+t); if(p) p.scrollIntoView({behavior:'smooth',block:'start'});
@@ -3094,6 +3148,14 @@ function drawShopQR(scope){
   };
 }
 
+/* التيك متعلّم بس لو الختم المحفوظ بيشهد لنفس النص اللي في الخانة. الختم القديم اللي
+   ملهوش قيمة محفوظة (صفوف قبل العمود) بيتحسب على النص الحالي، زي القاعدة. */
+function addrConfirmedNow(){
+  if(!SHOP.address_confirmed_at) return false;
+  const v=SHOP.address_confirmed_value;
+  if(v==null) return true;
+  return String(v).trim()===String(SHOP.address||'').trim();
+}
 function paintInfo(){
   const el=document.getElementById('p-info');
   el.innerHTML = `<div class="sect"><h2>بيانات المحل</h2>
@@ -3164,6 +3226,10 @@ function paintInfo(){
     <div style="display:none">
     </div>
     <label>العنوان</label><input id="iAddr" aria-label="العنوان" value="${esc(SHOP.address||'')}">
+    <label class="tiny" style="display:flex;align-items:center;gap:.4rem;margin:.35rem 0 .1rem;font-weight:600">
+      <input type="checkbox" id="iAddrOk" ${addrConfirmedNow()?'checked':''} aria-label="العنوان ده صح">
+      <span>العنوان ده صح — أنا متأكد إنه عنوان محلي</span></label>
+    <p class="tiny muted" style="margin:0 0 .5rem">بيتأكد لما تحط العنوان بنفسك. العنوان اللي لسه على نص القالب مش بيتحسب عنوانك لحد ما تأكده هنا.</p>
     <details class="pen" style="margin-top:.7rem"><summary class="tiny muted">إنجليزي (اختياري) — بيظهر للزائر اللي بيفتح المتجر بالإنجليزي</summary>
       <label>اسم المحل</label><input id="iNameEn" dir="ltr" aria-label="اسم المحل بالإنجليزي" value="${esc(SHOP.name_en||'')}" placeholder="Happy Sweets">
       <label>وصف قصير</label><input id="iTagEn" dir="ltr" aria-label="وصف قصير بالإنجليزي" value="${esc(SHOP.tagline_en||'')}" placeholder="Fresh cakes every day">
@@ -3491,6 +3557,11 @@ function paintInfo(){
   const gatePhone=()=>{ const sb=el.querySelector('#saveInfo'); if(sb) sb.disabled=!phoneReal(); setPhoneLine('save'); };
   const showAreaWarn=()=>{ if(!phoneReal()) setPhoneLine('area'); };
   const phIn=el.querySelector('#iPhone'); if(phIn) phIn.addEventListener('input',gatePhone);
+  /* التأكيد مالوش لازمة بعد أي تعديل: التيك بيتشال مع أول حرف جديد في العنوان،
+     وصاحب المحل لازم يعلّم عليه تاني لو العنوان الجديد صح. كده علامة قديمة
+     مستحيل تتبعت مع نص جديد. */
+  const addrIn=el.querySelector('#iAddr'), addrOkEl=el.querySelector('#iAddrOk');
+  if(addrIn && addrOkEl) addrIn.addEventListener('input',()=>{ if(addrOkEl.checked) addrOkEl.checked=false; });
   const abEl=el.querySelector('#areasBox'); if(abEl){ abEl.addEventListener('focusin',showAreaWarn); abEl.addEventListener('input',showAreaWarn); }
   const aaEl=el.querySelector('#areaAdd'); if(aaEl) aaEl.addEventListener('click',showAreaWarn);
   gatePhone();
@@ -3502,6 +3573,10 @@ function paintInfo(){
       el.querySelector('#iPhone').focus(); return; }
     CAP_HITS.length=0;
     const patch={name:el.querySelector('#iName').value.trim(),tagline:el.querySelector('#iTag').value.trim(),lang:pickLang,name_en:el.querySelector('#iNameEn').value.trim(),tagline_en:el.querySelector('#iTagEn').value.trim(),address_en:el.querySelector('#iAddrEn').value.trim(),
+      /* التأكيد بيتبعت بس لما الصاحب يعلّم عليه، وبيتبعت بالنص نفسه: السيرفر بيرفض
+         أي تأكيد مش مطابق للعنوان، فعلامة قديمة من نص تاني مابتعبرش تأكيد. */
+      ...(el.querySelector('#iAddrOk') && el.querySelector('#iAddrOk').checked && el.querySelector('#iAddr').value.trim()
+          ? {address_confirmed:el.querySelector('#iAddr').value.trim()} : {}),
       phone:ph,whatsapp:arDigits(el.querySelector('#iWa').value).replace(/\D/g,''),
       currency:el.querySelector('#iCur').value.trim()||'ج.م',
       address:el.querySelector('#iAddr').value.trim(),
@@ -3527,6 +3602,9 @@ function paintInfo(){
     try{ await pruneProds(pl); }
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
     try{ needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); Object.assign(SHOP,patch);
+      /* نفس قاعدة السيرفر على الصفحة: ختم جديد لو التأكيد اتبعت، ومسح لو العنوان اتغيّر من غيره */
+      if(patch.address_confirmed){ SHOP.address_confirmed_at=new Date().toISOString(); SHOP.address_confirmed_value=patch.address_confirmed; }
+      else if(SHOP.address!==patch.address){ SHOP.address_confirmed_at=null; SHOP.address_confirmed_value=null; }
       /* الأرقام اللي السيرفر رجّعها هي الصح: لو رقم اتقلّم، قول لصاحب المحل بدل ما يكتشفه بعدين */
       const feeEl=document.getElementById('iFee'), minEl=document.getElementById('iMin');
       if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
