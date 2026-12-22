@@ -992,7 +992,7 @@ function mergeServerSteps(st){
 let LIVE_PAID=null;
 /* قائمة التجهيز من السيرفر: shop_onboarding هي نفس الدالة اللي الفهرس العام بيقرا منها
    (shop_ready). الداشبورد مبيحسبش «جاهز» بنفسه عشان الشاشة تقول حاجة والفهرس يقول غيرها. */
-let ONB=null;
+let ONB=null, ONB_SIG='';
 function onbLabel(k,en){
   const L={phone:['رقم موبايل حقيقي','Your mobile number'],
            address:['عنوان المحل','Shop address'],
@@ -1006,6 +1006,10 @@ function paintOnbLine(){
   const en=!!(window.RS_LANG && RS_LANG()==='en');
   SB.rpc('shop_onboarding',{p_slug:SLUG},true).then(function(j){
     ONB=(j&&j.ok)?j:null;
+    /* البنود نفسها بتاخد علاماتها من الرد ده، فلما الرد يوصل لازم البطاقة ترسم تاني.
+       بنقارن بصمة الرد عشان مايحصلش لف: الرسم التاني بيطلب نفس الرد، والبصمة بتبقى زي ما هي. */
+    const sig=ONB?JSON.stringify({r:ONB.ready===true,m:ONB.missing||[]}):'none';
+    if(sig!==ONB_SIG){ ONB_SIG=sig; try{ paintChecklist(); }catch(e){ console.error('onb repaint',e); } }
     const box=document.getElementById('onbLine'); if(!box) return;
     if(!ONB){ box.innerHTML=''; return; }
     if(ONB.ready===true){
