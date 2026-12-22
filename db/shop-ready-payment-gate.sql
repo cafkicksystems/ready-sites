@@ -1,21 +1,34 @@
-/* One place for the payment half of "ready" (main, 2026-12-22).
-   The go-live rule is now: a real phone, hours the owner set himself, at least one product of
-   his own with a photo, AND the platform has approved his payment. The payment console is being
-   built separately, so this file adds the one predicate the sitemap asks and leaves it returning
-   true until that console can answer. Whoever lands the payment approval changes this function
-   and nothing else; shop_index already calls it, so there is no second definition of ready. */
+/* One place for the payment half of "public" (main, 2026-12-22, filled in 16:50).
+   The go-live rule is: a real phone, hours the owner set himself, at least one product of his
+   own with a photo, AND the platform has approved his payment. This file owns the payment half
+   and nothing else; shop_index and the /s/<handle> route both ask it, so there is one answer.
+
+   البوابة كانت `select true` من ٢٢ ديسمبر الصبح: مفيش محل اتقفل بسبب الدفع، لأن اللي
+   بيسأل عليه كان بيقول أيوة دايمًا. القاعدة بقت:
+   - محل من غير اشتراك مطلوب (sub_required = false): الدفع مش مطلوب، فالمحل زي ما هو.
+   - الديمو ومحلات fixture-: نفس الإعفاء اللي كان، عشان المتاجر اللي بنعرضها ما تتقفلش.
+   - اشتراك مطلوب: لازم يبقى فيه تاريخ انتهاء في المستقبل، ومفيش تعليق.
+     مش مدفوع، أو معلّق، أو منتهي = مش منشور.
+   الصف مش موجود = false. */
 begin;
 
 CREATE OR REPLACE FUNCTION public.shop_paid_ok(p_slug text)
  RETURNS boolean
- LANGUAGE sql
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  /* TODO(payment-gate): return whether the platform has confirmed this shop's payment.
-     Nothing else in the readiness test should need to change when this becomes real. */
-  select true;
-$function$;
+declare s shops;
+begin
+  select * into s from shops where slug = p_slug or lower(handle) = lower(coalesce(p_slug,'')) limit 1;
+  if s.slug is null then return false; end if;
+  /* الديمو ومحلات الاختبار بتاعتنا: إعفاء زي ما هو، مش موضوع القرار */
+  if coalesce(s.is_demo, false) or coalesce(s.handle,'') ilike 'fixture-%' then return true; end if;
+  if not coalesce(s.sub_required, false) then return true; end if;
+  if s.sub_suspended_at is not null then return false; end if;
+  if s.sub_expires_at is null then return false; end if;
+  return s.sub_expires_at > now();
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.shop_index()
  RETURNS jsonb
