@@ -178,8 +178,6 @@ const isSlotBook = ()=> isRental() ? false : (shopAction() ? shopAction()==='boo
    may show a cart, a booking or rental kind never does, and a menu-only shop has no cart either */
 const shopKind = ()=> (shop && shop.kind) || (isRental()?'rental':isBook()?'booking':'order');
 /* الشريط الأحمر بيقول للعميل يعمل إيه: محل طلبات بيطلب، محل مواعيد بيحجز، والإيجار مالوش طلبات خالص */
-const closedNextKey = ()=> shopKind()==='booking' ? 'closed.nextBook' : (shopKind()==='rental' ? 'closed.nextRent' : 'closed.next');
-const closedPKey = ()=> shopKind()==='booking' ? 'closed.pBook' : (shopKind()==='rental' ? 'closed.pRent' : 'closed.p');
 /* بوابة الطلب: متبنية وجاهزة، ومقفولة لحد ما الكلام اللي بيتقال للعميل يتوافق عليه.
    لما تتشغّل: الأصناف والأسعار بتفضل ظاهرة، وأزرار الإضافة والسلة بتختفي. */
 const ORDER_GATE_ON = true;
@@ -943,7 +941,6 @@ function paint(){
   ].join('');
   app.innerHTML = `
   ${menuPending()?`<div class="gate-bar" dir="auto">${tx('gate.menu')}</div>`:(orderGated()?`<div class="gate-bar" dir="auto">${tx(gateOffKey())}</div>`:'')}
-  ${shop.closed?`<div class="closed-bar"><b>${tx('closed.t')}</b> — ${tx(closedPKey())}${hasHours?' · '+tx('closed.open')+' '+esc(arNum(hrsTxt)):''}</div>`:(shop.open_now===false?`<div class="closed-bar">${shop.next_open?esc(tx(closedNextKey()).replace('{t}',fmtOpen(shop.next_open))):esc(tx(closedPKey()))}</div>`:'')}
   <header class="topbar"><div class="wrap"><div class="in">
     <div class="logo">${esc(initial)}</div>
     <div class="brand"><span dir="auto">${esc(sname())}</span><small dir="auto">${esc(stag())}</small></div>
@@ -991,7 +988,7 @@ function paint(){
   /* الشريط اللي فوق الأقسام بيترسم هنا، فلازم نعلّم اللغة المختارة بعد الرسم مش قبله */
   try{ markLang(); }catch(e){}
   const cartBtn=document.getElementById('cartBtn');
-  if(cartBtn) cartBtn.onclick = ()=>{ if(shop.closed){ toast(tx('err.closed')); return; } openSheet(); };
+  if(cartBtn) cartBtn.onclick = ()=>{ openSheet(); };
   const qi=document.getElementById('q'); qi.oninput=()=>{q=qi.value;paintList();};
   const so=document.getElementById('sort'); so.value=sortBy; so.onchange=()=>{sortBy=so.value;paintList();};
   if(shop&&shop.menu_only){
@@ -1207,9 +1204,6 @@ function add(id,quiet){
   if(pr&&pr.sold_out&&!isSlotBook()){ toast(tx('err.sold')); return; }
   if(isSlotBook()){ openBooking(id); return; }
   if(isRental()){
-    /* المحل المقفول مؤقتًا: الزائر لسه شايف الوحدات، بس الحجز الجديد بيترفض
-       قبل أي شبكة، والخادم بيرفضه كمان لو حد نادى الحجز مباشرة */
-    if(shop.closed){ toast(tx('rt.errClosed')); return; }
     cart={}; cart[id]=1; saveCart(); step='cart'; openSheet(); return;
   }
   if(pr&&varsOf(pr).length){ openProduct(id); return; }
@@ -1594,7 +1588,7 @@ function renderBookSheet(){
       const dn=dt.getDate();
       const cl=bkClosedDay(d,s);
       return `<button type="button" class="bk-day${cl?' off':''}${d===bDate?' on':''}" data-d="${d}"${cl?' disabled':''}>`+
-        `<span>${esc(wd)}</span><b>${cl?tx('bk.closed'):esc(dn)}</b></button>`;
+        `<span>${esc(wd)}</span><b>${esc(dn)}</b></button>`;
     }).join('')}</div></div>
     ${s.staff.length?`<div class="bk-sec"><label>${tx('bk.staff')}</label><div class="bk-staff">
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">${tx('bk.anyStaff')}</button>
@@ -1655,7 +1649,6 @@ async function submitBooking(){
       else if(err==='wrong_kind'){ toast(tx('bk.errWrongKind'), {label: tx('err.openOrder'), run: goShopFlow}); }
       else if(err==='past'){ toast(tx('bk.errPast')); bStep='pick'; renderBookSheet(); }
       else if(err==='far'){ toast(tx('bk.errFar')); bStep='pick'; renderBookSheet(); }
-      else if(err==='closed'){ toast(tx('bk.errClosed')); bStep='pick'; renderBookSheet(); }
       else if(err==='gate'){ toast(tx(gateOffKey())); }
       else if(err==='menu'){ toast(tx('gate.menu')); }
       else if(err==='hours'||err==='slot'){ toast(tx('bk.errSlot')); bStep='pick'; renderBookSheet(); }
@@ -1987,7 +1980,6 @@ async function refreshBusy(){
 }
 async function submitRental(){
   if(STARTER) return starterNote();
-  if(shop.closed){ toast(tx('rt.errClosed')); return; }
   if(orderGated()){ toast(tx(menuPending()?'gate.menu':gateOffKey())); return; }
   const name=(document.getElementById('fName').value||'').trim();
   const phone=(document.getElementById('fPhone').value||'').trim();
@@ -2007,7 +1999,6 @@ async function submitRental(){
       if(err==='booked'){ toast(tx('rt.errBooked')); step='cart'; renderSheet(); paintList(); }
       else if(err==='min_days'){ toast(tx('rt.errMin').replace('{n}',String(r.min_days)).replace('{u}',unitWordN(Number(r.min_days)||1))); }
       else if(err==='past'){ toast(tx('rt.errPast')); }
-      else if(err==='closed'){ toast(tx('rt.errClosed')); step='cart'; renderSheet(); paintList(); }
       else if(err==='gate'){ toast(tx(gateOffKey())); }
       else if(err==='menu'){ toast(tx('gate.menu')); }
       else if(err==='demo'){ toast(tx('demo.refuseOrder')); step='cart'; renderSheet(); }
@@ -2173,7 +2164,6 @@ async function submitOrder(){
     if(r&&r.error==='area'){ toast(tx('err.area')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_early'){ toast(tx('when.early')+arNum(r.prep||30)+tx('when.earlyUnit')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='when_far'){ toast(tx('when.far')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(r&&r.error==='when_closed'){ cust.when=''; renderSheet(); toast(tx('when.closed')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&['coupon','coupon_min','coupon_missing','coupon_paused','coupon_expired','coupon_used_up','coupon_unavailable','coupon_no_gain'].includes(r.error)){
       const why=couponErrText(r);
       cp=null; cust.coupon=(pending.payload&&pending.payload.coupon)||cust.coupon||''; couponNote=why; renderSheet(); toast(why);
@@ -2186,14 +2176,6 @@ async function submitOrder(){
     if(r&&r.error==='menu'){ toast(tx('gate.menu')); btn.disabled=false; return; }
     if(r&&r.error==='gate'){ toast(tx(gateOffKey())); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='qty_max'){ qtyNoteId=String(r.item||''); step='cart'; renderSheet(); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(r&&r.error==='closed'){
-      /* السيرفر رفض لأن المحل قفل (ممكن يكون قفل بعد ما العميل فتح الصفحة): بنقول امتى يفتح
-         وبنسيب السلة زي ما هي، وما بيتكتبش أي طلب */
-      const line=r.next_open?tx('err.closedNext').replace('{t}',fmtOpen(r.next_open)):tx('err.closed2');
-      closedNote(line);
-      btn.disabled=false; btn.textContent=checkoutConfirm(bk);
-      return;
-    }
     if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); refreshShop(); return; }
     if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r&&r.error==='wrong_kind'){
