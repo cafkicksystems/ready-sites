@@ -156,8 +156,8 @@ const needAddr = ()=> TPL().needAddr===true;
 /* اختيار صاحب المحل وقت الإنشاء هو اللي بيحدد المحل بيعمل إيه. محل بلا اختيار (كل الموجود
    النهاردة) بيرجع بالظبط للتعبيرات القديمة بتاعته، فمفيش محل شغال بيتغيّر سلوكه. */
 const shopAction = ()=> (shop && (shop.action==='booking'||shop.action==='order'||shop.action==='cart')) ? shop.action : null;
-const isBook = ()=> shopAction() ? shopAction()==='booking' : /^احجز/.test(TPL().cta||'');
-const isRental = ()=> shopAction() ? false : TPL().rental===true;
+const isBook = ()=> (!isRental() && shopAction()) ? shopAction()==='booking' : /^احجز/.test(TPL().cta||'');
+const isRental = ()=> TPL().rental===true;
 /* flats are a stay and cars are a trip: the two date labels are not the same words */
 const stayRental = ()=> isRental() && TPL().datePair==='stay';
 const rtx = (k)=>{
@@ -173,7 +173,7 @@ const retx = (k)=> tx(isRental()? ('ret.rental'+k.slice(4).replace(/^./,c=>c.toU
 /* وحدة المدة وعدّها: الدالة في i18n.js عشان صفحة المتابعة تستخدم نفس الصيغ */
 const unitWord = ()=> { const w=TPL().unitWord||'ليلة'; return window.RS_unitWord?window.RS_unitWord(w):w; };
 const unitWordN = (n)=> { const w=TPL().unitWord||'ليلة'; return window.RS_unitWordN?window.RS_unitWordN(n,w):(String(Number(n)||0)+' '+w); };
-const isSlotBook = ()=> shopAction() ? shopAction()==='booking' : (isBook() && !isRental());
+const isSlotBook = ()=> isRental() ? false : (shopAction() ? shopAction()==='booking' : isBook());
 /* the kind comes from the shop row (public.shop_kind), not from guessing at the template: an order kind
    may show a cart, a booking or rental kind never does, and a menu-only shop has no cart either */
 const shopKind = ()=> (shop && shop.kind) || (isRental()?'rental':isBook()?'booking':'order');
@@ -1191,7 +1191,7 @@ document.addEventListener('click',e=>{
 function add(id,quiet){
   const pr=byId(id);
   /* على محل باختيار «طلب»: الزرار بيضيف وبيفتح الفورم على طول. «سلة»: بيضيف وبيفضل مكانه. */
-  if(shopAction()==='order' && !((isSlotBook()||isRental()) && orderGated())){
+  if(shopAction()==='order' && !isRental() && !(isSlotBook() && orderGated())){
     if(pr&&pr.sold_out){ toast(tx('err.sold')); return; }
     if(pr&&varsOf(pr).length){ openPmSheet(id); return; }
     cart[id]=(cart[id]||0)+1; saveCart(); paintCount(); paintList();
@@ -1314,7 +1314,7 @@ function renderPm(){
   const pmMEl=document.getElementById('pmM'); if(pmMEl) pmMEl.onclick=()=>{ if(pmQty>1){pmQty--;renderPm();} };
   const pmPEl=document.getElementById('pmP'); if(pmPEl) pmPEl.onclick=()=>{ if(pmQty<QTY_MAX){ pmQty++; renderPm(); } };
   pm.querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{ pmVar=b.dataset.vr; renderPm(); });
-  const pmA=document.getElementById('pmAdd'); if(pmA) pmA.onclick=()=>{ const k=vKey(p.id, hv?pmVar:''); cart[k]=(cart[k]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); if(shopAction()==='order'){ Promise.resolve(openSheet()).then(()=>{ step='form'; renderSheet(); }); return; } toast(isBook()?tx('toast.addedBook'):tx('toast.added')); };
+  const pmA=document.getElementById('pmAdd'); if(pmA) pmA.onclick=()=>{ const k=vKey(p.id, hv?pmVar:''); cart[k]=(cart[k]||0)+pmQty; saveCart(); paintCount(); paintList(); closePm(); if(shopAction()==='order' && !isRental()){ Promise.resolve(openSheet()).then(()=>{ step='form'; renderSheet(); }); return; } toast(isBook()?tx('toast.addedBook'):tx('toast.added')); };
 }
 function renderPmRental(p,e){
   const st=unitState(p), min=Math.max(1,Number(p.min_days)||1);

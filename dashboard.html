@@ -377,9 +377,14 @@ const foodFixed = () => !!(SHOP && (typeof SHOP.menu_forced!=='undefined'
   : (window.RS_MENU_FORCED||[]).indexOf(SHOP.template)>=0));
 const shopKindOf = () => (SHOP && (SHOP.kind || tplKind(SHOP.template))) || 'order';
 const isOrderKind = () => shopKindOf()==='order';
+/* الاختيار اللي صاحب المحل عمله وقت الإنشاء هو اللي بيحدد المحل بيعمل إيه في الداشبورد كمان.
+   محل بلا اختيار (كل الموجود قبل النهاردة) بيرجع للتعبيرات القديمة زي ما هي.
+   الإيجار مش اختيار: القالب اللي بيأجّر بيفضل بيأجّر مهما كان الاختيار، لأن خطوة الزرار
+   بتتعرض لكل التجارات — عربية أو شقة باختيار «حجز» لازم تفضل تأجير. */
+const actNow = () => (SHOP && (SHOP.action==='booking'||SHOP.action==='order'||SHOP.action==='cart')) ? SHOP.action : null;
 const isRental = () => tplOf().rental===true;
-const isBookTpl = () => /^احجز/.test(tplOf().cta||'');
-const isSlot = () => isBookTpl() && !isRental();
+const isBookTpl = () => (!isRental() && actNow()) ? actNow()==='booking' : /^احجز/.test(tplOf().cta||'');
+const isSlot = () => isRental() ? false : (actNow() ? actNow()==='booking' : isBookTpl());
 const unitWord = () => tplOf().unitWord||'ليلة';
 /* شرح الوحدات بيتكتب بلغة الصفحة وبكلمة القالب نفسه: شقق بتتأجر بالليلة وعربيات باليوم.
    كان جملة عربي ثابتة، فكانت بتفضل عربي في الوضع الإنجليزي لأي قالب غير الليلة. */
@@ -2797,7 +2802,8 @@ const KIND_SITE_EN = {order:'orders and a basket', cart:'orders and a basket', b
 const kindIsEn = () => !!(window.RS_LANG && RS_LANG() === 'en');
 const kindWord = k => (kindIsEn() ? (KIND_SITE_EN[k] || '') : (KIND_SITE[k] || ''));
 const tplKind = k => { const t=(window.TEMPLATES||{})[k]||{}; return t.rental ? 'rental' : (/^احجز/.test(t.cta||'') ? 'booking' : 'order'); };
-const tplTabWord = k => tplKind(k)==='booking' ? 'الخدمات' : (tplKind(k)==='rental' ? 'الوحدات' : 'المنتجات');
+const kindForTabs = k => { const t = tplKind(k); if (t==='rental') return 'rental'; return (SHOP && SHOP.action && k === SHOP.template) ? SHOP.action : t; };
+const tplTabWord = k => kindForTabs(k)==='booking' ? 'الخدمات' : (kindForTabs(k)==='rental' ? 'الوحدات' : 'المنتجات');
 function paintKind(box){
   if(!box) return;
   const T = window.TEMPLATES||{};
