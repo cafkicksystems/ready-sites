@@ -778,6 +778,7 @@ function shell(){
       <button class="tab" data-t="products">${isSlot()?'الخدمات':(rt?'الوحدات':'المنتجات')}</button>
       ${(!isSlot()&&!rt)?'<button class="tab" data-t="reports">تقارير</button><button class="tab" data-t="customers">العملاء</button>':''}
       ${(isSlot()||isRental())?'<button class="tab" data-t="week">تقرير الأسبوع</button>':''}
+      <button class="tab" data-t="reviews">تقييمات</button>
       <button class="tab" data-t="design">التصميم</button>
       ${SITE_KIND==='present'?'<button class="tab" data-t="sreq">طلبات الموقع</button>':''}
       <button class="tab" data-t="info">بيانات المحل</button>
@@ -787,6 +788,7 @@ function shell(){
     <section class="panel" id="p-reports"></section>
     <section class="panel" id="p-customers"></section>
     <section class="panel" id="p-week"></section>
+    <section class="panel" id="p-reviews"></section>
     <section class="panel" id="p-design"></section>
     <section class="panel" id="p-sreq"></section>
     <section class="panel" id="p-info"></section>`;
@@ -797,9 +799,10 @@ function shell(){
     paintChecklist();
     if(tab==='sreq') paintSiteRequests();
     if(tab==='customers') paintCustomers();
+    if(tab==='reviews') paintReviews();
     if(tab==='week') paintWeek();
   });
-  paintStats(); paintOrders(); paintProducts(); paintReports(); paintCustomers(); paintWeek(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintBars();
+  paintStats(); paintOrders(); paintProducts(); paintReports(); paintCustomers(); paintReviews(); paintWeek(); paintDesign(); paintSiteRequests(); paintInfo(); paintChecklist(); paintClosedBar(); paintBars();
 }
 let _seenNew=null, _pollTimer=null, _titleTimer=null;
 function startPolling(){
@@ -2786,7 +2789,6 @@ function paintReports(){
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ RPERIOD=Number(b.dataset.r); paintReports(); });
   const csvBtn=el.querySelector('#csvOrders'); if(csvBtn) csvBtn.onclick=downloadOrders;
   wireCatalogue(el);
-  paintReviews();
 }
 /* نوع النشاط: بيتغيّر من هنا، والقاعدة (shop_kind_set) هي اللي بتقرر مسموح ولا مرفوض.
    مسموح بس لما مفيش حاجة تتنقل، وأصناف القالب القديمة مش بتتمسح — بنقولها للمالك صريح. */
@@ -3608,7 +3610,7 @@ function paintGal(){
 
 const rvwArWord=n=> n===1?'تقييم':(n===2?'تقييمان':((n>=3&&n<=10)?'تقييمات':(n>=11?'تقييماً':'تقييم')));
 async function paintReviews(){
-  const el=document.getElementById('p-reports'); if(!el) return;
+  const el=document.getElementById('p-reviews'); if(!el) return;
   let box=document.getElementById('rvBox');
   if(!box){ box=document.createElement('div'); box.id='rvBox'; el.appendChild(box); }
   try{
@@ -3836,7 +3838,7 @@ boot();
          scripts/ci.mjs بيمنع تاب جديد من غير سطر هنا.
          تبويبات الفورم (التصميم، بيانات المحل) مش بتترسم تاني — فيها كتابة المالك لسه متحفظة. */
       var REPAINT={orders:'paintOrders',products:'paintProducts',reports:'paintReports',customers:'paintCustomers',
-                   week:'paintWeek',sreq:'paintSiteRequests'};
+                   reviews:'paintReviews',week:'paintWeek',sreq:'paintSiteRequests'};
       var cur=document.querySelector('.tab.on'), t=cur&&cur.dataset.t;
       try{
         var rf=REPAINT[t], rfn=rf&&window[rf];
