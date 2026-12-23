@@ -7,7 +7,7 @@ import vm from 'node:vm';
 export function checkWeeklyReport(root) {
   const html = readFileSync(join(root, 'dashboard.html'), 'utf8');
   const body = name => {
-    const match = html.match(new RegExp(`^function ${name}\\(\\)\\{[\\s\\S]*?^\\}`, 'm'));
+    const match = html.match(new RegExp(`^function ${name}\\([^)]*\\)\\{[\\s\\S]*?^\\}`, 'm'));
     assert.ok(match, `dashboard function not found: ${name}`);
     return match[0];
   };
@@ -23,7 +23,9 @@ export function checkWeeklyReport(root) {
   assert.ok(addDays, 'shared calendar-day helper not found');
   vm.runInContext(addDays[0], runtime);
   runtime.addDays = runtime.window.addDays;
-  vm.runInContext(['rtMoneyRows','bkMoneyRows','weeklyReport'].map(body).join('\n'), runtime);
+  /* weeklyReport بيسأل rsCollected عن المحصّل، ولو مش في السياق الاختبار بيفشل
+     بخطأ مرجعي مش بفشل حقيقي في الكود */
+  vm.runInContext(['rsCollected','rtMoneyRows','bkMoneyRows','weeklyReport'].map(body).join('\n'), runtime);
   const row = (date, total, paid, status='confirmed', refunded_at=null) =>
     ({ d_from: date, b_date: date, total, paid, status, refunded_at });
   const report = () => vm.runInContext('weeklyReport()', runtime);
