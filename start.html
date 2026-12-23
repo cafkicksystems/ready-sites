@@ -144,6 +144,12 @@ footer a{color:var(--ink-2)}
   .steps3 li{display:block}
   .steps3 .n{display:block;margin-bottom:var(--s1)}
 }
+/* خطوة الزرار: تلات اختيارات واضحة، والاقتراح جنب اللي النشاط بيقترحه */
+.acts{display:grid;gap:10px;margin:0 0 var(--s4)}
+.act{font:inherit;text-align:start;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper);display:block;width:100%}
+.act b{display:block;font-size:1rem}
+.act small{display:block;color:var(--ink-2);font-size:.84rem;margin-top:2px}
+.act.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(26,107,86,.18)}
 </style>
 <link rel="stylesheet" href="dark.css?v=5">
 <link rel="stylesheet" href="/brand.css?v=1">
@@ -155,6 +161,84 @@ footer a{color:var(--ink-2)}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Readysite">
+<style>
+/* قائمة القوالب: الشكل واللون في كارت واحد، عشان القالب يبقى اختيار واحد مش اتنين */
+.tplcount{margin:0 0 var(--s2);font-size:13px;color:var(--muted,#6b7280)}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:var(--s3)}
+/* ستة قوالب: تلاتة في الصف على الشاشة الكبيرة، عشان الشبكة تقفل ٣×٢ من غير فراغ */
+@media (min-width:900px){ .tplgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+/* الزرار: تلات اختيارات، فكل واحد لازم يبان إنه اختيار وواحد بس منهم هو المختار */
+.act{display:flex;gap:12px;align-items:flex-start}
+.act .dot{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:3px;position:relative;background:#fff}
+.act .tx{min-width:0;display:block}
+.act.on{background:#f1f7f4}
+.act.on .dot{border-color:var(--accent)}
+.act.on .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.act:hover .dot{border-color:var(--accent)}
+.tpl{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line,#e5e7eb);border-top:3px solid var(--pc,#444);border-radius:12px;background:#fff;text-align:start;cursor:pointer}
+.tpl.on{outline:2px solid var(--pc,#444);outline-offset:1px}
+.tpl .mini{flex:0 0 auto;height:150px}
+.tpl .tn{display:flex;flex-direction:column;gap:2px}
+.tpl .tn b{font-size:14px}
+.tpl .tn small{display:flex;align-items:center;gap:6px;color:var(--muted,#6b7280);font-size:12px}
+.tpl .dotc{width:10px;height:10px;border-radius:50%;background:var(--pc,#444);display:inline-block}
+</style>
+<style>
+/* المعاينة المصغّرة: صفحة محل حقيقية بألوان القالب وصور ونص بمقاسات نسبية، مش رسم تخطيطي */
+.mini{position:relative;display:block;width:100%;box-sizing:border-box;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #ececec;height:150px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.mini i{display:block;font-style:normal}
+.mini .ph{background-size:cover;background-position:center}
+.mini .tt{background:var(--pc);opacity:.92}
+.mini .tx{background:#111;opacity:.82;border-radius:2px}
+.mini .tx2{background:#111;opacity:.45;border-radius:2px}
+.mini .pill{background:var(--pc);border-radius:99px}
+.mini .line{background:#e9e9ee}
+/* صفوف الدفتر */
+.m-a{padding:8px}
+.m-a .mh{height:62px;border-radius:6px;margin-bottom:8px}
+.m-a .r{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.m-a .r .th{width:20px;height:20px;border-radius:5px}
+.m-a .r .n{height:5px;width:46%;border-radius:2px}
+.m-a .r .p{height:9px;width:22px;border-radius:3px;margin-inline-start:auto}
+/* شبكة الصور */
+.m-b{padding:6px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:64px;gap:5px;box-sizing:border-box}
+.m-b .c{position:relative;border-radius:6px;overflow:hidden;height:64px}
+.m-b .c .tag{position:absolute;inset-inline-start:4px;bottom:4px;width:18px;height:7px;border-radius:99px}
+/* عمود بيانات */
+.m-c{padding:8px}
+.m-c .hd{display:block;height:44px;border-radius:6px;margin-bottom:8px;position:relative;overflow:hidden}
+.m-c .hd .tt{position:absolute;inset-inline-start:7px;top:11px;width:52%;height:8px;border-radius:2px}
+.m-c .hd .tx2{position:absolute;inset-inline-start:7px;top:25px;width:36%;height:4px;border-radius:2px}
+.m-c .r{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.m-c .r .th{width:19px;height:19px;border-radius:5px}
+.m-c .r .n{height:5px;width:52%;border-radius:2px}
+/* تحريري */
+.m-d{padding:9px 9px 7px}
+.m-d .kicker{width:22%;height:3px;border-radius:2px;margin-bottom:5px}
+.m-d .h{height:12px;width:82%;border-radius:2px;margin-bottom:3px}
+.m-d .h2{height:12px;width:58%;border-radius:2px;margin-bottom:7px}
+.m-d .mh{height:62px;border-radius:4px;margin-bottom:6px}
+.m-d .row{display:flex;gap:5px}
+.m-d .row .a{flex:2;height:20px;border-radius:4px}
+.m-d .row .b{flex:1;height:20px;border-radius:4px}
+/* واجهة مقسومة */
+.m-e{display:grid;grid-template-columns:1fr 1fr;height:150px;box-sizing:border-box}
+.m-e .l{position:relative}
+.m-e .l .badge{position:absolute;inset-inline-start:7px;top:7px;width:26px;height:9px;border-radius:99px}
+.m-e .r{padding:10px 9px;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.m-e .r .h{height:8px;width:86%;border-radius:2px}
+.m-e .r .h2{height:8px;width:60%;border-radius:2px}
+.m-e .r .tx2{height:4px;width:70%;border-radius:2px}
+.m-e .r .cta{width:44%;height:12px;border-radius:99px;margin-top:4px}
+.m-e .strip{position:absolute;inset-inline:0;bottom:0;display:flex;gap:3px;padding:0 6px 6px}
+.m-e .strip i{flex:1;height:26px;border-radius:4px}
+/* بينتو */
+.m-f{padding:7px;display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:150px;box-sizing:border-box}
+.m-f .big{grid-row:1 / span 2;border-radius:10px;position:relative;overflow:hidden}
+.m-f .big .tag{position:absolute;inset-inline-start:6px;bottom:6px;width:24px;height:8px;border-radius:99px}
+.m-f .s{border-radius:10px;position:relative;overflow:hidden}
+.m-f .s .tag{position:absolute;inset-inline-end:5px;top:5px;width:16px;height:7px;border-radius:99px}
+</style>
 </head>
 <body>
 
@@ -280,7 +364,7 @@ footer a{color:var(--ink-2)}
   function nm(kind,v){ if((window.__rsL||'ar')!=='en'||!v) return v;
     var m=(kind==='t')?TPL_LABEL_EN:(kind==='p')?PR_NAME_EN:FONT_NAME_EN; return m[v]||v; }
   /* كل حاجة معروضة بتتحسب من S، ومفيش محل بيتعمل في آخر الفلو: الاختيارات بس اللي بتتحفظ على الحساب */
-  var S={mode:'signup',tpl:'',preset:'',font:'cairo',num:'western',s:'a',name:'',phone:'',note:''};
+  var S={mode:'signup',tpl:'',preset:'',font:'cairo',num:'western',s:'a',name:'',phone:'',note:'',action:''};
   var step=1, user=null;
 
   function arNum(s){ var v=String(s==null?'':s);
@@ -294,7 +378,7 @@ footer a{color:var(--ink-2)}
   var toastT=0;
   function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');t.textContent=''},2800); }
   function bar(){
-    var names=['حسابك','نشاطك','الشكل','المعاينة','متجرك'];
+    var names=['حسابك','نشاطك','القالب','الزرار','المعاينة','متجرك'];
     $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">'+k+' '+esc(n)+'</span>'; }).join('');
   }
   function go(n){ step=n; paint(); var f=$('flow'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -333,7 +417,7 @@ footer a{color:var(--ink-2)}
         /* رجع بعد ما أكّد الإيميل: لو اختياراته كاملة، يروح على آخر خطوة جاهزة بزر واحد
            بدل ما يعيد الفانل من الأول */
         var complete=back&&S.tpl&&(S.name||'').length>=2&&(S.phone||'').replace(/\D/g,'').length>=8;
-        go(complete?5:(back?3:2));
+        go(resumeStep(back,complete));
       }catch(e){
         console.error(e);
         if(e&&e.code==='confirm'){
@@ -356,46 +440,123 @@ footer a{color:var(--ink-2)}
       +'<div class="grid2">'+keys.map(function(k){ var t=TPL[k], n=(t.products||[]).length;
         return '<button class="pick '+(k===S.tpl?'on':'')+'" data-k="'+esc(k)+'"><b>'+esc(nm('t',t.label||k))+'</b><small>'+n+' '+(t.rental?'وحدة':'بند')+' جاهز</small></button>'; }).join('')+'</div></div>';
     $('step').querySelectorAll('.pick').forEach(function(b){ b.onclick=function(){
-      var k=b.dataset.k; S.tpl=k; if(!S.preset) S.preset=(TPL[k]||{}).preset||'modern';
+      var k=b.dataset.k;
+      /* الاختيار بيبان الأول، وبعدها الشاشة تتغيّر — الضغطة من غير أثر بتحس إنها ما سمعتش */
+      $('step').querySelectorAll('.pick').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); b.setAttribute('aria-pressed','true');
+      S.tpl=k; if(!S.preset) S.preset=(TPL[k]||{}).preset||'modern';
       if(!S.name) S.name=defName(k);
-      go(3);
+      setTimeout(function(){ go(3); },200);
     };});
   }
 
   /* ---------- خطوة ٣: الشكل ---------- */
   var STRUCTS=[
-    {k:'a',n:'صفوف الدفتر',d:'أسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق',
-      ne:'Ledger rows',de:'Names and prices on fine rules, with one large image on top'},
+    {k:'e',n:'واجهة مقسومة',d:'صورة على نص الشاشة والكلام على النص التاني، وشريط أصناف تحتها',
+      ne:'Split hero',de:'A photograph across half the screen, the words on the other half, a product strip below'},
+    {k:'f',n:'بينتو',d:'مربعات مختلفة الحجم بحواف دائرية، صورة كبيرة وجنبها اتنين صغيرين',
+      ne:'Bento',de:'Rounded tiles of different sizes: one big photograph with two smaller ones beside it'},
+    {k:'d',n:'تحريري',d:'عنوان كبير وصورة عريضة وتقسيم غير متماثل، زي المجلة',
+      ne:'Editorial',de:'A big headline, one wide photograph and an asymmetric split, like a magazine'},
     {k:'b',n:'شبكة صور',d:'كل صنف في مربع بصورة كبيرة، زي معرض',
       ne:'Photo grid',de:'Every item in a box with a large photo, like a gallery'},
+    {k:'a',n:'صفوف الدفتر',d:'أسماء وأسعار على خطوط رفيعة، وصورة واحدة كبيرة فوق',
+      ne:'Ledger rows',de:'Names and prices on fine rules, with one large image on top'},
     {k:'c',n:'عمود بيانات',d:'المواعيد والعنوان والرقم فوق، والأصناف صفوف تحتها',
       ne:'Info column',de:'Hours, address and number on top, items as rows underneath'}
   ];
   function structNow(){ for(var i=0;i<STRUCTS.length;i++) if(STRUCTS[i].k===S.s) return STRUCTS[i]; return STRUCTS[0]; }
-  function paintLook(){
-    var pk=Object.keys(PR);
-    $('step').innerHTML='<div class="card"><h2>شكل الموقع</h2><p class="hint">اختار الشكل الأول. اللون والخط وشكل الأرقام بيشتغلوا جوّاه.</p>'
-      +'<div class="grp"><h3>الشكل</h3><div class="st3">'+STRUCTS.map(function(x){
-          var en2=((window.__rsL||'ar')==='en');
-          var sn=en2?(x.ne||x.n):x.n, sd=en2?(x.de||x.d):x.d;
-          return '<button data-s="'+x.k+'" class="'+(x.k===S.s?'on':'')+'"><span class="mini m-'+x.k+'"><i></i><i></i><i></i><i></i></span><span><b>'+esc(sn)+'</b><small>'+esc(sd)+'</small></span></button>'; }).join('')+'</div></div>'
-      +'<div class="grp"><h3>اللون</h3><div class="sw">'+pk.map(function(k){ var p=PR[k];
-          return '<button data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(nm('p',p.name||k))+'</button>'; }).join('')+'</div>'
-      +(pdescNow()?'<p class="hint tdesc">'+esc(pdescNow())+'</p>':'')+'</div>'
+  /* القالب = الشكل، مرة واحدة لكل شكل عند المنصة. اللون والخط والأرقام تحته كاختيارات
+     مستقلة، ومش بنضرب الشكل في اللون عشان القائمة تبان أكبر من اللي عندنا فعلاً.
+     العدد اللي فوق بيتحسب من الكتالوج نفسه (STRUCTS.length) مش مكتوب بالإيد. */
+  /* صورة مصغّرة لصفحة محل حقيقية: نفس ألوان القالب، صور منتجات حقيقية، ونص بمقاسات الصفحة.
+     الصور كلها من أصناف ومن داخل محل، مش مناظر مدينة. */
+  /* كل صورة في المعاينة مرسومة بالـCSS بلون القالب نفسه: مفيش أي طلب لصورة من برّه الصفحة،
+     ومفيش صور ستوك عشوائية. الشكل هو اللي بيتعرض، مش صورة حد تاني. */
+  function ph(i){
+    var ang=[135,160,200,115,75,45,20,300][i%8];
+    var soft=(i%2===0)?'rgba(255,255,255,.28)':'rgba(255,255,255,.14)';
+    return 'background-image:radial-gradient(circle at 32% 26%,'+soft+',transparent 58%),linear-gradient('+ang+'deg,var(--pc) 0%,rgba(0,0,0,.34) 100%)';
+  }
+  function miniHtml(k){
+    if(k==='a') return '<span class="mini m-a"><i class="ph mh" style="'+ph(0)+'"></i>'
+      +[1,3,5].map(function(i){ return '<span class="r"><i class="ph th" style="'+ph(i)+'"></i><i class="n tx"></i><i class="p pill"></i></span>'; }).join('')
+      +'</span>';
+    if(k==='b') return '<span class="mini m-b">'+[1,2,3,4].map(function(i){
+        return '<span class="c"><i class="ph" style="'+ph(i)+';position:absolute;inset:0"></i><i class="tag pill"></i></span>'; }).join('')+'</span>';
+    if(k==='c') return '<span class="mini m-c"><span class="hd ph" style="'+ph(4)+'"><i class="tt"></i><i class="tx2"></i></span>'
+      +[2,6,0].map(function(i){ return '<span class="r"><i class="ph th" style="'+ph(i)+'"></i><i class="n tx"></i><i class="p pill"></i></span>'; }).join('')+'</span>';
+    if(k==='d') return '<span class="mini m-d"><i class="kicker pill"></i><i class="h tx"></i><i class="h2 tx"></i>'
+      +'<i class="ph mh" style="'+ph(1)+'"></i>'
+      +'<span class="row"><i class="ph a" style="'+ph(3)+'"></i><i class="ph b" style="'+ph(0)+'"></i></span></span>';
+    if(k==='e') return '<span class="mini m-e"><span class="l ph" style="'+ph(0)+'"><i class="badge pill"></i></span>'
+      +'<span class="r"><i class="h tx"></i><i class="h2 tx"></i><i class="tx2"></i><i class="cta pill"></i></span>'
+      +'<span class="strip"><i class="ph" style="'+ph(1)+'"></i><i class="ph" style="'+ph(2)+'"></i><i class="ph" style="'+ph(3)+'"></i></span></span>';
+    return '<span class="mini m-f"><span class="big ph" style="'+ph(4)+'"><i class="tag pill"></i></span>'
+      +'<span class="s ph" style="'+ph(2)+'"><i class="tag pill"></i></span>'
+      +'<span class="s ph" style="'+ph(1)+'"><i class="tag pill"></i></span></span>';
+  }
+  function paintTemplate(){
+    var en2=((window.__rsL||'ar')==='en'), n=STRUCTS.length;
+    $('step').innerHTML='<div class="card"><h2>'+esc(uiT('قالبك'))+'</h2>'
+      +'<p class="hint">'+esc(uiT('قالب جاهز لنشاطك: اختار الشكل، وتقدر تغيّره بعدين من الداشبورد.'))+'</p>'
+      +'<p class="tplcount">'+esc(en2?(n+(n===1?' template':' templates')):(n+' قالب'))+'</p>'
+      +'<div class="tplgrid">'+STRUCTS.map(function(x){
+          var on=(x.k===S.s), xn=en2?(x.ne||x.n):x.n, xd=en2?(x.de||x.d):x.d;
+          return '<button type="button" class="tpl'+(on?' on':'')+'" data-ts="'+esc(x.k)+'" style="--pc:'+esc((PR[S.preset]||{}).primary||'#0f766e')+'">'
+            + miniHtml(x.k) + '<span class="tn"><b>'+esc(xn)+'</b><small>'+esc(xd)+'</small></span></button>';
+        }).join('')+'</div>'
+      +'<div class="grp"><h3>اللون</h3><div class="sw">'+Object.keys(PR).map(function(k){ var p=PR[k];
+          return '<button type="button" data-p="'+esc(k)+'" class="'+(k===S.preset?'on':'')+'"><i style="background:'+esc(p.primary)+'"></i>'+esc(nm('p',p.name||k))+'</button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>الخط</h3><div class="fw">'+FONTS.map(function(f){
-          return '<button data-f="'+f.k+'" class="'+(f.k===S.font?'on':'')+'" style="font-family:\''+f.f+'\',sans-serif">'+esc(nm('f',f.n))+'<small>أ ب ت ١٢٣</small></button>'; }).join('')+'</div></div>'
+          return '<button type="button" data-f="'+f.k+'" class="'+(f.k===S.font?'on':'')+'" style="font-family:\''+f.f+'\',sans-serif">'+esc(nm('f',f.n))+'<small>أ ب ت ١٢٣</small></button>'; }).join('')+'</div></div>'
       +'<div class="grp"><h3>الأرقام</h3><div class="fw">'
-      +'<button data-n="western" class="'+(S.num==='western'?'on':'')+'">123<small>1,450</small></button>'
-      +'<button data-n="arabic" class="'+(S.num==='arabic'?'on':'')+'">١٢٣<small>١٬٤٥٠</small></button></div></div>'
-      +'<button class="btn btn-p go" id="next3">شوف المعاينة</button></div>';
-    $('step').querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ S.s=b.dataset.s; paintLook(); }; });
-    $('step').querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ S.preset=b.dataset.p; paintLook(); }; });
-    $('step').querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ S.font=b.dataset.f; paintLook(); }; });
-    $('step').querySelectorAll('[data-n]').forEach(function(b){ b.onclick=function(){ S.num=b.dataset.n; paintLook(); }; });
+      +'<button type="button" data-n="western" class="'+(S.num==='western'?'on':'')+'">123<small>1,450</small></button>'
+      +'<button type="button" data-n="arabic" class="'+(S.num==='arabic'?'on':'')+'">١٢٣<small>١٬٤٥٠</small></button></div></div>'
+      +'<button class="btn btn-p go" id="next3">'+esc(uiT('كمّل للزرار'))+'</button></div>';
+    $('step').querySelectorAll('.tpl').forEach(function(b){ b.onclick=function(){ S.s=b.dataset.ts; saveLead(); paintTemplate(); }; });
+    $('step').querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ S.preset=b.dataset.p; paintTemplate(); }; });
+    $('step').querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ S.font=b.dataset.f; paintTemplate(); }; });
+    $('step').querySelectorAll('[data-n]').forEach(function(b){ b.onclick=function(){ S.num=b.dataset.n; paintTemplate(); }; });
     $('next3').onclick=function(){ saveLead(); go(4); };
   }
 
-  /* ---------- خطوة ٤: المعاينة ---------- */
+  /* ---------- خطوة ٤: الزرار ---------- */
+  /* النشاط مش هو اللي بيحدد الزرار: صاحب المحل بيختار. الاقتراح بيتحسب من النشاط
+     بنفس اشتقاق المنصة النهارده، عشان يبدأ من مكانه الحالي، وبعد كده الاختيار له. */
+  var ACTS=[
+    {k:'booking',n:'حجز ميعاد',ne:'Take bookings',cta:'احجز موعد',ctaEn:'Book an appointment',
+     d:'العميل يختار يوم ووقت ويأكد. مفيش سلة خالص.',de:'The customer picks a day and a time and confirms. No cart at all.'},
+    {k:'order',n:'اطلب دلوقتي',ne:'Order now',cta:'اطلب دلوقتي',ctaEn:'Order now',
+     d:'العميل يدوس على الصنف ويطلب على طول، من غير سلة بتتجمّع.',de:'The customer taps an item and orders straight away, with no cart to build.'},
+    {k:'cart',n:'أضف للسلة',ne:'Add to cart',cta:'أضف للسلة',ctaEn:'Add to cart',
+     d:'العميل يجمّع أكتر من صنف في سلة، وبعدين يطلب.',de:'The customer collects items in a cart, then orders.'}
+  ];
+  function actNow(){ for(var i=0;i<ACTS.length;i++) if(ACTS[i].k===S.action) return ACTS[i]; return null; }
+  /* في الرجوع بعد تأكيد الإيميل: اللي خلّص كل حاجة بيروح على الأخير،
+     واللي ناقصه اختيار الزرار بيروح عليه بدل ما يتخطاه ويفتح بمتجر من غير اختيار */
+  function resumeStep(back, complete){
+    if(complete && S.action) return 6;
+    if(complete) return 4;
+    if(back) return S.action?4:3;
+    return 2;
+  }
+  /* النص الثابت في الخطوة بيتترجم هنا مباشرة، مش بالاعتماد على إن الـwalker يعدّي بعد الرسم:
+     الـwalker بيعمل كده فعلاً، بس ده مش عقد نضمنه لو الرسم اتغيّر */
+  function uiT(txt){ if((window.__rsL||'ar')!=='en') return txt; return (window.__rsTr&&window.__rsTr(txt))||txt; }
+  function paintAction(){
+    var en=(window.__rsL||'ar')==='en';
+    $('step').innerHTML='<div class="card"><h2>'+esc(uiT('الزرار بيعمل إيه؟'))+'</h2><p class="hint">'+esc(uiT('اختار واحد بنفسك. مفيش اختيار جاهز، واللي هتختاره هو اللي العميل هيشوفه.'))+'</p>'
+      +'<div class="acts">'+ACTS.map(function(a){
+        return '<button type="button" class="act '+(a.k===S.action?'on':'')+'" data-act="'+a.k+'" role="radio" aria-checked="'+(a.k===S.action?'true':'false')+'">'
+          +'<span class="dot" aria-hidden="true"></span><span class="tx"><b>'+esc(en?(a.ne||a.n):a.n)+'</b><small>'+esc(en?(a.de||a.d):a.d)+'</small></span>'
+          +'</button>'; }).join('')+'</div>'
+      +'<button class="btn btn-p go" id="next4a"'+(S.action?'':' disabled')+'>'+esc(uiT('كمّل للمعاينة'))+'</button></div>';
+    $('step').querySelectorAll('[data-act]').forEach(function(b){ b.onclick=function(){ S.action=b.dataset.act; saveLead(); paintAction(); }; });
+    $('next4a').onclick=function(){ if(!S.action) return; saveLead(); go(5); };
+  }
+
+  /* ---------- خطوة ٥: المعاينة ---------- */
   /* بنود القالب ومعايرة السطر بالإنجليزي من assets/starter-en.js،
      واللي لسه مفيش له ترجمة بيفضل عربي بدل سطر فاضي */
   function starterItemName(trade, ar){
@@ -417,8 +578,10 @@ footer a{color:var(--ink-2)}
     var t=tplNow(), p=presetNow(), f=fontNow();
     var name=(S.name||((t.defaults||{}).name)||'محلك');
     var tag=starterTagline(S.tpl,(t.defaults||{}).tagline||'');
-    var cta=t.cta||'اطلب على واتساب';
-    if((window.__rsL||'ar')==='en') cta=CTA_EN[cta]||cta;
+    /* الزرار في المعاينة بيتبع اختيار صاحب المحل، وقالب النشاط بس لما مفيش اختيار */
+    var act=actNow(), isEn=((window.__rsL||'ar')==='en');
+    var cta=act?(isEn?act.ctaEn:act.cta):(t.cta||'اطلب على واتساب');
+    if(!act && isEn) cta=CTA_EN[cta]||cta;
     var hours=starterHours((t.defaults||{}).hours||'');
     var prods=(t.products||[]).slice(0,6).map(function(x){
       var en=starterItemName(S.tpl, x.name||'');
@@ -461,7 +624,7 @@ footer a{color:var(--ink-2)}
       +'<div class="grp"><h3>اسم المحل</h3><div class="f"><input id="sh" placeholder="'+esc(defName(S.tpl)||'اسم محلك')+'" value="'+esc(S.name)+'"></div></div>'
       +'<button class="btn btn-p go" id="next4">احفظ متجرك</button></div>';
     $('sh').addEventListener('input',function(){ S.name=this.value.trim(); });
-    $('next4').onclick=function(){ saveLead(); go(5); };
+    $('next4').onclick=function(){ saveLead(); go(6); };
   }
 
   /* ---------- خطوة ٥: واتساب ---------- */
@@ -494,7 +657,7 @@ footer a{color:var(--ink-2)}
       +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p>'
       +'<div id="mkOut"></div></div>';
     var sum=function(){
-      var rows=[['النشاط',nm('t',tplNow().label||'—')],['الشكل',((window.__rsL||'ar')==='en'&&structNow().ne)?structNow().ne:structNow().n],['الثيم',nm('p',presetNow().name||'—')],['الخط',nm('f',fontNow().n)],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
+      var rows=[['النشاط',nm('t',tplNow().label||'—')],['الزرار',(actNow()?((window.__rsL||'ar')==='en'?(actNow().ne||actNow().n):actNow().n):'—')],['الشكل',((window.__rsL||'ar')==='en'&&structNow().ne)?structNow().ne:structNow().n],['الثيم',nm('p',presetNow().name||'—')],['الخط',nm('f',fontNow().n)],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
     };
     sum();
@@ -533,7 +696,7 @@ footer a{color:var(--ink-2)}
         var tok='';
         if(window.RS_CAP) tok=await RS_CAP.tokenOnce($('cap2'),25000);
         var theme=window.RS_templateTheme(S.tpl,S.preset);
-        var created=await SB.createShop(S.tpl,S.name,theme,tok);
+        var created=await SB.createShop(S.tpl,S.name,theme,tok,S.action);
         if(created&&created.existing){
           var h0=created.handle||created.slug;
           $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">متجرك محفوظ خلاص — كمّل من الداشبورد.</p>'
@@ -576,6 +739,7 @@ footer a{color:var(--ink-2)}
       if(r.font) S.font=r.font;
       if(r.num_style) S.num=r.num_style;
       if(r.structure) S.s=r.structure;
+      if(r.action) S.action=r.action;
       if(r.shop_name) S.name=r.shop_name;
       if(r.owner_name) S.owner=r.owner_name;
       if(r.phone) S.phone=r.phone;
@@ -595,7 +759,7 @@ footer a{color:var(--ink-2)}
       try{
         if(!SB.leadUpsert) return;
         await SB.leadUpsert({template:S.tpl||null,preset:S.preset||null,shop_name:S.name||'',owner_name:S.owner||'',
-          phone:S.phone||'',email:S.email||'',font:S.font||null,num_style:S.num||null,structure:S.s||null,note:S.note||'',
+          phone:S.phone||'',email:S.email||'',font:S.font||null,num_style:S.num||null,structure:S.s||null,note:S.note||'',action:S.action||null,
           shop_slug:S.shop_slug||null});
       }catch(e){ console.warn('lead',e); }
     },400);
@@ -605,8 +769,9 @@ footer a{color:var(--ink-2)}
     bar();
     if(step===1) paintAccount();
     else if(step===2) paintNiche();
-    else if(step===3) paintLook();
-    else if(step===4) paintPreview();
+    else if(step===3) paintTemplate();
+    else if(step===4) paintAction();
+    else if(step===5) paintPreview();
     else paintHandoff();
   }
 
@@ -622,7 +787,7 @@ footer a{color:var(--ink-2)}
       user=sess;
       var back=await restore();
       var complete=back&&S.tpl&&(S.name||'').length>=2&&(S.phone||'').replace(/\D/g,'').length>=8;
-      if(complete) go(5); else if(back) go(3);
+      go(resumeStep(back,complete));
     }catch(e){ console.warn('boot',e); }
   })();
   window.__rsRestep=function(){ paint(); };
@@ -779,19 +944,34 @@ footer a{color:var(--ink-2)}
     'رقمك، ومواعيدك، وصنف واحد بصورته، والاشتراك. كلها في الداشبورد، وكل سطر فيه بيوديك على مكانه. الاشتراك بتدفعه من هناك، وبعد ما أراجعه المتجر بيظهر في البحث ويستقبل طلبات.':'Your number, your hours, one item with its photo, and the subscription. All in the dashboard, and each line takes you to where it is fixed. You pay the subscription there, and once I review it the store shows in search and takes orders.',
     'افتح الداشبورد وكمّل':'Open the dashboard and finish',
     'شوف متجرك ↗':'See your store ↗',
-    'متجرك محفوظ خلاص — كمّل من الداشبورد.':'Your store is saved — continue in the dashboard.'
+    'متجرك محفوظ خلاص — كمّل من الداشبورد.':'Your store is saved — continue in the dashboard.',
+    'القالب':'Template',
+    'الزرار':'Button',
+    'قالبك':'Your template',
+    'قالب جاهز لنشاطك: اختار الشكل، وتقدر تغيّره بعدين من الداشبورد.':'A ready template for your trade: pick a layout, and you can change it later from the dashboard.',
+    'كمّل للزرار':'Continue to the button',
+    'الزرار بيعمل إيه؟':'What does the button do?',
+    'الافتراضي أضف للسلة. غيّره لأي واحد فيهم، وتقدر ترجع تغيّره بعدين من إعدادات موقعك في الداشبورد.':'Add to cart is the default. Pick another if you want, and you can change it later from your site settings in the dashboard.',
+    'حجز ميعاد':'Take bookings',
+    'اطلب دلوقتي':'Order now',
+    'أضف للسلة':'Add to cart',
+    'العميل يختار يوم ووقت ويأكد. مفيش سلة خالص.':'The customer picks a day and a time and confirms. No cart at all.',
+    'العميل يدوس على الصنف ويطلب على طول، من غير سلة بتتجمّع.':'The customer taps an item and orders straight away, with no cart to build.',
+    'العميل يجمّع أكتر من صنف في سلة، وبعدين يطلب.':'The customer collects items in a cart, then orders.',
+    'كمّل للمعاينة':'Continue to the preview'
   };
-  var BARW = {'حسابك':'Account','نشاطك':'Trade','الشكل':'Look','المعاينة':'Preview','متجرك':'Your store'};
+  var BARW = {'حسابك':'Account','نشاطك':'Trade','القالب':'Template','الزرار':'Button','الشكل':'Look','المعاينة':'Preview','متجرك':'Your store'};
   window.__rsTr=tr;
   var RULES = [
     [/^بعتنالك رسالة تأكيد على (.+) — افتح اللينك اللي جواها وارجع كمّل من هنا\.$/, 'We sent a confirmation email to $1. Open the link inside it and come back here to continue.'],
     [/^ده شكل متجرك بلونك وخطك وأرقامك، وفيه أصناف زي (.+)\. الخطوة الجاية بتحفظ المتجر بلينكه وداشبوره، ومحتواه بييجي منك بعدها\.$/, 'This is your shop in your colour, font and numbers, with items from your trade. The next step saves it with its link and dashboard, and its content comes from you after that.'],
     [/^(\d+) بند جاهز$/, '$1 items ready'],
+    [/^(\d+) قالب$/, '$1 templates'],
     [/^(\d+) وحدة جاهز$/, '$1 units ready']
   ];
   function tr(core){
     if(EN[core]!=null) return EN[core];
-    var m=core.match(/^(\d+) (حسابك|نشاطك|الشكل|المعاينة|متجرك)$/);
+    var m=core.match(/^(\d+) (حسابك|نشاطك|القالب|الزرار|الشكل|المعاينة|متجرك)$/);
     if(m) return m[1]+' '+BARW[m[2]];
     for(var i=0;i<RULES.length;i++) if(RULES[i][0].test(core)) return core.replace(RULES[i][0], RULES[i][1]);
     return null;

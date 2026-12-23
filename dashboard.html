@@ -2792,8 +2792,8 @@ function paintReports(){
 }
 /* نوع النشاط: بيتغيّر من هنا، والقاعدة (shop_kind_set) هي اللي بتقرر مسموح ولا مرفوض.
    مسموح بس لما مفيش حاجة تتنقل، وأصناف القالب القديمة مش بتتمسح — بنقولها للمالك صريح. */
-const KIND_SITE = {order:'طلبات وسلة', booking:'حجز مواعيد', rental:'حجز وحدات بالإيجار'};
-const KIND_SITE_EN = {order:'orders and a basket', booking:'appointment bookings', rental:'unit rentals'};
+const KIND_SITE = {order:'طلبات وسلة', cart:'طلبات وسلة', booking:'حجز مواعيد', rental:'حجز وحدات بالإيجار'};
+const KIND_SITE_EN = {order:'orders and a basket', cart:'orders and a basket', booking:'appointment bookings', rental:'unit rentals'};
 const kindIsEn = () => !!(window.RS_LANG && RS_LANG() === 'en');
 const kindWord = k => (kindIsEn() ? (KIND_SITE_EN[k] || '') : (KIND_SITE[k] || ''));
 const tplKind = k => { const t=(window.TEMPLATES||{})[k]||{}; return t.rental ? 'rental' : (/^احجز/.test(t.cta||'') ? 'booking' : 'order'); };
@@ -2822,7 +2822,9 @@ function paintKind(box){
   const tr = k => (window.RS_T ? RS_T(k) : k);
   const paint=()=>{
     box.innerHTML = `<h2>${esc(tr('dh.sw753'))}</h2>
-      <p class="tiny muted">${esc(tr('dh.sw230'))}: <b>${esc(name(nowTpl))}</b> — ${esc(kindWord(tplKind(nowTpl)))}.</p>
+      <p class="tiny muted">${esc(kindIsEn()
+        ? 'The button is chosen when the shop is created: the owner picks booking, ordering or a basket. Current type'
+        : 'الزرار بيتحدد وقت إنشاء المتجر، وصاحب المحل هو اللي بيختار: حجز ولا طلب ولا سلة. النوع الحالي')}: <b>${esc(name(nowTpl))}</b> — ${esc(kindWord((SHOP&&SHOP.action)||tplKind(nowTpl)))}.</p>
       ${refusal?`<div class="kind-no"><div class="kind-t">${esc(tr('dh.sw754'))}</div><div>${refusal}</div></div>`:''}
       ${done?`<div class="kind-no" style="background:#eefaf3;border-color:#a9dfc4"><div class="kind-t">${esc(tr('dh.sw755'))}</div><div>${done}</div></div>`:''}
       ${pending?`<div class="kind-ask"><p>${pending.text}</p><div class="kind-btns"><button class="btn btn-primary btn-sm" id="kindGo">${esc(tr('dh.sw756'))}</button><button class="btn btn-ghost btn-sm" id="kindNo">${esc(tr('dh.sw757'))}</button></div></div>`:''}

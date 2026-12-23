@@ -34,7 +34,9 @@ export async function onRequestPost({ request, env }) {
   const r = await fetch(SB_URL + '/rest/v1/rpc/shop_create', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: auth },
-    body: JSON.stringify({ p_template: body.template || '', p_name: body.name || '', p_theme: body.theme || {} })
+    /* الزرار اللي صاحب المحل اختاره: booking / order / cart. أي حاجة تانية بترجع للقالب */
+    body: JSON.stringify({ p_template: body.template || '', p_name: body.name || '', p_theme: body.theme || {},
+      p_action: (['booking','order','cart'].indexOf(String(body.action || '')) >= 0) ? String(body.action) : null })
   });
   const text = await r.text();
   return new Response(text, { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

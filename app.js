@@ -265,11 +265,11 @@ window.RS_DEMO_WA = '201501015999';
     },
     /* إنشاء محل من غير حساب هو اللي بيتفارم بالبوتات، فالبوابة على السيرفر:
        /api/create-shop بيتحقق من توكن Cloudflare الأول وبعدين بينادي shop_create بتوكن صاحب المحل */
-    async createShop(template, name, theme, capToken) {
+    async createShop(template, name, theme, capToken, action) {
       const bearer = await AUTH.token();
       if (!bearer) { const e = new Error('login required'); e.status = 401; throw e; }
       const r = await fetch('/api/create-shop', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + bearer },
-        body: JSON.stringify({ token: capToken || '', template: template || '', name: name || '', theme: theme || {} }) });
+        body: JSON.stringify({ token: capToken || '', template: template || '', name: name || '', theme: theme || {}, action: action || '' }) });
       let j = null; try { j = await r.json(); } catch (e) { j = null; }
       if (!j) { const e = new Error('create_failed'); throw e; }
       if (j.error === 'captcha_failed' || j.error === 'captcha_required') { const e = new Error('captcha'); e.code = 'captcha'; throw e; }
