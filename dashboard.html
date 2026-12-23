@@ -1126,8 +1126,8 @@ async function paintLive(){
   const payRow='<li style="margin:.35rem 0"><button type="button" data-live-go="pay" style="width:100%;text-align:start;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
       +'<b style="display:block">'+L('فعّل اشتراكك','Activate your subscription')+'</b><span class="tiny muted">'+(sub.suspended?L('اشتراكك موقوف — ','Your subscription is paused — '):'')+(sub.price?(L('الاشتراك ','Subscription ')+moneyStat(Number(sub.price),SHOP.currency)+(sub.days?(L(' كل ',' every ')+arN(Number(sub.days))+L(' يوم',' days')):'')):L('افتح صفحة الدفع وارفع إيصال التحويل','Open the payment page and upload the transfer receipt'))+'</span></button></li>';
   box.innerHTML='<div style="'+card+';border-color:#f0dcc0;background:#fffaf2">'
-    +'<p style="'+head+'">'+L('موقعك لسه مش شغال','Your site is not live yet')+'</p>'
-    +'<p class="tiny muted" style="margin:0 0 .5rem">'+L('كمّل اللي ناقص وهيفتح على طول — كل سطر بيوديك على مكانه.','Finish what is missing and it opens right away — each line takes you to where it is.')+'</p>'
+    +'<p style="'+head+'">'+L('ناقصك حاجات','A few things are still missing')+'</p>'
+    +'<p class="tiny muted" style="margin:0 0 .5rem">'+L('كل سطر بيوديك على المكان اللي بيتظبط فيه.','Each line takes you to where it is set.')+'</p>'
     +'<ul style="list-style:none;margin:0;padding:0">'
       +(!st.phone?row('phone',L('اكتب رقم موبايلك','Add your mobile number'),L('العملاء بيكلموك عليه، ومن غيره الطلب مقفول','Customers call you on it, and orders stay closed without it')):'')
       +(!st.hours?row('hours',L('حدد مواعيد العمل','Set your opening hours'),L('المواعيد بتقول للعميل امتى بيطلب','The hours tell the customer when they can order')):'')
