@@ -377,9 +377,15 @@ footer a{color:var(--ink-2)}
   function fontNow(){ for(var i=0;i<FONTS.length;i++) if(FONTS[i].k===S.font) return FONTS[i]; return FONTS[0]; }
   var toastT=0;
   function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');t.textContent=''},2800); }
+  /* قالب بيأجّر مالوش زرار: الوحدة بتتحجز بتاريخ وصول ومغادرة، فاختيار «حجز/طلب/سلة»
+     مش بيفرق في حاجة، واللي يختاره بيوعد بحاجة مفيش حاجة وراها. الخطوة بتتخطى للقالب ده. */
+  function rentalTpl(){ var t=TPL[S.tpl]||{}; return t.rental===true; }
   function bar(){
     var names=['حسابك','نشاطك','القالب','الزرار','المعاينة','متجرك'];
-    $('bar').innerHTML=names.map(function(n,i){ var k=i+1; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">'+k+' '+esc(n)+'</span>'; }).join('');
+    var nums=[1,2,3,4,5,6];
+    /* العداد بيعدّ اللي الزائر هيمشيه فعلًا، مش ستة على طول وواحدة ناقصة في النص */
+    if(rentalTpl()){ names.splice(3,1); nums.splice(3,1); }
+    $('bar').innerHTML=names.map(function(n,i){ var k=nums[i]; return '<span class="dot '+(k===step?'on':(k<step?'done':''))+'">'+(i+1)+' '+esc(n)+'</span>'; }).join('');
   }
   function go(n){ step=n; paint(); var f=$('flow'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'}); }
 
@@ -445,6 +451,8 @@ footer a{color:var(--ink-2)}
       $('step').querySelectorAll('.pick').forEach(function(x){ x.classList.remove('on'); });
       b.classList.add('on'); b.setAttribute('aria-pressed','true');
       S.tpl=k; if(!S.preset) S.preset=(TPL[k]||{}).preset||'modern';
+      /* اللي اختار الزرار قبل ما يغيّر النشاط: الاختيار بيتشال مع النشاط اللي مالوش زرار */
+      if(rentalTpl()) S.action='';
       if(!S.name) S.name=defName(k);
       setTimeout(function(){ go(3); },200);
     };});
@@ -518,7 +526,7 @@ footer a{color:var(--ink-2)}
     $('step').querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ S.preset=b.dataset.p; paintTemplate(); }; });
     $('step').querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ S.font=b.dataset.f; paintTemplate(); }; });
     $('step').querySelectorAll('[data-n]').forEach(function(b){ b.onclick=function(){ S.num=b.dataset.n; paintTemplate(); }; });
-    $('next3').onclick=function(){ saveLead(); go(4); };
+    $('next3').onclick=function(){ saveLead(); go(rentalTpl()?5:4); };
   }
 
   /* ---------- خطوة ٤: الزرار ---------- */
@@ -536,6 +544,7 @@ footer a{color:var(--ink-2)}
   /* في الرجوع بعد تأكيد الإيميل: اللي خلّص كل حاجة بيروح على الأخير،
      واللي ناقصه اختيار الزرار بيروح عليه بدل ما يتخطاه ويفتح بمتجر من غير اختيار */
   function resumeStep(back, complete){
+    if(rentalTpl()){ if(complete) return 6; if(back) return 3; return 2; }
     if(complete && S.action) return 6;
     if(complete) return 4;
     if(back) return S.action?4:3;
@@ -657,7 +666,7 @@ footer a{color:var(--ink-2)}
       +'<p class="hintline">اختياراتك محفوظة على حسابك <span class="mail" dir="ltr">'+esc(S.email||'')+'</span>، ولو قفلت الصفحة ورجعت هتلاقيها زي ما هي.</p>'
       +'<div id="mkOut"></div></div>';
     var sum=function(){
-      var rows=[['النشاط',nm('t',tplNow().label||'—')],['الزرار',(actNow()?((window.__rsL||'ar')==='en'?(actNow().ne||actNow().n):actNow().n):'—')],['الشكل',((window.__rsL||'ar')==='en'&&structNow().ne)?structNow().ne:structNow().n],['الثيم',nm('p',presetNow().name||'—')],['الخط',nm('f',fontNow().n)],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']];
+      var rows=[['النشاط',nm('t',tplNow().label||'—')],['الزرار',(actNow()?((window.__rsL||'ar')==='en'?(actNow().ne||actNow().n):actNow().n):'—')],['الشكل',((window.__rsL||'ar')==='en'&&structNow().ne)?structNow().ne:structNow().n],['الثيم',nm('p',presetNow().name||'—')],['الخط',nm('f',fontNow().n)],['الأرقام',S.num==='arabic'?'١٢٣':'123'],['المحل',S.name||'—']].filter(function(r){ return !(rentalTpl() && r[0]==='الزرار'); });
       $('sum').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('');
     };
     sum();
@@ -696,7 +705,7 @@ footer a{color:var(--ink-2)}
         var tok='';
         if(window.RS_CAP) tok=await RS_CAP.tokenOnce($('cap2'),25000);
         var theme=window.RS_templateTheme(S.tpl,S.preset);
-        var created=await SB.createShop(S.tpl,S.name,theme,tok,S.action);
+        var created=await SB.createShop(S.tpl,S.name,theme,tok,rentalTpl()?'':S.action);
         if(created&&created.existing){
           var h0=created.handle||created.slug;
           $('mkOut').innerHTML='<p class="hint" style="color:#15803d;font-weight:700">متجرك محفوظ خلاص — كمّل من الداشبورد.</p>'
@@ -807,6 +816,9 @@ footer a{color:var(--ink-2)}
 (function(){
   var EN = {
     'Readysite':'Ready Sites',
+    'اختار واحد بنفسك. مفيش اختيار جاهز، واللي هتختاره هو اللي العميل هيشوفه.':'Pick one yourself. Nothing is preselected, and what you pick is what the customer sees.',
+    'هنبعتلك إيميل تأكيد على الإيميل اللي فوق. اختياراتك بتتحفظ على طول، فأول ما ترجع من اللينك هتلاقي نفسك عند آخر خطوة — مش هتعيد حاجة.':'We send a confirmation email to the address above. Your choices are saved as you go, so when you come back from the link you land on your last step with nothing to redo.',
+    'اعمل موقعي دلوقتي':'Create my site now',
     'افتح متجر نموذج':'Open a sample shop',
     'متجر محلك على النت، ومعاه داشبورد':'Your shop online, with a dashboard',
     'اختار نشاطك، شوف شكله، وافتح متجرك.':'Pick your trade, see how it looks, and open your store.',
