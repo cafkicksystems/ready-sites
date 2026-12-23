@@ -177,6 +177,8 @@ const isSlotBook = ()=> isRental() ? false : (shopAction() ? shopAction()==='boo
 /* the kind comes from the shop row (public.shop_kind), not from guessing at the template: an order kind
    may show a cart, a booking or rental kind never does, and a menu-only shop has no cart either */
 const shopKind = ()=> (shop && shop.kind) || (isRental()?'rental':isBook()?'booking':'order');
+/* الشريط الأحمر بيقول للعميل يعمل إيه: محل طلبات بيطلب، محل مواعيد بيحجز، والإيجار مالوش طلبات خالص */
+const closedNextKey = ()=> shopKind()==='booking' ? 'closed.nextBook' : (shopKind()==='rental' ? 'closed.nextRent' : 'closed.next');
 /* بوابة الطلب: متبنية وجاهزة، ومقفولة لحد ما الكلام اللي بيتقال للعميل يتوافق عليه.
    لما تتشغّل: الأصناف والأسعار بتفضل ظاهرة، وأزرار الإضافة والسلة بتختفي. */
 const ORDER_GATE_ON = true;
@@ -940,7 +942,7 @@ function paint(){
   ].join('');
   app.innerHTML = `
   ${menuPending()?`<div class="gate-bar" dir="auto">${tx('gate.menu')}</div>`:(orderGated()?`<div class="gate-bar" dir="auto">${tx(gateOffKey())}</div>`:'')}
-  ${shop.closed?`<div class="closed-bar"><b>${tx('closed.t')}</b> — ${tx('closed.p')}${hasHours?' · '+tx('closed.open')+' '+esc(arNum(hrsTxt)):''}</div>`:(shop.open_now===false?`<div class="closed-bar">${shop.next_open?esc(tx('closed.next').replace('{t}',fmtOpen(shop.next_open))):esc(tx('closed.p'))}</div>`:'')}
+  ${shop.closed?`<div class="closed-bar"><b>${tx('closed.t')}</b> — ${tx('closed.p')}${hasHours?' · '+tx('closed.open')+' '+esc(arNum(hrsTxt)):''}</div>`:(shop.open_now===false?`<div class="closed-bar">${shop.next_open?esc(tx(closedNextKey()).replace('{t}',fmtOpen(shop.next_open))):esc(tx('closed.p'))}</div>`:'')}
   <header class="topbar"><div class="wrap"><div class="in">
     <div class="logo">${esc(initial)}</div>
     <div class="brand"><span dir="auto">${esc(sname())}</span><small dir="auto">${esc(stag())}</small></div>
