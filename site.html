@@ -292,13 +292,41 @@ const pm=document.getElementById('pm'), pmBg=document.getElementById('pmBg'), ca
 let toastT=0;
 /* رسالة الشاشة اللي فاتت مالهاش لازمة فوق شاشة الدفع */
 function clearToast(){const t=document.getElementById('toast'); if(t) t.classList.remove('on');}
-function toast(m){const t=document.getElementById('toast');
-  const host=(typeof sheet!=='undefined'&&sheet&&sheet.classList.contains('on'))?sheet:document.body;
+function toast(m,act){
+  const t=document.getElementById('toast');
+  const inSheet=(typeof sheet!=='undefined'&&sheet&&sheet.classList.contains('on'));
+  const host=inSheet?sheet:document.body;
   if(t.parentNode!==host) host.appendChild(t);
-  t.textContent=m;t.classList.add('on');
+  /* الرسالة بتقعد فوق شريط السلة أو فوق فوتر الشاشة، مش على الهيدر وسطر المقدمة */
+  t.style.top='auto';
+  if(inSheet){
+    const f=sheet.querySelector('.foot2');
+    t.style.bottom=Math.round((f?f.getBoundingClientRect().height:0)+10)+'px';
+  }else{
+    const cb=document.getElementById('cartbar');
+    t.style.bottom='calc(env(safe-area-inset-bottom,0px) + '+((cb&&cb.classList.contains('on'))?78:16)+'px)';
+  }
+  t.textContent='';
+  const msg=document.createElement('span'); msg.className='toast-m'; msg.textContent=m; t.appendChild(msg);
+  if(act&&act.label){
+    const b=document.createElement('button'); b.type='button'; b.className='toast-b'; b.textContent=act.label;
+    b.onclick=()=>{ clearTimeout(toastT); t.classList.remove('on'); t.textContent=''; try{ act.run&&act.run(); }catch(e){} };
+    t.appendChild(b);
+  }
+  t.classList.add('on');
   /* النص بيتمسح مع الاختفاء: عقدة شفافة بنص قديم بتفضل تتقري على قارئ الشاشة */
   clearTimeout(toastT);
-  toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},2400);}
+  const dwell=(act&&act.label)?6000:2400;
+  toastT=setTimeout(()=>{t.classList.remove('on');t.textContent='';},dwell);}
+
+/* الرسالة اللي معاها تصرف: تقفل الشاشة وتودّي العميل للقسم اللي ينفع فيه، على نفس المحل */
+function goShopFlow(){ 
+  try{ if(typeof sheet!=='undefined'&&sheet){ sheet.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); } if(typeof bg!=='undefined'&&bg) bg.classList.remove('on'); }catch(e){}
+  try{ if(typeof cartbar!=='undefined'&&cartbar) cartbar.classList.add('on'); }catch(e){}
+  Promise.resolve().then(()=>{ try{ return refreshShop(); }catch(e){} }).then(()=>{
+    const m=document.getElementById('menu'); if(m) m.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+}
 function cartKey(){return 'rs_cart_'+slug;}
 function loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey())||'{}');cart=c&&typeof c==='object'?c:{}}catch(e){cart={}}}
 function saveCart(){if(STARTER) return; try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}}
@@ -914,6 +942,7 @@ function paint(){
     <div class="logo">${esc(initial)}</div>
     <div class="brand"><span dir="auto">${esc(sname())}</span><small dir="auto">${esc(stag())}</small></div>
     <div class="spacer"></div>
+    ${canEn()?`<div class="langbar top-lang"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></div>`:''}
     ${waNum()?`<a class="cart-top wa-top" id="waTop" href="https://wa.me/${waNum()}" target="_blank" rel="noopener" aria-label="${tx('wa.orderAria')}">${I.wa}</a>`:''}
     ${canOrder()?`<button class="cart-top" id="cartBtn" aria-label="${tx('cart.btnAria')}">${I.cart}<span id="cartTxt"></span></button>`:''}
   </div></div></header>
@@ -929,13 +958,13 @@ function paint(){
     <div class="apick" id="areaPick" hidden></div>
     <div class="tools" id="menu">
       <label class="search">${I.search}<input id="q" type="search" aria-label="${tx('search.aria')}" placeholder="${isRental()?tx('shop.searchUnits'):(isBook()?tx('shop.searchSvc'):`${tx('shop.search')}`)}" value="${esc(q)}"></label>
-      <select class="sort" id="sort" aria-label="${tx('sort.aria')}">
-        <option value="def">${tx('shop.sort')}</option><option value="asc">${tx('shop.sortLow')}</option><option value="desc">${tx('shop.sortHigh')}</option></select>
+      <div class="sort-w"><span class="sort-l" aria-hidden="true">${tx('sort.by')}</span>
+        <select class="sort" id="sort" aria-label="${tx('sort.by')}">
+          <option value="def">${tx('sort.def')}</option><option value="asc">${tx('shop.sortLow')}</option><option value="desc">${tx('shop.sortHigh')}</option></select></div>
     </div>
     ${isRental()?dateBarHtml():''}
     <div class="svc" id="svc" hidden><span class="svc-l">${tx('svc.q')}</span><button type="button" class="svc-b" data-svc="take">${tx('svc.take')}</button><button type="button" class="svc-b" data-svc="in">${tx('svc.in')}</button><label class="tn" id="tnWrap" hidden><span>${tx('svc.table')}</span><input id="tn" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="${tx('svc.table')} (${tx('svc.opt')})" placeholder="${tx('svc.opt')}"></label></div>
     <p class="prep-note" id="prepNote" hidden></p>
-    ${canEn()?`<div class="langbar"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></div>`:''}
     <div class="catbar"><div class="chips" id="chips"></div></div>
     <div id="list"></div>
     ${(shop.reviews||[]).length?`<section class="rvw"><div class="rvw-head"><h2>${tx('rvw.title')}</h2><span class="rvw-avg" title="${tx('rvw.avgTitle')}"><bdi>${rvwAvg}</bdi><span class="st" aria-hidden="true">★</span><bdi dir="${rvwDir}">${rvwLabel}</bdi></span></div>
@@ -1577,7 +1606,7 @@ async function submitBooking(){
       else if(err==='party'){ toast(tx('bk.errParty')); }
       else if(err==='busy'){ toast(tx('bk.errBusy')); }
       else if(err==='demo'){ toast(tx('demo.refuseBook')); }
-      else if(err==='wrong_kind'){ toast(tx('bk.errWrongKind')); }
+      else if(err==='wrong_kind'){ toast(tx('bk.errWrongKind'), {label: tx('err.openOrder'), run: goShopFlow}); }
       else if(err==='past'){ toast(tx('bk.errPast')); bStep='pick'; renderBookSheet(); }
       else if(err==='far'){ toast(tx('bk.errFar')); bStep='pick'; renderBookSheet(); }
       else if(err==='closed'){ toast(tx('bk.errClosed')); bStep='pick'; renderBookSheet(); }
@@ -1936,7 +1965,7 @@ async function submitRental(){
       else if(err==='gate'){ toast(tx(gateOffKey())); }
       else if(err==='menu'){ toast(tx('gate.menu')); }
       else if(err==='demo'){ toast(tx('demo.refuseOrder')); step='cart'; renderSheet(); }
-      else if(err==='wrong_kind'){ toast(tx('rt.errWrongKind')); }
+      else if(err==='wrong_kind'){ toast(tx('rt.errWrongKind'), {label: tx('err.openOrder'), run: goShopFlow}); }
       else { toast(tx('bk.errGen')); }
       btn.disabled=false; btn.textContent=tx('checkout.confirmBook'); return;
     }
@@ -2121,7 +2150,12 @@ async function submitOrder(){
     }
     if(r&&r.error==='sold_out'){ toast(tx('sold.toast')+((r.names||[]).join(tx('listSep'))||tx('sold.something'))+tx('sold.toastEnd')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); refreshShop(); return; }
     if(r&&r.error==='min'){ toast(tx('min.toast')+money(r.min,shop.currency)+tx('min.toastShort')+money(Math.max(0,Number(r.min)-Number(r.sub||0)),shop.currency)); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
-    if(r&&r.error==='wrong_kind'){ toast(tx('err.wrongKind')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    if(r&&r.error==='wrong_kind'){
+      /* المحل بياخد حجوزات: الرسالة معاها زرار واحد يوديه للحجز على نفس المحل */
+      const toBook=(r.kind!=='order');
+      toast(tx('err.wrongKind'), {label: tx(toBook?'err.openBooking':'err.openOrder'), run: goShopFlow});
+      btn.disabled=false; btn.textContent=checkoutConfirm(bk); return;
+    }
     if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     if(r?.error){toast(tx('err.send'));renderSheet();return;}
     if(!r) throw new Error('No order result');
