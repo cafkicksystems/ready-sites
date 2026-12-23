@@ -1022,11 +1022,72 @@ function liveGo(where){
   else if(where==='product'){ tabBtn('products'); setTimeout(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/أضف منتج/.test(x.textContent)); if(b) b.scrollIntoView({block:'center'}); },60); }
   else if(where==='pay'){ location.href='/renew?s='+encodeURIComponent(SHOP.handle||SLUG); }
 }
+/* حوار جوه الصفحة بدل confirm المتصفح: نفس السؤال بس بلغة الصفحة وشكلها.
+   بيتفتح كـ dialog مودال، فالكيبورد بيفضل جواه (Tab مش بيوصل للي وراه)، والباقي
+   بيبقى مش شغال لحد ما يتقفل. التركيز بيبدأ على «رجوع» مش على التأكيد: زرار Enter
+   على حوار محدش قراه ما يعملش حاجة. وبعد ما يتقفل، التركيز بيرجع لمكانه. */
+function askDlg(m, opt){
+  opt=opt||{};
+  const en=!!(window.RS_LANG&&RS_LANG()==='en');
+  const msg=(m&&typeof m==='object')?(en?(m.en||m.ar):m.ar):m;
+  return new Promise(function(resolve){
+    const prev=document.activeElement;
+    const dlg=document.createElement('dialog');
+    dlg.setAttribute('aria-modal','true');
+    dlg.style.cssText='border:0;padding:1rem;border-radius:16px;max-width:22rem;width:calc(100% - 2rem);box-shadow:0 12px 40px rgba(0,0,0,.25);background:#fff;margin:auto';
+    dlg.innerHTML='<p style="margin:0 0 .9rem;font-weight:700;line-height:1.65;text-align:start">'+esc(msg)+'</p>'
+      +'<div style="display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap">'
+        +'<button type="button" class="btn btn-ghost btn-sm" data-dlg-no>'+esc(opt.no||(en?'Back':'رجوع'))+'</button>'
+        +'<button type="button" class="btn btn-sm '+(opt.danger?'btn-danger':'btn-primary')+'" data-dlg-ok>'+esc(opt.ok||(en?'Yes':'تمام'))+'</button>'
+      +'</div>';
+    let settled=false;
+    const done=function(v){
+      if(settled) return; settled=true;
+      try{ dlg.close(); }catch(e){}
+      try{ dlg.remove(); }catch(e){}
+      /* التركيز بيرجع بعد ما الحوار يتشال فعلاً — لو رجعناه في نفس اللحظة، إغلاق
+         الـ dialog بيرجّعه للصفحة بدل الزرار اللي فتحه. */
+      setTimeout(function(){ try{ if(prev&&prev.isConnected&&prev.focus) prev.focus(); }catch(e){} }, 0);
+      resolve(v);
+    };
+    dlg.querySelector('[data-dlg-no]').onclick=function(){ done(false); };
+    dlg.querySelector('[data-dlg-ok]').onclick=function(){ done(true); };
+    dlg.addEventListener('cancel',function(e){ e.preventDefault(); done(false); });
+    /* dialog المودال بيعمل inert للي وراه، بس Tab من آخر زرار بيطلع لبره (للـ body).
+       الفلتر ده بيلف التركيز جوه الحوار: آخر زرار -> أول زرار، وأول زرار -> آخر زرار. */
+    dlg.addEventListener('keydown',function(e){
+      if(e.key!=='Tab') return;
+      const f=Array.from(dlg.querySelectorAll('button')).filter(function(b){ return !b.disabled; });
+      if(!f.length) return;
+      const first=f[0], last=f[f.length-1], a=document.activeElement;
+      if(e.shiftKey){ if(a===first||!dlg.contains(a)){ e.preventDefault(); last.focus(); } }
+      else { if(a===last||!dlg.contains(a)){ e.preventDefault(); first.focus(); } }
+    });
+    /* لو التركيز طلع بأي طريقة تانية، بيرجع جوه الحوار على طول */
+    dlg.addEventListener('focusout',function(){
+      setTimeout(function(){ if(!settled && !dlg.contains(document.activeElement)){ try{ dlg.querySelector('[data-dlg-no]').focus(); }catch(e){} } }, 0);
+    });
+    document.body.appendChild(dlg);
+    /* لو الحوار المودال مش متاح، العملية نفسها بتتلغي: تأكيد خطر من غير حبس
+       الصفحة وراه أسوأ من إن العملية ما تحصلش. */
+    try{
+      if(typeof dlg.showModal!=='function') throw new Error('no showModal');
+      dlg.showModal();
+      if(!dlg.open || !dlg.matches(':modal')) throw new Error('not modal');
+    }catch(e){
+      try{ dlg.remove(); }catch(_e){}
+      try{ if(prev&&prev.focus) prev.focus(); }catch(_e){}
+      resolve(false); return;
+    }
+    try{ dlg.querySelector('[data-dlg-no]').focus(); }catch(e){}
+  });
+}
 async function paintLive(){
   const box=document.getElementById('live'); if(!box) return;
   await livePaid();
   const st=liveState(), sub=subState(), ok=st.phone&&st.hours&&st.product&&st.paid;
   const url=siteUrl();
+  const en=!!(window.RS_LANG&&RS_LANG()==='en'), L=function(ar,e2){ return en?e2:ar; };
   const card='border-radius:16px;padding:.95rem 1rem;margin:.2rem 0 .9rem;border:1px solid';
   const head='font-weight:900;font-size:1.02rem;margin:0 0 .25rem';
   const renew='/renew?s='+encodeURIComponent(SHOP.handle||SLUG);
@@ -1035,42 +1096,42 @@ async function paintLive(){
   if(!sub.none){
     if(!sub.active){
       subHtml='<div style="margin-top:.6rem;padding-top:.6rem;border-top:1px dashed #e6ded3">'
-        +'<b style="display:block">'+(sub.suspended?'اشتراكك موقوف':'اشتراكك محتاج يتدفع')+'</b>'
-        +'<span class="tiny muted" style="display:block;margin:.15rem 0 .45rem">الموقع مش بيفتح لغريب لحد ما نراجع الدفع. إنت تقدر تفتحه وتشوف شغلك من الزرار اللي تحت في أي وقت.</span>'
-        +'<a class="btn btn-primary btn-sm" href="'+esc(renew)+'">ادفع الاشتراك'+(sub.price?(' · '+moneyStat(Number(sub.price),SHOP.currency)):'')+'</a>'
+        +'<b style="display:block">'+(sub.suspended?L('اشتراكك موقوف','Your subscription is paused'):L('اشتراكك محتاج يتدفع','Your subscription needs paying'))+'</b>'
+        +'<span class="tiny muted" style="display:block;margin:.15rem 0 .45rem">'+L('الموقع مش بيفتح لغريب لحد ما نراجع الدفع. إنت تقدر تفتحه وتشوف شغلك من الزرار اللي تحت في أي وقت.','The site stays closed to visitors until the payment is reviewed. You can still open it and see your work from the button below at any time.')+'</span>'
+        +'<a class="btn btn-primary btn-sm" href="'+esc(renew)+'">'+L('ادفع الاشتراك','Pay the subscription')+(sub.price?(' · '+moneyStat(Number(sub.price),SHOP.currency)):'')+'</a>'
         +'</div>';
     } else if(sub.until){
       subHtml='<div style="margin-top:.6rem;padding-top:.6rem;border-top:1px dashed #e6ded3">'
-        +'<b style="display:block">اشتراكك شغال لحد '+esc(fmtDay(sub.until.toISOString().slice(0,10)))+'</b>'
-        +'<a class="btn btn-ghost btn-sm" style="margin-top:.35rem" href="'+esc(renew)+'">جدّد الاشتراك</a></div>';
+        +'<b style="display:block">'+L('اشتراكك شغال لحد ','Subscription active until ')+esc(fmtDay(sub.until.toISOString().slice(0,10)))+'</b>'
+        +'<a class="btn btn-ghost btn-sm" style="margin-top:.35rem" href="'+esc(renew)+'">'+L('جدّد الاشتراك','Renew the subscription')+'</a></div>';
     }
   }
   if(ok){
     box.innerHTML='<div style="'+card+';border-color:#bbe3c9;background:#f2fbf5">'
-      +'<p style="'+head+';color:#146c43">✓ موقعك شغال</p>'
-      +'<p class="tiny muted" style="margin:0 0 .5rem">ده لينك متجرك — ابعته لعملائك، وأي حد يفتحه يقدر يطلب.</p>'
+      +'<p style="'+head+';color:#146c43">'+L('✓ موقعك شغال','✓ Your site is live')+'</p>'
+      +'<p class="tiny muted" style="margin:0 0 .5rem">'+L('ده لينك متجرك — ابعته لعملائك، وأي حد يفتحه يقدر يطلب.','This is your shop link — send it to your customers, and anyone who opens it can order.')+'</p>'
       +'<p class="tiny" dir="ltr" style="margin:0 0 .55rem;word-break:break-all;font-weight:700">'+esc(url)+'</p>'
       +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">'
-        +'<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="'+esc(url)+'">افتح الموقع ↗</a>'
-        +'<button type="button" class="btn btn-ghost btn-sm" id="liveCopy">انسخ اللينك</button>'
+        +'<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="'+esc(url)+'">'+L('افتح الموقع ↗','Open the site ↗')+'</a>'
+        +'<button type="button" class="btn btn-ghost btn-sm" id="liveCopy">'+L('انسخ اللينك','Copy the link')+'</button>'
         +'<canvas id="qrCanvas" width="0" height="0" role="img" style="display:block;width:132px;height:132px;image-rendering:pixelated;background:#fff;border-radius:10px" aria-label="QR"></canvas>'
       +'</div>'+subHtml+'</div>';
     try{ drawShopQR(box); }catch(e){}
     const cp=document.getElementById('liveCopy');
-    if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(url); cp.textContent='اتنسخ ✓'; }catch(e){ cp.textContent='اضغط مطول وانسخ'; } };
+    if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(url); cp.textContent=L('اتنسخ ✓','Copied ✓'); }catch(e){ cp.textContent=L('اضغط مطول وانسخ','Press and hold to copy'); } };
     return;
   }
-  const row=(key,label,hint)=>'<li style="margin:.35rem 0"><button type="button" data-live-go="'+key+'" style="width:100%;text-align:right;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
+  const row=(key,label,hint)=>'<li style="margin:.35rem 0"><button type="button" data-live-go="'+key+'" style="width:100%;text-align:start;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
       +'<b style="display:block">'+label+'</b><span class="tiny muted">'+hint+'</span></button></li>';
-  const payRow='<li style="margin:.35rem 0"><button type="button" data-live-go="pay" style="width:100%;text-align:right;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
-      +'<b style="display:block">فعّل اشتراكك</b><span class="tiny muted">'+(sub.suspended?'اشتراكك موقوف — ':'')+(sub.price?('الاشتراك '+moneyStat(Number(sub.price),SHOP.currency)+(sub.days?(' كل '+arN(Number(sub.days))+' يوم'):'')):'افتح صفحة الدفع وارفع إيصال التحويل')+'</span></button></li>';
+  const payRow='<li style="margin:.35rem 0"><button type="button" data-live-go="pay" style="width:100%;text-align:start;background:#fff;border:1px solid #e6ded3;border-radius:12px;padding:.6rem .7rem;font:inherit;display:block">'
+      +'<b style="display:block">'+L('فعّل اشتراكك','Activate your subscription')+'</b><span class="tiny muted">'+(sub.suspended?L('اشتراكك موقوف — ','Your subscription is paused — '):'')+(sub.price?(L('الاشتراك ','Subscription ')+moneyStat(Number(sub.price),SHOP.currency)+(sub.days?(L(' كل ',' every ')+arN(Number(sub.days))+L(' يوم',' days')):'')):L('افتح صفحة الدفع وارفع إيصال التحويل','Open the payment page and upload the transfer receipt'))+'</span></button></li>';
   box.innerHTML='<div style="'+card+';border-color:#f0dcc0;background:#fffaf2">'
-    +'<p style="'+head+'">موقعك لسه مش شغال</p>'
-    +'<p class="tiny muted" style="margin:0 0 .5rem">كمّل اللي ناقص وهيفتح على طول — كل سطر بيوديك على مكانه.</p>'
+    +'<p style="'+head+'">'+L('موقعك لسه مش شغال','Your site is not live yet')+'</p>'
+    +'<p class="tiny muted" style="margin:0 0 .5rem">'+L('كمّل اللي ناقص وهيفتح على طول — كل سطر بيوديك على مكانه.','Finish what is missing and it opens right away — each line takes you to where it is.')+'</p>'
     +'<ul style="list-style:none;margin:0;padding:0">'
-      +(!st.phone?row('phone','اكتب رقم موبايلك','العملاء بيكلموك عليه، ومن غيره الطلب مقفول'):'')
-      +(!st.hours?row('hours','حدد مواعيد العمل','المواعيد بتقول للعميل امتى بيطلب'):'')
-      +(!st.product?row('product','ضيف صنف واحد بصورته','القالب مش محسوب — صنفك انت اللي بيتباع'):'')
+      +(!st.phone?row('phone',L('اكتب رقم موبايلك','Add your mobile number'),L('العملاء بيكلموك عليه، ومن غيره الطلب مقفول','Customers call you on it, and orders stay closed without it')):'')
+      +(!st.hours?row('hours',L('حدد مواعيد العمل','Set your opening hours'),L('المواعيد بتقول للعميل امتى بيطلب','The hours tell the customer when they can order')):'')
+      +(!st.product?row('product',L('ضيف صنف واحد بصورته','Add one item with its photo'),L('القالب مش محسوب — صنفك انت اللي بيتباع','The template does not count — your own item is what sells')):'')
       +(!st.paid?payRow:'')
     +'</ul></div>';
   box.querySelectorAll('[data-live-go]').forEach(b=>b.onclick=()=>liveGo(b.dataset.liveGo));
@@ -1484,7 +1545,10 @@ function paintOrders(){
   });
   el.querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{
     const o=ORDERS.find(x=>String(x.id)===b.dataset.cx); if(!o) return;
-    if(!confirm(RS_T('dh.s129'))) return;
+    /* الحوار الجوه الصفحة لسه على إلغاء الطلب بس. باقي أزرار الحذف والإلغاء (الحجوزات،
+       الإيجار، الأصناف، الكوبونات، التقييمات) لسه على confirm المتصفح، وده شغل لوحده:
+       كل واحد منهم محتاج يراجع حالته بعد ما الحوار يتقفل قبل ما يتحول. */
+    if(!(await askDlg(RS_T('dh.s129'), {danger:true}))) return;
     try{ needOk(await SB.setStatus(SLUG,o.id,'cancelled'),'order status'); o.status='cancelled'; paintOrders(); paintStats(); toast('اتلغى'); }
     catch(e){ console.error(e); toast('مش عارفين نحفظ'); }
   });
