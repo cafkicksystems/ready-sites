@@ -3136,6 +3136,10 @@ function paintInfo(){
       <label style="display:block;margin-bottom:.35rem">ساعات كل يوم</label>
       <p class="tiny muted" style="margin:0 0 .45rem">المواعيد اللي فوق هي اللي بتتعرض للعميل. اللي هنا بيحدد امتى الطلب بيقف كل يوم، ولو المحل بيقفل بعد نص الليل اكتب الساعة زي ما هي (مثال 03:00).</p>
       <div id="hsRows" class="hs-rows">${hsRowsHtml()}</div>
+      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.6rem">
+        <button class="btn btn-primary btn-sm" type="button" id="hsSave">${RS_T('dh.saveHours')}</button>
+        <span class="tiny muted">${RS_T('dh.saveHoursHint')}</span>
+      </div>
     </div>`:''}
     <div class="opt-row">
       <div><label>مواعيد العمل</label><input id="iHours" aria-label="مواعيد العمل" value="${esc(SHOP.hours||'')}"></div>
@@ -3199,7 +3203,7 @@ function paintInfo(){
     <div style="display:flex;gap:.5rem;align-items:center">
       <span style="font-size:.8rem;direction:ltr;color:var(--muted)">/s/</span>
       <input id="iHandle" aria-label="اسم المحل في اللينك" dir="ltr" value="${esc(SHOP.handle||'')}" placeholder="my-shop" style="flex:1">
-      <button class="btn btn-ghost btn-sm" id="saveHandle">حفظ</button>
+      <button class="btn btn-ghost btn-sm" id="saveHandle">${RS_T('dh.saveLink')}</button>
     </div>
     <p class="tiny" id="hErr" style="display:none;color:#c0392b;margin:.35rem 0 0"></p>
     <div style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.5rem">
@@ -3515,6 +3519,21 @@ function paintInfo(){
   const abEl=el.querySelector('#areasBox'); if(abEl){ abEl.addEventListener('focusin',showAreaWarn); abEl.addEventListener('input',showAreaWarn); }
   const aaEl=el.querySelector('#areaAdd'); if(aaEl) aaEl.addEventListener('click',showAreaWarn);
   gatePhone();
+  /* ساعات كل يوم ليها حفظها هي. قبل كده مفيش حفظ جنب الجدول، وأقرب زرار «حفظ» كان
+     بتاع لينك المحل — فصاحب المحل يعدّل الساعات ويحفظ، والساعات ما تتغيرش في السيرفر. */
+  const hsBtn=el.querySelector('#hsSave');
+  if(hsBtn) hsBtn.onclick=async()=>{
+    const hEn=el.querySelector('#iHoursEn');
+    const patch={hours_struct:hsPayload(el), hours:el.querySelector('#iHours').value.trim(), hours_en:hEn?hEn.value.trim():''};
+    hsBtn.disabled=true; hsBtn.textContent=RS_T('dh.saving');
+    try{
+      needOk(await SB.saveShop(SLUG,patch,{}),'hours');
+      Object.assign(SHOP,patch);
+      const pv=el.querySelector('#hoursPreview'); if(pv) pv.innerHTML=hsPreviewHtml();
+      toast(RS_T('dh.hoursSaved'));
+    }catch(e){ console.error('hours save',e); toast(RS_T('dh.hoursSaveFail')); }
+    finally{ hsBtn.disabled=false; hsBtn.textContent=RS_T('dh.saveHours'); }
+  };
   el.querySelector('#saveInfo').onclick=async()=>{
     const ph=arDigits(el.querySelector('#iPhone').value).replace(/\D/g,'');
     if(ph==='01000000000'||ph.length<8){
@@ -3537,12 +3556,12 @@ function paintInfo(){
         name:(r.querySelector('.an').value||'').trim(),
         fee:capMoney(r.querySelector('.af').value,500,'رسوم المنطقة')})).filter(a=>{
           const k=a.name.toLowerCase(); if(!a.name||seen.includes(k)) return false; seen.push(k); return true; }).slice(0,20); })()};
-    /* محل حجز أو إيجار: ساعاته بتتحفظ من قسم المواعيد — مصدر واحد، ومفيش كتابة من هنا */
-    if(isOrderKind()){
-      patch.hours=el.querySelector('#iHours').value.trim();
-      patch.hours_en=el.querySelector('#iHoursEn').value.trim();
-      patch.hours_struct=hsPayload(el);
-    }
+    /* النص المكتوب («مواعيد العمل») بيتحفظ لكل الأنواع — قبل كده كان بيتحفظ لمحلات
+       الطلبات بس، فصاحب محل حجز يكتب مواعيده ويحفظ وما يحصلش حاجة. جدول ساعات كل يوم
+       لسه بيتحفظ من هنا لمحلات الطلبات؛ محل الحجز أو الإيجار ساعاته من تاب المواعيد. */
+    patch.hours=el.querySelector('#iHours').value.trim();
+    { const hEn=el.querySelector('#iHoursEn'); patch.hours_en=hEn?hEn.value.trim():''; }
+    if(isOrderKind()) patch.hours_struct=hsPayload(el);
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     const pl=prodsPayload();
     try{ await pruneProds(pl); }
