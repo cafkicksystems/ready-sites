@@ -2196,6 +2196,22 @@ async function submitOrder(){
       btn.disabled=false; btn.textContent=checkoutConfirm(bk); return;
     }
     if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    /* محل قافل مع ميعاد فتح معروف: بتوقيت القاهرة، وبالتاريخ لو الفتح في يوم قاهري تاني */
+    if(r&&r.error==='closed'&&r.next_open){
+      const enC=(window.RS_LANG&&RS_LANG()==='en');
+      const tC=(()=>{try{const d=new Date(r.next_open);if(isNaN(d))return null;const tz='Africa/Cairo';
+        const k=x=>x.toLocaleDateString('en-CA',{timeZone:tz});
+        const sameDay=k(d)===k(new Date());
+        const time=d.toLocaleString(enC?'en-US':'ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',timeZone:tz});
+        const date=sameDay?'':d.toLocaleDateString(enC?'en-US':'ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:tz});
+        return {sameDay,time,date};}catch(e){return null;}})();
+      if(tC){ toast(enC
+        ? (tC.sameDay?('The shop is closed right now — it opens at '+tC.time+' Cairo time. Your cart is still here; come back and finish the order then.')
+                    :('The shop is closed right now — it opens on '+tC.date+' at '+tC.time+' Cairo time. Your cart is still here; come back and finish the order then.'))
+        : (tC.sameDay?('المحل قفل دلوقتي — بيفتح الساعة '+tC.time+' بتوقيت القاهرة. سلتك زي ما هي، ارجع كمّل الطلب بعد كده.')
+                    :('المحل قفل دلوقتي — بيفتح يوم '+tC.date+' الساعة '+tC.time+' بتوقيت القاهرة. سلتك زي ما هي، ارجع كمّل الطلب بعد كده.')));
+        btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    }
     if(r?.error){toast(tx('err.send'));renderSheet();return;}
     if(!r) throw new Error('No order result');
     if(!r.code){ throw new Error('no code'); }
