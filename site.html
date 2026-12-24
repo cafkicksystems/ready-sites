@@ -799,6 +799,8 @@ async function boot(){
   try{
     if(!d || !d.shop){ return fail(tx('err.nfTitle')); }
     shop=d.shop; products=d.products||[];
+    /* نفس الحد: محل مش متجر مايعملش شريط سلة أصلاً، مش يخفيه */
+    if(shop && shop.kind!=='order'){ const _cb=document.getElementById('cartbar'); if(_cb&&_cb.parentNode) _cb.parentNode.removeChild(_cb); }
     /* OP-1P: إيقاف من المنصة. القرار كله في pause.js، والسيرفر بيحسبه كمان؛ الصفحة بتعيد
        الحساب على أي رد قديم (كاش، تبويب مفتوح من امبارح) عشان موقع موقوف ما يفضلش شغال.
        لو الفحص نفسه فشل، الصفحة بتكمل — الحاجز الحقيقي على السيرفر مش هنا. */
@@ -1225,7 +1227,9 @@ function paintCount(){
   const c=count(); const tt=document.getElementById('cartTxt');
   if(tt) tt.innerHTML = c?`<span class="badge">${arNum(c)}</span>`:'';
   const pending=!STARTER&&pendingAttempt();
-  cartbar.classList.toggle('on', (c>0||!!pending) && !sheet.classList.contains('on'));
+  /* شريط السلة بتاع المتجر بس: محل الحجز والإيجار ملهومش سلة، وكان الشريط بيظهر عندهم
+     فاضي (بلوك أخضر من غير كلام) لأن عدّاد الحجز كان بيتحسب كأنه سلة. الشرط بقى نوع المحل. */
+  cartbar.classList.toggle('on', shop.kind==='order' && (c>0||!!pending) && !sheet.classList.contains('on'));
   document.body.classList.toggle('has-bar', c>0||!!pending);
   cartbar.innerHTML = pending?`<span>${tx('attempt.title')}</span>`:c?`<span class="cb-n">${arNum(c)}</span><span>${isBook()?tx('cart.book'):tx('cart.view')}</span><span class="pr cb-t" style="color:inherit"><b>${grp(total())}</b><small style="color:inherit;opacity:.8">${esc(CURTXT(cur()))}</small></span>`:'';
 }
@@ -1499,7 +1503,11 @@ function bkSummary(s){
 }
 function renderBookSheet(){
   sheet.dataset.mode='book';
-  const s=bkSettings(); const T=bkTotals(); const dur=T.dur;
+  const s=bkSettings(); const T=bkTotals();
+  /* خدمة من غير مدة بتوقف الحجز كله: الميعاد بيتحسب على مجموع المدد، فاختيار فيه خدمة مسعّرة
+     وخدمة من غير مدة بيطلع مجموعه موجب ويبان قابل للحجز — والطلب بيروح بالاتنين. */
+  const untimed=bkSel().filter(p=>!durShown(p));
+  const dur=untimed.length?0:T.dur;
   const EN=!!(window.RS_LANG&&RS_LANG()==='en');
   const t=document.getElementById('sheetTitle');
   if(t) t.textContent = bStep==='form'?tx('bk.titleForm'):(bStep==='done'?tx('bk.titleDone'):tx('bk.titlePick'));
@@ -1581,7 +1589,7 @@ function renderBookSheet(){
     ? `<div class="bk-svclist">${chosen.map(p=>`<div class="bk-svcrow on"><span class="bk-chk">✓</span><span class="bk-svcname">${esc(arNum(pname(p)))}</span><span class="bk-svcmeta">${durShown(p)?esc(durLabel(bkDurOf(p)))+'\u00A0·\u00A0':''}${money(p.price,cur())}${bkPerHead()?' <em class="pp">'+esc(tx('bk.perHead'))+'</em>':''}</span></div>`).join('')}<button type="button" class="bk-change" id="bkChange">${tx('bk.change')}</button></div>`
     : `<div class="bk-svclist">${svcRows}</div>`;
   sheetBody.innerHTML = `${bAutoFrom?`<div class="bk-sec"><div class="tiny muted">${tx('bk.autoNext').replace('{d}',fmtDay(bDate))}</div></div>`:''}<div class="bk-sec"><label>${chosen.length?tx('bk.chosenSvc'):tx('bk.pickSvc')}</label>${svcBlock}
-      <div class="bk-run"><b>${grp(T.n)} ${T.n===1?tx('bk.svcOne'):tx('bk.svcMany')}</b><span>${T.dur?esc(durLabel(T.dur))+'\u00A0·\u00A0'+money(T.price,shop.currency)+(bkPerHead()&&bParty>1?' · '+bkPerHeadNote(bkBase(),bParty):''):tx('bk.pickSvcFirst')}</span></div></div>
+      <div class="bk-run"><b>${grp(T.n)} ${T.n===1?tx('bk.svcOne'):tx('bk.svcMany')}</b><span>${(T.dur&&!untimed.length)?esc(durLabel(T.dur))+'\u00A0·\u00A0'+money(T.price,shop.currency)+(bkPerHead()&&bParty>1?' · '+bkPerHeadNote(bkBase(),bParty):''):(chosen.length?money(T.price,shop.currency):tx('bk.pickSvcFirst'))}</span></div></div>
     <div class="bk-sec"><label>${tx('bk.day')}</label><div class="bk-days">${days.map(d=>{
       const dt=new Date(d+'T00:00:00');
       const wd=(EN?WD_EN:WD_AR)[dt.getDay()];
@@ -1594,10 +1602,10 @@ function renderBookSheet(){
       <button type="button" class="bk-chip${bStaff===''?' on':''}" data-st="">${tx('bk.anyStaff')}</button>
       ${s.staff.map(st=>`<button type="button" class="bk-chip${String(bStaff)===String(st.id)?' on':''}" data-st="${esc(st.id)}">${esc(staffName(st))}</button>`).join('')}
     </div></div>`:''}
-    <div class="bk-sec"><label>${tx('bk.slot')}</label>${s.noHours?`<div class="tiny muted" style="margin:.1rem 0 .35rem">${tx('bk.hoursUnset')}</div>`:''}${s.noHours?'':(!dur?`<div class="empty tiny">${chosen.length?tx('bk.durUnset'):tx('bk.pickForSlots')}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
+    <div class="bk-sec"><label>${tx('bk.slot')}</label>${s.noHours?`<div class="tiny muted" style="margin:.1rem 0 .35rem">${waNum()?tx('bk.hoursUnset'):tx('bk.hoursUnsetNoContact')}</div>`:''}${s.noHours?'':(!dur?`<div class="empty tiny">${untimed.length?esc(untimed.map(p=>pname(p)).join(' + '))+' — ':''}${chosen.length?(waNum()?tx('bk.durUnsetShort'):tx('bk.durUnsetNoContact')):tx('bk.pickForSlots')}${untimed.length&&waNum()?' <a class="btn btn-ghost btn-sm" style="margin:0 .35rem" href="https://wa.me/'+esc(waNum())+'" target="_blank" rel="noopener">'+tx('bk.askShop')+'</a>':''}${untimed.length?'<button type="button" class="btn btn-ghost btn-sm" style="margin:0 .35rem" id="bkRmUntimed">'+tx('bk.removeUntimed')+'</button>':''}</div>`:(anyFree?`<div class="bk-slots">${slots.map(x=>`<button type="button" class="bk-slot${x.free?'':' off'}${x.hm===bTime?' on':''}" data-t="${x.hm}" ${x.free?'':'disabled'}>${esc(arNum(fmtTime(x.hm)))}</button>`).join('')}</div>`
       :`<div class="empty tiny">${bParty>bkMaxHeads()?tx('bk.partyTooBig').replace('{n}',arNum(String(bkMaxHeads()))):tx('bk.noSlots')}</div>${nextFree&&nextFree!==bDate?`<div class="tiny muted" style="margin:.45rem 0 .25rem">${tx('bk.nextFree').replace('{d}',fmtDay(nextFree))}</div><button type="button" class="btn btn-ghost btn-sm" id="bkGoNext">${tx('bk.goNext')}</button>`:''}`))}</div>`;
   sheetFoot.innerHTML = `<div class="bk-foot"><div><small>${tx('cart.total')}</small><b>${money(T.price,shop.currency)}</b>${bkPerHeadNote(bkBase(),bParty)}</div>
-    <button class="btn btn-primary" id="bkNext" ${(bTime&&dur)?'':'disabled'}>${bTime?tx('bk.next'):tx('bk.pickSlotBtn')}</button></div>`;
+    <button class="btn btn-primary" id="bkNext" ${(bTime&&dur&&!untimed.length)?'':'disabled'}>${bTime?tx('bk.next'):tx('bk.pickSlotBtn')}</button></div>`;
   const chg=document.getElementById('bkChange');
   if(chg) chg.onclick=()=>{ bSvcIds=[]; bTime=''; renderBookSheet(); };
   sheetBody.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{
@@ -1607,6 +1615,9 @@ function renderBookSheet(){
   });
   /* أيام الشهر بس — شرائح المدة ليها معالجها هي، وما ينفعش تتحسب كيوم */
   sheetBody.querySelectorAll('.bk-day:not([data-opt])').forEach(b=>b.onclick=()=>{ bDate=b.dataset.d; bTime=''; bAutoFrom=''; renderBookSheet(); });
+  { const rm=document.getElementById('bkRmUntimed');
+    if(rm) rm.onclick=()=>{ const bad={}; untimed.forEach(p=>{ bad[String(p.id)]=1; });
+      bSvcIds=bSvcIds.filter(x=>!bad[String(x)]); bTime=''; renderBookSheet(); }; }
   { const gn=document.getElementById('bkGoNext'); if(gn) gn.onclick=()=>{ bAutoFrom=''; bDate=nextFree; bTime=''; renderBookSheet(); }; }
   sheetBody.querySelectorAll('.bk-chip').forEach(b=>b.onclick=()=>{ bStaff=b.dataset.st; bTime=''; renderBookSheet(); });
   sheetBody.querySelectorAll('.bk-slot').forEach(b=>b.onclick=()=>{ bTime=b.dataset.t; renderBookSheet(); });
