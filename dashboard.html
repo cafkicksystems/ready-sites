@@ -1800,7 +1800,10 @@ function paintProducts(){
       }
       needOk(await SB.saveShop(SLUG,{},payload),'products');
       window.__dhSaved(dhSnap);
-      const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
+      /* لو المالك كتب في النص وهو مستني، الصفوف ما بتترسمش تاني: إعادة البناء بتمسح كتابته */
+      const keepTyping=window.__dhIsDirty('p-products');
+      const d=await SB.admin(SLUG); if(!keepTyping){ PRODUCTS=d.products||[]; rows(); }
+      refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
       return true;
     }catch(e){ toast(saveFailMsg(e)); return false; }
     finally{ if(btn){ btn.disabled=false; btn.textContent='حفظ المنتجات'; } }
@@ -2330,7 +2333,9 @@ function paintSlotBookings(){
           if(rr&&rr.ok){ BSET.closed_days=Array.isArray(rr.closed_days)?rr.closed_days:[]; }
           else { toast('الساعات اتحفظت، والفتح محتاج محاولة تانية'); }
         }
-        toast('اتحفظت المواعيد'); paintSlotBookings();
+        toast('اتحفظت المواعيد');
+        /* نفس القاعدة: كتابة لسه مااتحفظتش ما بتتمسحش بإعادة رسم */
+        if(!window.__dhIsDirty('p-orders')) paintSlotBookings();
       }
       else { toast('مش عارفين نحفظ'); paintSlotBookings(); }
     }catch(e){
@@ -2530,9 +2535,11 @@ function paintUnits(){
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
       needOk(await SB.saveShop(SLUG,{},payload),'units');
       window.__dhSaved(dhSnap);
-      const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
+      const keepTyping=window.__dhIsDirty('p-products');
+      const d=await SB.admin(SLUG); if(!keepTyping) PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
-      rows(); refreshSamplesBanner(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
+      if(!keepTyping) rows();
+      refreshSamplesBanner(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ الوحدات';
   };
@@ -3378,10 +3385,14 @@ function paintInfo(){
   el.querySelector('#saveHandle').disabled=!!SHOP.retired_at;
   el.querySelector('#saveHandle').onclick=async()=>{
     const inp=el.querySelector('#iHandle'), err=el.querySelector('#hErr'), b=el.querySelector('#saveHandle');
+    const sentHandle=inp.value.trim();
     b.disabled=true; b.textContent='...';
     try{ const dhSnap=window.__dhDirtySnap('p-info',{only:[inp]});
-      const r=await SB.setHandle(SLUG, inp.value.trim());
-      if(r&&r.ok){ window.__dhSaved(dhSnap); SHOP.handle=r.handle; inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); const lt=el.querySelector('#siteLinkText'); if(lt) lt.textContent=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
+      const r=await SB.setHandle(SLUG, sentHandle);
+      if(r&&r.ok){ window.__dhSaved(dhSnap); SHOP.handle=r.handle;
+        /* بنكتب رد السيرفر بس لو الخانة لسه فيها اللي اتبعت. لو صاحب المحل كتب فيها
+           وهو مستني، كتابته تفضل على الشاشة والبانل يفضل متغيّر. */
+        if(inp.value.trim()===sentHandle) inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); const lt=el.querySelector('#siteLinkText'); if(lt) lt.textContent=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
       else { const m={taken:'اللينك ده محجوز لمحل تاني — جرّب اسم تاني',format:'اللينك قصير أوي: ٣ حروف على الأقل (إنجليزي وأرقام و-)',reserved:'الاسم ده محجوز للنظام — جرّب اسم تاني',auth:'مش مسموح'}; err.textContent=m[(r&&r.error)]||'مش عارفين نحفظ'; err.style.display='block'; }
     }catch(e){ err.textContent='مش عارفين نحفظ'; err.style.display='block'; }
     b.disabled=false; b.textContent='حفظ';
@@ -3881,11 +3892,16 @@ boot();
      بنسجّل الخانات اللي اتعدّلت، والخانة بتتحسب «متغيرة» بس لو لسه موجودة في البانل؛
      أول ما البانل يترسم من جديد (بعد الحفظ) العناصر القديمة بتتشال فالتغيير بيروح لوحده. */
   var DIRTY={};
+  function entries(id){ return DIRTY[id]||(DIRTY[id]=[]); }
   function noteEdit(e){
     var t=e.target;
     if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
-    (DIRTY[p.id]||(DIRTY[p.id]=[])).push(t);
+    var a=entries(p.id);
+    /* الخانة ليها مدخل واحد، وكل كتابة فيها بتزوّد جيلها: تعديل بيرجع لنفس القيمة
+       بيبان برضه، لأن الجيل اتغيّر. */
+    for(var i=0;i<a.length;i++){ if(a[i].el===t){ a[i].gen++; return; } }
+    a.push({el:t, gen:1});
   }
   document.addEventListener('input', noteEdit, true);
   document.addEventListener('change', noteEdit, true);
@@ -3893,15 +3909,16 @@ boot();
     var p=document.getElementById('p-'+t); if(!p) return false;
     var a=DIRTY[p.id]; if(!a) return false;
     for(var i=0;i<a.length;i++){
-      if(a[i]==='*') return true;                              /* تعديل بزرار مش بخانة */
-      if(a[i].isConnected && p.contains(a[i])) return true;    /* خانة لسه جوه البانل */
+      var e=a[i];
+      if(!e.el) return true;                                   /* تعديل بزرار مش بخانة */
+      if(e.el.isConnected && p.contains(e.el)) return true;    /* خانة لسه جوه البانل */
     }
     return false;
   }
   /* التاب بيترسم وقت الدخول عليه كمان، مش وقت قلب اللغة بس — وده بيقرا نفس الفحص */
   window.__dhIsDirty = isDirty;
   /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
-  window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); };
+  window.__dhMarkDirty = function(id){ entries(id).push({el:null, gen:1}); };
   /* كل عملية حفظ بتمسح بنفسها: بتاخد «صورة» من الخانات اللي هي مسؤولة عنها وقت ما بتبدأ،
      وبعد ما ردّها يرجع ناجح بتشيل علامة الخانات اللي لسه بقيمتها. مفيش خانة مشتركة بين
      نداءين: نداء ما يقدرش يمسح شغل نداء تاني ولا يسيبه معلّق، وحفظ لينك المحل ما يمسحش
@@ -3927,29 +3944,32 @@ boot();
     /* حفظ البانل كله بيمسح كمان التعديلات اللي بزرار (مسح منطقة توصيل، شيل صنف، تغيير نوع)
        لأنها كلها اتبعتت معاه. الحفظ الضيّق ما بيدّعيش إنه حفظها. */
     var claimsStar=(opts.star!==undefined)?!!opts.star:!only;
-    var a=DIRTY[id]||[], snap={id:id, els:[], vals:[], star:false};
+    /* تعديلات الزراير بتتعدّ، مش بتتحوّل لعلم: اللي بيتضاف بعد الصورة مش من حق الحفظ ده. */
+    var a=DIRTY[id]||[], snap={id:id, items:[], stars:0};
     for(var i=0;i<a.length;i++){
       var e=a[i];
-      if(e==='*'){ if(claimsStar) snap.star=true; continue; }
-      if(!e || !e.isConnected || !root.contains(e)) continue;
-      if(except.length && dhIn(e,except)) continue;
-      if(only && !dhIn(e,only)) continue;
-      snap.els.push(e); snap.vals.push(dhVal(e));
+      if(!e.el){ if(claimsStar) snap.stars++; continue; }
+      if(!e.el.isConnected || !root.contains(e.el)) continue;
+      if(except.length && dhIn(e.el,except)) continue;
+      if(only && !dhIn(e.el,only)) continue;
+      snap.items.push({el:e.el, gen:e.gen, val:dhVal(e.el)});
     }
     return snap;
   };
   window.__dhSaved=function(snap){
     if(!snap) return;
     var a=DIRTY[snap.id]; if(!a) return;
-    var out=[];
+    var stars=snap.stars|0, out=[];
     for(var i=0;i<a.length;i++){
       var e=a[i];
-      if(e==='*'){ if(!snap.star) out.push(e); continue; }
+      /* بنشيل من تعديلات الزراير بعدد اللي كان موجود وقت الصورة بالظبط، من الأول؛ أي
+         تعديل زرار بيتضاف بعد كده بيفضل متغيّر */
+      if(!e.el){ if(stars>0){ stars--; continue; } out.push(e); continue; }
       /* خانة اترسمت من جديد ومعادش ليها وجود: isDirty مش بيحسبها، فبنشيلها بدل ما تتكدّس */
-      if(!e || !e.isConnected) continue;
-      var k=-1;
-      for(var j=0;j<snap.els.length;j++){ if(snap.els[j]===e){ k=j; break; } }
-      if(k<0 || dhVal(e)!==snap.vals[k]) out.push(e);
+      if(!e.el.isConnected) continue;
+      var hit=null;
+      for(var j=0;j<snap.items.length;j++){ if(snap.items[j].el===e.el){ hit=snap.items[j]; break; } }
+      if(!hit || e.gen!==hit.gen || dhVal(e.el)!==hit.val) out.push(e);
     }
     DIRTY[snap.id]=out;
   };
