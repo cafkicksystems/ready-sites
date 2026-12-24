@@ -1801,7 +1801,7 @@ function paintProducts(){
       needOk(await SB.saveShop(SLUG,{},payload),'products');
       window.__dhSaved(dhSnap);
       /* لو المالك كتب في النص وهو مستني، الصفوف ما بتترسمش تاني: إعادة البناء بتمسح كتابته */
-      const keepTyping=window.__dhIsDirty('p-products');
+      const keepTyping=window.__dhIsDirty('products');
       const d=await SB.admin(SLUG); if(!keepTyping){ PRODUCTS=d.products||[]; rows(); }
       refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
       return true;
@@ -2335,7 +2335,7 @@ function paintSlotBookings(){
         }
         toast('اتحفظت المواعيد');
         /* نفس القاعدة: كتابة لسه مااتحفظتش ما بتتمسحش بإعادة رسم */
-        if(!window.__dhIsDirty('p-orders')) paintSlotBookings();
+        if(!window.__dhIsDirty('orders')) paintSlotBookings();
       }
       else { toast('مش عارفين نحفظ'); paintSlotBookings(); }
     }catch(e){
@@ -2535,7 +2535,7 @@ function paintUnits(){
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
       needOk(await SB.saveShop(SLUG,{},payload),'units');
       window.__dhSaved(dhSnap);
-      const keepTyping=window.__dhIsDirty('p-products');
+      const keepTyping=window.__dhIsDirty('products');
       const d=await SB.admin(SLUG); if(!keepTyping) PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
       if(!keepTyping) rows();
