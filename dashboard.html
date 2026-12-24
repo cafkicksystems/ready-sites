@@ -3901,7 +3901,17 @@ boot();
      عشان ما تتنقلش لنداء تاني من بانل تاني. */
   window.__dhSaveRun=function(id, fn){
     window.__dhSaveTag(id);
-    try{ return fn(); } catch(e){ TAG=null; throw e; }
+    var out;
+    try{ out=fn(); } catch(e){ TAG=null; throw e; }
+    /* رفض غير متزامن (promise) مش بيمسكه الـ try. بنرجّع نفس الرفض للنداء اللي فوق، بس بنشيل
+       العلامة الأول لو لسه بتاعة البانل ده — عشان ما تستهلكهاش نداء تاني من بانل تاني. */
+    if(out && typeof out.then==='function'){
+      return out.then(function(v){ return v; }, function(e){
+        if(TAG && TAG.id===id) TAG=null;
+        throw e;
+      });
+    }
+    return out;
   };
   if(!window.__dhSaveHook){
     window.__dhSaveHook=true;
