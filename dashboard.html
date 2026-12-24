@@ -1795,8 +1795,7 @@ function paintProducts(){
         toast('مش عارفين نمسح صور المنتجات اللي اتشالت — المنتجات زي ما هي، جرّب تاني');
         return false;
       }
-      window.__dhSaveTag('p-products');
-      needOk(await SB.saveShop(SLUG,{},payload),'products');
+      needOk(await window.__dhSaveRun('p-products',()=>SB.saveShop(SLUG,{},payload)),'products');
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
       return true;
     }catch(e){ toast(saveFailMsg(e)); return false; }
@@ -2313,8 +2312,7 @@ function paintSlotBookings(){
       const shopPatch={hours_struct:hs, hours:hoursTextAr(hs), hours_en:hoursTextEn(hs)};
       needOk(await SB.saveShop(SLUG,shopPatch,prodsPayload()),'schedule hours');
       Object.assign(SHOP,shopPatch);
-      window.__dhSaveTag('p-orders');
-      const r=await SB.bookingSettings(SLUG,patch);
+      const r=await window.__dhSaveRun('p-orders',()=>SB.bookingSettings(SLUG,patch));
       if(r&&r.ok){
         BSET=r.settings||patch;
         /* F-11P: الأيام اللي كانت مقفولة بالإشارة القديمة والمكان فتحها في الحفظ ده بالذات.
@@ -2521,8 +2519,7 @@ function paintUnits(){
       const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',ogImage:p.og_image||'',descr:p.descr||'',name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
       try{ await pruneProds(payload); }
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
-      window.__dhSaveTag('p-products');
-      needOk(await SB.saveShop(SLUG,{},payload),'units');
+      needOk(await window.__dhSaveRun('p-products',()=>SB.saveShop(SLUG,{},payload)),'units');
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
       rows(); refreshSamplesBanner(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
@@ -3151,8 +3148,7 @@ function paintDesign(){
     const btn=$('saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
       const ogSave=_ogNext||SHOP.og_image||'';
-      window.__dhSaveTag('p-design');
-      needOk(await SB.saveShop(SLUG,{theme:theme,hero:hero,og_image:ogSave},{}),'design');
+      needOk(await window.__dhSaveRun('p-design',()=>SB.saveShop(SLUG,{theme:theme,hero:hero,og_image:ogSave},{})),'design');
       SHOP.theme=theme; SHOP.hero=hero;
       if(_ogNext){ _ogPrev=SHOP.og_image||''; SHOP.og_image=_ogNext; _ogNext='';
         if(_ogPrev&&_ogPrev!==SHOP.og_image){ const op=SB.imagePath(_ogPrev); if(op) SB.deleteFiles('shop-images',[op]).catch(function(){}); } }
@@ -3371,7 +3367,7 @@ function paintInfo(){
   el.querySelector('#saveHandle').onclick=async()=>{
     const inp=el.querySelector('#iHandle'), err=el.querySelector('#hErr'), b=el.querySelector('#saveHandle');
     b.disabled=true; b.textContent='...';
-    try{ window.__dhSaveTag('p-info'); const r=await SB.setHandle(SLUG, inp.value.trim());
+    try{ const r=await window.__dhSaveRun('p-info',()=>SB.setHandle(SLUG, inp.value.trim()));
       if(r&&r.ok){ SHOP.handle=r.handle; inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); const lt=el.querySelector('#siteLinkText'); if(lt) lt.textContent=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
       else { const m={taken:'اللينك ده محجوز لمحل تاني — جرّب اسم تاني',format:'اللينك قصير أوي: ٣ حروف على الأقل (إنجليزي وأرقام و-)',reserved:'الاسم ده محجوز للنظام — جرّب اسم تاني',auth:'مش مسموح'}; err.textContent=m[(r&&r.error)]||'مش عارفين نحفظ'; err.style.display='block'; }
     }catch(e){ err.textContent='مش عارفين نحفظ'; err.style.display='block'; }
@@ -3382,7 +3378,7 @@ function paintInfo(){
   const cl=el.querySelector('#iClosed');
   if(cl) cl.onchange=async()=>{
     cl.disabled=true;
-    try{ window.__dhSaveTag('p-info'); const ok=await SB.saveShop(SLUG,{closed:cl.checked},{}); if(ok){ SHOP.closed=cl.checked; toast(cl.checked?'المحل اتقفل مؤقتًا':'المحل رجع مفتوح'); paintClosedBar(); } else { cl.checked=!cl.checked; toast('مش عارفين نحفظ'); } }
+    try{ const ok=await window.__dhSaveRun('p-info',()=>SB.saveShop(SLUG,{closed:cl.checked},{})); if(ok){ SHOP.closed=cl.checked; toast(cl.checked?'المحل اتقفل مؤقتًا':'المحل رجع مفتوح'); paintClosedBar(); } else { cl.checked=!cl.checked; toast('مش عارفين نحفظ'); } }
     catch(e){ console.error(e); cl.checked=!cl.checked; toast('مش عارفين نحفظ'); }
     cl.disabled=false;
   };
@@ -3612,8 +3608,7 @@ function paintInfo(){
     const patch={hours_struct:hsPayload(el), hours:el.querySelector('#iHours').value.trim(), hours_en:hEn?hEn.value.trim():''};
     hsBtn.disabled=true; hsBtn.textContent=RS_T('dh.saving');
     try{
-      window.__dhSaveTag('p-info');
-      needOk(await SB.saveShop(SLUG,patch,{}),'hours');
+      needOk(await window.__dhSaveRun('p-info',()=>SB.saveShop(SLUG,patch,{})),'hours');
       Object.assign(SHOP,patch);
       const pv=el.querySelector('#hoursPreview'); if(pv) pv.innerHTML=hsPreviewHtml();
       toast(RS_T('dh.hoursSaved'));
@@ -3652,8 +3647,7 @@ function paintInfo(){
     const pl=prodsPayload();
     try{ await pruneProds(pl); }
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
-    window.__dhSaveTag('p-info');
-    try{ needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); Object.assign(SHOP,patch);
+    try{ needOk(await window.__dhSaveRun('p-info',()=>SB.saveShop(SLUG,patch,pl)),'shop data'); Object.assign(SHOP,patch);
       /* الأرقام اللي السيرفر رجّعها هي الصح: لو رقم اتقلّم، قول لصاحب المحل بدل ما يكتشفه بعدين */
       const feeEl=document.getElementById('iFee'), minEl=document.getElementById('iMin');
       if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
@@ -3903,6 +3897,12 @@ boot();
      هو أول نداء rpc بعدها، ولو الاسم مش من نداءات البانل ده ما بيتحسبش. مفيش علامة = مفيش مسح. */
   var TAG=null, SEQ={};
   window.__dhSaveTag=function(id){ SEQ[id]=(SEQ[id]||0)+1; TAG={id:id, rev:REV[id]||0, seq:SEQ[id]}; };
+  /* العلامة بتتحط وبعدها النداء على طول. لو النداء نفسه رمى قبل ما يبعت، العلامة بتتشال هنا
+     عشان ما تتنقلش لنداء تاني من بانل تاني. */
+  window.__dhSaveRun=function(id, fn){
+    window.__dhSaveTag(id);
+    try{ return fn(); } catch(e){ TAG=null; throw e; }
+  };
   if(!window.__dhSaveHook){
     window.__dhSaveHook=true;
     var of=window.fetch;
