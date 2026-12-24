@@ -1795,7 +1795,9 @@ function paintProducts(){
         toast('مش عارفين نمسح صور المنتجات اللي اتشالت — المنتجات زي ما هي، جرّب تاني');
         return false;
       }
-      needOk(await window.__dhSaveRun('p-products',()=>SB.saveShop(SLUG,{},payload)),'products');
+      const dhSnap=window.__dhDirtySnap('p-products');
+      needOk(await SB.saveShop(SLUG,{},payload),'products');
+      window.__dhSaved(dhSnap);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
       return true;
     }catch(e){ toast(saveFailMsg(e)); return false; }
@@ -2312,8 +2314,10 @@ function paintSlotBookings(){
       const shopPatch={hours_struct:hs, hours:hoursTextAr(hs), hours_en:hoursTextEn(hs)};
       needOk(await SB.saveShop(SLUG,shopPatch,prodsPayload()),'schedule hours');
       Object.assign(SHOP,shopPatch);
-      const r=await window.__dhSaveRun('p-orders',()=>SB.bookingSettings(SLUG,patch));
+      const dhSnap=window.__dhDirtySnap('p-orders');
+      const r=await SB.bookingSettings(SLUG,patch);
       if(r&&r.ok){
+        window.__dhSaved(dhSnap);
         BSET=r.settings||patch;
         /* F-11P: الأيام اللي كانت مقفولة بالإشارة القديمة والمكان فتحها في الحفظ ده بالذات.
            لو مفيش ولا يوم، مفيش نداء — فمفيش طريق يفتح يوم من غير ما المالك يفتحه. */
@@ -2519,7 +2523,9 @@ function paintUnits(){
       const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',ogImage:p.og_image||'',descr:p.descr||'',name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
       try{ await pruneProds(payload); }
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
-      needOk(await window.__dhSaveRun('p-products',()=>SB.saveShop(SLUG,{},payload)),'units');
+      const dhSnap=window.__dhDirtySnap('p-products');
+      needOk(await SB.saveShop(SLUG,{},payload),'units');
+      window.__dhSaved(dhSnap);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
       rows(); refreshSamplesBanner(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
@@ -3148,7 +3154,9 @@ function paintDesign(){
     const btn=$('saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
       const ogSave=_ogNext||SHOP.og_image||'';
-      needOk(await window.__dhSaveRun('p-design',()=>SB.saveShop(SLUG,{theme:theme,hero:hero,og_image:ogSave},{})),'design');
+      const dhSnap=window.__dhDirtySnap('p-design');
+      needOk(await SB.saveShop(SLUG,{theme:theme,hero:hero,og_image:ogSave},{}),'design');
+      window.__dhSaved(dhSnap);
       SHOP.theme=theme; SHOP.hero=hero;
       if(_ogNext){ _ogPrev=SHOP.og_image||''; SHOP.og_image=_ogNext; _ogNext='';
         if(_ogPrev&&_ogPrev!==SHOP.og_image){ const op=SB.imagePath(_ogPrev); if(op) SB.deleteFiles('shop-images',[op]).catch(function(){}); } }
@@ -3367,8 +3375,9 @@ function paintInfo(){
   el.querySelector('#saveHandle').onclick=async()=>{
     const inp=el.querySelector('#iHandle'), err=el.querySelector('#hErr'), b=el.querySelector('#saveHandle');
     b.disabled=true; b.textContent='...';
-    try{ const r=await window.__dhSaveRun('p-info',()=>SB.setHandle(SLUG, inp.value.trim()));
-      if(r&&r.ok){ SHOP.handle=r.handle; inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); const lt=el.querySelector('#siteLinkText'); if(lt) lt.textContent=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
+    try{ const dhSnap=window.__dhDirtySnap('p-info',{only:[inp]});
+      const r=await SB.setHandle(SLUG, inp.value.trim());
+      if(r&&r.ok){ window.__dhSaved(dhSnap); SHOP.handle=r.handle; inp.value=r.handle; const os=document.getElementById('openSite'); if(os) os.href=siteUrl(); const lt=el.querySelector('#siteLinkText'); if(lt) lt.textContent=siteUrl(); err.style.display='none'; toast('اتحفظ اللينك'); }
       else { const m={taken:'اللينك ده محجوز لمحل تاني — جرّب اسم تاني',format:'اللينك قصير أوي: ٣ حروف على الأقل (إنجليزي وأرقام و-)',reserved:'الاسم ده محجوز للنظام — جرّب اسم تاني',auth:'مش مسموح'}; err.textContent=m[(r&&r.error)]||'مش عارفين نحفظ'; err.style.display='block'; }
     }catch(e){ err.textContent='مش عارفين نحفظ'; err.style.display='block'; }
     b.disabled=false; b.textContent='حفظ';
@@ -3378,7 +3387,9 @@ function paintInfo(){
   const cl=el.querySelector('#iClosed');
   if(cl) cl.onchange=async()=>{
     cl.disabled=true;
-    try{ const ok=await window.__dhSaveRun('p-info',()=>SB.saveShop(SLUG,{closed:cl.checked},{})); if(ok){ SHOP.closed=cl.checked; toast(cl.checked?'المحل اتقفل مؤقتًا':'المحل رجع مفتوح'); paintClosedBar(); } else { cl.checked=!cl.checked; toast('مش عارفين نحفظ'); } }
+    try{ const dhSnap=window.__dhDirtySnap('p-info',{only:[cl]});
+      const ok=await SB.saveShop(SLUG,{closed:cl.checked},{});
+      if(ok){ window.__dhSaved(dhSnap); SHOP.closed=cl.checked; toast(cl.checked?'المحل اتقفل مؤقتًا':'المحل رجع مفتوح'); paintClosedBar(); } else { cl.checked=!cl.checked; toast('مش عارفين نحفظ'); } }
     catch(e){ console.error(e); cl.checked=!cl.checked; toast('مش عارفين نحفظ'); }
     cl.disabled=false;
   };
@@ -3608,7 +3619,9 @@ function paintInfo(){
     const patch={hours_struct:hsPayload(el), hours:el.querySelector('#iHours').value.trim(), hours_en:hEn?hEn.value.trim():''};
     hsBtn.disabled=true; hsBtn.textContent=RS_T('dh.saving');
     try{
-      needOk(await window.__dhSaveRun('p-info',()=>SB.saveShop(SLUG,patch,{})),'hours');
+      const dhSnap=window.__dhDirtySnap('p-info',{only:[el.querySelector('#hsRows'),el.querySelector('#iHours'),hEn]});
+      needOk(await SB.saveShop(SLUG,patch,{}),'hours');
+      window.__dhSaved(dhSnap);
       Object.assign(SHOP,patch);
       const pv=el.querySelector('#hoursPreview'); if(pv) pv.innerHTML=hsPreviewHtml();
       toast(RS_T('dh.hoursSaved'));
@@ -3647,7 +3660,8 @@ function paintInfo(){
     const pl=prodsPayload();
     try{ await pruneProds(pl); }
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
-    try{ needOk(await window.__dhSaveRun('p-info',()=>SB.saveShop(SLUG,patch,pl)),'shop data'); Object.assign(SHOP,patch);
+    try{ const dhSnap=window.__dhDirtySnap('p-info',{except:[el.querySelector('#iHandle'),el.querySelector('#iClosed')],star:true});
+      needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); window.__dhSaved(dhSnap); Object.assign(SHOP,patch);
       /* الأرقام اللي السيرفر رجّعها هي الصح: لو رقم اتقلّم، قول لصاحب المحل بدل ما يكتشفه بعدين */
       const feeEl=document.getElementById('iFee'), minEl=document.getElementById('iMin');
       if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
@@ -3862,14 +3876,12 @@ boot();
      لو فيها خانة اتعدّلت ولسه مااتحفظتش — الرسم بيعيد بناء innerHTML فهيضيع الكتابة.
      بنسجّل الخانات اللي اتعدّلت، والخانة بتتحسب «متغيرة» بس لو لسه موجودة في البانل؛
      أول ما البانل يترسم من جديد (بعد الحفظ) العناصر القديمة بتتشال فالتغيير بيروح لوحده. */
-  var DIRTY={}, REV={};
-  function bump(id){ REV[id]=(REV[id]||0)+1; }
+  var DIRTY={};
   function noteEdit(e){
     var t=e.target;
     if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     (DIRTY[p.id]||(DIRTY[p.id]=[])).push(t);
-    bump(p.id);
   }
   document.addEventListener('input', noteEdit, true);
   document.addEventListener('change', noteEdit, true);
@@ -3885,61 +3897,47 @@ boot();
   /* التاب بيترسم وقت الدخول عليه كمان، مش وقت قلب اللغة بس — وده بيقرا نفس الفحص */
   window.__dhIsDirty = isDirty;
   /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
-  window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); bump(id); };
-  /* العَلَم بيتشال لما الحفظ *ده بعينه* يرجّع نجاح، بشرطين: إن البانل مااتغيّرش بعده
-     (عداد المراجعة زي ما كان وقت الإرسال)، وإنه لسه أحدث حفظ اتبعت للبانل ده (رقم الدورة).
-     كل حفظ بياخد كائن invocation خاص بيه، والرد بيتقفل عليه هو — مش على أي حالة مشتركة.
-     مفيش مؤقّت ومفيش نافذة: لو الرد ماوصلش، الحفظ ده ما بيمسحش حاجة. */
-  var SAVE_RPC={'p-design':['shop_save'],'p-products':['shop_save'],
-                'p-info':['shop_save','shop_handle_set'],'p-orders':['booking_settings_save']};
-  /* البانل بيسجّل نفسه وقت ما بيبعت الحفظ نفسه — مش وقت الضغط على الزرار. مسار الحفظ في
-     المنتجات بيستنى تنضيف الصور قبل ما يبعت، فالترتيب مش ترتيب الضغط. اللي بياخد العلامة
-     هو أول نداء rpc بعدها، ولو الاسم مش من نداءات البانل ده ما بيتحسبش. مفيش علامة = مفيش مسح. */
-  var TAG=null, SEQ={};
-  window.__dhSaveTag=function(id){ SEQ[id]=(SEQ[id]||0)+1; TAG={id:id, rev:REV[id]||0, seq:SEQ[id]}; };
-  /* العلامة بتتحط وبعدها النداء على طول. لو النداء نفسه رمى قبل ما يبعت، العلامة بتتشال هنا
-     عشان ما تتنقلش لنداء تاني من بانل تاني. */
-  window.__dhSaveRun=function(id, fn){
-    window.__dhSaveTag(id);
-    var out;
-    try{ out=fn(); } catch(e){ TAG=null; throw e; }
-    /* رفض غير متزامن (promise) مش بيمسكه الـ try. بنرجّع نفس الرفض للنداء اللي فوق، بس بنشيل
-       العلامة الأول لو لسه بتاعة البانل ده — عشان ما تستهلكهاش نداء تاني من بانل تاني. */
-    if(out && typeof out.then==='function'){
-      return out.then(function(v){ return v; }, function(e){
-        if(TAG && TAG.id===id) TAG=null;
-        throw e;
-      });
-    }
-    return out;
-  };
-  if(!window.__dhSaveHook){
-    window.__dhSaveHook=true;
-    var of=window.fetch;
-    window.fetch=function(u,o){
-      var pr=of.apply(this,arguments);
-      try{
-        var url=String((u&&u.url)||u||''), m=String((o&&o.method)||'GET').toUpperCase();
-        var mm=url.match(/\/rpc\/([A-Za-z0-9_]+)/);
-        if(mm && m==='POST'){
-          var inv=TAG; TAG=null;
-          if(inv && (SAVE_RPC[inv.id]||[]).indexOf(mm[1])>=0){
-            (function(inv){
-              pr.then(function(res){
-                if(!res || !res.ok) return;
-                var c=res.clone?res.clone():null; if(!c) return;
-                c.json().then(function(b){
-                  var ok=(b===true)||(b && typeof b==='object' && b.ok===true);
-                  if(ok && (REV[inv.id]||0)===inv.rev && (SEQ[inv.id]||0)===inv.seq) DIRTY[inv.id]=null;
-                }, function(){});
-              }, function(){});
-            })(inv);
-          }
-        }
-      }catch(e){}
-      return pr;
-    };
+  window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); };
+  /* كل عملية حفظ بتمسح بنفسها: بتاخد «صورة» من الخانات اللي هي مسؤولة عنها وقت ما بتبدأ،
+     وبعد ما ردّها يرجع ناجح بتشيل علامة الخانات اللي لسه بقيمتها. مفيش خانة مشتركة بين
+     نداءين: نداء ما يقدرش يمسح شغل نداء تاني ولا يسيبه معلّق، وحفظ لينك المحل ما يمسحش
+     اسم المحل اللي صاحب المحل كتبه وما حفظهوش. ولو الخانة اتغيرت بعد ما الحفظ ابتدى،
+     اللي اتبعت مش اللي على الشاشة — فتفضل متغيّرة. */
+  function dhVal(e){ return (e && e.type==='checkbox') ? (e.checked?'1':'0') : String((e&&e.value)==null?'':e.value); }
+  function dhIn(e, list){
+    for(var i=0;i<list.length;i++){ var x=list[i]; if(x && (x===e || (x.contains && x.contains(e)))) return true; }
+    return false;
   }
+  /* opts: {only:[عناصر]} أو {except:[عناصر]}، و{star:true} لو العملية دي بتحفظ تعديل زرار
+     من غير خانة (زي مسح منطقة توصيل). من غير opts: البانل كله. */
+  window.__dhDirtySnap=function(id, opts){
+    var root=document.getElementById(id); if(!root) return null;
+    opts=opts||{};
+    var only=opts.only||null, except=opts.except||[];
+    var a=DIRTY[id]||[], snap={id:id, els:[], vals:[], star:false};
+    for(var i=0;i<a.length;i++){
+      var e=a[i];
+      if(e==='*'){ if(opts.star) snap.star=true; continue; }
+      if(!e || !e.isConnected || !root.contains(e)) continue;
+      if(except.length && dhIn(e,except)) continue;
+      if(only && !dhIn(e,only)) continue;
+      snap.els.push(e); snap.vals.push(dhVal(e));
+    }
+    return snap;
+  };
+  window.__dhSaved=function(snap){
+    if(!snap) return;
+    var a=DIRTY[snap.id]; if(!a) return;
+    var out=[];
+    for(var i=0;i<a.length;i++){
+      var e=a[i];
+      if(e==='*'){ if(!snap.star) out.push(e); continue; }
+      var k=-1;
+      for(var j=0;j<snap.els.length;j++){ if(snap.els[j]===e){ k=j; break; } }
+      if(k<0 || !e.isConnected || dhVal(e)!==snap.vals[k]) out.push(e);
+    }
+    DIRTY[snap.id]=out;
+  };
   function pick(){
     var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
     if(l==='en'||l==='ar') return l;
