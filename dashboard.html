@@ -3862,12 +3862,14 @@ boot();
      لو فيها خانة اتعدّلت ولسه مااتحفظتش — الرسم بيعيد بناء innerHTML فهيضيع الكتابة.
      بنسجّل الخانات اللي اتعدّلت، والخانة بتتحسب «متغيرة» بس لو لسه موجودة في البانل؛
      أول ما البانل يترسم من جديد (بعد الحفظ) العناصر القديمة بتتشال فالتغيير بيروح لوحده. */
-  var DIRTY={};
+  var DIRTY={}, REV={};
+  function bump(id){ REV[id]=(REV[id]||0)+1; }
   function noteEdit(e){
     var t=e.target;
     if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     (DIRTY[p.id]||(DIRTY[p.id]=[])).push(t);
+    bump(p.id);
   }
   document.addEventListener('input', noteEdit, true);
   document.addEventListener('change', noteEdit, true);
@@ -3883,20 +3885,28 @@ boot();
   /* التاب بيترسم وقت الدخول عليه كمان، مش وقت قلب اللغة بس — وده بيقرا نفس الفحص */
   window.__dhIsDirty = isDirty;
   /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
-  window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); };
-  /* العَلَم بيتشال لما رد الحفظ نفسه — النداء اللي مسار حفظ البانل بيعمله — يرجّع نجاح في
-     جسم الرد. الاسم متربوط بالبانل صراحة (shop_save للتصميم والمنتجات وبيانات المحل،
-     booking_settings_save للمواعيد)، فنجاح نداء تاني مش بيمسح حاجة. الشكل الحقيقي للرد:
-     shop_save بيرجّع true/false، و booking_settings_save بيرجّع {ok:true,...} أو {ok:false,...}.
-     أي جسم مش مقروء، أو مفيش النداء المتوقع، أو نداء تاني في نفس الحفظ = البانل يفضل متغيّر. */
+  window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); bump(id); };
+  /* العَلَم بيتشال لما رد الحفظ نفسه يرجّع نجاح، وبشرطين كمان: إن الحفظ ده هو اللي كان
+     شايل الحالة اللي اتبعتت (عداد مراجعة للبانل ما اتغيّرش)، وإنه كان نداء واحد بس.
+     shop_save بيرجّع true/false، و booking_settings_save بيرجّع {ok:true}/{ok:false}.
+     أي جسم مش مقروء، أو نداء تاني، أو كتابة جديدة أثناء النداء = البانل يفضل متغيّر. */
   var SAVE_RPC={'p-design':['shop_save'],'p-products':['shop_save'],
                 'p-info':['shop_save','shop_handle_set'],'p-orders':['booking_settings_save']};
   var ARM=null;
+  function armSettle(){
+    if(!ARM) return;
+    clearTimeout(ARM.timer);
+    ARM.timer=setTimeout(function(){
+      var a=ARM; ARM=null;
+      if(a.ok && !a.fail && !a.amb && (REV[a.id]||0)===a.rev) DIRTY[a.id]=null;
+    }, 300);
+  }
   document.addEventListener('click', function(e){
     var t=e.target; if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     var btn=t.closest('button'); if(!btn) return;
-    if(/حفظ|Save/i.test(btn.textContent||'')) ARM={id:p.id, at:Date.now(), hit:0, amb:false};
+    if(/حفظ|Save/i.test(btn.textContent||'')) ARM={id:p.id, at:Date.now(), rev:REV[p.id]||0,
+                                                  hit:0, ok:false, fail:false, amb:false, timer:null};
   }, true);
   if(!window.__dhSaveHook){
     window.__dhSaveHook=true;
@@ -3906,25 +3916,19 @@ boot();
       try{
         var url=String((u&&u.url)||u||''), m=String((o&&o.method)||'GET').toUpperCase();
         var mm=url.match(/\/rpc\/([A-Za-z0-9_]+)/);
-        if(mm && m==='POST' && ARM && Date.now()-ARM.at < 20000){
-          var allowed=SAVE_RPC[ARM.id]||[];
-          if(allowed.indexOf(mm[1])<0){
-            /* نداء مش بتاع حفظ البانل ده: مش بيمسح ومش بيحمي */
-          } else {
-            var armed=ARM;
-            if(armed.hit>0) armed.amb=true;
-            armed.hit++;
-            pr.then(function(res){
-              if(!res || !res.ok){ if(ARM===armed) ARM=null; return; }
-              var c=res.clone?res.clone():null;
-              if(!c){ if(ARM===armed) ARM=null; return; }
-              c.json().then(function(b){
-                var ok = (b===true) || (b && typeof b==='object' && b.ok===true);
-                if(ok && !armed.amb) DIRTY[armed.id]=null;
-                if(ARM===armed) ARM=null;
-              }, function(){ if(ARM===armed) ARM=null; });
-            }, function(){ if(ARM===armed) ARM=null; });
-          }
+        if(mm && m==='POST' && ARM && Date.now()-ARM.at < 20000 && (SAVE_RPC[ARM.id]||[]).indexOf(mm[1])>=0){
+          var armed=ARM;
+          if(armed.hit>0) armed.amb=true;
+          armed.hit++;
+          pr.then(function(res){
+            if(!res || !res.ok){ armed.fail=true; armSettle(); return; }
+            var c=res.clone?res.clone():null;
+            if(!c){ armed.fail=true; armSettle(); return; }
+            c.json().then(function(b){
+              if(b===true || (b && typeof b==='object' && b.ok===true)) armed.ok=true; else armed.fail=true;
+              armSettle();
+            }, function(){ armed.fail=true; armSettle(); });
+          }, function(){ armed.fail=true; armSettle(); });
         }
       }catch(e){}
       return pr;
