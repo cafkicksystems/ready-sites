@@ -1800,9 +1800,10 @@ function paintProducts(){
       }
       needOk(await SB.saveShop(SLUG,{},payload),'products');
       window.__dhSaved(dhSnap);
-      /* لو المالك كتب في النص وهو مستني، الصفوف ما بتترسمش تاني: إعادة البناء بتمسح كتابته */
-      const keepTyping=window.__dhIsDirty('products');
-      const d=await SB.admin(SLUG); if(!keepTyping){ PRODUCTS=d.products||[]; rows(); }
+      /* لو المالك كتب في النص وهو مستني، الصفوف ما بتترسمش تاني: إعادة البناء بتمسح كتابته.
+         القرار بيتاخد بعد ما بيانات السيرفر توصل، مش قبلها: الكتابة ممكن تحصل في النافذة دي. */
+      const d=await SB.admin(SLUG);
+      if(!window.__dhIsDirty('products')){ PRODUCTS=d.products||[]; rows(); }
       refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
       return true;
     }catch(e){ toast(saveFailMsg(e)); return false; }
@@ -2337,11 +2338,17 @@ function paintSlotBookings(){
         /* نفس القاعدة: كتابة لسه مااتحفظتش ما بتتمسحش بإعادة رسم */
         if(!window.__dhIsDirty('orders')) paintSlotBookings();
       }
-      else { toast('مش عارفين نحفظ'); paintSlotBookings(); }
+      else {
+        toast('مش عارفين نحفظ');
+        /* الرفض ممكن يوصل بعد ما المالك كتب تاني: إعادة الرسم بتمسح كتابته، فبنسيبها له */
+        if(!window.__dhIsDirty('orders')) paintSlotBookings();
+      }
     }catch(e){
       /* F-11P: لو الحفظ فشل، الشريط بيرجع للي السيرفر شايفه. من غير كده المالك يشوف
          يوم مفتوح على الشاشة والسيرفر لسه مقفوله، وده بالظبط اللي بنمنعه. */
-      console.error(e); toast(saveFailMsg(e)); try{ paintSlotBookings(); }catch(e2){}
+      console.error(e); toast(saveFailMsg(e));
+      /* نفس القاعدة: الشريط بيرجع للي السيرفر شايفه بس لما مفيش كتابة جديدة مستنية */
+      if(!window.__dhIsDirty('orders')){ try{ paintSlotBookings(); }catch(e2){} }
     }
     btn.disabled=false; btn.textContent='حفظ المواعيد';
   };
@@ -2535,10 +2542,10 @@ function paintUnits(){
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
       needOk(await SB.saveShop(SLUG,{},payload),'units');
       window.__dhSaved(dhSnap);
-      const keepTyping=window.__dhIsDirty('products');
-      const d=await SB.admin(SLUG); if(!keepTyping) PRODUCTS=d.products||[];
+      const d=await SB.admin(SLUG);
       const r=await SB.rentalAdmin(SLUG); BOOKINGS=(r&&r.bookings)||[];
-      if(!keepTyping) rows();
+      /* القرار هنا، بعد كل النداءات: أي كتابة وصلت في النص لازم تفضل على الشاشة */
+      if(!window.__dhIsDirty('products')){ PRODUCTS=d.products||[]; rows(); }
       refreshSamplesBanner(); paintStats(); paintChecklist(); toast('اتحفظت الوحدات');
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ الوحدات';
@@ -3674,13 +3681,15 @@ function paintInfo(){
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     const pl=prodsPayload();
     const dhSnap=window.__dhDirtySnap('p-info',{except:[el.querySelector('#iHandle'),el.querySelector('#iClosed')],star:true});
+    /* النص الخام للرقمين وقت الصورة: رد السيرفر بيتكتب بس لو الخانة لسه فيه */
+    const sentFee=(el.querySelector('#iFee')||{}).value, sentMin=(el.querySelector('#iMin')||{}).value;
     try{ await pruneProds(pl); }
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
     try{ needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); window.__dhSaved(dhSnap); Object.assign(SHOP,patch);
       /* الأرقام اللي السيرفر رجّعها هي الصح: لو رقم اتقلّم، قول لصاحب المحل بدل ما يكتشفه بعدين */
       const feeEl=document.getElementById('iFee'), minEl=document.getElementById('iMin');
-      if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
-      if(minEl) minEl.value=String(Number(SHOP.min_order)||0);
+      if(feeEl && feeEl.value===sentFee) feeEl.value=String(Number(SHOP.delivery_fee)||0);
+      if(minEl && minEl.value===sentMin) minEl.value=String(Number(SHOP.min_order)||0);
       if(CAP_HITS.length) setTimeout(()=>toast(CAP_HITS.join(' · ')), 60);
       /* الأرقام بقت أرقامه هو: بعد كده مفيش ملء تلقائي */
       /* الأرقام بتتأكد بس لو صاحب المحل لمسها. الحفظ العادي (اسم، عنوان) مش معناه إنه
