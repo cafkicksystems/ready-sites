@@ -2906,7 +2906,7 @@ function paintKind(box){
       ${done?`<div class="kind-no" style="background:#eefaf3;border-color:#a9dfc4"><div class="kind-t">${esc(tr('dh.sw755'))}</div><div>${done}</div></div>`:''}
       ${pending?`<div class="kind-ask"><p>${pending.text}</p><div class="kind-btns"><button class="btn btn-primary btn-sm" id="kindGo">${esc(tr('dh.sw756'))}</button><button class="btn btn-ghost btn-sm" id="kindNo">${esc(tr('dh.sw757'))}</button></div></div>`:''}
       ${done?'':`<div class="looks" id="kindList">${others.map(k=>`<button class="look" data-k="${esc(k)}"><b>${esc(name(k))}</b><span class="tiny muted" style="display:block">${esc(kindWord(tplKind(k)))}</span></button>`).join('')}</div>`}`;
-    const list=box.querySelector('#kindList'); if(list) list.onclick=ev=>{ const b=ev.target.closest('.look'); if(!b) return; ask(b.dataset.k); };
+    const list=box.querySelector('#kindList'); if(list) list.onclick=ev=>{ const b=ev.target.closest('.look'); if(!b) return; if(window.__dhMarkDirty) window.__dhMarkDirty('p-design'); ask(b.dataset.k); };
     const go=box.querySelector('#kindGo'); if(go) go.onclick=apply;
     const no=box.querySelector('#kindNo'); if(no) no.onclick=()=>{ pending=null; paint(); };
     const rl=box.querySelector('#kindReload'); if(rl) rl.onclick=()=>location.reload();
@@ -3082,6 +3082,7 @@ function paintDesign(){
   renderLooks();
   looksEl.addEventListener('click',ev=>{
     const b=ev.target.closest('.look'); if(!b) return;
+    if(window.__dhMarkDirty) window.__dhMarkDirty('p-design');
     pick=Object.assign(fromPreset(b.dataset.k),{showDesc:pick.showDesc,showTag:pick.showTag,fontPage:pick.fontPage,bandOn:pick.bandOn,bandText:pick.bandText});
     sync(); renderLooks(); preview(true); sw();
   });
@@ -3493,9 +3494,11 @@ function paintInfo(){
     const d=document.createElement('div'); d.className='area-row';
     d.innerHTML='<input class="an" aria-label="المنطقة" placeholder="المنطقة"><span class="af-wrap"><input class="af" inputmode="decimal" aria-label="رسوم التوصيل بالجنيه" placeholder="مجاني"><span class="af-unit">ج.م</span></span><button type="button" class="area-x" aria-label="شيل المنطقة">✕</button>';
     areasBox.appendChild(d);
+    if(window.__dhMarkDirty) window.__dhMarkDirty('p-info');
     const i=d.querySelector('.an'); if(i) i.focus();
   };
   if(areasBox) areasBox.addEventListener('click',e=>{
+    if(window.__dhMarkDirty) window.__dhMarkDirty('p-info');
     const x=e.target.closest('.area-x'); if(!x) return;
     const row=x.closest('.area-row'); if(row) row.remove();
   });
@@ -3869,11 +3872,23 @@ boot();
   function isDirty(t){
     var p=document.getElementById('p-'+t); if(!p) return false;
     var a=DIRTY[p.id]; if(!a) return false;
-    for(var i=0;i<a.length;i++){ if(a[i].isConnected && p.contains(a[i])) return true; }
+    for(var i=0;i<a.length;i++){
+      if(a[i]==='*') return true;                              /* تعديل بزرار مش بخانة */
+      if(a[i].isConnected && p.contains(a[i])) return true;    /* خانة لسه جوه البانل */
+    }
     return false;
   }
   /* التاب بيترسم وقت الدخول عليه كمان، مش وقت قلب اللغة بس — وده بيقرا نفس الفحص */
   window.__dhIsDirty = isDirty;
+  /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
+  window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); };
+  /* الحفظ بيرسم البانل من جديد، فالعَلَم بيتشال عند الضغط على زرار حفظ جوه البانل */
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t || !t.closest) return;
+    var p=t.closest('.panel'); if(!p) return;
+    var btn=t.closest('button'); if(!btn) return;
+    if(/حفظ|Save/i.test(btn.textContent||'')) DIRTY[p.id]=null;
+  }, true);
   function pick(){
     var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
     if(l==='en'||l==='ar') return l;
