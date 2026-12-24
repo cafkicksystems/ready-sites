@@ -3901,6 +3901,8 @@ boot();
     var p=t.closest('.panel'); if(!p) return;
     var btn=t.closest('button'); if(!btn) return;
     if(/حفظ|Save/i.test(btn.textContent||'')){
+      /* ضغطة تانية على «حفظ» وانت في نص حفظ بتسيب البانل متغيّر عن قصد: الحفظ الأول
+         مايمسحش حالة الحفظ التاني. ده سلوك مقصود، مش عيب. */
       SEQ[p.id]=(SEQ[p.id]||0)+1;
       QUEUE.push({id:p.id, rev:REV[p.id]||0, seq:SEQ[p.id]});
     }
