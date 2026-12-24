@@ -3884,14 +3884,16 @@ boot();
   window.__dhIsDirty = isDirty;
   /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
   window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); };
-  /* العَلَم بيتشال بعد حفظ ناجح بس. الضغط على «حفظ» بيسجّل البانل المعلّق، وأول رد 2xx من
-     أي نداء حفظ بيمسحه. فشل تحقق أو رفض أو خطأ شبكة بيسيب الكتابة محمية — إحنا بنفشل مقفول. */
-  var SAVE_WAIT=null;
+  /* العَلَم بيتشال بعد حفظ ناجح واحد بس، مربوط بنفس نداء الحفظ: الضغط على «حفظ» بيسجّل
+     البانل، وأول نداء اسمه نداء حفظ (بينتهي بـ save/update/set) بعد الضغط هو اللي بيتحسب.
+     نجاحه بيمسح العَلَم، وفشله أو أي التباس بيسيبه — بنفشل مقفول. نداء تاني ناجح في نفس
+     اللحظة مش بيمسح حاجة، لأنه مش الحفظ. */
+  var ARM=null;
   document.addEventListener('click', function(e){
     var t=e.target; if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     var btn=t.closest('button'); if(!btn) return;
-    if(/حفظ|Save/i.test(btn.textContent||'')) SAVE_WAIT={id:p.id, at:Date.now()};
+    if(/حفظ|Save/i.test(btn.textContent||'')) ARM={id:p.id, at:Date.now(), hits:0};
   }, true);
   if(!window.__dhSaveHook){
     window.__dhSaveHook=true;
@@ -3899,12 +3901,20 @@ boot();
     window.fetch=function(u,o){
       var pr=of.apply(this,arguments);
       try{
-        pr.then(function(res){
-          var isSave=/\/rpc\//.test(String(u&&u.url||u)) && !/^\s*(get|head)$/i.test(String((o&&o.method)||'GET'));
-          if(isSave && res && res.ok && SAVE_WAIT && Date.now()-SAVE_WAIT.at<15000){
-            DIRTY[SAVE_WAIT.id]=null; SAVE_WAIT=null;
+        var url=String((u&&u.url)||u||''), m=String((o&&o.method)||'GET').toUpperCase();
+        var mm=url.match(/\/rpc\/([A-Za-z0-9_]+)/);
+        var isSave = (m==='POST') && mm && /(save|update|set)$/i.test(mm[1]);
+        if(isSave && ARM && Date.now()-ARM.at < 20000){
+          var mine = (ARM.hits===0);
+          ARM.hits++;
+          if(mine){
+            var armed=ARM;
+            pr.then(function(res){
+              if(res && res.ok) DIRTY[armed.id]=null;
+              if(ARM===armed) ARM=null;
+            }, function(){ if(ARM===armed) ARM=null; });
           }
-        });
+        }
       }catch(e){}
       return pr;
     };
