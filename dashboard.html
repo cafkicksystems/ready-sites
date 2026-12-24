@@ -3884,16 +3884,19 @@ boot();
   window.__dhIsDirty = isDirty;
   /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
   window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); };
-  /* العَلَم بيتشال بعد حفظ ناجح واحد بس، مربوط بنفس نداء الحفظ: الضغط على «حفظ» بيسجّل
-     البانل، وأول نداء اسمه نداء حفظ (بينتهي بـ save/update/set) بعد الضغط هو اللي بيتحسب.
-     نجاحه بيمسح العَلَم، وفشله أو أي التباس بيسيبه — بنفشل مقفول. نداء تاني ناجح في نفس
-     اللحظة مش بيمسح حاجة، لأنه مش الحفظ. */
+  /* العَلَم بيتشال لما رد الحفظ نفسه — النداء اللي مسار حفظ البانل بيعمله — يرجّع نجاح في
+     جسم الرد. الاسم متربوط بالبانل صراحة (shop_save للتصميم والمنتجات وبيانات المحل،
+     booking_settings_save للمواعيد)، فنجاح نداء تاني مش بيمسح حاجة. الشكل الحقيقي للرد:
+     shop_save بيرجّع true/false، و booking_settings_save بيرجّع {ok:true,...} أو {ok:false,...}.
+     أي جسم مش مقروء، أو مفيش النداء المتوقع، أو نداء تاني في نفس الحفظ = البانل يفضل متغيّر. */
+  var SAVE_RPC={'p-design':['shop_save'],'p-products':['shop_save'],
+                'p-info':['shop_save','shop_handle_set'],'p-orders':['booking_settings_save']};
   var ARM=null;
   document.addEventListener('click', function(e){
     var t=e.target; if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     var btn=t.closest('button'); if(!btn) return;
-    if(/حفظ|Save/i.test(btn.textContent||'')) ARM={id:p.id, at:Date.now(), hits:0};
+    if(/حفظ|Save/i.test(btn.textContent||'')) ARM={id:p.id, at:Date.now(), hit:0, amb:false};
   }, true);
   if(!window.__dhSaveHook){
     window.__dhSaveHook=true;
@@ -3903,15 +3906,23 @@ boot();
       try{
         var url=String((u&&u.url)||u||''), m=String((o&&o.method)||'GET').toUpperCase();
         var mm=url.match(/\/rpc\/([A-Za-z0-9_]+)/);
-        var isSave = (m==='POST') && mm && /(save|update|set)$/i.test(mm[1]);
-        if(isSave && ARM && Date.now()-ARM.at < 20000){
-          var mine = (ARM.hits===0);
-          ARM.hits++;
-          if(mine){
+        if(mm && m==='POST' && ARM && Date.now()-ARM.at < 20000){
+          var allowed=SAVE_RPC[ARM.id]||[];
+          if(allowed.indexOf(mm[1])<0){
+            /* نداء مش بتاع حفظ البانل ده: مش بيمسح ومش بيحمي */
+          } else {
             var armed=ARM;
+            if(armed.hit>0) armed.amb=true;
+            armed.hit++;
             pr.then(function(res){
-              if(res && res.ok) DIRTY[armed.id]=null;
-              if(ARM===armed) ARM=null;
+              if(!res || !res.ok){ if(ARM===armed) ARM=null; return; }
+              var c=res.clone?res.clone():null;
+              if(!c){ if(ARM===armed) ARM=null; return; }
+              c.json().then(function(b){
+                var ok = (b===true) || (b && typeof b==='object' && b.ok===true);
+                if(ok && !armed.amb) DIRTY[armed.id]=null;
+                if(ARM===armed) ARM=null;
+              }, function(){ if(ARM===armed) ARM=null; });
             }, function(){ if(ARM===armed) ARM=null; });
           }
         }
