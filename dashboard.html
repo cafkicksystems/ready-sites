@@ -3892,14 +3892,17 @@ boot();
      مفيش مؤقّت ومفيش نافذة: لو الرد ماوصلش، الحفظ ده ما بيمسحش حاجة. */
   var SAVE_RPC={'p-design':['shop_save'],'p-products':['shop_save'],
                 'p-info':['shop_save','shop_handle_set'],'p-orders':['booking_settings_save']};
-  var PENDING=null, SEQ={};
+  /* طابور مش خانة واحدة: كل ضغطة حفظ بتحط invocation خاص بيها فيه، والطلبات بتاخده بالترتيب
+     اللي اتضغطت بيه. كده طلب التصميم ما يقدرش ياخد invocation بيانات المحل حتى لو الضغطتين
+     حصلوا في نفس اللحظة — وكل رد بيتقفل على الـ invocation بتاعه. */
+  var QUEUE=[], SEQ={};
   document.addEventListener('click', function(e){
     var t=e.target; if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     var btn=t.closest('button'); if(!btn) return;
     if(/حفظ|Save/i.test(btn.textContent||'')){
       SEQ[p.id]=(SEQ[p.id]||0)+1;
-      PENDING={id:p.id, rev:REV[p.id]||0, seq:SEQ[p.id]};
+      QUEUE.push({id:p.id, rev:REV[p.id]||0, seq:SEQ[p.id]});
     }
   }, true);
   if(!window.__dhSaveHook){
@@ -3910,9 +3913,13 @@ boot();
       try{
         var url=String((u&&u.url)||u||''), m=String((o&&o.method)||'GET').toUpperCase();
         var mm=url.match(/\/rpc\/([A-Za-z0-9_]+)/);
-        var inv=PENDING;
-        if(mm && m==='POST' && inv && (SAVE_RPC[inv.id]||[]).indexOf(mm[1])>=0){
-          PENDING=null;
+        var inv=null;
+        if(mm && m==='POST'){
+          for(var qi=0; qi<QUEUE.length; qi++){
+            if((SAVE_RPC[QUEUE[qi].id]||[]).indexOf(mm[1])>=0){ inv=QUEUE.splice(qi,1)[0]; break; }
+          }
+        }
+        if(inv){
           (function(inv){
             pr.then(function(res){
               if(!res || !res.ok) return;
