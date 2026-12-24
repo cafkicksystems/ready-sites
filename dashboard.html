@@ -801,6 +801,13 @@ function shell(){
     tab=b.dataset.t;
     main.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
     main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));
+    /* البانل اللي بيتفتح بيتعاد رسمه بلغة الصفحة الحالية: من غير كده، لو المالك قلّب اللغة
+       وهو على تاب، وفتح تاب تاني، التاني بيطلع بلغة قديمة لأن html بتاعه اتكتب وقت التحميل.
+       الاستثناء: بانل فيه خانة اتعدّلت ولسه مااتحفظتش — الكتابة بتفضل زي ما هي والرسم بيتخطاه. */
+    const RP={orders:'paintOrders',products:'paintProducts',reports:'paintReports',
+              design:'paintDesign',info:'paintInfo'};
+    const rf=RP[tab], rfn=rf&&window[rf];
+    if(typeof rfn==='function' && !(window.__dhIsDirty && window.__dhIsDirty(tab))) rfn();
     paintChecklist();
     if(tab==='sreq') paintSiteRequests();
     if(tab==='customers') paintCustomers();
@@ -3865,6 +3872,8 @@ boot();
     for(var i=0;i<a.length;i++){ if(a[i].isConnected && p.contains(a[i])) return true; }
     return false;
   }
+  /* التاب بيترسم وقت الدخول عليه كمان، مش وقت قلب اللغة بس — وده بيقرا نفس الفحص */
+  window.__dhIsDirty = isDirty;
   function pick(){
     var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
     if(l==='en'||l==='ar') return l;
