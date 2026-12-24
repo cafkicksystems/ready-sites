@@ -3903,7 +3903,13 @@ boot();
      نداءين: نداء ما يقدرش يمسح شغل نداء تاني ولا يسيبه معلّق، وحفظ لينك المحل ما يمسحش
      اسم المحل اللي صاحب المحل كتبه وما حفظهوش. ولو الخانة اتغيرت بعد ما الحفظ ابتدى،
      اللي اتبعت مش اللي على الشاشة — فتفضل متغيّرة. */
-  function dhVal(e){ return (e && e.type==='checkbox') ? (e.checked?'1':'0') : String((e&&e.value)==null?'':e.value); }
+  function dhVal(e){
+    if(!e) return '';
+    if(e.type==='checkbox' || e.type==='radio') return e.checked?'1':'0';
+    if('value' in e) return String(e.value==null?'':e.value);
+    /* مش خانة فورم (زي div فيها contenteditable): القيمة هي اللي جواها */
+    return String(e.textContent==null?'':e.textContent);
+  }
   function dhIn(e, list){
     for(var i=0;i<list.length;i++){ var x=list[i]; if(x && (x===e || (x.contains && x.contains(e)))) return true; }
     return false;
@@ -3914,10 +3920,13 @@ boot();
     var root=document.getElementById(id); if(!root) return null;
     opts=opts||{};
     var only=opts.only||null, except=opts.except||[];
+    /* حفظ البانل كله بيمسح كمان التعديلات اللي بزرار (مسح منطقة توصيل، شيل صنف، تغيير نوع)
+       لأنها كلها اتبعتت معاه. الحفظ الضيّق ما بيدّعيش إنه حفظها. */
+    var claimsStar=(opts.star!==undefined)?!!opts.star:!only;
     var a=DIRTY[id]||[], snap={id:id, els:[], vals:[], star:false};
     for(var i=0;i<a.length;i++){
       var e=a[i];
-      if(e==='*'){ if(opts.star) snap.star=true; continue; }
+      if(e==='*'){ if(claimsStar) snap.star=true; continue; }
       if(!e || !e.isConnected || !root.contains(e)) continue;
       if(except.length && dhIn(e,except)) continue;
       if(only && !dhIn(e,only)) continue;
@@ -3932,9 +3941,11 @@ boot();
     for(var i=0;i<a.length;i++){
       var e=a[i];
       if(e==='*'){ if(!snap.star) out.push(e); continue; }
+      /* خانة اترسمت من جديد ومعادش ليها وجود: isDirty مش بيحسبها، فبنشيلها بدل ما تتكدّس */
+      if(!e || !e.isConnected) continue;
       var k=-1;
       for(var j=0;j<snap.els.length;j++){ if(snap.els[j]===e){ k=j; break; } }
-      if(k<0 || !e.isConnected || dhVal(e)!==snap.vals[k]) out.push(e);
+      if(k<0 || dhVal(e)!==snap.vals[k]) out.push(e);
     }
     DIRTY[snap.id]=out;
   };
