@@ -1787,6 +1787,9 @@ function paintProducts(){
     if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...'; }
     try{
       const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',ogImage:p.og_image||'',descr:p.descr||'',sort:i,active:true,durMin:Math.max(5,Number(p.dur_min)||30),name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),soldOut:!!p.sold_out,variants:(Array.isArray(p.variants)&&p.variants.filter(v=>v&&String(v.name||'').trim()).length)?p.variants.filter(v=>v&&String(v.name||'').trim()):null}));
+      /* الصورة بتاخد وقت، وأي كتابة بتحصل في النص لازم تفضل متغيّرة: الصورة بتتقارن بقيم
+         اللي بيتبعت فعلًا، فبتتاخد هنا قبل أول انتظار في المسار. */
+      const dhSnap=window.__dhDirtySnap('p-products');
       /* المنتج اللي بيتشال لازم تمسح صورته الأول: بعد الحفظ مفيش حاجة بتشاور عليها */
       try{ await pruneProds(payload); }
       catch(e){
@@ -1795,7 +1798,6 @@ function paintProducts(){
         toast('مش عارفين نمسح صور المنتجات اللي اتشالت — المنتجات زي ما هي، جرّب تاني');
         return false;
       }
-      const dhSnap=window.__dhDirtySnap('p-products');
       needOk(await SB.saveShop(SLUG,{},payload),'products');
       window.__dhSaved(dhSnap);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[]; rows(); refreshSamplesBanner(); toast(okMsg || (isSlot()?'اتحفظت الخدمات':(isRental()?'اتحفظت الوحدات':'اتحفظت المنتجات'))); paintChecklist();
@@ -2312,9 +2314,11 @@ function paintSlotBookings(){
     try{
       /* الساعات والمدد بتروح مع حفظ المحل، والإعدادات الباقية مع حفظها هي — مصدر واحد للساعات */
       const shopPatch={hours_struct:hs, hours:hoursTextAr(hs), hours_en:hoursTextEn(hs)};
+      /* الصورة قبل أول انتظار في المسار: الساعات بتتحفظ قبل الإعدادات، وأي كتابة في النص
+         لازم تفضل متغيّرة بدل ما تتقارن بقيمة اتكتبت بعد ما اللي اتبعت اتقرأ. */
+      const dhSnap=window.__dhDirtySnap('p-orders');
       needOk(await SB.saveShop(SLUG,shopPatch,prodsPayload()),'schedule hours');
       Object.assign(SHOP,shopPatch);
-      const dhSnap=window.__dhDirtySnap('p-orders');
       const r=await SB.bookingSettings(SLUG,patch);
       if(r&&r.ok){
         window.__dhSaved(dhSnap);
@@ -2521,9 +2525,9 @@ function paintUnits(){
     const btn=el.querySelector('#saveProds'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     try{
       const payload = PRODUCTS.map((p,i)=>({id:p.id,name:p.name,price:Number(p.price)||0,category:p.category||'',image:p.image||'',ogImage:p.og_image||'',descr:p.descr||'',name_en:(p.name_en||''),descr_en:(p.descr_en||''),category_en:(p.category_en||''),sort:i,active:true,minDays:Math.max(1,Number(p.min_days)||1)}));
+      const dhSnap=window.__dhDirtySnap('p-products');
       try{ await pruneProds(payload); }
       catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ الوحدات'; toast('مش عارفين نمسح صور الوحدات اللي اتشالت — زي ما هي، جرّب تاني'); return; }
-      const dhSnap=window.__dhDirtySnap('p-products');
       needOk(await SB.saveShop(SLUG,{},payload),'units');
       window.__dhSaved(dhSnap);
       const d=await SB.admin(SLUG); PRODUCTS=d.products||[];
@@ -3658,10 +3662,10 @@ function paintInfo(){
     if(isOrderKind()) patch.hours_struct=hsPayload(el);
     const btn=el.querySelector('#saveInfo'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
     const pl=prodsPayload();
+    const dhSnap=window.__dhDirtySnap('p-info',{except:[el.querySelector('#iHandle'),el.querySelector('#iClosed')],star:true});
     try{ await pruneProds(pl); }
     catch(err){ console.error(err); btn.disabled=false; btn.textContent='حفظ'; toast('مش عارفين نمسح صور المنتجات اللي اتشالت — البيانات زي ما هي، جرّب تاني'); return; }
-    try{ const dhSnap=window.__dhDirtySnap('p-info',{except:[el.querySelector('#iHandle'),el.querySelector('#iClosed')],star:true});
-      needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); window.__dhSaved(dhSnap); Object.assign(SHOP,patch);
+    try{ needOk(await SB.saveShop(SLUG,patch,pl),'shop data'); window.__dhSaved(dhSnap); Object.assign(SHOP,patch);
       /* الأرقام اللي السيرفر رجّعها هي الصح: لو رقم اتقلّم، قول لصاحب المحل بدل ما يكتشفه بعدين */
       const feeEl=document.getElementById('iFee'), minEl=document.getElementById('iMin');
       if(feeEl) feeEl.value=String(Number(SHOP.delivery_fee)||0);
