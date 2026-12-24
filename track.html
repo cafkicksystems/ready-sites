@@ -249,18 +249,6 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     if(!publicShop) publicShop=SB.getShop(SHOP).then(p=>p?.shop||null).catch(e=>{ publicShop=null; throw e; });
     return publicShop;
   }
-  /* الحقول الإنجليزية بتاعة المحل مش بترجع من كل دوال التتبع: order_track بيرجّع
-     name_en وaddress_en وبس، وbooking_track بيرجّع العنوان العربي وبس، ومفيش فيهم
-     الوصف خالص. فبنجيب المحل العام (نفس اللي صفحة المحل بتقراه) وبنكمّل بيه أي حقل
-     ناقص، بدل ما الصفحة الإنجليزية تقع على العربي وهي عارفة إن المحل متكتب بالإنجليزي. */
-  let PUBSHOP=null;
-  const PUB_FILL=['name_en','tagline','tagline_en','address','address_en','hours','hours_en'];
-  function shopWithPublic(o){
-    const s=Object.assign({}, o.shop||{});
-    const p=PUBSHOP;
-    if(p){ for(const k of PUB_FILL){ if(s[k]==null||s[k]==='') s[k]=p[k]; } }
-    return s;
-  }
   async function showRecoveryContact(){
     try{
       const s=await loadPublicShop();
@@ -364,9 +352,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     $('again').textContent=t('t.again');
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
-    const s=shopWithPublic(o);
-    /* عنوان المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، زي صفحة المحل */
-    const shopAddr=(EN()&&s.address_en)?s.address_en:(s.address||'');
+    const s=o.shop||{};
     document.title=t('t.docOrder')+' '+o.code+' — '+ (s.name||t('t.brand'));
     /* اسم المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، وإلا الاسم العربي زي ما هو */
     $('shopName').textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
@@ -403,7 +389,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     const items=(o.items||[]).map(i=>`<div class="t-row"><span>${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" style="width:26px;height:26px;border-radius:6px;object-fit:cover;vertical-align:-8px;margin-inline-end:6px">`:''}<bdi>${esc((EN()&&i.name_en)?i.name_en:i.name)}</bdi> × ${arNum(Number(i.qty)||1)}</span><span>${esc(money((Number(i.price)||0)*(Number(i.qty)||1), s.currency))}</span></div>`).join('');
     const pickup = o.svc_mode==='pickup' || o.address==='استلام من الفرع';
     const dinein = o.svc_mode==='dinein';
-    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.order')}</span><span>${t('t.dinein')}${o.table?' · '+t('t.table')+' '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>${t('t.pickup')}</span><span>${t('t.fromShop')}${shopAddr?' · <a href="https://maps.google.com/?q='+encodeURIComponent(shopAddr)+'" target="_blank" rel="noopener" dir="auto" style="color:inherit;text-decoration:underline">'+esc(shopAddr)+'</a>':''}</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>${t(o.estimate?'laundry.from':'t.deliverTo')}</span><span dir="auto">${esc(o.address)}</span></div>`:''))) + (o.estimate&&o.when_text?`<div class="t-row"><span>${t('laundry.time')}</span><bdi>${esc(o.when_text)}</bdi></div>`:'') + items + (Number(o.fee)>0&&!pickup&&!dinein?`<div class="t-row" style="color:#66756e"><span>${t(o.estimate?'laundry.fee':'t.deliveryFee')}</span><span>${esc(money(o.fee,s.currency))}</span></div>`:'') + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>${t('t.codFee')}</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(o.total,s.currency))}</span></div>`;
+    $('items').innerHTML = (dinein?`<div class="t-row" style="color:#66756e"><span>${t('t.order')}</span><span>${t('t.dinein')}${o.table?' · '+t('t.table')+' '+arNum(o.table):''}</span></div>`:(pickup?`<div class="t-row" style="color:#66756e"><span>${t('t.pickup')}</span><span>${t('t.fromShop')}${s.address?' · <a href="https://maps.google.com/?q='+encodeURIComponent(s.address)+'" target="_blank" rel="noopener" dir="auto" style="color:inherit;text-decoration:underline">'+esc(s.address)+'</a>':''}</span></div>`:(o.address?`<div class="t-row" style="color:#66756e"><span>${t(o.estimate?'laundry.from':'t.deliverTo')}</span><span dir="auto">${esc(o.address)}</span></div>`:''))) + (o.estimate&&o.when_text?`<div class="t-row"><span>${t('laundry.time')}</span><bdi>${esc(o.when_text)}</bdi></div>`:'') + items + (Number(o.fee)>0&&!pickup&&!dinein?`<div class="t-row" style="color:#66756e"><span>${t(o.estimate?'laundry.fee':'t.deliveryFee')}</span><span>${esc(money(o.fee,s.currency))}</span></div>`:'') + (Number(o.cod_fee)>0?`<div class="t-row" style="color:#66756e"><span>${t('t.codFee')}</span><span>${esc(money(o.cod_fee,s.currency))}</span></div>`:'') + `<div class="t-total"><span>${t('t.total')}</span><span>${esc(money(o.total,s.currency))}</span></div>`;
     /* a placeholder number (01000000000) is not the shop's phone, so don't offer it */
     const realNum=v=>{const x=String(v||'').replace(/\D/g,''); return x && !/0{6,}$/.test(x)?x:'';};
     const wa=(realNum(s.whatsapp)||realNum(s.phone)).replace(/^0/,'20');
@@ -444,8 +430,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     $('again').textContent=t('t.againBk');
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
-    const s=shopWithPublic(b);
-    const shopAddr=(EN()&&s.address_en)?s.address_en:(s.address||'');
+    const s=b.shop||{};
     document.title=t('t.docBooking')+' '+b.code+' — '+(s.name||t('t.brand'));
     /* اسم المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، وإلا الاسم العربي زي ما هو */
     $('shopName').textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
@@ -483,7 +468,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
       + (Number(b.party_size)>1?`<div class="t-row"><span>${t('t.party')}</span><span>${esc(num(b.party_size))} ${t('t.people')}</span></div>`:'')
       + `<div class="t-row"><span>${t('t.when')}</span><span>${esc(when)}</span></div>`
       + (b.staff_name?`<div class="t-row"><span>${t('t.with')}</span><span dir="auto">${esc(b.staff_name)}</span></div>`:'')
-      + (shopAddr?`<div class="t-row" style="color:#66756e"><span>${t('t.shopAddr')}</span><a href="https://maps.google.com/?q=${encodeURIComponent(shopAddr)}" target="_blank" rel="noopener" dir="auto" style="color:inherit;text-decoration:underline">${esc(shopAddr)}</a></div>`:'')
+      + (s.address?`<div class="t-row" style="color:#66756e"><span>${t('t.shopAddr')}</span><a href="https://maps.google.com/?q=${encodeURIComponent(s.address)}" target="_blank" rel="noopener" dir="auto" style="color:inherit;text-decoration:underline">${esc(s.address)}</a></div>`:'')
       + (b.notes?`<div class="t-row" style="color:#66756e"><span>${t('t.notes')}</span><span dir="auto">${esc(b.notes)}</span></div>`:'')
       /* حالة الدفع للعميل: نفس العمود اللي كارت فلوس صاحب المحل بيقرا منه */
       + `<div class="t-row"><span>${EN()?'Payment':'الدفع'}</span><span>${
@@ -552,7 +537,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     RTCUR=b; BKCUR=null; CUR=null;
     $('ask').classList.add('t-hide');
     $('res').classList.remove('t-hide');
-    const s=shopWithPublic(b);
+    const s=b.shop||{};
     document.title=t('t.docRental')+' '+b.code+' — '+(s.name||t('t.brand'));
     /* اسم المحل بلغة الصفحة لو صاحبه كتبه بالإنجليزي، وإلا الاسم العربي زي ما هو */
     $('shopName').textContent=((EN()&&s.name_en)?s.name_en:(s.name||''))+(s.handle?' · '+s.handle:'');
@@ -749,8 +734,6 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
         const real=linkedShop?.slug;
         if(real && real!==SLOOK){ SLOOK=real; res=await lookOnce(code, phone, SLOOK); }
       }
-      /* مرة واحدة قبل أول رسم: الحقول اللي الدالة مش بترجّعها بتيجي من المحل العام */
-      if(SHOP){ try{ PUBSHOP=await loadPublicShop(); }catch(e){ PUBSHOP=null; } }
       if(!res && SLOOK && !linkedShop) say('t.linkBad','bad');
       else if(!res && linkedShop?.erased) say('t.shopGone','bad');
       else if(!res && (linkedShop?.retired || linkedShop?.closed)) say('t.shopClosed','bad');
@@ -780,7 +763,7 @@ input:focus,.t-in:focus,.t-rev textarea:focus{border-color:var(--p);box-shadow:0
     el.className='t-hero'+(s.hero?'':' noimg');
     const nm=((EN()&&s.name_en)?s.name_en:(s.name||''));
     el.innerHTML=(s.hero?`<img src="${esc(s.hero)}" alt="">`:'')
-      +`<div class="t-hero-tx"><b dir="auto">${esc(nm)}</b>${(EN()&&s.tagline_en)?`<span dir="auto">${esc(s.tagline_en)}</span>`:(s.tagline?`<span dir="auto">${esc(s.tagline)}</span>`:'')}</div>`;
+      +`<div class="t-hero-tx"><b dir="auto">${esc(nm)}</b>${s.tagline?`<span dir="auto">${esc(s.tagline)}</span>`:''}</div>`;
   }
   function paintBadge(){
     const el=$('askBadge'); if(!el) return;
