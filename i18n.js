@@ -1673,6 +1673,14 @@
       "dh.zz64": "المحل فاهمها:",
       "dh.zz65": "المحل هيفهمها:",
       "dh.zz66": "— كل يوم",
+      "dh.zz67": "اليوم ده مقفول في ساعاتك.",
+      "dh.zz68": "مفيش ساعات محفوظة لليوم ده — حددها من «إعدادات المواعيد» تحت.",
+      "dh.zz69": "مفيش ساعات متظبطة للمحل. لحد ما تحدد ساعات يوم واحد على الأقل وتحفظ، الموقع مش هيعرض أي مواعيد للعميل.",
+      "dh.zz70": "مفيش خدمات لسه — ضيف خدمة الأول من تاب الخدمات.",
+      "dh.zz71": "أضف خدمة",
+      "dh.zz72": "حفظ الخدمات",
+      "dh.zz73": "مش معروف",
+      "dh.zz74": "الزرار بيتحدد وقت إنشاء المتجر، وصاحب المحل هو اللي بيختار: حجز ولا طلب ولا سلة. النوع الحالي",
     },
     en: {
       'cart.titleOrder': "Your order", 'cart.titleBook': "Your booking", 'cart.formOrder': "Order details", 'cart.formBook': "Booking details", 'cart.doneOrder': "Order placed", 'cart.doneBook': "Booked",
@@ -3336,6 +3344,14 @@
       "dh.zz64": "The shop reads it as:",
       "dh.zz65": "The shop will read it as:",
       "dh.zz66": "— every day",
+      "dh.zz67": "This day is closed in your hours.",
+      "dh.zz68": "No hours saved for this day — set them under Appointment settings below.",
+      "dh.zz69": "No hours are set for the shop. Until you set and save at least one day, the site shows the customer no slots.",
+      "dh.zz70": "No services yet — add one from the Services tab first.",
+      "dh.zz71": "Add a service",
+      "dh.zz72": "Save services",
+      "dh.zz73": "unknown",
+      "dh.zz74": "The button is set when the shop is created, and the owner picks: booking, order, or cart. Current type",
     }
   };
   /* اللغة بتبدأ من آخر اختيار على الجهاز (rs_lang) قبل أي حاجة ترسم، عشان أي شاشة
