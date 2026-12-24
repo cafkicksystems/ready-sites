@@ -804,8 +804,10 @@ function shell(){
     /* البانل اللي بيتفتح بيتعاد رسمه بلغة الصفحة الحالية: من غير كده، لو المالك قلّب اللغة
        وهو على تاب، وفتح تاب تاني، التاني بيطلع بلغة قديمة لأن html بتاعه اتكتب وقت التحميل.
        الاستثناء: بانل فيه خانة اتعدّلت ولسه مااتحفظتش — الكتابة بتفضل زي ما هي والرسم بيتخطاه. */
-    const RP={orders:'paintOrders',products:'paintProducts',reports:'paintReports',
-              design:'paintDesign',info:'paintInfo'};
+    /* Orders وServices متشالين بقرار: البانلين دول فيهم كتابة المالك، وإعادة رسمهم عند فتح
+       التاب ممكن تضيع كتابة لسه مااتحفظتش. بيرجعوا بس لما اختبار على محل حقيقي يثبت إن
+       الكتابة بتفضل. التصميم وبيانات المحل بيفضلوا، بشرط إن البانل نضيف. */
+    const RP={reports:'paintReports',design:'paintDesign',info:'paintInfo'};
     const rf=RP[tab], rfn=rf&&window[rf];
     if(typeof rfn==='function' && !(window.__dhIsDirty && window.__dhIsDirty(tab))) rfn();
     paintChecklist();
@@ -904,12 +906,12 @@ async function pollNew(){
       const r=await SB.bookingAdmin(SLUG); const nb=(r&&r.bookings)||[];
       fresh=nb.filter(x=>x.status==='new').map(x=>String(x.id));
       BOOKINGS=nb; if(r&&r.settings) BSET=r.settings; if(r&&r.services) BSERVICES=r.services;
-      if(tab==='orders'&&!moveUncertain?.checking) paintSlotBookings();
+      if(tab==='orders'&&!moveUncertain?.checking && !(window.__dhIsDirty && window.__dhIsDirty('orders'))) paintSlotBookings();
     } else {
       const r=await SB.admin(SLUG); const no=(r&&r.orders)||[];
       fresh=no.filter(x=>x.status==='new').map(x=>String(x.id));
       ORDERS=no; if(r&&r.products) PRODUCTS=r.products;
-      if(tab==='orders') paintOrders();
+      if(tab==='orders' && !(window.__dhIsDirty && window.__dhIsDirty('orders'))) paintOrders();
     }
     paintStats(); paintChecklist();
     if(_seenNew){
@@ -3882,13 +3884,31 @@ boot();
   window.__dhIsDirty = isDirty;
   /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
   window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); };
-  /* الحفظ بيرسم البانل من جديد، فالعَلَم بيتشال عند الضغط على زرار حفظ جوه البانل */
+  /* العَلَم بيتشال بعد حفظ ناجح بس. الضغط على «حفظ» بيسجّل البانل المعلّق، وأول رد 2xx من
+     أي نداء حفظ بيمسحه. فشل تحقق أو رفض أو خطأ شبكة بيسيب الكتابة محمية — إحنا بنفشل مقفول. */
+  var SAVE_WAIT=null;
   document.addEventListener('click', function(e){
     var t=e.target; if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     var btn=t.closest('button'); if(!btn) return;
-    if(/حفظ|Save/i.test(btn.textContent||'')) DIRTY[p.id]=null;
+    if(/حفظ|Save/i.test(btn.textContent||'')) SAVE_WAIT={id:p.id, at:Date.now()};
   }, true);
+  if(!window.__dhSaveHook){
+    window.__dhSaveHook=true;
+    var of=window.fetch;
+    window.fetch=function(u,o){
+      var pr=of.apply(this,arguments);
+      try{
+        pr.then(function(res){
+          var isSave=/\/rpc\//.test(String(u&&u.url||u)) && !/^\s*(get|head)$/i.test(String((o&&o.method)||'GET'));
+          if(isSave && res && res.ok && SAVE_WAIT && Date.now()-SAVE_WAIT.at<15000){
+            DIRTY[SAVE_WAIT.id]=null; SAVE_WAIT=null;
+          }
+        });
+      }catch(e){}
+      return pr;
+    };
+  }
   function pick(){
     var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
     if(l==='en'||l==='ar') return l;
