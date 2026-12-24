@@ -5,8 +5,8 @@
 
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=be53e245">
-<script src="app.js?v=1fa2b04e"></script>
-<script src="/i18n.js?v=a3427e51"></script>
+<script src="app.js?v=7d6c452d"></script>
+<script src="/i18n.js?v=525d3f98"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <script src="/pause.js?v=03d9105b"></script>
 <style>
@@ -3057,11 +3057,16 @@ function paintDesign(){
   const $=id=>el.querySelector('#'+id);
   paintKind($('kindBox'));
   const looksEl = $('looks');
+  /* اسم الستايل ووصفه: العربي هو الأصل في البيانات، والإنجليزي جنبه في name_en/desc_en.
+     الستايلات بتترسم وقت قلب اللغة كمان، فبنقرا اللغة وقت الرسم مش وقت التحميل. */
   const renderLooks = ()=> looksEl.innerHTML = Object.keys(PRESETS).map(k=>{
     const p=PRESETS[k];
+    const en = (window.RS_LANG && RS_LANG()==='en');
+    const nm = (en && p.name_en) ? p.name_en : p.name;
+    const ds = (en && p.desc_en) ? p.desc_en : (p.desc||'');
     return `<button class="look ${k===pick.preset?'on':''}" data-k="${k}">
       <div class="sw"><i style="background:${p.primary}"></i><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i></div>
-      <b>${p.name}</b><span class="tiny muted" style="display:block">${p.desc||''}</span></button>`;
+      <b>${esc(nm)}</b><span class="tiny muted" style="display:block">${esc(ds)}</span></button>`;
   }).join('');
   const sync=()=>{ $('cPrimary').value=pick.primary;$('cBg').value=pick.bg;$('cSurface').value=pick.surface;$('cText').value=pick.text;
     $('sHero').value=pick.hero;$('sLayout').value=pick.layout;$('sCard').value=pick.card;$('sRatio').value=pick.ratio;$('sPrice').value=pick.price;
@@ -3841,6 +3846,25 @@ boot();
 (function(){
   var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1};
   var L='ar', AR2KEY={}, painting=false, timer=null;
+  /* البانلات اللي فيها كتابة المالك (التصميم، بيانات المحل) ما بتترسمش تاني وقت قلب اللغة
+     لو فيها خانة اتعدّلت ولسه مااتحفظتش — الرسم بيعيد بناء innerHTML فهيضيع الكتابة.
+     بنسجّل الخانات اللي اتعدّلت، والخانة بتتحسب «متغيرة» بس لو لسه موجودة في البانل؛
+     أول ما البانل يترسم من جديد (بعد الحفظ) العناصر القديمة بتتشال فالتغيير بيروح لوحده. */
+  var DIRTY={};
+  function noteEdit(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var p=t.closest('.panel'); if(!p) return;
+    (DIRTY[p.id]||(DIRTY[p.id]=[])).push(t);
+  }
+  document.addEventListener('input', noteEdit, true);
+  document.addEventListener('change', noteEdit, true);
+  function isDirty(t){
+    var p=document.getElementById('p-'+t); if(!p) return false;
+    var a=DIRTY[p.id]; if(!a) return false;
+    for(var i=0;i<a.length;i++){ if(a[i].isConnected && p.contains(a[i])) return true; }
+    return false;
+  }
   function pick(){
     var l=null; try{ l=localStorage.getItem('rs_lang'); }catch(e){}
     if(l==='en'||l==='ar') return l;
@@ -3927,13 +3951,15 @@ boot();
          التاب ده ماكانش في القايمة، فاللوحة فضلت مرسومة بالعربي والطبقة ترجمت اللابل اللي
          ليها مفتاح وسابت السطور المركّبة. القايمة تحت لازم تغطي كل تاب بيانات؛ فحص
          scripts/ci.mjs بيمنع تاب جديد من غير سطر هنا.
-         تبويبات الفورم (التصميم، بيانات المحل) مش بتترسم تاني — فيها كتابة المالك لسه متحفظة. */
+         تبويبات الفورم (التصميم، بيانات المحل) بقت في القايمة كمان، بس الرسم بيتخطاها لو
+         فيها خانة اتعدّلت ولسه مااتحفظتش (isDirty) — عشان الكتابة ما تضيعش. */
       var REPAINT={orders:'paintOrders',products:'paintProducts',reports:'paintReports',customers:'paintCustomers',
-                   reviews:'paintReviews',week:'paintWeek',sreq:'paintSiteRequests'};
+                   reviews:'paintReviews',week:'paintWeek',sreq:'paintSiteRequests',
+                   design:'paintDesign',info:'paintInfo'};
       var cur=document.querySelector('.tab.on'), t=cur&&cur.dataset.t;
       try{
         var rf=REPAINT[t], rfn=rf&&window[rf];
-        if(typeof rfn==='function') rfn();
+        if(typeof rfn==='function' && !isDirty(t)) rfn();
         if(typeof paintStats==='function') paintStats();
         if(typeof paintChecklist==='function') paintChecklist();
         if(typeof paintClosedBar==='function') paintClosedBar();
