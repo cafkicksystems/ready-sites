@@ -3886,27 +3886,21 @@ boot();
   window.__dhIsDirty = isDirty;
   /* تعديل بيحصل بزرار (اختيار ستايل، مسح منطقة توصيل) مفيش له input event، فبيتعلّم هنا */
   window.__dhMarkDirty = function(id){ (DIRTY[id]||(DIRTY[id]=[])).push('*'); bump(id); };
-  /* العَلَم بيتشال لما رد الحفظ نفسه يرجّع نجاح، وبشرطين كمان: إن الحفظ ده هو اللي كان
-     شايل الحالة اللي اتبعتت (عداد مراجعة للبانل ما اتغيّرش)، وإنه كان نداء واحد بس.
-     shop_save بيرجّع true/false، و booking_settings_save بيرجّع {ok:true}/{ok:false}.
-     أي جسم مش مقروء، أو نداء تاني، أو كتابة جديدة أثناء النداء = البانل يفضل متغيّر. */
+  /* العَلَم بيتشال لما الحفظ *ده بعينه* يرجّع نجاح، بشرطين: إن البانل مااتغيّرش بعده
+     (عداد المراجعة زي ما كان وقت الإرسال)، وإنه لسه أحدث حفظ اتبعت للبانل ده (رقم الدورة).
+     كل حفظ بياخد كائن invocation خاص بيه، والرد بيتقفل عليه هو — مش على أي حالة مشتركة.
+     مفيش مؤقّت ومفيش نافذة: لو الرد ماوصلش، الحفظ ده ما بيمسحش حاجة. */
   var SAVE_RPC={'p-design':['shop_save'],'p-products':['shop_save'],
                 'p-info':['shop_save','shop_handle_set'],'p-orders':['booking_settings_save']};
-  var ARM=null;
-  function armSettle(){
-    if(!ARM) return;
-    clearTimeout(ARM.timer);
-    ARM.timer=setTimeout(function(){
-      var a=ARM; ARM=null;
-      if(a.ok && !a.fail && !a.amb && (REV[a.id]||0)===a.rev) DIRTY[a.id]=null;
-    }, 300);
-  }
+  var PENDING=null, SEQ={};
   document.addEventListener('click', function(e){
     var t=e.target; if(!t || !t.closest) return;
     var p=t.closest('.panel'); if(!p) return;
     var btn=t.closest('button'); if(!btn) return;
-    if(/حفظ|Save/i.test(btn.textContent||'')) ARM={id:p.id, at:Date.now(), rev:REV[p.id]||0,
-                                                  hit:0, ok:false, fail:false, amb:false, timer:null};
+    if(/حفظ|Save/i.test(btn.textContent||'')){
+      SEQ[p.id]=(SEQ[p.id]||0)+1;
+      PENDING={id:p.id, rev:REV[p.id]||0, seq:SEQ[p.id]};
+    }
   }, true);
   if(!window.__dhSaveHook){
     window.__dhSaveHook=true;
@@ -3916,19 +3910,19 @@ boot();
       try{
         var url=String((u&&u.url)||u||''), m=String((o&&o.method)||'GET').toUpperCase();
         var mm=url.match(/\/rpc\/([A-Za-z0-9_]+)/);
-        if(mm && m==='POST' && ARM && Date.now()-ARM.at < 20000 && (SAVE_RPC[ARM.id]||[]).indexOf(mm[1])>=0){
-          var armed=ARM;
-          if(armed.hit>0) armed.amb=true;
-          armed.hit++;
-          pr.then(function(res){
-            if(!res || !res.ok){ armed.fail=true; armSettle(); return; }
-            var c=res.clone?res.clone():null;
-            if(!c){ armed.fail=true; armSettle(); return; }
-            c.json().then(function(b){
-              if(b===true || (b && typeof b==='object' && b.ok===true)) armed.ok=true; else armed.fail=true;
-              armSettle();
-            }, function(){ armed.fail=true; armSettle(); });
-          }, function(){ armed.fail=true; armSettle(); });
+        var inv=PENDING;
+        if(mm && m==='POST' && inv && (SAVE_RPC[inv.id]||[]).indexOf(mm[1])>=0){
+          PENDING=null;
+          (function(inv){
+            pr.then(function(res){
+              if(!res || !res.ok) return;
+              var c=res.clone?res.clone():null; if(!c) return;
+              c.json().then(function(b){
+                var ok=(b===true)||(b && typeof b==='object' && b.ok===true);
+                if(ok && (REV[inv.id]||0)===inv.rev && (SEQ[inv.id]||0)===inv.seq) DIRTY[inv.id]=null;
+              }, function(){});
+            }, function(){});
+          })(inv);
         }
       }catch(e){}
       return pr;
