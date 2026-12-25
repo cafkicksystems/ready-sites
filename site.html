@@ -703,7 +703,7 @@ function slots(){
   if(sr && sr.closed) return nextOpenDaySlots(prep);  /* مقفول النهاردة: أول يوم فاتح بعده */
   const r=sr||hoursRange(shop.hours);
   let end;
-  if(!r){ end=new Date(now); end.setHours(23,59,0,0); }
+  if(!r) return [];   /* مفيش ساعات = مفيش مواعيد: العميل يطلب من غير وقت */
   else {
     end=new Date(now); end.setHours(0,0,0,0);
     end=new Date(end.getTime()+r.c*60000);
@@ -2196,6 +2196,8 @@ async function submitOrder(){
       btn.disabled=false; btn.textContent=checkoutConfirm(bk); return;
     }
     if(r&&r.error==='busy'){ toast(tx(r.kind==='phone'?'err.busyPhone':'err.busyShop')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
+    /* محل قافل بقفل مخزّن، من غير ميعاد فتح: رسالة القفل، مش رسالة فشل الإرسال */
+    if(r&&r.error==='closed'&&!r.next_open){ toast(tx('err.closed2')); btn.disabled=false; btn.textContent=checkoutConfirm(bk); return; }
     /* محل قافل مع ميعاد فتح معروف: بتوقيت القاهرة، وبالتاريخ لو الفتح في يوم قاهري تاني */
     if(r&&r.error==='closed'&&r.next_open){
       const enC=(window.RS_LANG&&RS_LANG()==='en');
