@@ -3,6 +3,11 @@
 -- Applied to the live project (qsowtwpnpgbvfhdpeeox) on 2026-12-11, before this
 -- file existed. It is recorded here so the state is reproducible.
 --
+-- 2026-12-25: PROPOSED ALIGNMENT. NOT APPLIED. The destination below named a preview
+-- deployment. The production host readysites-eg.pages.dev was confirmed live on the reviewer's
+-- side and has not been verified by us. This changes the committed text only and no deployed
+-- function. Reverting it reverts that text and nothing else.
+--
 -- All of it is additive: one new table, two new functions, two extensions
 -- (pg_net, pg_cron) and one cron job. Nothing is dropped and no existing row is
 -- touched. Rollback is at the bottom.
@@ -45,7 +50,7 @@ begin
   loop
     if public.push_ready(r.slug) then
       perform net.http_post(
-        url := 'https://preview-tpl.readysites-eg.pages.dev/api/push-notify',
+        url := 'https://readysites-eg.pages.dev/api/push-notify',
         body := jsonb_build_object('code', r.code, 'phone', r.phone, 'slug', r.slug,
                  'title', 'تذكير بموعدك', 'text', coalesce(r.service_name,'') || ' — ' || to_char(r.b_time::time,'HH24:MI')),
         headers := '{"Content-Type":"application/json"}'::jsonb
@@ -83,7 +88,7 @@ begin
   loop
     if public.push_ready(r.slug) then
       perform net.http_post(
-        url := 'https://preview-tpl.readysites-eg.pages.dev/api/push-notify',
+        url := 'https://readysites-eg.pages.dev/api/push-notify',
         body := jsonb_build_object('code', r.code, 'phone', r.phone, 'slug', r.slug,
                  'title', 'تذكير بموعدك', 'text', coalesce(r.service_name,'') || ' — ' || to_char(r.b_time::time,'HH24:MI')),
         headers := '{"Content-Type":"application/json"}'::jsonb
