@@ -3792,7 +3792,9 @@ function paintDesign(){
   el.innerHTML = `
     <div class="sect" id="kindBox"></div>
     <div class="sect"><h2>الشكل العام</h2><p class="tiny muted">اختار ستايل جاهز وبعدين عدّل أي حاجة فيه. المعاينة تحت بتتغير على طول.</p>
-      <div class="looks" id="looks"></div></div>
+      <div id="lookWarn"></div>
+      <div class="looks" id="looks"></div>
+      <div id="lookUndo"></div></div>
     <div class="sect"><h2>الألوان</h2>
       <div class="opt-row">
         <div><label>اللون الأساسي (الأزرار والسعر)</label><input type="color" id="cPrimary" aria-label="اللون الأساسي" value="${th.primary}" style="padding:.2rem;height:44px"></div>
@@ -3851,6 +3853,166 @@ function paintDesign(){
   pick.display = th.display || (PRESETS[pick.preset]||{}).display || '';
   pick.structure = th.structure || (PRESETS[pick.preset]||{}).structure || '';
   const $=id=>el.querySelector('#'+id);
+  /* ------- الستايل الجاهز: إيه اللي بيمسحه، وإزاي يترجع -------
+     الستايل بيكتب فوق حقول بعينها، والباقي ملك صاحب المحل. الحقول اللي تحت هي اللي
+     الستايل مسؤول عنها؛ اللي برّاها (نص الشريط وشغّاله، الخط على الصفحة كلها، وصف
+     المنتج، التصنيف، الأرقام، صورة الغلاف) مبيتلمسش. */
+  const LOOK_KEYS=['preset','primary','bg','surface','text','muted','hero','layout','card','font','radius','dark','ratio','price','btn','display','structure'];
+  /* الحقول اللي لصاحب المحل زرار في الشاشة دي — دي بس اللي ينفع نقول عليها «ظبطتها بنفسك».
+     الباقي (muted، display، structure) جاي من الستايل نفسه، فتغييره تغيير ستايل مش مسح شغل. */
+  const LK={
+    primary:{ar:'اللون الأساسي',en:'main colour',hex:true},
+    bg:{ar:'لون الخلفية',en:'background colour',hex:true},
+    surface:{ar:'لون الكروت',en:'card colour',hex:true},
+    text:{ar:'لون الكتابة',en:'text colour',hex:true},
+    font:{ar:'الخط',en:'font',v:{cairo:'Cairo',tajawal:'Tajawal',almarai:'Almarai',system:{ar:'خط الجهاز',en:'device font'}}},
+    hero:{ar:'شكل الاستقبال',en:'header',v:{image:{ar:'صورة',en:'image'},solid:{ar:'لون',en:'flat colour'},gradient:{ar:'تدرج',en:'gradient'},split:{ar:'صورة + نص',en:'image + text'}}},
+    layout:{ar:'ترتيب المنتجات',en:'product layout',v:{grid:{ar:'شبكة',en:'grid'},list:{ar:'قائمة',en:'list'},magazine:{ar:'مجلة',en:'magazine'}}},
+    card:{ar:'شكل الكروت',en:'cards',v:{soft:{ar:'ناعم',en:'soft'},flat:{ar:'بدون إطار',en:'flat'},overlay:{ar:'الاسم فوق الصورة',en:'name over the photo'}}},
+    ratio:{ar:'شكل الصورة',en:'image shape',v:{'1 / 1':{ar:'مربع',en:'square'},'4 / 5':{ar:'طولي',en:'portrait'},'3 / 2':{ar:'عريض',en:'wide'}}},
+    price:{ar:'شكل السعر',en:'price',v:{plain:{ar:'رقم بسيط',en:'plain number'},pill:{ar:'كبسولة',en:'pill'},tag:{ar:'لافتة ملونة',en:'coloured tag'}}},
+    btn:{ar:'شكل الأزرار',en:'buttons',v:{round:{ar:'مستدير',en:'round'},square:{ar:'حاد',en:'square'},pill:{ar:'كبسولة كاملة',en:'full pill'}}},
+    radius:{ar:'استدارة الحواف',en:'corner rounding',num:true},
+    dark:{ar:'الوضع',en:'mode',v:{'true':{ar:'غامق',en:'dark'},'false':{ar:'فاتح',en:'light'}}}
+  };
+  const lookPreset=k=>fromPreset(k in PRESETS?k:'modern');
+  /* اللي الستايل الجديد هيمسحه: حقل صاحب المحل غيّره عن ستايله الحالي، والستايل الجديد
+     هيغيّره تاني. حقل لسه على قيمة ستايله مش شغل صاحب المحل، فمش بنحذّره منه. */
+  function lookLoss(cur,k){
+    const next=lookPreset(k), base=lookPreset(cur.preset in PRESETS?cur.preset:'modern'), out=[];
+    Object.keys(LK).forEach(f=>{
+      const mine=String(cur[f]), was=String(base[f]), will=String(next[f]);
+      if(mine!==was && mine!==will) out.push({f:f,from:mine,to:will});
+    });
+    return out;
+  }
+  function lookSnap(cur){ const o={}; LOOK_KEYS.forEach(f=>{ o[f]=cur[f]; }); return o; }
+  /* القيم الجديدة بس، من غير شاشة */
+  function lookApply(cur,k){
+    return Object.assign(fromPreset(k),{showDesc:cur.showDesc,showTag:cur.showTag,fontPage:cur.fontPage,bandOn:cur.bandOn,bandText:cur.bandText});
+  }
+  /* بيرجّع قيم صاحب المحل في الحقول اللي اتقالت بس */
+  function lookRestore(base,cur,fields){
+    (fields||LOOK_KEYS).forEach(f=>{ if(Object.prototype.hasOwnProperty.call(base,f)) cur[f]=base[f]; });
+    return cur;
+  }
+  /* staged بيفضل من أول ستايل لحد حفظ ناجح: base هو تصميم صاحب المحل قبل السلسلة كلها،
+     وlook هي القيم اللي آخر ستايل كتبها. عشان كده السلسلة كلها ترجع لشغل صاحب المحل،
+     مش للستايل اللي قبله. */
+  let pendingLook=null, staged=null, savingDesign=false, warnSig='', warnStale=false, confSig='';
+  /* حقول صاحب المحل عدّلها بإيده بعد آخر ستايل، والرجوع هيغيّرها: ده تعارض بنسأل عليه */
+  function lookConflicts(){
+    if(!staged) return [];
+    return LOOK_KEYS.filter(f=>String(pick[f])!==String(staged.look[f]) && String(pick[f])!==String(staged.base[f]));
+  }
+  /* قيمة واحدة بالشكل اللي تتحط في التحذير: اللون بلونه وكوده، والباقي باسمه */
+  function lookVal(f,v,en){
+    const L=LK[f], raw=String(v);
+    if(L.hex){
+      const ok=/^#[0-9a-f]{3,8}$/i.test(raw);
+      const sw=ok?('<i style="display:inline-block;width:.85em;height:.85em;border-radius:2px;border:1px solid rgba(0,0,0,.28);background:'+raw+';vertical-align:-1px;margin-right:.35em"></i>'):'';
+      return sw+esc(raw);
+    }
+    if(L.num) return esc(raw);
+    const o=L.v&&L.v[raw];
+    return esc(o?(typeof o==='string'?o:(en?o.en:o.ar)):raw);
+  }
+  function lookItem(f,from,to,en){
+    const L=LK[f];
+    /* القيم في مقطع LTR معزول: الكود واللون بيتقلبوا في السطر العربي لو سيبناها على حالها */
+    return '<span>'+esc(en?L.en:L.ar)+'</span> — <span dir="ltr" style="unicode-bidi:isolate">'
+      +lookVal(f,from,en)+' → '+lookVal(f,to,en)+'</span>';
+  }
+  function paintLookWarn(){
+    const box=$('lookWarn'); if(!box) return;
+    const en=!!(window.RS_LANG&&RS_LANG()==='en');
+    /* وإحنا بنحفظ مفيش تأكيد معروض: مفيش حاجة تتغيّر تحت حفظ في السكة */
+    if(savingDesign||!pendingLook){ box.innerHTML=''; warnSig=''; return; }
+    const p=PRESETS[pendingLook]||{}, nm=(en&&p.name_en)?p.name_en:(p.name||pendingLook);
+    const loss=lookLoss(pick,pendingLook);
+    warnSig=JSON.stringify(loss);
+    const items=loss.map(x=>lookItem(x.f,x.from,x.to,en));
+    box.innerHTML=`<div class="warnbox" role="alert">
+      <b>${en?('The look “'+esc(nm)+'” replaces settings you changed yourself'):('الستايل «'+esc(nm)+'» بيستبدل حاجات ظبطتها بنفسك')}</b>
+      ${warnStale?('<p style="margin:.35rem 0 0"><b>'+(en?'The list changed while this was open — check it again before you confirm.':'القايمة دي اتغيّرت وإنت بتقرا — بص عليها تاني قبل ما تأكّد.')+'</b></p>'):''}
+      <ul style="margin:.4rem 0 .55rem;padding-inline-start:1.1rem">${items.map(i=>'<li>'+i+'</li>').join('')}</ul>
+      <p style="margin:0 0 .55rem">${en?'Nothing is saved until you press Save design, and you can put your own design back until then.':'مفيش حاجة بتتحفظ غير لما تدوس «حفظ التصميم»، وتقدر ترجّع تصميمك لحد ما تحفظ.'}</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" type="button" id="lookGo">${en?'Use this look':'استخدم الستايل ده'}</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="lookNo">${en?'Keep what I have':'سيبها زي ما هي'}</button>
+      </div></div>`;
+    box.querySelector('#lookGo').onclick=()=>{
+      const k=pendingLook; if(!k||savingDesign) return;
+      /* اللي معروض ممكن يكون قديم لو حاجة اتغيّرت تحته: نتأكد إنه لسه بيوصف اللي هيتغيّر دلوقتي */
+      const now=lookLoss(pick,k);
+      if(now.length && JSON.stringify(now)!==warnSig){ warnStale=true; paintLookWarn(); return; }
+      pendingLook=null; warnStale=false; applyLook(k);
+    };
+    box.querySelector('#lookNo').onclick=()=>{ pendingLook=null; warnStale=false; paintLookWarn(); };
+  }
+  function paintLookUndo(){
+    const box=$('lookUndo'); if(!box) return;
+    const en=!!(window.RS_LANG&&RS_LANG()==='en');
+    /* بين ما دوست حفظ ورد السيرفر مفيش رجوع معروض: اللي اتبعت ممكن يكون اتحفظ */
+    if(savingDesign){
+      box.innerHTML=`<div class="warnbox" style="margin-top:.6rem"><b>${en?'Saving the design…':'بيتحفظ التصميم…'}</b>
+        <p style="margin:.35rem 0 0">${en?'The undo is not offered while the save is in flight.':'مفيش رجوع وإحنا بنحفظ.'}</p></div>`;
+      return;
+    }
+    if(!staged){ box.innerHTML=''; return; }
+    box.innerHTML=`<div class="warnbox" style="margin-top:.6rem">
+      <b>${en?'The look changed. Nothing is saved yet.':'الستايل اتغيّر. لسه مفيش حاجة اتحفظت.'}</b>
+      <div style="margin-top:.45rem"><button class="btn btn-ghost btn-sm" type="button" id="lookUndoBtn">${en?'Put my own design back':'رجّع تصميمي زي ما كان'}</button></div></div>`;
+    box.querySelector('#lookUndoBtn').onclick=()=>{
+      if(!staged||savingDesign) return;
+      const c=lookConflicts();
+      if(!c.length){ doLookUndo(LOOK_KEYS); return; }
+      paintLookConflict(c);
+    };
+  }
+  /* حقل اتغيّر بإيد صاحب المحل بعد الستايل: بنسأل بدل ما نختار عنه.
+     والأزرار بتتأكد من اللستة وقت الضغط، لأن الحقول بتفضل مفتوحة والتعديل ممكن يزيد بعد كده. */
+  function paintLookConflict(c,changed){
+    const box=$('lookUndo'); if(!box) return;
+    const en=!!(window.RS_LANG&&RS_LANG()==='en');
+    confSig=JSON.stringify(c);
+    const names=c.map(f=>esc(en?LK[f].en:LK[f].ar)).join(en?', ':'، ');
+    box.innerHTML=`<div class="warnbox" style="margin-top:.6rem" role="alert">
+      <b>${en?'You changed these by hand after switching the look':'الحقول دي عدّلتها بإيدك بعد ما غيّرت الستايل'}</b>
+      ${changed?('<p style="margin:.35rem 0 0"><b>'+(en?'The list changed while this was open — check it again.':'القايمة دي اتغيّرت وإنت بتقرا — بص عليها تاني.')+'</b></p>'):''}
+      <p style="margin:.35rem 0 .5rem">${names}${en?'. If you put your old design back, the values you set in them by hand go back to what they were before the look change.':' — لو رجّعت تصميمك القديم، القيم اللي حطيتها فيهم هترجع زي ما كانت قبل تغيير الستايل.'}</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" type="button" id="undoKeepMine">${en?'Keep my changes, restore the rest':'سيب تعديلي ورجّع الباقي'}</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="undoAll">${en?'Put everything back anyway':'رجّع كل حاجة زي ما كانت'}</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="undoCancel">${en?'Cancel':'إلغاء'}</button>
+      </div></div>`;
+    const fresh=()=>{
+      if(!staged||savingDesign) return null;
+      const now=lookConflicts();
+      if(!now.length){ doLookUndo(LOOK_KEYS); return null; }
+      if(JSON.stringify(now)!==confSig){ paintLookConflict(now,true); return null; }
+      return now;
+    };
+    box.querySelector('#undoKeepMine').onclick=()=>{ const now=fresh(); if(now) doLookUndo(LOOK_KEYS.filter(f=>now.indexOf(f)<0)); };
+    box.querySelector('#undoAll').onclick=()=>{ const now=fresh(); if(now) doLookUndo(LOOK_KEYS); };
+    box.querySelector('#undoCancel').onclick=()=>paintLookUndo();
+  }
+  function doLookUndo(fields){
+    if(!staged||savingDesign) return;
+    const base=staged.base; staged=null;
+    lookRestore(base,pick,fields);
+    if(window.__dhMarkDirty) window.__dhMarkDirty('p-design');
+    sync(); renderLooks(); preview(true); sw(); paintLookWarn(); paintLookUndo();
+  }
+  function applyLook(k){
+    if(savingDesign) return;                 /* مفيش تغيير تحت حفظ في السكة، حتى لو النداء جه من زرار قديم */
+    if(!staged) staged={base:lookSnap(pick), look:null};
+    if(window.__dhMarkDirty) window.__dhMarkDirty('p-design');
+    pick=lookApply(pick,k);
+    staged.look=lookSnap(pick);
+    pendingLook=null;
+    sync(); renderLooks(); preview(true); sw(); paintLookWarn(); paintLookUndo();
+  }
   paintKind($('kindBox'));
   const looksEl = $('looks');
   /* اسم الستايل ووصفه: العربي هو الأصل في البيانات، والإنجليزي جنبه في name_en/desc_en.
@@ -3871,9 +4033,12 @@ function paintDesign(){
   renderLooks();
   looksEl.addEventListener('click',ev=>{
     const b=ev.target.closest('.look'); if(!b) return;
-    if(window.__dhMarkDirty) window.__dhMarkDirty('p-design');
-    pick=Object.assign(fromPreset(b.dataset.k),{showDesc:pick.showDesc,showTag:pick.showTag,fontPage:pick.fontPage,bandOn:pick.bandOn,bandText:pick.bandText});
-    sync(); renderLooks(); preview(true); sw();
+    if(savingDesign) return;                 /* اللي اتبعت في السكة، بلاش نغيّر اللي على الشاشة تحته */
+    const k=b.dataset.k;
+    /* الستايل بيكتب فوق الحقول اللي هو مسؤول عنها. لو واحد منها صاحب المحل غيّره بنفسه،
+       بنقول له إيه هو قبل ما يتغيّر — والتغيير نفسه لسه مش متحفظ. */
+    if(lookLoss(pick,k).length){ pendingLook=k; paintLookWarn(); return; }
+    applyLook(k);
   });
   const SW=['#1f6f5c','#0e9488','#2563eb','#1b2a4e','#7c3aed','#be185d','#e11d48','#c2410c','#d4af37','#3f6212','#111827'];
   function sw(){ $('swatches').innerHTML=SW.map(c=>`<button class="swb ${c.toLowerCase()===String(pick.primary).toLowerCase()?'on':''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join(''); }
@@ -3914,6 +4079,9 @@ function paintDesign(){
     tmr=setTimeout(()=>{ $('prev').src=previewUrl(JSON.stringify(Object.assign(themeObj(),{num:numStyle,structure:(pick.structure||(SHOP&&SHOP.structure)||'a')}))); }, now?0:350);
   }
   preview(true);
+  paintLookWarn(); paintLookUndo();
+  /* اللغة بتتغيّر من غير ما البانل يتعاد رسمه وهو فيه شغل مش متحفظ، فالتحذير والرجوع بيعيدوا رسم أنفسهم */
+  window.__lookBars=function(){ paintLookWarn(); paintLookUndo(); };
   (function(){
     const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.style.display='none'; el.appendChild(f);
     const b=el.querySelector('#heroUp'); if(!b) return;
@@ -3933,6 +4101,8 @@ function paintDesign(){
     const theme=themeObj();
     const hero=$('heroUrl').value.trim();
     const btn=$('saveDesign'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> بنحفظ...';
+    /* من هنا لحد ما نعرف النتيجة مفيش رجوع معروض */
+    savingDesign=true; pendingLook=null; warnStale=false; paintLookWarn(); paintLookUndo();
     try{
       const ogSave=_ogNext||SHOP.og_image||'';
       const dhSnap=window.__dhDirtySnap('p-design');
@@ -3942,6 +4112,8 @@ function paintDesign(){
       if(_ogNext){ _ogPrev=SHOP.og_image||''; SHOP.og_image=_ogNext; _ogNext='';
         if(_ogPrev&&_ogPrev!==SHOP.og_image){ const op=SB.imagePath(_ogPrev); if(op) SB.deleteFiles('shop-images',[op]).catch(function(){}); } }
       applyTheme(theme);
+      /* اتحفظ فعلاً: السلسلة خلصت، ومفيش رجوع ليها معنى */
+      staged=null; pendingLook=null;
       /* الأرقام بتتحفظ على المحل؛ لو فشلت بتقول كده بدل ما تسيب اختيار صاحب المحل ضايع */
       if(numStyle!==(SHOP.num_style||'western')){
         const r=await SB.numStyleSet(SLUG,numStyle);
@@ -3951,6 +4123,8 @@ function paintDesign(){
       toast('اتحفظ التصميم'); paintChecklist();
     }catch(e){ toast(saveFailMsg(e)); }
     btn.disabled=false; btn.textContent='حفظ التصميم';
+    /* فشل الحفظ ساب الحاجة زي ما هي، فالرجوع لسه شغال ولسه بيرجّع شغل صاحب المحل */
+    savingDesign=false; paintLookWarn(); paintLookUndo();
   };
 }
 function drawShopQR(scope){
@@ -4827,6 +5001,8 @@ boot();
       L=(b.dataset.lang==='en')?'en':'ar';
       try{ localStorage.setItem('rs_lang',L); }catch(e2){}
       paintAll();
+      /* بانل التصميم ما بيتعادش رسمه وهو فيه شغل مش متحفظ، فالتحذير والرجوع لازم يتبعوا اللغة بنفسهم */
+      try{ if(window.__lookBars) window.__lookBars(); }catch(e3){}
       /* التواريخ والأرقام والعدّ بتتنسّق بكود مش بترجمة، فلازم اللوحة النشطة ترسم تاني بعد
          التغيير. الطبقة اللي بتترجم نص الصفحة بتطابق عقدة النص كلها بس، فالسطر المركّب
          («2 طلبين»، «19 ديسمبر 2026»، «منها 195 ج.م لسه ما اتحصّلوش») ما بيتترجمش كله،
