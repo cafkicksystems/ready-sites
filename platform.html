@@ -73,6 +73,15 @@ textarea{min-height:64px;resize:vertical}
 .login{max-width:380px;margin:12vh auto 0;text-align:center}
 .login h1{font-size:1.3rem;margin-bottom:6px}
 .login p{color:var(--ink2);font-size:.88rem;margin:0 0 18px}
+/* شريط الملخص فوق التابات: أرقام المنصة في سطر واحد، بيتقري من platform_summary */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin:0 0 14px}
+.sum[hidden]{display:none}
+.sum>div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.sum b{font-size:1.12rem;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum span{font-size:.71rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum .money b{font-size:1rem}
+.sum .bad b{color:var(--danger)}
+.sum .warn b{color:var(--warn)}
 @media (max-width:700px){ .hide-sm{display:none} th,td{padding:8px 6px} }
   /* القراءة فقط لفريق الشراكة: الشاشة بتفتح والسجل بيتقرا، وأي زر بيعمل حاجة مش موجود */
   body.ro [data-ok], body.ro [data-no], body.ro [data-price], body.ro [data-sub],
@@ -99,6 +108,15 @@ textarea{min-height:64px;resize:vertical}
   </section>
 
   <section id="panel" hidden>
+    <div class="sum" id="sum" hidden>
+      <div><b id="sumShops">—</b><span>محل على المنصة</span></div>
+      <div><b id="sumActive">—</b><span>اشتراك شغال</span></div>
+      <div class="warn"><b id="sumSoon">—</b><span>قرب يخلص (٧ أيام)</span></div>
+      <div class="bad"><b id="sumExpired">—</b><span>خلص ومستني قرار</span></div>
+      <div class="bad"><b id="sumSusp">—</b><span>موقوف</span></div>
+      <div class="warn"><b id="sumDue">—</b><span>طلب دفع مستني</span></div>
+      <div class="money"><b id="sumMoney">—</b><span>تحصيل الشهر</span></div>
+    </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="req" aria-selected="true">طلبات الدفع<span class="count" id="cReq">0</span></button>
       <button class="tab" role="tab" data-tab="shops" aria-selected="false">المحلات</button>
@@ -186,6 +204,7 @@ textarea{min-height:64px;resize:vertical}
     $('gate').hidden = true;
     $('panel').hidden = false;
     loadSettings().catch(function(){});
+    loadSummary().catch(function(){});
     render();
   }
   function showGate(email){
@@ -205,6 +224,26 @@ textarea{min-height:64px;resize:vertical}
       render();
     };
   });
+
+  /* ---------- summary ----------
+     شريط الأرقام فوق التابات. دالة واحدة (platform_summary) وبترجع للمشرف بس،
+     فأي حساب تاني الشريط بيفضل مخفي بدل ما يعرض أصفار كدب. */
+  async function loadSummary(){
+    var el = $('sum'); if(!el) return;
+    try {
+      var j = await SB.rpc('platform_summary', {}, true);
+      if(!j || !j.ok){ el.hidden = true; return; }
+      function n(v){ return Number(v || 0).toLocaleString('en-US'); }
+      $('sumShops').textContent = n(j.shops);
+      $('sumActive').textContent = n(j.active);
+      $('sumSoon').textContent = n(j.soon);
+      $('sumExpired').textContent = n(j.expired);
+      $('sumSusp').textContent = n(j.suspended);
+      $('sumDue').textContent = n(j.pending);
+      $('sumMoney').textContent = n(j.collected_month) + ' ج.م';
+      el.hidden = false;
+    } catch(e){ el.hidden = true; }
+  }
 
   function render(){
     if(state.tab === 'req') return renderRequests();
@@ -408,6 +447,7 @@ textarea{min-height:64px;resize:vertical}
       }, true);
       if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
       toast(ok ? 'اتقبل. الاشتراك شغال لحد ' + dt(j.expires_at) : 'اترفض.');
+      loadSummary().catch(function(){});
       renderRequests();
     } catch(e){ fail(e); btn.disabled = false; }
   }
@@ -451,7 +491,8 @@ textarea{min-height:64px;resize:vertical}
           '<div class="muted ltr">' + (r.owner_email ? esc(r.owner_email) : '') + (r.phone ? ' · ' + esc(r.phone) : '') + '</div>' +
           '<div class="mline"><span><span class="k">السعر</span> ' + (Number(r.price||0) > 0 ? money(r.price) : 'مفيش') + '</span>' +
             '<span><span class="k">المدة</span> ' + (r.period_days || '—') + '</span>' +
-            '<span><span class="k">ينتهي</span> ' + dt(r.expires_at) + '</span></div>' +
+            '<span><span class="k">ينتهي</span> ' + dt(r.expires_at) + '</span>' +
+            '<span><span class="k">الأوردرات</span> ' + Number(r.orders_count || 0) + '</span></div>' +
           (r.pending ? '<div class="muted" style="margin-top:6px">' + r.pending + ' طلب مستني</div>' : '') +
           auditLine(r) +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
@@ -466,7 +507,7 @@ textarea{min-height:64px;resize:vertical}
       });
     } else {
       html = '<table><thead><tr><th>المحل</th><th>صاحب المحل</th><th>السعر والمدة</th>' +
-        '<th>استلم</th><th>ينتهي</th><th>الحالة</th><th></th></tr></thead><tbody>';
+        '<th>استلم</th><th>ينتهي</th><th>الأوردرات</th><th>الحالة</th><th></th></tr></thead><tbody>';
       rows.forEach(function(r){
         html += '<tr>' +
           '<td><b>' + esc(r.name || r.slug) + '</b>' +
@@ -480,6 +521,8 @@ textarea{min-height:64px;resize:vertical}
             roOff('<div style="margin-top:4px"><button class="btn s" data-price="' + esc(r.slug) + '">تعديل</button></div>') + '</td>' +
           '<td class="muted">' + dt(r.started_at) + '</td>' +
           '<td class="muted">' + dt(r.expires_at) + '</td>' +
+          '<td>' + (Number(r.orders_count || 0) ? '<b>' + Number(r.orders_count).toLocaleString('en-US') + '</b>' : '<span class="muted">٠</span>') +
+            (r.last_order_at ? '<div class="muted" style="font-size:.72rem">آخر طلب ' + dt(r.last_order_at) + '</div>' : '') + '</td>' +
           '<td>' + shopPill(r) + (r.pending ? '<div class="muted">' + r.pending + ' طلب مستني</div>' : '') +
             auditLine(r) + '</td>' +
           '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
@@ -551,6 +594,7 @@ textarea{min-height:64px;resize:vertical}
       var j = await SB.rpc(fn, body, true);
       if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
       toast(okMsg);
+      loadSummary().catch(function(){});
       loadShops(($('q') && $('q').value) || '');
     } catch(e){ fail(e); }
   }
