@@ -86,10 +86,24 @@ window.RS_DEMO_WA = '201501015999';
   const AUTH = {
     get() { try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; } },
     save(j) {
-      const s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || (this.get() || {}).email || '' };
-      localStorage.setItem(SKEY, JSON.stringify(s)); return s;
+      const s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || (this.get() || {}).email || '', uid: (j.user && j.user.id) || this.uidFromToken(j.access_token) || '' };
+      localStorage.setItem(SKEY, JSON.stringify(s)); this.changed(); return s;
     },
-    clear() { try { localStorage.removeItem(SKEY); } catch (e) {} },
+    /* معرّف المستخدم الثابت من توكن الوصول: الإيميل ممكن يتغيّر أو يتعاد استخدامه،
+       والمعرّف لأ. الجلسات القديمة اللي اتخزنت قبل كده مالهاش uid، فبنقراه من التوكن. */
+    uidFromToken(tok) {
+      try {
+        const p = String(tok || '').split('.')[1] || '';
+        const pad = p.replace(/-/g, '+').replace(/_/g, '/');
+        const j = JSON.parse(atob(pad + '==='.slice((pad.length + 3) % 4)));
+        return String(j.sub || '');
+      } catch (e) { return ''; }
+    },
+    uid() { const s = this.get(); if (!s) return ''; return s.uid || this.uidFromToken(s.access_token) || ''; },
+    /* الجلسة اتغيّرت (دخول، خروج، أو توكن اتجدد): الصفحات اللي بتعرض داتا حساب
+       لازم تعرف فورًا وتشيل اللي عندها بدل ما تفضل شايفة داتا حساب تاني */
+    changed() { try { window.dispatchEvent(new CustomEvent('rs:auth-change')); } catch (e) {} },
+    clear() { try { localStorage.removeItem(SKEY); } catch (e) {} this.changed(); },
     email() { const s = this.get(); return s ? s.email : ''; },
     async call(path, body, cap) {
       const b = cap ? Object.assign({}, body, { captcha_token: cap, gotrue_meta_security: { captcha_token: cap } }) : body;
