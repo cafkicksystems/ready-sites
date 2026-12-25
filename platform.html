@@ -521,7 +521,7 @@ textarea{min-height:64px;resize:vertical}
             roOff('<div style="margin-top:4px"><button class="btn s" data-price="' + esc(r.slug) + '">تعديل</button></div>') + '</td>' +
           '<td class="muted">' + dt(r.started_at) + '</td>' +
           '<td class="muted">' + dt(r.expires_at) + '</td>' +
-          '<td>' + (Number(r.orders_count || 0) ? '<b>' + Number(r.orders_count).toLocaleString('en-US') + '</b>' : '<span class="muted">٠</span>') +
+          '<td>' + (Number(r.orders_count || 0) ? '<b>' + Number(r.orders_count).toLocaleString('en-US') + '</b>' : '<span class="muted">0</span>') +
             (r.last_order_at ? '<div class="muted" style="font-size:.72rem">آخر طلب ' + dt(r.last_order_at) + '</div>' : '') + '</td>' +
           '<td>' + shopPill(r) + (r.pending ? '<div class="muted">' + r.pending + ' طلب مستني</div>' : '') +
             auditLine(r) + '</td>' +
