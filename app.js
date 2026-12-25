@@ -642,7 +642,7 @@ window.RS_DEMO_WA = '201501015999';
   /* مصيدة الروبوت: خانة مخفية في الفورم. البشر مش بيشوفوها، والسكربتات اللي بتملا كل حاجة بتملاها.
      القيمة بتتبعت للسيرفر والدالة بترفضها هناك — الرفض مش في الصفحة بس. */
   const HP = function () { try { const el = document.getElementById('hp'); return el && el.value ? el.value : null; } catch (e) { return null; } };
-  const px = (id) => 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=700&h=700&fit=crop';
+  const px = (id) => 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop';
   window.px = px;
 
   /* look presets: style + colors + layout + font */
@@ -796,10 +796,10 @@ window.RS_CAT_EN = {
       {"name": "بنطلون", "price": 30, "category": "غسيل وكوي", "image": 4210863, "descr": "غسيل وكوي"},
       {"name": "بدلة دراي كلين", "price": 120, "category": "دراي كلين", "image": 14902769, "descr": "تنظيف جاف وكوي"},
       {"name": "جاكيت", "price": 80, "category": "دراي كلين", "image": 37704850, "descr": "دراي كلين"},
-      {"name": "بطانية", "price": 90, "category": "مفروشات", "image": 27100523, "descr": "غسيل وتجفيف"},
-      {"name": "كوفرتة", "price": 110, "category": "مفروشات", "image": 34735727, "descr": "غسيل وتعطير"},
+      {"name": "بطانية", "price": 90, "category": "مفروشات", "image": px(7055750), "descr": "غسيل وتجفيف"},
+      {"name": "كوفرتة", "price": 110, "category": "مفروشات", "image": px(5629140), "descr": "غسيل وتعطير"},
       {"name": "غسيل 5 كيلو", "price": 70, "category": "غسيل وكوي", "image": 19895978, "descr": "غسيل عادي، استلام وتسليم"},
-      {"name": "سجادة", "price": 150, "category": "مفروشات", "image": 1461048, "descr": "تنظيف جاف للسجاد"}
+      {"name": "سجادة", "price": 150, "category": "مفروشات", "image": px(4107284), "descr": "تنظيف جاف للسجاد"}
     ]});
   add("tailor", {"label": "خياط وتفصيل", "emoji": "🧵", "preset": "classic", "accent": "#7c2d12", "cta": "احجز قياس", "needAddr": false, "hero": 14902769,
     "defaults": {"name": "خياط الأناقة", "tagline": "تفصيل على المقاس بموعد مسبق", "phone": "01000000000", "hours": "11 ص - 9 م", "address": "المهندسين، الجيزة"},
