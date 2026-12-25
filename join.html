@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب الفريق — Readysite</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="/fonts.css?v=45119eed">
+<style>
+body{margin:0;background:#f5f6f8;color:#0d1520;font-family:'Cairo',Tahoma,system-ui,sans-serif;line-height:1.7}
+.card{max-width:430px;margin:12vh auto;background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:26px;text-align:center}
+h1{font-size:1.2rem;margin:0 0 6px}
+p{color:#5b6673;font-size:.88rem;margin:0 0 18px}
+.btn{font:inherit;font-weight:700;background:#0b5c47;color:#fff;border:0;border-radius:10px;padding:.7rem 1.1rem;cursor:pointer;width:100%}
+.btn.ghost{background:#fff;color:#0b5c47;border:1px solid #e4e7ec;margin-top:8px}
+.note{font-size:.78rem;color:#8b95a1;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>حساب الفريق</h1>
+  <p>لو حد من الملّاك ضاف إيميلك في لوحة الإدارة، اعمل حساب هنا بنفس الإيميل وبعدها ادخل من اللوحة.</p>
+  <button class="btn" id="go">اعمل حساب</button>
+  <button class="btn ghost" id="toPlatform">عندي حساب، افتح اللوحة</button>
+  <div class="note" id="msg"></div>
+</div>
+<script src="/app.js?v=a54c3698"></script>
+<script>
+(function(){
+  var SB = window.SB;
+  document.getElementById('toPlatform').onclick = function(){ location.href = '/platform'; };
+  document.getElementById('go').onclick = async function(){
+    var btn = this; btn.disabled = true;
+    try {
+      await window.AuthUI.open({ mode: 'up', cancel: true });
+      document.getElementById('msg').textContent = 'تمام، الحساب اتعمل. لو طلب منك تأكيد الإيميل افتح الرسالة، وبعدها ادخل اللوحة.';
+      setTimeout(function(){ location.href = '/platform'; }, 1200);
+    } catch(e){ btn.disabled = false; }
+  };
+  if(SB && SB.auth && SB.auth.email()) document.getElementById('msg').textContent = 'انت داخل بالفعل بـ ' + SB.auth.email();
+})();
+</script>
+</body>
+</html>

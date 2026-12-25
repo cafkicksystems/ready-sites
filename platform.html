@@ -3,651 +3,825 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>لوحة الاشتراكات — Readysite</title>
+<title>لوحة الإدارة — Readysite</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#0b5c47">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="stylesheet" href="/fonts.css?v=45119eed">
 <style>
 :root{
-  --ink:#0f172a; --ink2:#5b6770; --line:#e4e7ec; --paper:#fff; --surface:#f6f7f9;
-  --accent:#1f6f5c; --accent2:#155847; --warn:#b45309; --danger:#b42318; --ok:#15803d;
+  --ink:#0d1520; --ink2:#5b6673; --ink3:#8b95a1; --line:#e4e7ec; --line2:#eef1f4;
+  --paper:#fff; --surface:#f5f6f8; --canvas:#fbfcfd;
+  --green:#0b5c47; --green2:#14906f; --green-soft:#e7f2ee; --green-tint:#f2f8f5;
+  --danger:#d92d20; --danger-soft:#fdecea; --warn:#b54708; --warn-soft:#fdf3e2;
   --f:'Cairo',Tahoma,system-ui,sans-serif;
+  --r:14px; --sh:0 1px 2px rgba(13,21,32,.04);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--f);line-height:1.65;-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}
-h1,h2,h3{margin:0;font-weight:800;line-height:1.3}
-header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px;min-height:58px}
-.brand{font-weight:800;font-size:1rem;line-height:1.15}
-.brand span{color:var(--ink2);font-weight:400;font-size:.76rem;display:block}
-.sp{flex:1}
-.who{font-size:.76rem;color:var(--ink2);direction:ltr;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{max-width:1120px;margin:0 auto;padding:16px 14px 64px}
-.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:.5rem .9rem;cursor:pointer;font-size:.86rem;text-decoration:none;display:inline-block}
-.btn:hover{border-color:var(--ink2)}
-.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.p:hover{background:var(--accent2)}
-.btn.d{color:var(--danger);border-color:#f2c4c0}
-.btn.s{padding:.32rem .6rem;font-size:.78rem;border-radius:8px}
+html,body{margin:0;padding:0}
+body{background:var(--surface);color:var(--ink);font-family:var(--f);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:800;line-height:1.3}
+button{font:inherit}
+[hidden]{display:none !important}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--paper);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}
+.side-top{display:flex;align-items:center;gap:10px;padding:18px 16px 14px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1rem}
+.brand b{display:block;font-size:.95rem;font-weight:800}
+.brand span{display:block;font-size:.72rem;color:var(--ink2)}
+.nav{padding:6px 10px 18px;flex:1}
+.nav .grp{font-size:.68rem;font-weight:700;color:var(--ink3);padding:14px 8px 6px;letter-spacing:.02em}
+.nav a{display:flex;align-items:center;gap:9px;padding:.5rem .6rem;border-radius:10px;color:var(--ink);font-size:.86rem;font-weight:600;margin-bottom:2px;position:relative}
+.nav a:hover{background:var(--surface)}
+.nav a[aria-current="page"]{background:var(--green-soft);color:var(--green)}
+.nav a[aria-current="page"]:after{content:"";position:absolute;inset-inline-start:-10px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--green)}
+.nav .ic{width:18px;height:18px;flex:none;opacity:.75}
+.nav .badge{margin-inline-start:auto;background:var(--danger);color:#fff;border-radius:999px;font-size:.68rem;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px;font-weight:700}
+.who-card{margin:10px;padding:10px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:9px}
+.who-card .av{width:30px;height:30px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:.8rem;flex:none}
+.who-card b{display:block;font-size:.8rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.who-card span{display:block;font-size:.7rem;color:var(--ink2)}
+.who-card .out{margin-inline-start:auto;background:none;border:0;color:var(--ink3);cursor:pointer;font-size:.72rem;padding:4px}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 18px;position:sticky;top:0;z-index:15}
+.search{flex:1;max-width:420px;position:relative}
+.search input{width:100%;font:inherit;font-size:.84rem;padding:.5rem .8rem .5rem 2.2rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.search svg{position:absolute;inset-inline-start:.6rem;top:50%;transform:translateY(-50%);width:15px;height:15px;opacity:.45}
+.top .sp{flex:1}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;cursor:pointer;position:relative;color:var(--ink2)}
+.icon-btn .dot{position:absolute;top:6px;inset-inline-end:7px;width:7px;height:7px;border-radius:50%;background:var(--danger)}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:.5rem .9rem;cursor:pointer;font-size:.84rem;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink3)}
+.btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.btn.p:hover{background:#0a4f3d}
+.btn.d{color:var(--danger);border-color:#f3c9c5}
+.btn.s{padding:.3rem .6rem;font-size:.76rem;border-radius:8px}
 .btn[disabled]{opacity:.5;cursor:default}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
-.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
-.tab{font:inherit;font-weight:700;font-size:.86rem;background:transparent;border:1px solid transparent;border-radius:999px;padding:.42rem .9rem;cursor:pointer;color:var(--ink2)}
-.tab[aria-selected="true"]{background:var(--paper);border-color:var(--line);color:var(--ink)}
-.count{display:inline-block;min-width:18px;padding:0 5px;margin-inline-start:5px;border-radius:999px;background:var(--accent);color:#fff;font-size:.7rem;line-height:18px;text-align:center}
-table{width:100%;border-collapse:collapse;font-size:.86rem}
-th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.75rem;color:var(--ink2);font-weight:700;white-space:nowrap}
+.wrap{padding:18px;max-width:1280px;width:100%}
+.page-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.page-h h1{font-size:1.35rem}
+.page-h p{margin:2px 0 0;color:var(--ink2);font-size:.84rem}
+.page-h .sp{flex:1}
+
+/* ---------- cards, tiles ---------- */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.tile .lbl{font-size:.76rem;color:var(--ink2);margin-bottom:6px}
+.tile .big{font-size:1.5rem;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.tile .sub{font-size:.74rem;color:var(--ink3);margin-top:4px}
+.tile.hot{border-color:#f6d9b8;background:#fffdf9}
+.tile.hot .big{color:var(--warn)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.card-h h2{font-size:.98rem}
+.card-h p{margin:0;font-size:.76rem;color:var(--ink2)}
+.card-h .sp{flex:1}
+.card-b{padding:0 16px 16px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}
+
+/* ---------- attention ---------- */
+.att{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line2)}
+.att:first-child{border-top:0}
+.att .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:.85rem}
+.att .ic.warn{background:var(--warn-soft);color:var(--warn)}
+.att .ic.bad{background:var(--danger-soft);color:var(--danger)}
+.att .ic.ok{background:var(--green-soft);color:var(--green)}
+.att .tx{flex:1;min-width:0}
+.att .tx b{display:block;font-size:.86rem}
+.att .tx span{display:block;font-size:.76rem;color:var(--ink2)}
+
+/* ---------- chart ---------- */
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:8px 4px 0}
+.bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.bars .bar{width:100%;border-radius:8px 8px 0 0;background:var(--green-soft);min-height:6px;position:relative}
+.bars .col.last .bar{background:var(--green)}
+.bars .v{font-size:.72rem;color:var(--ink2);font-weight:700}
+.bars .m{font-size:.7rem;color:var(--ink3)}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:start;padding:11px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+th{font-size:.72rem;color:var(--ink3);font-weight:700;white-space:nowrap}
 tr:last-child td{border-bottom:0}
-.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.pill.ok{background:#e7f5ee;color:var(--ok)}
-.pill.warn{background:#fdf3e2;color:var(--warn)}
-.pill.bad{background:#fdecea;color:var(--danger)}
-.pill.mut{background:#eef1f4;color:var(--ink2)}
-.muted{color:var(--ink2);font-size:.82rem}
+tbody tr:hover{background:#fcfdfd}
+.shopcell{display:flex;align-items:center;gap:9px}
+.av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:.76rem;flex:none}
+.muted{color:var(--ink2);font-size:.8rem}
 .ltr{direction:ltr;unicode-bidi:isolate}
-.empty{padding:26px 8px;text-align:center;color:var(--ink2);font-size:.9rem}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field label{font-size:.8rem;font-weight:700;color:var(--ink2)}
-input[type=text],input[type=number],input[type=email],input[type=password],textarea{
-  font:inherit;font-size:.9rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--danger-soft);color:var(--danger)}
+.pill.mut{background:#eef1f4;color:var(--ink2)}
+.empty{padding:34px 10px;text-align:center;color:var(--ink2);font-size:.88rem}
+
+/* ---------- review panel ---------- */
+.sheet{position:fixed;inset:0;z-index:60;display:flex}
+.sheet .scrim{position:absolute;inset:0;background:rgba(13,21,32,.42)}
+.sheet .panel{position:relative;margin-inline-start:auto;width:min(480px,100%);background:var(--paper);height:100%;overflow:auto;padding:18px;box-shadow:-8px 0 30px rgba(13,21,32,.18)}
+.sheet h3{font-size:1.05rem;margin-bottom:2px}
+.proof{width:100%;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#f8f9fa;min-height:120px;object-fit:contain;cursor:zoom-in}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:.76rem;font-weight:700;color:var(--ink2)}
+input[type=text],input[type=number],input[type=email],input[type=password],select,textarea{font:inherit;font-size:.88rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
 textarea{min-height:64px;resize:vertical}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.row>.field{flex:1 1 190px}
-.hint{font-size:.76rem;color:var(--ink2)}
-.proof{width:66px;height:66px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
-.mismatch{background:#fdf3e2;border:1px solid #f3dcb6;color:#7c4a03;border-radius:8px;padding:4px 7px;font-size:.72rem;margin-top:6px;display:block;max-width:168px;line-height:1.45}
-.dec{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
-.dec label{display:flex;flex-direction:column;gap:3px;font-size:.7rem;color:var(--ink2)}
-.dec input{width:86px;padding:.32rem .45rem;font-size:.82rem}
-.dec .acts{display:flex;gap:6px}
-.mcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--paper)}
-.mcard:last-child{margin-bottom:0}
-.mhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
-.mline{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
-.mline .k{color:var(--ink2);font-size:.78rem}
-.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.85rem;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;z-index:50}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.field{flex:1 1 140px}
+.switch{display:flex;align-items:center;gap:8px;font-size:.84rem}
+
+/* ---------- team matrix ---------- */
+.matrix{overflow:auto}
+.matrix td.c,.matrix th.c{text-align:center;width:74px}
+.matrix input[type=checkbox]{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+.owner-row{background:var(--green-tint)}
+
+/* ---------- gate ---------- */
+.gate{max-width:380px;margin:14vh auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px}
+.gate h1{font-size:1.2rem;margin-bottom:6px}
+.gate p{color:var(--ink2);font-size:.86rem;margin:0 0 18px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;inset-inline:0;bottom:20px;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.84rem;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;z-index:90}
 .toast.on{opacity:1;transform:none}
-.login{max-width:380px;margin:12vh auto 0;text-align:center}
-.login h1{font-size:1.3rem;margin-bottom:6px}
-.login p{color:var(--ink2);font-size:.88rem;margin:0 0 18px}
-/* شريط الملخص فوق التابات: أرقام المنصة في سطر واحد، بيتقري من platform_summary */
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin:0 0 14px}
-.sum[hidden]{display:none}
-.sum>div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
-.sum b{font-size:1.12rem;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sum span{font-size:.71rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sum .money b{font-size:1rem}
-.sum .bad b{color:var(--danger)}
-.sum .warn b{color:var(--warn)}
-@media (max-width:700px){ .hide-sm{display:none} th,td{padding:8px 6px} }
-  /* القراءة فقط لفريق الشراكة: الشاشة بتفتح والسجل بيتقرا، وأي زر بيعمل حاجة مش موجود */
-  body.ro [data-ok], body.ro [data-no], body.ro [data-price], body.ro [data-sub],
-  body.ro [data-suspend], body.ro [data-restore], body.ro [data-grant], body.ro #s_save { display: none !important; }
-  body.ro #s_instapay, body.ro #s_name, body.ro #s_vodafone, body.ro #s_req, body.ro #s_note { pointer-events: none; opacity: .7; }
-  body.ro .roNote { display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px;
-    background: #fdf3d7; color: #7a5a00; font-size: .74rem; border: 1px solid #f0dfa8; }
-  .roNote { display: none; }
+
+@media (max-width:980px){ .grid4{grid-template-columns:repeat(2,minmax(0,1fr))} .split{grid-template-columns:1fr} }
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-inline-start:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;overflow-x:auto;gap:6px;padding:8px}
+  .side-top{padding:6px 8px}
+  .brand span{display:none}
+  .nav{display:flex;gap:4px;padding:0;flex:1}
+  .nav .grp{display:none}
+  .nav a{white-space:nowrap;padding:.4rem .6rem;font-size:.8rem}
+  .nav a[aria-current="page"]:after{display:none}
+  .who-card{margin:0;border:0;padding:0}
+  .who-card .av{margin:0}
+  .who-card b,.who-card span{display:none}
+  .top{padding:8px 10px}
+  .wrap{padding:12px}
+  .grid4{gap:8px}
+}
 </style>
 </head>
 <body>
-<header><div class="in">
-  <div class="brand">Readysite <span>لوحة الاشتراكات</span></div>
-  <div class="sp"></div>
-  <div class="who" id="who"></div>
-  <button class="btn s" id="out" hidden>خروج</button>
-</div></header>
+<section class="gate" id="gate" hidden>
+  <h1>لوحة الإدارة</h1>
+  <p id="gateMsg">دخول بحساب الإدارة. مفيش حساب؟ ده مش مكان التسجيل.</p>
+  <button class="btn p" id="signin">تسجيل الدخول</button>
+</section>
 
-<main id="app">
-  <section id="gate" class="login" hidden>
-    <h1>لوحة الاشتراكات</h1>
-    <p>دخول بحساب الإدارة. مفيش حساب؟ ده مش مكان التسجيل.</p>
-    <button class="btn p" id="signin">تسجيل الدخول</button>
-  </section>
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="side-top">
+      <div class="logo">R</div>
+      <div class="brand"><b>Readysite</b><span>لوحة الإدارة</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="grp">العمل اليومي</div>
+      <a href="#/" data-nav="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg> نظرة عامة</a>
+      <a href="#/payments" data-nav="payments"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg> طلبات الدفع <span class="badge" id="navBadge" hidden>0</span></a>
+      <a href="#/shops" data-nav="shops"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 21v-6h6v6"/></svg> المحلات</a>
+      <div class="grp">المال والنمو</div>
+      <a href="#/revenue" data-nav="revenue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg> الإيرادات</a>
+      <div class="grp">الفريق</div>
+      <a href="#/team" data-nav="team"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.3-5.4 6.5-5.4s5.9 2 6.5 5.4"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.6 1.9 5.2 4.4"/></svg> الفريق</a>
+      <div class="grp">الإدارة</div>
+      <a href="#/audit" data-nav="audit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> السجل</a>
+      <a href="#/settings" data-nav="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 3V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg> الإعدادات</a>
+    </nav>
+    <div class="who-card">
+      <div class="av" id="whoAv">؟</div>
+      <div><b id="whoName">—</b><span id="whoRole">—</span></div>
+      <button class="out" id="out" title="خروج">خروج</button>
+    </div>
+  </aside>
 
-  <section id="panel" hidden>
-    <div class="sum" id="sum" hidden>
-      <div><b id="sumShops">—</b><span>محل على المنصة</span></div>
-      <div><b id="sumActive">—</b><span>اشتراك شغال</span></div>
-      <div class="warn"><b id="sumSoon">—</b><span>قرب يخلص (٧ أيام)</span></div>
-      <div class="bad"><b id="sumExpired">—</b><span>خلص ومستني قرار</span></div>
-      <div class="bad"><b id="sumSusp">—</b><span>موقوف</span></div>
-      <div class="warn"><b id="sumDue">—</b><span>طلب دفع مستني</span></div>
-      <div class="money"><b id="sumMoney">—</b><span>تحصيل الشهر</span></div>
+  <div class="main">
+    <div class="top">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="text" placeholder="دور على محل، عميل، أو رقم موبايل" autocomplete="off">
+      </div>
+      <div class="sp"></div>
+      <button class="icon-btn" id="bell" title="الطلبات المستنية"><span class="dot" id="bellDot" hidden></span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+      </button>
+      <a class="btn p" id="addBtn" href="#/shops">إضافة</a>
     </div>
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="req" aria-selected="true">طلبات الدفع<span class="count" id="cReq">0</span></button>
-      <button class="tab" role="tab" data-tab="shops" aria-selected="false">المحلات</button>
-      <button class="tab" role="tab" data-tab="hist" aria-selected="false">السجل</button>
-      <button class="tab" role="tab" data-tab="set" aria-selected="false">الإعدادات</button>
-    </div>
-    <div id="view"></div>
-  </section>
-</main>
+    <div class="wrap" id="view"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
-
 <script src="/app.js?v=a54c3698"></script>
 <script>
 (function(){
   var SB = window.SB;
-  var state = { tab: 'req', reqState: 'pending', billing: null, audit: {}, ro: false };
-
-  function $(id){ return document.getElementById(id); }
+  var state = { me: null, ov: null, route: 'home', param: null, q: '' };
+  var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
-  function money(n){ var v = Number(n||0); return v ? v.toLocaleString('en-US') + ' ج.م' : '—'; }
-  function dt(v){
-    if(!v) return '—';
-    var d = new Date(v); if(isNaN(d)) return '—';
-    return d.toLocaleDateString('ar-EG', { day:'2-digit', month:'short', year:'numeric' });
-  }
-  function daysLeft(v){ return v ? Math.floor((new Date(v).getTime() - Date.now()) / 86400000) : null; }
-  function narrow(){ return window.innerWidth <= 700; }
-  function toast(msg){
-    var t = $('toast'); t.textContent = msg; t.classList.add('on');
-    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2800);
-  }
-  function fail(e){
-    var m = (e && e.message) || 'حصلت مشكلة';
-    if (/ 401 /.test(' ' + m + ' ')) m = 'الجلسة انتهت، سجل دخول تاني';
-    toast(m);
-  }
+  function num(n){ return Number(n || 0).toLocaleString('en-US'); }
+  function money(n){ return num(n) + ' ج.م'; }
+  function dt(v){ if(!v) return '—'; var d = new Date(v); if(isNaN(d)) return '—';
+    return d.toLocaleDateString('ar-EG', { day:'2-digit', month:'short', year:'numeric' }); }
+  function dtm(v){ if(!v) return '—'; var d = new Date(v); if(isNaN(d)) return '—';
+    return d.toLocaleString('ar-EG', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); }
+  function days(v){ if(!v) return null; return Math.ceil((new Date(v).getTime() - Date.now()) / 86400000); }
+  function since(v){ if(!v) return ''; var m = Math.round((Date.now() - new Date(v).getTime()) / 60000);
+    if(m < 1) return 'دلوقتي'; if(m < 60) return 'من ' + m + ' دقيقة'; var h = Math.round(m/60);
+    if(h < 24) return 'من ' + h + ' ساعة'; return 'من ' + Math.round(h/24) + ' يوم'; }
+  function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2800); }
+  function fail(e){ var m = (e && e.message) || 'حصلت مشكلة';
+    if(/ 401 /.test(' ' + m + ' ')) m = 'الجلسة انتهت، سجل دخول تاني'; toast(m); }
+  function can(p){ return !!(state.me && (state.me.admin || (state.me.perms || []).indexOf(p) >= 0)); }
+  function av(name){ var s = String(name || '؟').trim(); var ch = s ? s[0] : '؟';
+    var h = 0; for(var i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) % 6;
+    var pal = ['#e7f2ee','#fdf3e2','#eef1f4','#fdecea','#eaf1fb','#f4eefb'];
+    var fg  = ['#0b5c47','#b54708','#5b6673','#d92d20','#1d4ed8','#7c3aed'];
+    return '<span class="av" style="background:'+pal[h]+';color:'+fg[h]+'">'+esc(ch)+'</span>'; }
 
-  /* signed link to a private screenshot: the bucket is private, so the console asks the
-     storage API for a short-lived URL instead of holding a public one */
+  async function api(name, args){
+    var j = await SB.rpc(name, args || {}, true);
+    if(j && j.error === 'auth') throw new Error('مش مسموح');
+    return j;
+  }
   async function signedUrl(bucket, path){
     var tok = await SB.auth.token(); if(!tok || !path) return '';
     var r = await fetch(SB.url + '/storage/v1/object/sign/' + bucket + '/' + path, {
-      method: 'POST',
-      headers: { apikey: SB.key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expiresIn: 600 })
-    });
+      method: 'POST', headers: { apikey: SB.key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 600 }) });
     if(!r.ok) return '';
     var j = await r.json().catch(function(){ return null; });
     return (j && j.signedURL) ? SB.url + j.signedURL : '';
   }
-
-  function shopPill(r){
+  function statePill(r){
     if(r.retired) return '<span class="pill mut">مقفول نهائي</span>';
     if(r.suspended) return '<span class="pill bad">موقوف</span>';
+    if(r.expired) return '<span class="pill bad">خلص</span>';
     if(!r.required) return '<span class="pill mut">من غير اشتراك</span>';
-    var d = daysLeft(r.expires_at);
-    if(r.started_at === null || r.started_at === undefined) return '<span class="pill warn">لسه مااشتغلش</span>';
-    if(d === null) return '<span class="pill warn">من غير تاريخ</span>';
+    var d = days(r.expires_at);
+    if(d === null) return '<span class="pill warn">لسه مااشتغلش</span>';
     if(d < 0) return '<span class="pill bad">خلص من ' + (-d) + ' يوم</span>';
-    if(d === 0) return '<span class="pill warn">بينتهي النهارده</span>';
-    if(d <= 5) return '<span class="pill warn">فاضل ' + d + ' يوم</span>';
+    if(d <= 7) return '<span class="pill warn">فاضل ' + d + ' يوم</span>';
     return '<span class="pill ok">شغال</span>';
   }
+  function payPill(s){
+    return s === 'pending' ? '<span class="pill warn">مستني قرار</span>'
+      : s === 'approved' ? '<span class="pill ok">مقبول</span>' : '<span class="pill bad">مرفوض</span>';
+  }
 
-  /* ---------- login ---------- */
-  async function boot(){
-    var email = SB.auth.email();
-    if(!email){ return showGate(''); }
-    var tok = await SB.auth.token();
-    if(!tok){ SB.auth.clear(); return showGate(''); }
-    var w = await SB.rpc('platform_whoami', {}, true).catch(function(){ return null; });
-    /* الإدارة بتشوف وتعمل، وفريق الشراكة بيقرا بس. الصلاحية نفسها في القاعدة:
-       كل الدوال اللي بتغيّر حاجة بترفض غير المشرف، فالواجهة مش هي الحماية. */
-    if(!w || (!w.admin && !w.team)){ return showGate(email); }
-    state.ro = !w.admin;
-    document.body.classList.toggle('ro', state.ro);
-    $('who').textContent = w.email || email;
-    if(state.ro){
-      var tag = document.createElement('span');
-      tag.className = 'roNote'; tag.textContent = 'قراءة فقط';
-      $('who').appendChild(tag);
-    }
-    $('out').hidden = false;
-    $('gate').hidden = true;
-    $('panel').hidden = false;
-    loadSettings().catch(function(){});
-    loadSummary().catch(function(){});
+  /* ---------- router ---------- */
+  function route(){
+    var h = (location.hash || '#/').replace(/^#\/?/, '');
+    var parts = h.split('/').filter(Boolean);
+    state.route = parts[0] || 'home';
+    state.param = parts[1] || null;
     render();
   }
-  function showGate(email){
-    $('gate').hidden = false; $('panel').hidden = true; $('out').hidden = !email;
-    $('who').textContent = email || '';
-    if(email) $('gate').querySelector('p').textContent = 'الحساب ' + email + ' مش مسجل كإدارة. سجل دخول بحساب تاني.';
+  function setNav(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function(a){
+      if(a.getAttribute('data-nav') === state.route) a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
   }
-  $('signin').onclick = async function(){
-    try { await window.AuthUI.open({ mode: 'in' }); await boot(); } catch(e){}
-  };
-  $('out').onclick = function(){ SB.auth.clear(); location.reload(); };
-
-  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
-    b.onclick = function(){
-      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(x){ x.setAttribute('aria-selected', String(x === b)); });
-      state.tab = b.dataset.tab;
-      render();
-    };
-  });
-
-  /* ---------- summary ----------
-     شريط الأرقام فوق التابات. دالة واحدة (platform_summary) وبترجع للمشرف بس،
-     فأي حساب تاني الشريط بيفضل مخفي بدل ما يعرض أصفار كدب. */
-  async function loadSummary(){
-    var el = $('sum'); if(!el) return;
-    try {
-      var j = await SB.rpc('platform_summary', {}, true);
-      if(!j || !j.ok){ el.hidden = true; return; }
-      function n(v){ return Number(v || 0).toLocaleString('en-US'); }
-      $('sumShops').textContent = n(j.shops);
-      $('sumActive').textContent = n(j.active);
-      $('sumSoon').textContent = n(j.soon);
-      $('sumExpired').textContent = n(j.expired);
-      $('sumSusp').textContent = n(j.suspended);
-      $('sumDue').textContent = n(j.pending);
-      $('sumMoney').textContent = n(j.collected_month) + ' ج.م';
-      el.hidden = false;
-    } catch(e){ el.hidden = true; }
-  }
-
-  function render(){
-    if(state.tab === 'req') return renderRequests();
-    if(state.tab === 'shops') return renderShops();
-    if(state.tab === 'hist') return renderHistory();
-    return renderSettings();
-  }
-
-  /* ---------- السجل (قراءة فقط، للإدارة والفريق) ----------
-     الشاشة دي بتقرا platform_audit_page وبس: مفيش قايمة محلات، ولا بحث، ولا أسعار،
-     ولا إيميلات أصحاب محلات. عشان كده الفريق يقدر يقرا السجل من غير ما يشوف
-     المحلات نفسها. مفيش أي زر بيعمل حاجة على الشاشة دي أصلًا. */
-  function money0(v){ return (v === undefined || v === null) ? '—' : String(v); }
-  var ACT_LABEL = {
-    payment_request: 'طلب دفع', payment_accept: 'قبول دفع', payment_reject: 'رفض دفع',
-    plan_extend: 'تمديد خطة', plan_edit: 'تعديل خطة', subscribe: 'اشتراك',
-    shop_suspend: 'إيقاف محل', shop_restore: 'فك إيقاف'
-  };
-  async function renderHistory(){
+  async function render(){
+    setNav();
     var v = $('view');
-    v.innerHTML = '<div class="card"><div class="empty">جاري التحميل…</div></div>';
-    var j;
+    v.innerHTML = '<div class="empty">جاري التحميل…</div>';
     try {
-      /* الفريق بيقرا النسخة المنزوعة الأرقام المالية، والمشرف بيقرا الكاملة */
-      j = state.ro
-        ? await SB.rpc('platform_audit_team', { p_limit: 300 }, true)
-        : await SB.rpc('platform_audit_page', { p_limit: 300 }, true)
-            .catch(function(){ return SB.rpc('platform_audit_recent', { p_limit: 300 }, true); });
-    } catch(e) { j = null; }
-    if(!j || !j.ok){ v.innerHTML = '<div class="card"><div class="empty">مش مسموح.</div></div>'; return; }
-    var rows = j.rows || [];
-    var html = '<div class="card"><div class="empty" style="text-align:start;margin-bottom:10px">السجل — قراءة فقط</div>';
-    if(!rows.length){ html += '<div class="empty">مفيش أحداث لسه.</div></div>'; v.innerHTML = html; return; }
-    html += '<div style="overflow:auto"><table><thead><tr>' +
-      '<th>الوقت</th><th>الحدث</th><th>الحساب</th><th>الاسم وقتها</th><th>المحل</th>' +
-      '</tr></thead><tbody>' + rows.map(function(r){
-        var act = ACT_LABEL[r.action] || r.action;
-        var det = r.detail && r.detail.field ? ' (' + esc(String(r.detail.field)) + ')' : '';
-        if(r.detail && r.detail.days) det += ' · ' + esc(String(r.detail.days)) + ' يوم';
-        var money = '';
-        if(state.ro){
-          if(r.money_hidden) money = ' <span class="muted" style="font-size:.72rem">تفاصيل مالية عند الإدارة</span>';
-        } else {
-          /* الإدارة بتشوف الأرقام على الصف نفسه */
-          var d = r.detail || {};
-          var bits = [];
-          if(d.price_from !== undefined || d.price_to !== undefined) bits.push('السعر: ' + money0(d.price_from) + ' ← ' + money0(d.price_to));
-          if(d.days_from !== undefined || d.days_to !== undefined) bits.push('المدة: ' + (d.days_from === undefined ? '—' : d.days_from) + ' ← ' + (d.days_to === undefined ? '—' : d.days_to));
-          if(d.amount !== undefined) bits.push('المبلغ: ' + money0(d.amount));
-          if(d.ref) bits.push('المرجع: ' + esc(String(d.ref)));
-          if(d.note) bits.push('ملاحظة: ' + esc(String(d.note)));
-          if(bits.length) money = '<div class="muted" style="font-size:.76rem;margin-top:2px">' + bits.join(' · ') + '</div>';
-        }
-        return '<tr><td class="muted">' + esc(dt(r.at)) + '</td>' +
-               '<td>' + esc(act) + esc(det) + money + '</td>' +
-               '<td class="ltr">' + esc(r.by || '') + '</td>' +
-               '<td>' + esc(r.name || '—') + '</td>' +
-               '<td class="ltr">' + esc(r.shop_slug || '') + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
-    v.innerHTML = html;
+      if(state.route === 'home') return await home();
+      if(state.route === 'payments') return await payments();
+      if(state.route === 'shops') return await shops();
+      if(state.route === 'shop') return await shopPage(state.param);
+      if(state.route === 'revenue') return await revenue();
+      if(state.route === 'team') return await team();
+      if(state.route === 'settings') return await settings();
+      if(state.route === 'audit') return await audit();
+      location.hash = '#/';
+    } catch(e){ fail(e); v.innerHTML = '<div class="card"><div class="empty">مش قادر أحمّل الشاشة. ' + esc((e&&e.message)||'') + '</div></div>'; }
   }
 
-  /* ---------- requests ---------- */
-  function roOff(html){ return state.ro ? '' : html; }
-  function decision(r){
-    if(state.ro) return '';
-    return '<div class="dec" data-row="' + r.id + '">' +
-      '<label>المبلغ<input type="number" min="0" step="1" data-amt value="' + esc(Number(r.amount||0)) + '"></label>' +
-      '<label>المدة (يوم)<input type="number" min="1" max="3650" step="1" data-days value="' + esc(Number(r.period_days||30)) + '"></label>' +
-      '<div class="acts"><button class="btn s p" data-ok="' + r.id + '">قبول</button>' +
-      '<button class="btn s d" data-no="' + r.id + '">رفض</button></div>' +
-    '</div>';
-  }
-  function statePill(r){
-    return r.state === 'pending' ? '<span class="pill warn">تحت المراجعة</span>'
-      : r.state === 'approved' ? '<span class="pill ok">مقبول</span>' : '<span class="pill bad">مرفوض</span>';
-  }
-  function proofImg(r){
-    return r.proof_path
-      ? '<img class="proof" data-proof="' + esc(r.proof_path) + '" alt="إثبات التحويل" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">'
-      : '<span class="muted">مفيش صورة</span>';
-  }
-  function mismatch(r){
-    return (Number(r.shop_price||0) > 0 && Number(r.amount||0) !== Number(r.shop_price||0))
-      ? '<div class="mismatch">سعر المحل دلوقتي ' + money(r.shop_price) + ' — الطلب على ' + money(r.amount) + '</div>' : '';
-  }
-
-  async function renderRequests(){
-    var v = $('view');
-    v.innerHTML = '<div class="card"><div class="empty">جاري التحميل…</div></div>';
-    var j;
-    try { j = await SB.rpc('platform_payments', { p_state: state.reqState }, true); }
-    catch(e){ fail(e); v.innerHTML = '<div class="card"><div class="empty">مش قادر أحمّل الطلبات.</div></div>'; return; }
-    if(!j || !j.ok){ v.innerHTML = '<div class="card"><div class="empty">مش مسموح.</div></div>'; return; }
-    $('cReq').textContent = (j.counts && j.counts.pending) || 0;
-    var rows = j.rows || [];
-    var tabs = [['pending','تحت المراجعة'],['approved','مقبول'],['rejected','مرفوض']];
-    var html = '<div class="card"><div class="tabs" style="margin-bottom:12px">' +
-      tabs.map(function(t){
-        return '<button class="btn s" data-req="' + t[0] + '"' + (state.reqState === t[0] ? ' style="background:var(--ink);color:#fff;border-color:var(--ink)"' : '') + '>' + t[1] + '</button>';
-      }).join('') + '</div>';
-    if(!rows.length){
-      html += '<div class="empty">' + (state.reqState === 'pending' ? 'مفيش طلبات مستنية.' : 'مفيش حاجة هنا.') + '</div></div>';
-      v.innerHTML = html; bindReq(); return;
-    }
-    if(narrow()){
-      rows.forEach(function(r){
-        html += '<div class="mcard">' +
-          '<div class="mhead"><b>' + esc(r.shop_name || r.shop_slug) + '</b>' + statePill(r) + '</div>' +
-          (r.handle ? '<div class="muted"><a class="ltr" href="/s/' + encodeURIComponent(r.handle) + '" target="_blank" rel="noopener">/s/' + esc(r.handle) + '</a></div>' : '') +
-          '<div class="muted ltr">' + (r.owner_email ? esc(r.owner_email) : '') + (r.owner_phone ? ' · ' + esc(r.owner_phone) : '') + '</div>' +
-          '<div class="mline"><span><span class="k">المبلغ</span> ' + money(r.amount) + '</span><span><span class="k">المدة</span> ' + (r.period_days || 30) + ' يوم</span><span><span class="k">اتُطلب</span> ' + dt(r.created_at) + '</span></div>' +
-          mismatch(r) +
-          (r.note ? '<div class="muted" style="margin-top:6px">' + esc(r.note) + '</div>' : '') +
-          '<div style="margin-top:10px">' + proofImg(r) + '</div>' +
-          '<div style="margin-top:10px">' + (r.state === 'pending' ? decision(r) : '<span class="muted">' + esc(r.review_note || '') + '</span>') + '</div>' +
-          '<div style="margin-top:8px"><button class="btn s" data-detail="' + esc(String(r.id)) + '">تفاصيل التحويل</button><div data-dbox="' + esc(String(r.id)) + '"></div></div>' +
-        '</div>';
-      });
-      html += '</div>';
-    } else {
-      html += '<table><thead><tr>' +
-        '<th>المحل</th><th>صاحب المحل</th><th>المبلغ والمدة</th><th>الإثبات</th>' +
-        '<th>تاريخ الطلب</th><th>الحالة</th><th>القرار</th></tr></thead><tbody>';
-      rows.forEach(function(r){
-        html += '<tr>' +
-          '<td><b>' + esc(r.shop_name || r.shop_slug) + '</b>' +
-            (r.handle ? '<div class="muted"><a class="ltr" href="/s/' + encodeURIComponent(r.handle) + '" target="_blank" rel="noopener">/s/' + esc(r.handle) + '</a></div>' : '') +
-            (r.note ? '<div class="muted">' + esc(r.note) + '</div>' : '') + '</td>' +
-          '<td class="muted">' + (r.owner_email ? '<span class="ltr">' + esc(r.owner_email) + '</span>' : '') +
-            (r.owner_phone ? '<div class="ltr">' + esc(r.owner_phone) + '</div>' : '') + '</td>' +
-          '<td>' + money(r.amount) + '<div class="muted">' + (r.period_days || 30) + ' يوم</div>' + mismatch(r) + '</td>' +
-          '<td>' + proofImg(r) + '</td>' +
-          '<td class="muted">' + dt(r.created_at) + '</td>' +
-          '<td>' + statePill(r) + (r.expires_at ? '<div class="muted">لحد ' + dt(r.expires_at) + '</div>' : '') + '</td>' +
-          '<td>' + (r.state === 'pending' ? decision(r) : '<span class="muted">' + esc(r.review_note || '') + '</span>') +
-            '<div style="margin-top:6px"><button class="btn s" data-detail="' + esc(String(r.id)) + '">تفاصيل التحويل</button><div data-dbox="' + esc(String(r.id)) + '"></div></div></td>' +
-        '</tr>';
-      });
-      html += '</tbody></table></div>';
-    }
-    v.innerHTML = html;
-    bindReq();
-    rows.forEach(function(r){
-      if(!r.proof_path) return;
-      var img = v.querySelector('[data-proof="' + r.proof_path.replace(/"/g,'') + '"]');
-      if(!img) return;
-      signedUrl('billing', r.proof_path).then(function(u){ if(u) img.src = u; });
-      img.onclick = function(){ if(img.src) window.open(img.src, '_blank', 'noopener'); };
-    });
-  }
-  function bindReq(){
-    var v = $('view');
-    Array.prototype.forEach.call(v.querySelectorAll('[data-detail]'), function(b){
-      b.onclick = async function(){
-        var box = v.querySelector('[data-dbox="' + b.dataset.detail + '"]');
-        if(!box) return;
-        if(box.innerHTML){ box.innerHTML = ''; return; }
-        box.innerHTML = '<div class="muted">بنقرا…</div>';
-        try{
-          var j = await SB.rpc('platform_payment_detail', { p_id: Number(b.dataset.detail) }, true);
-          if(!j || !j.ok){ box.innerHTML = '<div class="muted">مش قادر أقرا التفاصيل.</div>'; return; }
-          box.innerHTML = '<div class="muted" style="margin-top:6px;font-size:.78rem;line-height:1.9">' +
-            '<div>رقم التحويل: <b class="ltr">' + esc(j.ref || '—') + '</b></div>' +
-            '<div>موبايل الدافع: <b class="ltr">' + esc(j.phone || '—') + '</b></div>' +
-            '<div>بصمة الصورة: <span class="ltr" style="font-size:.7rem;word-break:break-all">' + esc((j.sha256 || '—').slice(0,32)) + '…</span></div>' +
-            '<div>حجم الصورة: ' + (j.bytes ? esc(String(j.bytes)) + ' بايت' : '—') + '</div>' +
-            (j.reviewed_by ? '<div>راجعه: <span class="ltr">' + esc(j.reviewed_by) + '</span>' + (j.reviewed_at ? ' · ' + dt(j.reviewed_at) : '') + '</div>' : '') +
-            '</div>';
-        }catch(e){ box.innerHTML = '<div class="muted">مش قادر أقرا التفاصيل.</div>'; }
-      };
-    });
-    Array.prototype.forEach.call(v.querySelectorAll('[data-req]'), function(b){
-      b.onclick = function(){ state.reqState = b.dataset.req; renderRequests(); };
-    });
-    Array.prototype.forEach.call(v.querySelectorAll('[data-ok]'), function(b){
-      b.onclick = function(){
-        var box = v.querySelector('[data-row="' + b.dataset.ok + '"]');
-        var amt = box ? Number(box.querySelector('[data-amt]').value) : null;
-        var days = box ? Number(box.querySelector('[data-days]').value) : null;
-        review(b.dataset.ok, true, { amount: amt, days: days }, b);
-      };
-    });
-    Array.prototype.forEach.call(v.querySelectorAll('[data-no]'), function(b){
-      b.onclick = function(){
-        var note = prompt('سبب الرفض (بيتشوفه صاحب المحل):', 'التحويل مش وصل');
-        if(note === null) return;
-        review(b.dataset.no, false, { note: note }, b);
-      };
-    });
-  }
-  async function review(id, ok, opt, btn){
-    if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
-    btn.disabled = true;
-    try {
-      var j = await SB.rpc('platform_payment_review', {
-        p_id: Number(id), p_ok: !!ok,
-        p_note: opt.note || '',
-        p_period_days: opt.days || null,
-        p_amount: opt.amount === undefined ? null : opt.amount
-      }, true);
-      if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
-      toast(ok ? 'اتقبل. الاشتراك شغال لحد ' + dt(j.expires_at) : 'اترفض.');
-      loadSummary().catch(function(){});
-      renderRequests();
-    } catch(e){ fail(e); btn.disabled = false; }
-  }
-
-  /* ---------- shops ---------- */
-  async function renderShops(){
-    var v = $('view');
-    v.innerHTML = '<div class="card"><div class="field"><label>دور بالمحل أو الهاندل أو الرقم</label>' +
-      '<input type="text" id="q" placeholder="اسم المحل، اللينك، أو الموبايل"></div><div id="shopsOut"><div class="empty">جاري التحميل…</div></div></div>';
-    $('q').oninput = debounce(function(){ loadShops($('q').value); }, 350);
-    loadShops('');
-  }
-  function auditLine(r){
-    var a = state.audit && state.audit[r.slug];
-    if(!a) return '';
-    return '<div class="muted" style="margin-top:4px;font-size:.74rem">اتحط على اشتراك ' + dt(a.at) + ' — ' + esc(a.name || a.by || '—') + (a.name && a.by && a.name !== a.by ? ' · ' + esc(a.by) : '') + '</div>';
-  }
-  function debounce(fn, ms){ var t; return function(){ clearTimeout(t); t = setTimeout(fn, ms); }; }
-
-  async function loadShops(q){
-    var out = $('shopsOut'); if(!out) return;
-    var j, a = null;
-    try {
-      j = await SB.rpc('platform_shops', { p_query: q || '' }, true);
-      a = await SB.rpc('platform_audit_page', { p_limit: 300 }, true).catch(function(){ return SB.rpc('platform_audit_recent', { p_limit: 300 }, true).catch(function(){ return null; }); });
-    }
-    catch(e){ fail(e); out.innerHTML = '<div class="empty">مش قادر أحمّل المحلات.</div>'; return; }
-    state.audit = {};
-    if(a && a.ok && a.rows) a.rows.forEach(function(x){
-      if(x.action === 'subscribe' && !state.audit[x.shop_slug]) state.audit[x.shop_slug] = x;
-    });
-    if(!j || !j.ok){ out.innerHTML = '<div class="empty">مش مسموح.</div>'; return; }
-    var rows = j.rows || [];
-    if(!rows.length){ out.innerHTML = '<div class="empty">مفيش محلات بالبحث ده.</div>'; return; }
+  /* ---------- overview ---------- */
+  async function home(){
+    var j = await api('console_overview');
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    state.ov = j;
+    var m = j.money || {};
+    var delta = (m.prev > 0) ? Math.round(((m.month - m.prev) / m.prev) * 100) : null;
     var html = '';
-    if(narrow()){
-      rows.forEach(function(r){
-        html += '<div class="mcard">' +
-          '<div class="mhead"><b>' + esc(r.name || r.slug) + '</b>' + shopPill(r) + '</div>' +
-          (r.handle ? '<div class="muted"><a class="ltr" href="/s/' + encodeURIComponent(r.handle) + '" target="_blank" rel="noopener">/s/' + esc(r.handle) + '</a></div>' : '') +
-          '<div class="muted ltr">' + (r.owner_email ? esc(r.owner_email) : '') + (r.phone ? ' · ' + esc(r.phone) : '') + '</div>' +
-          '<div class="mline"><span><span class="k">السعر</span> ' + (Number(r.price||0) > 0 ? money(r.price) : 'مفيش') + '</span>' +
-            '<span><span class="k">المدة</span> ' + (r.period_days || '—') + '</span>' +
-            '<span><span class="k">ينتهي</span> ' + dt(r.expires_at) + '</span>' +
-            '<span><span class="k">الأوردرات</span> ' + Number(r.orders_count || 0) + '</span></div>' +
-          (r.pending ? '<div class="muted" style="margin-top:6px">' + r.pending + ' طلب مستني</div>' : '') +
-          auditLine(r) +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
-            roOff(!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
-            '<button class="btn s" data-price="' + esc(r.slug) + '">السعر والمدة</button>' +
-            (r.suspended ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="manual">فك الإيقاف اليدوي</button>'
-                         : '<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>') +
-            roOff(r.expired ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="expiry">فك وقف الانتهاء</button>' : '') +
-            roOff('<button class="btn s" data-grant="' + esc(r.slug) + '">+٣٠ يوم</button>') +
-            '<a class="btn s" href="/renew?s=' + encodeURIComponent(r.handle || r.slug) + '" target="_blank" rel="noopener">رابط الدفع</a>' +
-          '</div></div>';
-      });
+    html += '<div class="page-h"><div><h1>نظرة عامة</h1><p>' + new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}) + ' · كل اللي محتاج انتباهك في مكان واحد</p></div></div>';
+
+    html += '<div class="grid4">';
+    if(j.can_money){
+      html += '<div class="tile"><div class="lbl">تحصيل ' + new Date().toLocaleDateString('ar-EG',{month:'long'}) + '</div><div class="big">' + money(m.month) + '</div><div class="sub">' +
+        (delta === null ? 'مفيش تحصيل الشهر اللي فات' : (delta >= 0 ? '+' + delta + '% عن الشهر اللي فات' : delta + '% عن الشهر اللي فات')) + '</div></div>';
+    }
+    html += '<div class="tile"><div class="lbl">اشتراكات شغالة</div><div class="big">' + num(j.active) + '</div><div class="sub">من ' + num(j.shops) + ' محل على المنصة</div></div>';
+    html += '<div class="tile' + (j.soon ? ' hot' : '') + '"><div class="lbl">قرب الانتهاء · ٧ أيام</div><div class="big">' + num(j.soon) + '</div><div class="sub">' + (j.soon ? 'محتاجين متابعة النهارده' : 'مفيش حد قرب يخلص') + '</div></div>';
+    html += '<div class="tile' + (j.pending ? ' hot' : '') + '"><div class="lbl">طلبات مستنية قرارك</div><div class="big">' + num(j.pending) + '</div><div class="sub">' + (j.pending ? 'افتح طلبات الدفع' : 'مفيش طلبات مستنية') + '</div></div>';
+    html += '</div>';
+
+    var att = j.attention || [];
+    html += '<div class="split">';
+    html += '<div class="card"><div class="card-h"><div><h2>محتاج انتباهك</h2><p>' + (att.length ? att.length + ' حاجات واقفة على قرار' : 'كله متابع') + '</p></div><div class="sp"></div>' +
+      (j.can_review && j.pending ? '<a class="btn s" href="#/payments">افتح الكل</a>' : '') + '</div><div class="card-b">';
+    if(!att.length){
+      html += '<div class="empty">مفيش حاجة واقفة. كل المحلات متظبطة.</div>';
     } else {
-      html = '<table><thead><tr><th>المحل</th><th>صاحب المحل</th><th>السعر والمدة</th>' +
-        '<th>استلم</th><th>ينتهي</th><th>الأوردرات</th><th>الحالة</th><th></th></tr></thead><tbody>';
-      rows.forEach(function(r){
-        html += '<tr>' +
-          '<td><b>' + esc(r.name || r.slug) + '</b>' +
-            (r.handle ? '<div class="muted"><a class="ltr" href="/s/' + encodeURIComponent(r.handle) + '" target="_blank" rel="noopener">/s/' + esc(r.handle) + '</a></div>' : '') +
-            (r.demo ? '<div class="muted">ديمو</div>' : '') + '</td>' +
-          '<td class="muted">' + (r.owner_email ? '<span class="ltr">' + esc(r.owner_email) + '</span>' : '') +
-            (r.phone ? '<div class="ltr">' + esc(r.phone) + '</div>' : '') + '</td>' +
-          '<td>' + (Number(r.price||0) > 0
-            ? money(r.price) + '<div class="muted">' + (r.period_days || 30) + ' يوم</div>'
-            : '<span class="pill warn">مفيش سعر</span>') +
-            roOff('<div style="margin-top:4px"><button class="btn s" data-price="' + esc(r.slug) + '">تعديل</button></div>') + '</td>' +
-          '<td class="muted">' + dt(r.started_at) + '</td>' +
-          '<td class="muted">' + dt(r.expires_at) + '</td>' +
-          '<td>' + (Number(r.orders_count || 0) ? '<b>' + Number(r.orders_count).toLocaleString('en-US') + '</b>' : '<span class="muted">0</span>') +
-            (r.last_order_at ? '<div class="muted" style="font-size:.72rem">آخر طلب ' + dt(r.last_order_at) + '</div>' : '') + '</td>' +
-          '<td>' + shopPill(r) + (r.pending ? '<div class="muted">' + r.pending + ' طلب مستني</div>' : '') +
-            auditLine(r) + '</td>' +
-          '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-            (!r.required && !r.retired ? '<button class="btn s p" data-sub="' + esc(r.slug) + '">حط على اشتراك</button>' : '') +
-            (r.suspended
-              ? roOff('<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="manual">فك الإيقاف اليدوي</button>')
-              : roOff('<button class="btn s d" data-suspend="' + esc(r.slug) + '">إيقاف</button>')) +
-            (r.expired ? '<button class="btn s" data-restore="' + esc(r.slug) + '" data-kind="expiry">فك وقف الانتهاء</button>' : '') +
-            '<button class="btn s" data-grant="' + esc(r.slug) + '">+٣٠ يوم</button>' +
-            '<a class="btn s" href="/renew?s=' + encodeURIComponent(r.handle || r.slug) + '" target="_blank" rel="noopener">رابط الدفع</a>' +
-          '</div></td>' +
-        '</tr>';
+      att.forEach(function(a){
+        var ic = 'ok', glyph = '✓', title = '', sub = '', act = '', href = '#/shops';
+        if(a.kind === 'payment'){
+          ic = 'warn'; glyph = '₪'; title = num(a.count) + ' طلب دفع مستني قرارك';
+          sub = 'أقدمهم ' + since(a.oldest); act = 'راجع'; href = '#/payments';
+        } else if(a.kind === 'expiring'){
+          ic = 'warn'; glyph = '⏳'; title = (a.name || a.slug) + ' فاضل له ' + (a.days === 1 ? 'يوم' : a.days + ' يوم');
+          sub = 'لو مجددش، الموقع يقف لوحده'; act = 'مدد'; href = '#/shop/' + a.slug;
+        } else if(a.kind === 'expired'){
+          ic = 'bad'; glyph = '!'; title = (a.name || a.slug) + ' اشتراكه خلص';
+          sub = 'واقف لحد ما نقرر'; act = 'افتح'; href = '#/shop/' + a.slug;
+        } else if(a.kind === 'suspended'){
+          ic = 'bad'; glyph = '⏸'; title = (a.name || a.slug) + ' موقوف';
+          sub = 'من ' + dt(a.at); act = 'افتح'; href = '#/shop/' + a.slug;
+        } else if(a.kind === 'noprice'){
+          ic = 'warn'; glyph = '؟'; title = (a.name || a.slug) + ' من غير سعر';
+          sub = 'على اشتراك ومفيش سعر، فمش بيتفتح'; act = 'حدد'; href = '#/shop/' + a.slug;
+        }
+        html += '<div class="att"><div class="ic ' + ic + '">' + glyph + '</div><div class="tx"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
+          '<a class="btn s" href="' + href + '">' + act + '</a></div>';
+      });
+    }
+    html += '</div></div>';
+
+    if(j.can_money){
+      var months = j.months || [];
+      var max = 0; months.forEach(function(x){ max = Math.max(max, Number(x.total||0)); });
+      html += '<div class="card"><div class="card-h"><div><h2>التحصيل الشهري</h2><p>آخر ٦ شهور · بالجنيه</p></div></div><div class="card-b"><div class="bars">';
+      months.forEach(function(x, i){
+        var h = max ? Math.max(4, Math.round((Number(x.total||0) / max) * 110)) : 4;
+        var lbl = new Date(x.ym + '-01').toLocaleDateString('ar-EG', { month: 'long' });
+        html += '<div class="col' + (i === months.length-1 ? ' last' : '') + '">' +
+          '<div class="v">' + (Number(x.total||0) ? num(Math.round(x.total/1000)) + 'k' : '٠') + '</div>' +
+          '<div class="bar" style="height:' + h + 'px"></div><div class="m">' + lbl + '</div></div>';
+      });
+      html += '</div></div></div>';
+    }
+    html += '</div>';
+
+    var recent = j.recent || [];
+    html += '<div class="card"><div class="card-h"><div><h2>آخر طلبات الدفع</h2><p>الإيصال والمبلغ والقرار في صف واحد</p></div><div class="sp"></div><a class="btn s" href="#/payments">كل الطلبات</a></div><div class="card-b">';
+    if(!recent.length){ html += '<div class="empty">مفيش طلبات دفع لسه.</div>'; }
+    else {
+      html += '<table><thead><tr><th>المحل</th>' + (j.can_money ? '<th>المبلغ</th>' : '') + '<th>المدة</th><th>وقت الإرسال</th><th>الحالة</th><th></th></tr></thead><tbody>';
+      recent.forEach(function(r){
+        html += '<tr><td><div class="shopcell">' + av(r.shop || r.slug) + '<div><b>' + esc(r.shop || r.slug) + '</b><div class="muted ltr">' + esc(r.handle || '') + '</div></div></div></td>' +
+          (j.can_money ? '<td>' + money(r.amount) + '</td>' : '') +
+          '<td class="muted">' + (r.period_days || '—') + ' يوم</td>' +
+          '<td class="muted">' + dtm(r.created_at) + '</td><td>' + payPill(r.state) + '</td>' +
+          '<td><a class="btn s" href="#/payments">مراجعة</a></td></tr>';
       });
       html += '</tbody></table>';
     }
-    out.innerHTML = html;
-    var bySlug = {};
-    rows.forEach(function(r){ bySlug[r.slug] = r; });
-    Array.prototype.forEach.call(out.querySelectorAll('[data-price]'), function(b){
-      b.onclick = function(){
-        var r = bySlug[b.dataset.price] || {};
-        var p = prompt('سعر الاشتراك للمحل ده (جنيه). سيبها فاضية أو صفر = مفيش سعر ومش بيدفع:', r.price || '');
-        if(p === null) return;
-        var d = prompt('مدة الاشتراك بالأيام:', r.period_days || 30);
-        if(d === null) return;
-        act('platform_shop_price', { p_slug: r.slug, p_price: Number(p) || 0, p_period_days: Number(d) || 30 }, 'اتحفظ السعر.');
-      };
+    html += '</div></div>';
+    $('view').innerHTML = html;
+    if(j.pending){ $('navBadge').textContent = j.pending; $('navBadge').hidden = false; $('bellDot').hidden = false; }
+    else { $('navBadge').hidden = true; $('bellDot').hidden = true; }
+  }
+
+  /* ---------- payments ---------- */
+  var payState = 'pending';
+  async function payments(){
+    var j = await api('console_payments', { p_state: payState });
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    var c = j.counts || {};
+    var html = '<div class="page-h"><div><h1>طلبات الدفع</h1><p>راجع الإيصال، طابق المبلغ، وقرر من غير ما تسيب الشاشة</p></div></div>';
+    html += '<div class="card"><div class="card-h"><div class="row" style="gap:6px">' +
+      tabBtn('pending','مستنية قرارك', c.pending) + tabBtn('approved','مقبولة', c.approved) + tabBtn('rejected','مرفوضة', c.rejected) +
+      '</div></div><div class="card-b">';
+    var rows = j.rows || [];
+    if(!rows.length){ html += '<div class="empty">' + (payState === 'pending' ? 'مفيش طلبات مستنية.' : 'مفيش حاجة هنا.') + '</div>'; }
+    else {
+      html += '<table><thead><tr><th>المحل</th><th>صاحب المحل</th>' + (j.can_money ? '<th>المبلغ</th>' : '') + '<th>المدة</th><th>وقت الإرسال</th><th>الحالة</th><th></th></tr></thead><tbody>';
+      rows.forEach(function(r){
+        html += '<tr><td><div class="shopcell">' + av(r.shop || r.slug) + '<div><b>' + esc(r.shop || r.slug) + '</b><div class="muted ltr">' + esc(r.handle || '') + '</div></div></div></td>' +
+          '<td class="muted"><span class="ltr">' + esc(r.owner_email || '') + '</span>' + (r.phone ? '<div class="ltr">' + esc(r.phone) + '</div>' : '') + '</td>' +
+          (j.can_money ? '<td>' + money(r.amount) + (r.shop_price && Number(r.shop_price) !== Number(r.amount) ? '<div class="muted" style="font-size:.72rem;color:#b54708">سعر المحل ' + money(r.shop_price) + '</div>' : '') + '</td>' : '') +
+          '<td class="muted">' + (r.period_days || '—') + ' يوم</td>' +
+          '<td class="muted">' + dtm(r.created_at) + '</td><td>' + payPill(r.state) + '</td>' +
+          '<td>' + (r.state === 'pending' && j.can_review ? '<button class="btn s p" data-review="' + r.id + '">مراجعة</button>' : '<button class="btn s" data-review="' + r.id + '">تفاصيل</button>') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div></div>';
+    $('view').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function(b){
+      b.onclick = function(){ payState = b.dataset.tab; render(); };
     });
-    Array.prototype.forEach.call(out.querySelectorAll('[data-sub]'), function(b){
-      b.onclick = function(){
-        var r = bySlug[b.dataset.sub] || {};
-        var p = prompt('سعر الاشتراك للمحل ده (جنيه):', r.price || '');
-        if(p === null) return;
-        var d = prompt('مدة الاشتراك بالأيام:', r.period_days || 30);
-        if(d === null) return;
-        var price = Number(p) || 0, days = Number(d) || 0;
-        if(price <= 0 || days <= 0){ toast('السعر والمدة لازم يكونوا أكبر من صفر.'); return; }
-        var msg = 'هتحط «' + (r.name || r.slug) + '» (/s/' + (r.handle || r.slug) + ') على اشتراك بـ ' +
-                  price.toLocaleString('en-US') + ' ج.م لمدة ' + days + ' يوم.\n\n' +
-                  'المتجر مش هيتقفل، بس مش هيتفتح للطلب ولا يدخل البحث لحد ما تقبل أول دفعة.\n\nمتأكد؟';
-        if(!confirm(msg)) return;
-        act('platform_shop_subscribe', { p_slug: r.slug, p_price: price, p_period_days: days }, 'اتحط على اشتراك.');
-      };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-review]'), function(b){
+      b.onclick = function(){ openReview(rows.filter(function(x){ return String(x.id) === b.dataset.review; })[0], j); };
     });
-    Array.prototype.forEach.call(out.querySelectorAll('[data-suspend]'), function(b){
-      b.onclick = function(){
-        var note = prompt('سبب الإيقاف (يتسجل عندك):', 'الاشتراك مش مدفوع');
-        if(note === null) return;
-        act('platform_shop_suspend', { p_slug: b.dataset.suspend, p_suspend: true, p_note: note }, 'اتوقف المحل.');
+  }
+  function tabBtn(k, label, n){
+    var on = payState === k;
+    return '<button class="btn s" data-tab="' + k + '"' + (on ? ' style="background:var(--ink);color:#fff;border-color:var(--ink)"' : '') + '>' + label +
+      (n ? ' <span style="opacity:.7">' + n + '</span>' : '') + '</button>';
+  }
+  async function openReview(r, j){
+    if(!r) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'sheet';
+    wrap.innerHTML = '<div class="scrim"></div><div class="panel" role="dialog" aria-modal="true">' +
+      '<div style="display:flex;align-items:center;gap:8px"><div>' + av(r.shop || r.slug) + '</div><div><h3>' + esc(r.shop || r.slug) + '</h3>' +
+        '<div class="muted ltr">' + esc(r.handle || '') + '</div></div><div style="flex:1"></div><button class="btn s" data-close>إغلاق</button></div>' +
+      '<div class="muted" style="margin-top:8px"><span class="ltr">' + esc(r.owner_email || '') + '</span>' + (r.phone ? ' · ' + esc(r.phone) : '') + '</div>' +
+      '<div id="proofBox" style="margin-top:10px"></div>' +
+      '<div class="row" style="margin-top:12px">' +
+        (j.can_money ? '<div class="field"><label>المبلغ (ج.م)</label><input type="number" id="rAmt" value="' + Number(r.amount || 0) + '"></div>' : '') +
+        '<div class="field"><label>المدة (يوم)</label><input type="number" id="rDays" value="' + Number(r.period_days || 30) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label>ملاحظة الرفض (بيشوفها صاحب المحل)</label><input type="text" id="rNote" placeholder="التحويل مش وصل"></div>' +
+      '<div class="muted" style="font-size:.78rem">الطلب اتبعت ' + dtm(r.created_at) + (r.expires_at ? ' · اشتراكه لحد ' + dt(r.expires_at) : '') + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:14px">' +
+        (j.can_review ? '<button class="btn p" id="rOk" style="flex:1">قبول وتشغيل الاشتراك</button><button class="btn d" id="rNo">رفض</button>' : '') +
+      '</div></div>';
+    document.body.appendChild(wrap);
+    wrap.querySelector('[data-close]').onclick = function(){ wrap.remove(); };
+    wrap.querySelector('.scrim').onclick = function(){ wrap.remove(); };
+    var box = wrap.querySelector('#proofBox');
+    if(r.proof_path){
+      box.innerHTML = '<div class="muted">جاري تحميل الإيصال…</div>';
+      signedUrl('billing', r.proof_path).then(function(u){
+        box.innerHTML = u ? '<img class="proof" id="proofImg" src="' + u + '" alt="إيصال التحويل">' : '<div class="muted">مش قادر أفتح صورة الإيصال.</div>';
+        var im = wrap.querySelector('#proofImg'); if(im) im.onclick = function(){ window.open(u, '_blank', 'noopener'); };
+      });
+    } else { box.innerHTML = '<div class="muted">الطلب من غير صورة إيصال.</div>'; }
+    if(j.can_review){
+      wrap.querySelector('#rOk').onclick = async function(){
+        var b = this; b.disabled = true;
+        try {
+          var amt = wrap.querySelector('#rAmt') ? Number(wrap.querySelector('#rAmt').value) : null;
+          var out = await api('platform_payment_review', { p_id: Number(r.id), p_ok: true, p_note: '', p_period_days: Number(wrap.querySelector('#rDays').value) || null, p_amount: amt });
+          if(!out || !out.ok) throw new Error((out && out.error) || 'فشل');
+          toast('اتقبل. الاشتراك شغال لحد ' + dt(out.expires_at));
+          wrap.remove(); render();
+        } catch(e){ fail(e); b.disabled = false; }
       };
-    });
-    Array.prototype.forEach.call(out.querySelectorAll('[data-restore]'), function(b){
-      b.onclick = function(){
-        var kind = b.dataset.kind || 'all';
-        var msg = kind === 'expiry'
-          ? 'هتفك وقف الانتهاء بس. أي إيقاف يدوي هيفضل زي ما هو.\n\nمتأكد؟'
-          : (kind === 'manual' ? 'هتفك الإيقاف اليدوي بس. وقف الانتهاء هيفضل زي ما هو.\n\nمتأكد؟' : 'هتفك كل وقف.\n\nمتأكد؟');
-        if(!confirm(msg)) return;
-        act('platform_shop_restore', { p_slug: b.dataset.restore, p_kind: kind }, 'اتفك الوقف.');
+      wrap.querySelector('#rNo').onclick = async function(){
+        var note = wrap.querySelector('#rNote').value.trim() || 'التحويل مش وصل';
+        var b = this; b.disabled = true;
+        try {
+          var out = await api('platform_payment_review', { p_id: Number(r.id), p_ok: false, p_note: note });
+          if(!out || !out.ok) throw new Error((out && out.error) || 'فشل');
+          toast('اترفض.'); wrap.remove(); render();
+        } catch(e){ fail(e); b.disabled = false; }
       };
-    });
-    Array.prototype.forEach.call(out.querySelectorAll('[data-grant]'), function(b){
-      b.onclick = function(){ act('platform_shop_grant', { p_slug: b.dataset.grant, p_days: 30 }, 'اتضاف ٣٠ يوم.'); };
+    }
+  }
+
+  /* ---------- shops ---------- */
+  async function shops(){
+    var j = await api('console_shops', { p_query: state.q || '' });
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    var rows = j.rows || [];
+    var html = '<div class="page-h"><div><h1>المحلات</h1><p>' + num(rows.length) + ' محل · دوس على أي محل تشوف تفاصيله</p></div><div class="sp"></div>' +
+      '<input id="sq" type="text" placeholder="دور بالاسم أو الهاندل أو الرقم" value="' + esc(state.q || '') + '" style="max-width:260px"></div>';
+    html += '<div class="card"><div class="card-b" style="padding-top:14px">';
+    if(!rows.length){ html += '<div class="empty">مفيش محلات بالبحث ده.</div>'; }
+    else {
+      html += '<table><thead><tr><th>المحل</th><th>صاحب المحل</th><th>الأوردرات</th>' + (j.can_money ? '<th>الاشتراك</th><th>ينتهي</th>' : '') + '<th>الحالة</th><th></th></tr></thead><tbody>';
+      rows.forEach(function(r){
+        html += '<tr><td><div class="shopcell">' + av(r.name || r.slug) + '<div><b>' + esc(r.name || r.slug) + '</b><div class="muted ltr">' + esc(r.handle || r.slug) + '</div></div></div></td>' +
+          '<td class="muted"><span class="ltr">' + esc(r.owner_email || '') + '</span>' + (r.phone ? '<div class="ltr">' + esc(r.phone) + '</div>' : '') + '</td>' +
+          '<td>' + (Number(r.orders_count||0) ? '<b>' + num(r.orders_count) + '</b>' : '<span class="muted">0</span>') + (r.last_order_at ? '<div class="muted" style="font-size:.72rem">آخر طلب ' + dt(r.last_order_at) + '</div>' : '') + '</td>' +
+          (j.can_money ? '<td>' + (Number(r.price||0) > 0 ? money(r.price) + '<div class="muted" style="font-size:.72rem">' + (r.period_days || 30) + ' يوم</div>' : '<span class="pill warn">مفيش سعر</span>') + '</td>' +
+            '<td class="muted">' + dt(r.expires_at) + '</td>' : '') +
+          '<td>' + statePill(r) + (r.pending ? '<div class="muted" style="font-size:.72rem">' + r.pending + ' طلب مستني</div>' : '') + '</td>' +
+          '<td><a class="btn s" href="#/shop/' + encodeURIComponent(r.slug) + '">افتح</a></td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div></div>';
+    $('view').innerHTML = html;
+    var sq = $('sq');
+    if(sq){
+      var t;
+      sq.oninput = function(){ clearTimeout(t); t = setTimeout(function(){ state.q = sq.value; render(); }, 320); };
+      sq.focus(); sq.setSelectionRange(sq.value.length, sq.value.length);
+    }
+  }
+
+  /* ---------- one shop ---------- */
+  async function shopPage(slug){
+    var j = await api('console_shop', { p_slug: slug });
+    if(!j || !j.ok) throw new Error('المحل مش موجود');
+    var s = j.shop || {}, sub = j.sub || {}, o = j.orders || {};
+    var st = { retired: s.retired, suspended: sub.suspended, expired: sub.expired, required: sub.required, expires_at: sub.expires_at };
+    var html = '<div class="page-h"><div><h1>' + esc(s.name || s.slug) + '</h1><p><span class="ltr">' + esc(s.handle || s.slug) + '</span> · ' + esc(s.owner_email || '') + ' · من ' + dt(s.created_at) + '</p></div>' +
+      '<div class="sp"></div>' + statePill(st) + '</div>';
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">' +
+      '<a class="btn s" target="_blank" rel="noopener" href="/s/' + encodeURIComponent(s.handle || s.slug) + '">افتح الموقع</a>' +
+      '<a class="btn s" target="_blank" rel="noopener" href="/renew?s=' + encodeURIComponent(s.handle || s.slug) + '">رابط الدفع</a>' +
+      '<a class="btn s" href="#/shops">رجوع للمحلات</a></div>';
+    html += '<div class="split">';
+    html += '<div class="card"><div class="card-h"><div><h2>الاشتراك</h2><p>السعر والمدة والقرار</p></div><div class="sp"></div>' +
+      (j.can_plan ? '<button class="btn s" id="setPrice">تعديل السعر والمدة</button>' : '') + '</div><div class="card-b">';
+    if(j.can_money){
+      html += '<div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px">' +
+        '<div class="tile"><div class="lbl">السعر</div><div class="big" style="font-size:1.1rem">' + (Number(sub.price||0) > 0 ? money(sub.price) : 'مفيش') + '</div><div class="sub">' + (sub.period_days || '—') + ' يوم</div></div>' +
+        '<div class="tile"><div class="lbl">ينتهي</div><div class="big" style="font-size:1.1rem">' + dt(sub.expires_at) + '</div><div class="sub">استلم ' + dt(sub.started_at) + '</div></div></div>';
+    }
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      (j.can_stop ? (sub.suspended ? '<button class="btn s" data-act="restore">فك الإيقاف</button>' : '<button class="btn s d" data-act="suspend">إيقاف المحل</button>') : '') +
+      (j.can_stop ? '<button class="btn s" data-act="grant">+٣٠ يوم</button>' : '') +
+      (j.can_plan && !sub.required ? '<button class="btn s p" data-act="subscribe">حط على اشتراك</button>' : '') +
+      '</div>';
+    if(sub.suspend_note) html += '<div class="muted" style="margin-top:8px">سبب الإيقاف: ' + esc(sub.suspend_note) + '</div>';
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-h"><div><h2>الطلبات</h2><p>عدد بس، من غير تفاصيل العملاء</p></div></div><div class="card-b">' +
+      '<div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px">' +
+      '<div class="tile"><div class="lbl">إجمالي الأوردرات</div><div class="big">' + num(o.count) + '</div><div class="sub">' + num(o.month) + ' الشهر ده</div></div>' +
+      '<div class="tile"><div class="lbl">آخر طلب</div><div class="big" style="font-size:1rem">' + (o.last_at ? dt(o.last_at) : 'مفيش') + '</div><div class="sub">' + (j.can_money && o.total !== undefined ? money(o.total) + ' إجمالي' : '') + '</div></div></div>';
+    var rec = o.recent || [];
+    if(rec.length){
+      html += '<table><thead><tr><th>الكود</th><th>العميل</th><th>الحالة</th><th>الوقت</th>' + (j.can_money ? '<th>الإجمالي</th>' : '') + '</tr></thead><tbody>';
+      rec.forEach(function(x){
+        html += '<tr><td class="ltr">' + esc(x.code || '') + '</td><td>' + esc(x.customer || '') + '</td><td class="muted">' + esc(x.status || '') + '</td>' +
+          '<td class="muted">' + dtm(x.at) + '</td>' + (j.can_money ? '<td>' + money(x.total) + '</td>' : '') + '</tr>';
+      });
+      html += '</tbody></table>';
+    } else html += '<div class="empty">مفيش أوردرات.</div>';
+    html += '</div></div>';
+
+    var pays = j.payments || [];
+    html += '<div class="card"><div class="card-h"><div><h2>المدفوعات</h2><p>آخر ما وصلك من المحل ده</p></div></div><div class="card-b">';
+    if(!pays.length) html += '<div class="empty">مفيش مدفوعات.</div>';
+    else {
+      html += '<table><thead><tr><th>التاريخ</th><th>الحالة</th>' + (j.can_money ? '<th>المبلغ</th>' : '') + '<th>المدة</th><th>ملاحظة</th></tr></thead><tbody>';
+      pays.forEach(function(p){
+        html += '<tr><td class="muted">' + dt(p.reviewed_at || p.created_at) + '</td><td>' + payPill(p.state) + '</td>' +
+          (j.can_money ? '<td>' + money(p.amount) + '</td>' : '') + '<td class="muted">' + (p.period_days || '—') + '</td>' +
+          '<td class="muted">' + esc(p.review_note || '') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div></div>';
+    $('view').innerHTML = html;
+
+    if($('setPrice')) $('setPrice').onclick = async function(){
+      var p = prompt('سعر الاشتراك للمحل ده (جنيه). صفر = مفيش سعر:', sub.price || '');
+      if(p === null) return;
+      var d = prompt('المدة بالأيام:', sub.period_days || 30);
+      if(d === null) return;
+      await act('platform_shop_price', { p_slug: s.slug, p_price: Number(p) || 0, p_period_days: Number(d) || 30 }, 'اتحفظ السعر.');
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function(b){
+      b.onclick = async function(){
+        var a = b.dataset.act;
+        if(a === 'suspend'){
+          var note = prompt('سبب الإيقاف (يتسجل عندك):', 'الاشتراك مش مدفوع');
+          if(note === null) return;
+          return act('platform_shop_suspend', { p_slug: s.slug, p_suspend: true, p_note: note }, 'اتوقف المحل.');
+        }
+        if(a === 'restore'){
+          if(!confirm('هتفك الوقف عن ' + (s.name || s.slug) + '؟')) return;
+          return act('platform_shop_restore', { p_slug: s.slug, p_kind: 'all' }, 'اتفك الوقف.');
+        }
+        if(a === 'grant'){
+          if(!confirm('تضيف ٣٠ يوم لـ ' + (s.name || s.slug) + '؟')) return;
+          return act('platform_shop_grant', { p_slug: s.slug, p_days: 30 }, 'اتضاف ٣٠ يوم.');
+        }
+        if(a === 'subscribe'){
+          var p = prompt('سعر الاشتراك (جنيه):', sub.price || '');
+          if(p === null) return;
+          var d = prompt('المدة بالأيام:', sub.period_days || 30);
+          if(d === null) return;
+          if(Number(p) <= 0 || Number(d) <= 0){ toast('السعر والمدة لازم أكبر من صفر.'); return; }
+          if(!confirm('هتحط «' + (s.name || s.slug) + '» على اشتراك بـ ' + Number(p).toLocaleString('en-US') + ' ج.م لمدة ' + d + ' يوم.\n\nالمتجر مش هيتقفل، بس مش هيتفتح للطلب ولا يدخل البحث لحد ما تقبل أول دفعة.')) return;
+          return act('platform_shop_subscribe', { p_slug: s.slug, p_price: Number(p), p_period_days: Number(d) }, 'اتحط على اشتراك.');
+        }
+      };
     });
   }
   async function act(fn, body, okMsg){
-    if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
     try {
-      var j = await SB.rpc(fn, body, true);
+      var j = await api(fn, body);
       if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
-      toast(okMsg);
-      loadSummary().catch(function(){});
-      loadShops(($('q') && $('q').value) || '');
+      toast(okMsg); render();
     } catch(e){ fail(e); }
   }
 
-  /* ---------- settings ---------- */
-  async function loadSettings(){
-    var j = await SB.rpc('platform_billing_get', {}, true).catch(function(){ return null; });
-    if(j && j.ok) state.billing = j;
-    return j;
+  /* ---------- revenue ---------- */
+  async function revenue(){
+    var j = await api('console_revenue');
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    var months = j.months || [];
+    var max = 0; months.forEach(function(x){ max = Math.max(max, Number(x.total||0)); });
+    var html = '<div class="page-h"><div><h1>الإيرادات</h1><p>الاشتراكات المدفوعة، من غير عمولة على الأوردرات</p></div></div>';
+    html += '<div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+      '<div class="tile"><div class="lbl">الشهر ده</div><div class="big">' + money(j.month) + '</div></div>' +
+      '<div class="tile"><div class="lbl">الإجمالي</div><div class="big">' + money(j.total) + '</div><div class="sub">' + num(j.count) + ' دفعة مقبولة</div></div>' +
+      '<div class="tile"><div class="lbl">محلات دفعت</div><div class="big">' + num((j.shops||[]).length) + '</div></div></div>';
+    html += '<div class="card"><div class="card-h"><div><h2>آخر ١٢ شهر</h2><p>بالجنيه</p></div></div><div class="card-b"><div class="bars" style="height:170px">';
+    months.forEach(function(x, i){
+      var h = max ? Math.max(4, Math.round((Number(x.total||0) / max) * 130)) : 4;
+      var lbl = new Date(x.ym + '-01').toLocaleDateString('ar-EG', { month: 'short' });
+      html += '<div class="col' + (i === months.length-1 ? ' last' : '') + '"><div class="v">' + (Number(x.total||0) ? num(Math.round(x.total/1000)) + 'k' : '٠') + '</div>' +
+        '<div class="bar" style="height:' + h + 'px"></div><div class="m">' + lbl + '</div></div>';
+    });
+    html += '</div></div></div>';
+    var sh = j.shops || [];
+    html += '<div class="card"><div class="card-h"><div><h2>المحلات اللي دفعت</h2><p>مرتبة بالإجمالي</p></div></div><div class="card-b">';
+    if(!sh.length) html += '<div class="empty">مفيش مدفوعات لسه. أول ما تقبل دفعة هتظهر هنا.</div>';
+    else {
+      html += '<table><thead><tr><th>المحل</th><th>عدد الدفعات</th><th>الإجمالي</th><th>آخر دفعة</th></tr></thead><tbody>';
+      sh.forEach(function(x){
+        html += '<tr><td><div class="shopcell">' + av(x.name || x.slug) + '<div><b>' + esc(x.name || x.slug) + '</b><div class="muted ltr">' + esc(x.handle || '') + '</div></div></div></td>' +
+          '<td>' + num(x.count) + '</td><td><b>' + money(x.total) + '</b></td><td class="muted">' + dt(x.last_at) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div></div>';
+    $('view').innerHTML = html;
   }
-  function renderSettings(){
-    var v = $('view');
-    var b = (state.billing && state.billing.billing) || {};
-    var req = state.billing ? !!state.billing.require_payment : false;
-    v.innerHTML = '<div class="card" style="max-width:660px">' +
-      '<h2 style="font-size:1rem;margin-bottom:4px">بيانات الدفع</h2>' +
-      '<p class="hint" style="margin:0 0 16px">الأرقام دي بتظهر لصاحب المحل في صفحة الدفع بس. السعر والمدة بيتحددوا لكل محل لوحده من تاب «المحلات».</p>' +
-      '<div class="row">' +
-        '<div class="field"><label>رقم إنستاباي اللي العميل يحوّل عليه</label>' +
-          '<input type="text" id="s_instapay" dir="ltr" placeholder="01000000000 أو name@instapay" value="' + esc(b.instapay_handle || '') + '"></div>' +
-        '<div class="field"><label>الاسم اللي بيظهر مع الرقم</label>' +
-          '<input type="text" id="s_name" placeholder="اسم صاحب الحساب" value="' + esc(b.instapay_name || '') + '"></div>' +
-      '</div>' +
-      '<div class="row">' +
-        '<div class="field"><label>فودافون كاش (اختياري)</label>' +
-          '<input type="text" id="s_vodafone" dir="ltr" placeholder="اختياري" value="' + esc(b.vodafone_handle || '') + '"></div>' +
-      '</div>' +
-      '<div class="field"><label>ملاحظة تظهر في صفحة الدفع (اختياري)</label>' +
-        '<textarea id="s_note" placeholder="مثال: اكتب رقم المحل في خانة الملاحظات وقت التحويل">' + esc(b.note || '') + '</textarea></div>' +
-      '<div class="field"><label style="display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink)">' +
-        '<input type="checkbox" id="s_req" style="width:auto" ' + (req ? 'checked' : '') + '> المتجر الجديد مايشتغلش غير بعد ما تقبل الدفع</label>' +
-        '<span class="hint">مقفول = أي متجر بيفتح بيشتغل على طول زي النهاردة. مفتوح = المتجر بيفضل موجود وصفحته بتتفتح، بس ماياخدش طلبات ومايدخلش البحث لحد ما تقبل الدفع.</span></div>' +
-      roOff('<button class="btn p" id="s_save">حفظ</button>') +
-      '</div>';
-    $('s_save').onclick = async function(){
-      if(state.ro){ toast('الحساب ده بيقرا بس.'); return; }
-      var btn = $('s_save'); btn.disabled = true;
+
+  /* ---------- team ---------- */
+  var PERMS = [
+    ['view_shops','المحلات'],
+    ['view_money','المبالغ'],
+    ['review_payments','قرار الدفع'],
+    ['edit_plan','السعر والمدة'],
+    ['stop_shops','إيقاف وتمديد'],
+    ['view_audit','السجل'],
+    ['manage_people','إدارة الفريق'],
+    ['settings','الإعدادات']
+  ];
+  var PRESETS = { owner:'مالك', manager:'مدير', accountant:'محاسب', followup:'متابعة', viewer:'قراءة' };
+  async function team(){
+    var j = await api('platform_people_list');
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    var owners = j.owners || [], people = j.people || [];
+    var html = '<div class="page-h"><div><h1>الفريق</h1><p>كل واحد بحسابه، وكل صلاحية بتتحدد لوحدها</p></div></div>';
+    html += '<div class="card"><div class="card-h"><div><h2>الملّاك</h2><p>صلاحية كاملة على كل حاجة، ومالهمش تعديل من هنا</p></div></div><div class="card-b">' +
+      '<table><thead><tr><th>الحساب</th><th>الدور</th><th>كل الصلاحيات</th></tr></thead><tbody>' +
+      owners.map(function(o){
+        return '<tr class="owner-row"><td><div class="shopcell">' + av(o.name || o.email) + '<div><b>' + esc(o.name || o.email) + '</b><div class="muted ltr">' + esc(o.email) + '</div></div></div></td>' +
+          '<td><span class="pill ok">مالك</span></td><td class="muted">✓</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+
+    html += '<div class="card"><div class="card-h"><div><h2>الناس</h2><p>الشخص لازم يكون عامل حساب على الموقع بنفس الإيميل</p></div></div><div class="card-b">';
+    if(!people.length){
+      html += '<div class="empty">مفيش حد متضاف لسه. ضيف أول واحد من تحت.</div>';
+    } else {
+      html += '<div class="matrix"><table><thead><tr><th>الحساب</th><th>الدور</th>' +
+        PERMS.map(function(p){ return '<th class="c">' + p[1] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+      people.forEach(function(u){
+        html += '<tr data-person="' + esc(u.email) + '"><td><div class="shopcell">' + av(u.name || u.email) + '<div><b>' + esc(u.name || u.email) + '</b><div class="muted ltr">' + esc(u.email) + '</div></div></div></td>' +
+          '<td class="muted">' + esc(PRESETS[u.preset] || u.preset || '') + (u.active ? '' : ' · موقوف') + '</td>' +
+          PERMS.map(function(p){
+            var on = (u.perms || []).indexOf(p[0]) >= 0;
+            return '<td class="c"><input type="checkbox" data-perm="' + p[0] + '"' + (on ? ' checked' : '') + (p[0] === 'view_shops' ? ' disabled' : '') + '></td>';
+          }).join('') +
+          '<td><button class="btn s d" data-remove="' + esc(u.email) + '">شيل</button></td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '<div style="border-top:1px solid var(--line2);margin-top:14px;padding-top:14px">' +
+      '<div class="row"><div class="field" style="flex:1 1 200px"><label>إيميل الشخص</label><input type="email" id="pEmail" placeholder="name@example.com" class="ltr"></div>' +
+      '<div class="field" style="flex:1 1 160px"><label>الاسم</label><input type="text" id="pName" placeholder="اسمه إيه"></div>' +
+      '<div class="field" style="flex:0 0 150px"><label>الدور</label><select id="pPreset">' +
+        Object.keys(PRESETS).filter(function(k){ return k !== 'owner'; }).map(function(k){ return '<option value="' + k + '">' + PRESETS[k] + '</option>'; }).join('') +
+      '</select></div></div>' +
+      '<button class="btn p" id="pAdd">ضيف الشخص</button> ' +
+      '<span class="muted" style="font-size:.78rem">بعد ما تضيفه، ابعتله: سجل حساب على /join بنفس الإيميل، وبعدها ادخل من /platform.</span></div>';
+    html += '</div></div>';
+    $('view').innerHTML = html;
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-remove]'), function(b){
+      b.onclick = async function(){
+        if(!confirm('تشيل ' + b.dataset.remove + ' من الفريق؟')) return;
+        try { var r = await api('platform_person_remove', { p_email: b.dataset.remove }); if(!r.ok) throw new Error(r.error); toast('اتشال.'); render(); }
+        catch(e){ fail(e); }
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('tr[data-person]'), function(tr){
+      Array.prototype.forEach.call(tr.querySelectorAll('input[data-perm]'), function(cb){
+        cb.onchange = async function(){
+          var email = tr.dataset.person;
+          var on = Array.prototype.filter.call(tr.querySelectorAll('input[data-perm]'), function(x){ return x.checked; }).map(function(x){ return x.dataset.perm; });
+          try {
+            var r = await api('platform_person_save', { p: { email: email, perms: on, preset: 'custom' } });
+            if(!r.ok) throw new Error(r.error);
+            toast('اتحفظت الصلاحيات.');
+          } catch(e){ fail(e); render(); }
+        };
+      });
+    });
+    if($('pAdd')) $('pAdd').onclick = async function(){
+      var email = $('pEmail').value.trim(), name = $('pName').value.trim(), preset = $('pPreset').value;
+      if(!email){ toast('اكتب الإيميل.'); return; }
       try {
-        var j = await SB.rpc('billing_set', { p: {
-          instapay_handle: $('s_instapay').value.trim(),
-          instapay_name: $('s_name').value.trim(),
-          vodafone_handle: $('s_vodafone').value.trim(),
-          require_payment: $('s_req').checked,
-          note: $('s_note').value.trim()
-        } }, true);
-        if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
-        await loadSettings();
+        var r = await api('platform_person_save', { p: { email: email, name: name, preset: preset } });
+        if(!r.ok) throw new Error(r.error === 'owner' ? 'ده مالك أصلاً' : (r.error === 'email' ? 'الإيميل مش صح' : r.error));
+        toast('اتضاف. قوله يعمل حساب بنفس الإيميل.'); render();
+      } catch(e){ fail(e); }
+    };
+  }
+
+  /* ---------- settings ---------- */
+  async function settings(){
+    var j = await api('platform_billing_get');
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    var b = j.billing || {};
+    var html = '<div class="page-h"><div><h1>الإعدادات</h1><p>بيانات الدفع اللي بتظهر لصاحب المحل، ومفتاح المتاجر الجديدة</p></div></div>';
+    html += '<div class="card" style="max-width:680px"><div class="card-b" style="padding-top:16px">' +
+      '<div class="row"><div class="field"><label>رقم إنستاباي</label><input type="text" id="sInsta" class="ltr" value="' + esc(b.instapay_handle || '') + '" placeholder="01000000000 أو name@instapay"></div>' +
+      '<div class="field"><label>الاسم اللي بيظهر مع الرقم</label><input type="text" id="sName" value="' + esc(b.instapay_name || '') + '"></div></div>' +
+      '<div class="row"><div class="field"><label>فودافون كاش (اختياري)</label><input type="text" id="sVoda" class="ltr" value="' + esc(b.vodafone_handle || '') + '"></div>' +
+      '<div class="field"><label>ملاحظة للعميل</label><input type="text" id="sNote" value="' + esc(b.note || '') + '"></div></div>' +
+      '<label class="switch" style="margin:6px 0 16px"><input type="checkbox" id="sReq"' + (j.require_payment ? ' checked' : '') + '> المتجر الجديد مايشتغلش غير بعد ما تقبل الدفع</label>' +
+      '<button class="btn p" id="sSave">احفظ</button></div></div>';
+    $('view').innerHTML = html;
+    $('sSave').onclick = async function(){
+      var btn = this; btn.disabled = true;
+      try {
+        var r = await api('billing_set', { p: { instapay_handle: $('sInsta').value.trim(), instapay_name: $('sName').value.trim(),
+          vodafone_handle: $('sVoda').value.trim(), note: $('sNote').value.trim(), require_payment: $('sReq').checked } });
+        if(!r || !r.ok) throw new Error((r && r.error) || 'فشل');
         toast('اتحفظ.');
       } catch(e){ fail(e); }
       btn.disabled = false;
     };
   }
 
+  /* ---------- audit ---------- */
+  var ACT = { payment_request:'طلب دفع', payment_accept:'قبول دفع', payment_reject:'رفض دفع',
+    plan_extend:'تمديد خطة', plan_edit:'تعديل خطة', plan_expired:'انتهاء خطة', subscribe:'اشتراك',
+    shop_suspend:'إيقاف محل', shop_restore:'فك إيقاف', person_save:'صلاحيات', person_remove:'شيل من الفريق' };
+  async function audit(){
+    var j = await api('platform_audit_page', { p_limit: 300 });
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    var rows = j.rows || [];
+    var html = '<div class="page-h"><div><h1>السجل</h1><p>مين عمل إيه وامتى — قراءة بس</p></div></div>';
+    html += '<div class="card"><div class="card-b" style="padding-top:14px">';
+    if(!rows.length) html += '<div class="empty">مفيش أحداث لسه.</div>';
+    else {
+      html += '<table><thead><tr><th>الوقت</th><th>الحدث</th><th>الحساب</th><th>المحل</th></tr></thead><tbody>';
+      rows.forEach(function(r){
+        var d = r.detail || {}, bits = [];
+        if(d.price_from !== undefined || d.price_to !== undefined) bits.push('السعر ' + (d.price_from==null?'—':d.price_from) + ' ← ' + (d.price_to==null?'—':d.price_to));
+        if(d.days) bits.push(d.days + ' يوم');
+        if(d.amount !== undefined) bits.push('مبلغ ' + d.amount);
+        if(d.email) bits.push(d.email);
+        html += '<tr><td class="muted">' + dtm(r.at) + '</td><td><b>' + esc(ACT[r.action] || r.action) + '</b>' +
+          (bits.length ? '<div class="muted" style="font-size:.74rem">' + esc(bits.join(' · ')) + '</div>' : '') + '</td>' +
+          '<td class="muted ltr">' + esc(r.by || '') + (r.name ? '<div style="font-size:.72rem">' + esc(r.name) + '</div>' : '') + '</td>' +
+          '<td class="muted ltr">' + esc(r.shop_slug || '') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div></div>';
+    $('view').innerHTML = html;
+  }
+
+  /* ---------- boot ---------- */
+  function gate(msg){
+    $('gate').hidden = false; $('app').hidden = true;
+    if(msg) $('gateMsg').textContent = msg;
+  }
+  async function boot(){
+    var email = SB.auth.email();
+    if(!email) return gate();
+    var tok = null;
+    try { tok = await SB.auth.token(); } catch(e){ tok = null; }
+    if(!tok){ SB.auth.clear(); return gate(); }
+    var me = null;
+    try { me = await api('platform_me'); } catch(e){ me = null; }
+    if(!me || !me.ok || !me.any) return gate('الحساب ' + email + ' مش مسجل في اللوحة. كلم حد من الملّاك يضيفك.');
+    state.me = me;
+    $('gate').hidden = true; $('app').hidden = false;
+    $('whoName').textContent = me.name || me.email;
+    $('whoAv').textContent = (me.name || me.email || '؟').trim().charAt(0);
+    $('whoRole').textContent = PRESETS[me.preset] || me.preset || '';
+    // hide what this account cannot use
+    var map = { revenue:'view_money', team:'manage_people', settings:'settings', audit:'view_audit', payments:'view_shops', shops:'view_shops' };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function(a){
+      var need = map[a.getAttribute('data-nav')];
+      if(need && !can(need)) a.style.display = 'none';
+    });
+    route();
+  }
+  $('signin').onclick = async function(){ try { await window.AuthUI.open({ mode: 'in' }); await boot(); } catch(e){} };
+  $('out').onclick = function(){ SB.auth.clear(); location.reload(); };
+  $('bell').onclick = function(){ location.hash = '#/payments'; };
+  $('addBtn').onclick = function(){ location.hash = '#/shops'; };
+  $('q').onkeydown = function(e){ if(e.key === 'Enter'){ state.q = $('q').value; location.hash = '#/shops'; render(); } };
+  window.addEventListener('hashchange', route);
   boot();
 })();
 </script>
