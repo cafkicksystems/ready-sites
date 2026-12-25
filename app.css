@@ -136,7 +136,7 @@ body[data-layout="list"] .grid{grid-template-columns:1fr}
   display:flex;flex-direction:column;transition:.2s;position:relative}
 .p-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
 /* الأصناف كلها بنفس الحجم: أول صنف مبقاش يتكبّر — الصورة بتتقص في مربع الصنف مهما كان مقاسها */
-.p-card .ph{aspect-ratio:var(--ratio,1 / 1);background:linear-gradient(135deg,color-mix(in srgb,var(--p) 18%,var(--surface)),var(--surface));position:relative}
+.p-card .ph{aspect-ratio:var(--ratio,1 / 1);background:linear-gradient(135deg,color-mix(in srgb,var(--p) 32%,var(--surface)),color-mix(in srgb,var(--p) 10%,var(--surface)));position:relative}
 .p-card .ph img{width:100%;height:100%;object-fit:cover}
 /* الصورة بتظهر لما تحمّل فعلًا، وفي مكانها أيقونة الصنف بدل مستطيل فاضي.
    الصور تحت الشاشة بتتحمّل متأخر (loading=lazy)، والمستطيل الفاضي على صفحة غامقة
@@ -426,6 +426,9 @@ body[data-layout="list"] .p-card .tag{display:none}
 .cartbar{position:fixed;z-index:40;inset-inline:14px;bottom:14px;height:54px;border-radius:16px;background:var(--p);color:var(--on-p,#fff);
   display:flex;align-items:center;gap:.7rem;padding:0 1rem;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.28);transform:translateY(130%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:560px;margin-inline:auto}
 .cartbar.on{transform:none}
+/* الشريط ثابت في الآخر، فلازم الصفحة تسيبه مساحة: المسافة دي على الحاوية نفسها كمان،
+   مش على الفوتر بس، عشان آخر سطر ما يتغطاش لو الفوتر اتقصّر أو اتغيّر */
+body.has-bar{padding-bottom:68px}
 /* وضع المنيو: زرار السلة بيختفي وزرار واتساب بيقف مكانه */
 .menubar{display:none !important}
 body.menu-mode #cartbar{display:none}
