@@ -86,6 +86,10 @@ function reminderWarnText(m, lang) {
     disallowed: en ? 'A reminder address is not approved.' : 'عنوان إرسال تذكير مش معتمد.',
     withdrawn: en ? 'A subscription was gone before its reminder was sent.' : 'اشتراك كان مسجّل واختفى قبل ما التذكير يتبعت.'
   }[m.state] || '';
+  /* No count and no scope when there was no read to report. Those two states carry no numbers, and
+     appending them produced a sentence ending in an empty scope ("... due in the next .") in exactly
+     the moment the dashboard is telling an owner something is wrong. */
+  if (m.state === 'unreadable' || m.state === 'unrecognised') return out.trim();
   const line = en
     ? `${out} ${m.due} booking${m.due === 1 ? '' : 's'} due in the next ${scope}.`
     : `${out} ${m.due} حجز مستحق خلال ${scopeAr} الجاية.`;
