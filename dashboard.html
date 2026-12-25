@@ -1587,6 +1587,9 @@ function startPolling(){
     h.textContent=ask?(window.RS_T?RS_T('bell.hint'):''):'';
     h.style.display=ask?'':'none';
   }
+  /* نص السطر ده بيتحسب بكود (RS_T) مش بطبقة الترجمة اللي بتطابق نص عربي بمفتاح، فقلب
+     اللغة ما بيلمسوش. بنعرّفه للخارج عشان زرار اللغة يعيد رسمه هو لوحده. */
+  window.RS_bellHint=bellHint;
   /* رد السيرفر بيوصل بعد الرسم، فبنعيد التقييم بعد شوية بدل ما نفترض إنه جه */
   setTimeout(bellHint,1500); setTimeout(bellHint,4000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bellHint(); });
@@ -4810,6 +4813,8 @@ boot();
         if(typeof paintBars==='function') paintBars();
       }catch(e3){}
       paintAll();
+      /* سطر الجرس نصه من الكود مش من طبقة الترجمة، فبيتعاد هنا على قلب اللغة */
+      if(typeof window.RS_bellHint==='function') window.RS_bellHint();
     });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
