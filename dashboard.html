@@ -3682,7 +3682,12 @@ function paintKind(box){
   /* بعد التغيير الناجح السطر لازم يقول النوع الجديد، مش اللي اتقرا وقت تحميل الصفحة */
   let nowTpl = cur;
   const num = x => Number(x||0).toLocaleString('ar-EG-u-nu-latn');
-  const name = k => { const x=T[k]||{}; return (x.emoji?x.emoji+' ':'')+(x.label||k); };
+  /* تلات أنواع (استوديو، مغسلة، خياط) ناقصة من قاموس الصفحة بالشكل اللي طبقة الترجمة
+     بتطابقه (الإيموجي + الاسم)، فكانت بتفضل عربي في شبكة إنجليزية. الاسم الإنجليزي هنا
+     مقصود ومكتوب بالكامل، والاسم العربي والمعرّف (data-k) زي ما هما — المعرّف هو اللي
+     الحالة متخزنة عليه (SHOP.template)، فتغييره يفصل اللي بيشير له. */
+  const TPL_EN={studio:'Photography studio',laundry:'Laundry and dry cleaning',tailor:'Tailoring'};
+  const name = k => { const x=T[k]||{}, lab=(kindIsEn()&&TPL_EN[k])?TPL_EN[k]:(x.label||k); return (x.emoji?x.emoji+' ':'')+lab; };
   const others = Object.keys(T).filter(k=>k!==cur);
   let pending=null, refusal='', done='';
   const tr = k => (window.RS_T ? RS_T(k) : k);
@@ -3785,6 +3790,10 @@ function paintKind(box){
   };
   paint();
 }
+/* الستايل اللي المالك داس عليه ولسه ما أكّدش: بيتحفظ بره رسم البانل، لأن قلب اللغة
+   بيعيد رسم البانل من أوله (والحالة اللي جواه كانت بتموت مع الرسم)، والمالك واقف في
+   نص قرار — التحذير لازم يفضل مفتوح والاختيار المعلّق يفضل معلّق. */
+let pendingLook=null;
 function paintDesign(){
   const el=document.getElementById('p-design');
   const th = themeOf(SHOP.theme||{});
@@ -3899,7 +3908,7 @@ function paintDesign(){
   /* staged بيفضل من أول ستايل لحد حفظ ناجح: base هو تصميم صاحب المحل قبل السلسلة كلها،
      وlook هي القيم اللي آخر ستايل كتبها. عشان كده السلسلة كلها ترجع لشغل صاحب المحل،
      مش للستايل اللي قبله. */
-  let pendingLook=null, staged=null, savingDesign=false, warnSig='', warnStale=false, confSig='';
+  let staged=null, savingDesign=false, warnSig='', warnStale=false, confSig='';
   /* حقول صاحب المحل عدّلها بإيده بعد آخر ستايل، والرجوع هيغيّرها: ده تعارض بنسأل عليه */
   function lookConflicts(){
     if(!staged) return [];
@@ -3930,6 +3939,9 @@ function paintDesign(){
     if(savingDesign||!pendingLook){ box.innerHTML=''; warnSig=''; return; }
     const p=PRESETS[pendingLook]||{}, nm=(en&&p.name_en)?p.name_en:(p.name||pendingLook);
     const loss=lookLoss(pick,pendingLook);
+    /* الاختيار المعلّق بيتقرا بعد رسم جديد كمان: لو مبقى فيه حاجة هتتغيّر (التصميم بقى
+       هو الستايل نفسه) مفيش تحذير يتعرض، والاختيار يسقط بدل ما يفضل معلّق على الفاضي */
+    if(!loss.length){ pendingLook=null; box.innerHTML=''; warnSig=''; return; }
     warnSig=JSON.stringify(loss);
     const items=loss.map(x=>lookItem(x.f,x.from,x.to,en));
     box.innerHTML=`<div class="warnbox" role="alert">
