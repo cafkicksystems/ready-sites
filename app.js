@@ -310,6 +310,8 @@ window.RS_DEMO_WA = '201501015999';
     /* اشتراك تنبيهات الجهاز: صاحب المحل بس هو اللي يقدر يسجله أو يشيله */
     pushSave(slug, endpoint, p256dh, auth, ua) { return this.rpc('push_sub_save', { p_slug: slug, p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_ua: ua || '' }, true); },
     pushDrop(endpoint) { return this.rpc('push_sub_drop', { p_endpoint: endpoint }, true); },
+    /* حالة تذكيرات الحجوزات لصاحب المحل: قراءة بس، وبتعدّي على نفس بوابة صاحب المحل في القاعدة */
+    reminderHealth(slug) { return this.rpc('booking_reminder_health', { p_slug: slug, p_hours: 24 }, true); },
     /* العميل بينادي الدالة بعد الطلب، وهي اللي توقّظ جهاز صاحب المحل */
     async notifyOwner(code, phone, slug, title, text) {
       try{ const r=await fetch('/api/push-notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,phone,slug,title,text})}); return await r.json(); }catch(e){ return null; }
