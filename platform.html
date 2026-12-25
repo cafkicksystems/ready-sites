@@ -129,13 +129,14 @@ tbody tr:hover{background:#fcfdfd}
 .field label{font-size:.76rem;font-weight:700;color:var(--ink2)}
 input[type=text],input[type=number],input[type=email],input[type=password],select,textarea{font:inherit;font-size:.88rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
 textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(20,144,111,.12)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>.field{flex:1 1 140px}
 .switch{display:flex;align-items:center;gap:8px;font-size:.84rem}
 
 /* ---------- team matrix ---------- */
 .matrix{overflow:auto}
-.matrix td.c,.matrix th.c{text-align:center;width:74px}
+.matrix td.c,.matrix th.c{text-align:center;width:auto;white-space:nowrap;min-width:58px}
 .matrix input[type=checkbox]{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
 .owner-row{background:var(--green-tint)}
 
@@ -188,7 +189,7 @@ textarea{min-height:64px;resize:vertical}
       <div class="grp">المال والنمو</div>
       <a href="#/revenue" data-nav="revenue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg> الإيرادات</a>
       <div class="grp">الفريق</div>
-      <a href="#/team" data-nav="team"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.3-5.4 6.5-5.4s5.9 2 6.5 5.4"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.6 1.9 5.2 4.4"/></svg> الفريق</a>
+      <a href="#/team" data-nav="team"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.3-5.4 6.5-5.4s5.9 2 6.5 5.4"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.6 1.9 5.2 4.4"/></svg> الفريق والصلاحيات</a>
       <div class="grp">الإدارة</div>
       <a href="#/audit" data-nav="audit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> السجل</a>
       <a href="#/settings" data-nav="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 3V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg> الإعدادات</a>
@@ -366,7 +367,7 @@ textarea{min-height:64px;resize:vertical}
         var h = max ? Math.max(4, Math.round((Number(x.total||0) / max) * 110)) : 4;
         var lbl = new Date(x.ym + '-01').toLocaleDateString('ar-EG', { month: 'long' });
         html += '<div class="col' + (i === months.length-1 ? ' last' : '') + '">' +
-          '<div class="v">' + (Number(x.total||0) ? num(Math.round(x.total/1000)) + 'k' : '٠') + '</div>' +
+          '<div class="v">' + (Number(x.total||0) ? num(Math.round(x.total/1000)) + 'k' : '0') + '</div>' +
           '<div class="bar" style="height:' + h + 'px"></div><div class="m">' + lbl + '</div></div>';
       });
       html += '</div></div></div>';
@@ -631,7 +632,7 @@ textarea{min-height:64px;resize:vertical}
     months.forEach(function(x, i){
       var h = max ? Math.max(4, Math.round((Number(x.total||0) / max) * 130)) : 4;
       var lbl = new Date(x.ym + '-01').toLocaleDateString('ar-EG', { month: 'short' });
-      html += '<div class="col' + (i === months.length-1 ? ' last' : '') + '"><div class="v">' + (Number(x.total||0) ? num(Math.round(x.total/1000)) + 'k' : '٠') + '</div>' +
+      html += '<div class="col' + (i === months.length-1 ? ' last' : '') + '"><div class="v">' + (Number(x.total||0) ? num(Math.round(x.total/1000)) + 'k' : '0') + '</div>' +
         '<div class="bar" style="height:' + h + 'px"></div><div class="m">' + lbl + '</div></div>';
     });
     html += '</div></div></div>';
@@ -654,11 +655,11 @@ textarea{min-height:64px;resize:vertical}
   var PERMS = [
     ['view_shops','المحلات'],
     ['view_money','المبالغ'],
-    ['review_payments','قرار الدفع'],
-    ['edit_plan','السعر والمدة'],
-    ['stop_shops','إيقاف وتمديد'],
+    ['review_payments','الدفع'],
+    ['edit_plan','السعر'],
+    ['stop_shops','الإيقاف'],
     ['view_audit','السجل'],
-    ['manage_people','إدارة الفريق'],
+    ['manage_people','الفريق'],
     ['settings','الإعدادات']
   ];
   var PRESETS = { owner:'مالك', manager:'مدير', accountant:'محاسب', followup:'متابعة', viewer:'قراءة' };
