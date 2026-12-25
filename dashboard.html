@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=be53e245">
 <script src="app.js?v=f8d2a08b"></script>
-<script src="/i18n.js?v=41bf023e"></script>
+<script src="/i18n.js?v=8031eb77"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <script src="/pause.js?v=03d9105b"></script>
 <style>
@@ -804,8 +804,10 @@ let H_PROD={}, H_PROD_SIG='';
 /* الوقت المقبول في السجل: ISO كامل مع منطقة زمنية، والكسور الجزئية اختيارية.
    بنتحقق من اللحظة نفسها (شهر 1-12، يوم موجود في شهره، ساعة 0-23، دقيقة/ثانية 0-59،
    وإزاحة في حدود ±14:00) مش من شكل النص بس. النص الأصلي بيمشي زي ما هو من غير إعادة صياغة */
-const H_BAD_DATE='التاريخ اللي اخترته مش مفهوم — جرّب تاريخ تاني.';
-const H_NO_TZ='مش قادرين نتأكد من توقيت القاهرة دلوقتي — السجل مقفول لحد ما نجرب تاني.';
+/* رسائل الخطأ بتتخزن كمفاتيح وتتحل وقت الرسم، فالرسالة اللي على الشاشة بتتبع لغة الصفحة */
+const H_BAD_DATE='dh.hist.badDate';
+const H_BAD_RANGE='dh.hist.badRange';
+const H_NO_TZ='dh.hist.noTz';
 const H_TS_RE=/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$/;
 function hTsOk(s){
   if(typeof s!=='string') return false;
@@ -826,78 +828,144 @@ function hTsOk(s){
 }
 /* النداء اللي بيتنفّذ دلوقتي: رقمه من H_GEN. أي رد بيرجع بعد مسح الشاشة بيرجع برقم قديم
    وبيترمي، فمفيش صف بيدخل الشاشة بعد ما الجلسة اتغيّرت. */
-const H_ENT={products:'المنتجات',orders:'الطلبات',bookings:'المواعيد',rental_bookings:'حجوزات الإيجار',coupons:'كوبونات الخصم',shops:'بيانات المحل'};
-const H_ACT={insert:'إضافة',update:'تعديل',delete:'حذف'};
+const H_ENT={products:'dh.hist.ent.products',orders:'dh.hist.ent.orders',bookings:'dh.hist.ent.bookings',rental_bookings:'dh.hist.ent.rental_bookings',coupons:'dh.hist.ent.coupons',shops:'dh.hist.ent.shops'};
+const H_ACT={insert:'dh.hist.act.insert',update:'dh.hist.act.update',delete:'dh.hist.act.delete'};
 /* اللي بيشوفه صاحب المحل، لكل نوع سجل. أي مفتاح مش مكتوب هنا مش بيتعرض خاطي،
    ولو السجل جاله عمود جديد بعد كده بيفضل مخفي لحد ما يتضاف هنا بالقرار. */
 const H_FIELDS={
   products:{
-    name:['الاسم'],name_en:['الاسم بالإنجليزي'],price:['السعر','money'],category:['التصنيف'],
-    category_en:['التصنيف بالإنجليزي'],descr:['الوصف','long'],descr_en:['الوصف بالإنجليزي','long'],
-    active:['معروض','bool'],sold_out:['خلص من المخزون','bool'],sort:['الترتيب','num'],
-    image:['الصورة','image'],min_days:['أقل عدد أيام','num'],dur_min:['المدة (دقيقة)','num'],
-    variants:['الخيارات','variants']
+    name:['dh.hist.f.products.name','text'],
+    name_en:['dh.hist.f.products.name_en','text'],
+    price:['dh.hist.f.products.price','money'],
+    category:['dh.hist.f.products.category','text'],
+    category_en:['dh.hist.f.products.category_en','text'],
+    descr:['dh.hist.f.products.descr','long'],
+    descr_en:['dh.hist.f.products.descr_en','long'],
+    active:['dh.hist.f.products.active','bool'],
+    sold_out:['dh.hist.f.products.sold_out','bool'],
+    sort:['dh.hist.f.products.sort','num'],
+    image:['dh.hist.f.products.image','image'],
+    min_days:['dh.hist.f.products.min_days','num'],
+    dur_min:['dh.hist.f.products.dur_min','num'],
+    variants:['dh.hist.f.products.variants','variants']
   },
   orders:{
-    code:['كود الطلب','code'],status:['الحالة','enum'],status_at:['وقت تغيّر الحالة','dt'],
-    total:['الإجمالي','money'],fee:['رسوم التوصيل','money'],discount:['الخصم','money'],
-    cod_fee:['رسوم الدفع عند الاستلام','money'],pay_method:['طريقة الدفع','enum'],
-    pay_state:['حالة الدفع','enum'],when_at:['ميعاد التسليم','dt'],when_text:['وقت التسليم المكتوب'],
-    svc_mode:['طريقة الاستلام','enum'],table_no:['رقم الترابيزة','code'],
-    archived_at:['وقت الأرشفة','dt'],refunded_at:['وقت استرجاع الفلوس','dt'],
-    coupon:['كوبون الخصم','code'],area:['المنطقة'],items:['الأصناف','items']
+    code:['dh.hist.f.orders.code','code'],
+    status:['dh.hist.f.orders.status','enum'],
+    status_at:['dh.hist.f.orders.status_at','dt'],
+    total:['dh.hist.f.orders.total','money'],
+    fee:['dh.hist.f.orders.fee','money'],
+    discount:['dh.hist.f.orders.discount','money'],
+    cod_fee:['dh.hist.f.orders.cod_fee','money'],
+    pay_method:['dh.hist.f.orders.pay_method','enum'],
+    pay_state:['dh.hist.f.orders.pay_state','enum'],
+    when_at:['dh.hist.f.orders.when_at','dt'],
+    when_text:['dh.hist.f.orders.when_text','text'],
+    svc_mode:['dh.hist.f.orders.svc_mode','enum'],
+    table_no:['dh.hist.f.orders.table_no','code'],
+    archived_at:['dh.hist.f.orders.archived_at','dt'],
+    refunded_at:['dh.hist.f.orders.refunded_at','dt'],
+    coupon:['dh.hist.f.orders.coupon','code'],
+    area:['dh.hist.f.orders.area','text'],
+    items:['dh.hist.f.orders.items','items']
   },
   bookings:{
-    code:['كود الحجز','code'],product_id:['الخدمة','product'],service_name:['الخدمة'],
-    service_name_en:['الخدمة بالإنجليزي'],staff_name:['الموظف'],b_date:['اليوم','date'],
-    b_time:['الساعة','time'],dur_min:['المدة (دقيقة)','num'],total:['الإجمالي','money'],
-    status:['الحالة','enum'],party_size:['عدد الأفراد','num'],paid:['مدفوع','bool'],
-    refunded:['اترجعت فلوسه','bool'],cancel_reason:['سبب الإلغاء'],items:['الخدمات','items']
+    code:['dh.hist.f.bookings.code','code'],
+    product_id:['dh.hist.f.bookings.product_id','product'],
+    service_name:['dh.hist.f.bookings.service_name','text'],
+    service_name_en:['dh.hist.f.bookings.service_name_en','text'],
+    staff_name:['dh.hist.f.bookings.staff_name','text'],
+    b_date:['dh.hist.f.bookings.b_date','date'],
+    b_time:['dh.hist.f.bookings.b_time','time'],
+    dur_min:['dh.hist.f.bookings.dur_min','num'],
+    total:['dh.hist.f.bookings.total','money'],
+    status:['dh.hist.f.bookings.status','enum'],
+    party_size:['dh.hist.f.bookings.party_size','num'],
+    paid:['dh.hist.f.bookings.paid','bool'],
+    refunded:['dh.hist.f.bookings.refunded','bool'],
+    cancel_reason:['dh.hist.f.bookings.cancel_reason','text'],
+    items:['dh.hist.f.bookings.items','items']
   },
   rental_bookings:{
-    code:['كود الحجز','code'],product_id:['الوحدة','product'],d_from:['من تاريخ','date'],
-    d_to:['إلى تاريخ','date'],nights:['عدد الليالي','num'],total:['الإجمالي','money'],
-    status:['الحالة','enum'],paid:['مدفوع','bool'],refunded:['اترجعت فلوسه','bool'],
-    cancel_reason:['سبب الإلغاء']
+    code:['dh.hist.f.rental_bookings.code','code'],
+    product_id:['dh.hist.f.rental_bookings.product_id','product'],
+    d_from:['dh.hist.f.rental_bookings.d_from','date'],
+    d_to:['dh.hist.f.rental_bookings.d_to','date'],
+    nights:['dh.hist.f.rental_bookings.nights','num'],
+    total:['dh.hist.f.rental_bookings.total','money'],
+    status:['dh.hist.f.rental_bookings.status','enum'],
+    paid:['dh.hist.f.rental_bookings.paid','bool'],
+    refunded:['dh.hist.f.rental_bookings.refunded','bool'],
+    cancel_reason:['dh.hist.f.rental_bookings.cancel_reason','text']
   },
   coupons:{
-    code:['الكود','code'],kind:['النوع','enum'],value:['القيمة','money'],
-    min_order:['أقل قيمة للطلب','money'],max_uses:['أقصى عدد استخدامات','num'],
-    used:['عدد مرات الاستخدام','num'],active:['مفعّل','bool'],expires_at:['تاريخ الانتهاء','dt']
+    code:['dh.hist.f.coupons.code','code'],
+    kind:['dh.hist.f.coupons.kind','enum'],
+    value:['dh.hist.f.coupons.value','money'],
+    min_order:['dh.hist.f.coupons.min_order','money'],
+    max_uses:['dh.hist.f.coupons.max_uses','num'],
+    used:['dh.hist.f.coupons.used','num'],
+    active:['dh.hist.f.coupons.active','bool'],
+    expires_at:['dh.hist.f.coupons.expires_at','dt']
   },
   shops:{
-    name:['اسم المحل'],name_en:['الاسم بالإنجليزي'],tagline:['الوصف المختصر','long'],
-    tagline_en:['الوصف المختصر بالإنجليزي','long'],phone:['التليفون','phone'],
-    whatsapp:['واتساب','phone'],address:['العنوان'],address_en:['العنوان بالإنجليزي'],
-    hours:['مواعيد العمل','long'],hours_en:['مواعيد العمل بالإنجليزي','long'],
-    currency:['العملة','currency'],theme:['الثيم','obj'],hero:['صورة الغلاف','image'],
-    handle:['لينك المحل','code'],closed:['مقفول','bool'],delivery_fee:['رسوم التوصيل','money'],
-    min_order:['أقل قيمة للطلب','money'],lang:['لغة الموقع','enum'],site_type:['نوع الموقع','enum'],
-    kind:['نوع النشاط','enum'],prep_minutes:['وقت التحضير (دقيقة)','num'],
-    social:['السوشيال ميديا','obj'],gallery:['معرض الصور','arr'],pay:['طرق الدفع','obj'],
-    structure:['هيكل الصفحة','obj'],hours_struct:['مواعيد العمل بالتفصيل','obj'],
-    policy:['السياسات','obj'],delivery_set:['التوصيل متظبط','bool'],
-    retired_at:['وقت إغلاق المحل نهائيًا','dt'],retired_message:['رسالة الإغلاق','long']
+    name:['dh.hist.f.shops.name','text'],
+    name_en:['dh.hist.f.shops.name_en','text'],
+    tagline:['dh.hist.f.shops.tagline','long'],
+    tagline_en:['dh.hist.f.shops.tagline_en','long'],
+    phone:['dh.hist.f.shops.phone','phone'],
+    whatsapp:['dh.hist.f.shops.whatsapp','phone'],
+    address:['dh.hist.f.shops.address','text'],
+    address_en:['dh.hist.f.shops.address_en','text'],
+    hours:['dh.hist.f.shops.hours','long'],
+    hours_en:['dh.hist.f.shops.hours_en','long'],
+    currency:['dh.hist.f.shops.currency','currency'],
+    theme:['dh.hist.f.shops.theme','obj'],
+    hero:['dh.hist.f.shops.hero','image'],
+    handle:['dh.hist.f.shops.handle','code'],
+    closed:['dh.hist.f.shops.closed','bool'],
+    delivery_fee:['dh.hist.f.shops.delivery_fee','money'],
+    min_order:['dh.hist.f.shops.min_order','money'],
+    lang:['dh.hist.f.shops.lang','enum'],
+    site_type:['dh.hist.f.shops.site_type','enum'],
+    kind:['dh.hist.f.shops.kind','enum'],
+    prep_minutes:['dh.hist.f.shops.prep_minutes','num'],
+    social:['dh.hist.f.shops.social','obj'],
+    gallery:['dh.hist.f.shops.gallery','arr'],
+    pay:['dh.hist.f.shops.pay','obj'],
+    structure:['dh.hist.f.shops.structure','obj'],
+    hours_struct:['dh.hist.f.shops.hours_struct','obj'],
+    policy:['dh.hist.f.shops.policy','obj'],
+    delivery_set:['dh.hist.f.shops.delivery_set','bool'],
+    retired_at:['dh.hist.f.shops.retired_at','dt'],
+    retired_message:['dh.hist.f.shops.retired_message','long'],
+    updated_at:['dh.hist.f.shops.updated_at','dts']
   }
 };
 /* حقول بتتغيّر وبتتشال قبل التخزين: الاسم بس هو اللي بيوصلنا، والقيمة لأ.
    بنقول اسمها بالعربي وإنها اتغيّرت، ومن غير أي قيمة. */
-const H_STRIPPED={customer:'اسم العميل',phone:'رقم الموبايل',phone_norm:'رقم الموبايل',address:'العنوان',notes:'الملاحظات',owner_key:'مفتاح المحل'};
+const H_STRIPPED={customer:'dh.hist.strip.customer',phone:'dh.hist.strip.phone',phone_norm:'dh.hist.strip.phone',address:'dh.hist.strip.address',notes:'dh.hist.strip.notes',owner_key:'dh.hist.strip.owner_key'};
 /* القيم اللي بتتخزن إنجليزي وبتتقري عربي. اللي مش هنا بيتعرض زي ما هو —
    القيمة مش اسم عمود، ومفيش معنى نخترع ليها ترجمة. */
 const H_ENUM={
-  status:{new:'جديد',confirmed:'مؤكد',preparing:'بيتجهز',ready:'جاهز',done:'تم التسليم',cancelled:'ملغي',no_show:'لم يحضر',blocked:'محجوب'},
-  pay_method:{cash:'كاش',cod:'كاش عند الاستلام',transfer:'تحويل / محفظة',instapay:'إنستاباي',wallet:'محفظة',card:'كارت'},
-  pay_state:{chosen:'العميل اختار طريقة الدفع',awaiting:'مستني تأكيد التحويل',confirmed:'مؤكد',rejected:'مرفوض'},
-  svc_mode:{dinein:'على الترابيزة',pickup:'استلام من الفرع',delivery:'توصيل'},
-  kind:{percent:'نسبة مئوية',amount:'مبلغ ثابت'},
-  site_type:{shop:'متجر',present:'موقع تعريفي'},
-  lang:{ar:'عربي',en:'إنجليزي'}
+  status:{new:'dh.hist.enum.status.new',confirmed:'dh.hist.enum.status.confirmed',preparing:'dh.hist.enum.status.preparing',ready:'dh.hist.enum.status.ready',done:'dh.hist.enum.status.done',cancelled:'dh.hist.enum.status.cancelled',no_show:'dh.hist.enum.status.no_show',blocked:'dh.hist.enum.status.blocked'},
+  pay_method:{cash:'dh.hist.enum.pay_method.cash',cod:'dh.hist.enum.pay_method.cod',transfer:'dh.hist.enum.pay_method.transfer',instapay:'dh.hist.enum.pay_method.instapay',wallet:'dh.hist.enum.pay_method.wallet',card:'dh.hist.enum.pay_method.card'},
+  pay_state:{chosen:'dh.hist.enum.pay_state.chosen',awaiting:'dh.hist.enum.pay_state.awaiting',confirmed:'dh.hist.enum.pay_state.confirmed',rejected:'dh.hist.enum.pay_state.rejected'},
+  svc_mode:{dinein:'dh.hist.enum.svc_mode.dinein',pickup:'dh.hist.enum.svc_mode.pickup',delivery:'dh.hist.enum.svc_mode.delivery'},
+  kind:{percent:'dh.hist.enum.kind.percent',amount:'dh.hist.enum.kind.amount'},
+  site_type:{shop:'dh.hist.enum.site_type.shop',present:'dh.hist.enum.site_type.present'},
+  lang:{ar:'dh.hist.enum.lang.ar',en:'dh.hist.enum.lang.en'}
 };
 
 /* كل خرائط الأسماء بتتقري بمفاتيحها هي بس، مش من سلسلة الـ prototype:
    مفتاح زي constructor أو toString مش حقل عندنا ومش بيتعرض ولا بيتعدّ. */
 function hOwn(o,k){ return (o&&Object.prototype.hasOwnProperty.call(o,k))?o[k]:undefined; }
+/* كل نص في شاشة السجل بيتحل بمفتاحه من القاموس — مفيش مطابقة نص ومفيش قاموس تاني.
+   مفيش مفتاح = المفتاح نفسه بيبان على الشاشة، وscripts/ci.mjs بيفشل قبل النشر.
+   المفتاح بيفضل مفتاح حتى لو النص العربي اتغيّر، فالشاشتين ما يقدروش يتفرّقوا. */
+function hT(k){
+  try{ const v=window.RS_T(k); return (typeof v==='string')?v:k; }catch(e){ return k; }
+}
 
 /* الوقت بيتعرض بتوقيت القاهرة دايمًا، مهما كان توقيت جهاز اللي فاتح الشاشة.
    الفرق (٢ أو ٣ ساعات) بيتحسب من التقويم نفسه، مش مكتوب بالأيد، عشان التوقيت الصيفي. */
@@ -935,36 +1003,73 @@ function hCairoParts(ts){
   const d=new Date(ts);
   if(isNaN(d.getTime())) return null;
   try{
-    const p=new Intl.DateTimeFormat('en-GB',{timeZone:H_TZ,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+    const p=new Intl.DateTimeFormat('en-GB',{timeZone:H_TZ,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
       .formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});
-    return {y:+p.year,m:+p.month,d:+p.day,h:+p.hour,mi:+p.minute};
+    return {y:+p.year,m:+p.month,d:+p.day,h:+p.hour,mi:+p.minute,s:+p.second};
   }catch(e){ return null; }
 }
 /* توقيت القاهرة متاح ولا لأ — بيتسأل قبل أي قراءة، مش بعدها */
 function hCairoOk(){
   return !!hCairoParts(new Date().toISOString());
 }
+/* اليوم بلغة الصفحة: شهر عربي في العربي، وشهر مختصر إنجليزي في الإنجليزي */
+function hDatePart(p){
+  if(window.RS_LANG&&RS_LANG()==='en'){
+    const d=new Date(Date.UTC(p.y,p.m-1,p.d));
+    const mon=isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'});
+    return p.d+' '+mon+' '+p.y;
+  }
+  return p.d+' '+(window.MO_AR[p.m-1]||'')+' '+p.y;
+}
 function hWhen(ts){
   const p=hCairoParts(ts); if(!p) return '';
-  return p.d+' '+(window.MO_AR[p.m-1]||'')+' '+p.y+'، '+window.h12(p.h,p.mi);
+  return hDatePart(p)+((window.RS_LANG&&RS_LANG()==='en')?', ':'، ')+window.h12(p.h,p.mi);
+}
+/* وقت بالثواني: الحقل اللي بيتغيّر فيه ثانية بس (زي آخر تحديث) لازم يبان فيه فرق */
+function hWhenSec(ts){
+  const p=hCairoParts(ts); if(!p) return '';
+  const en=!!(window.RS_LANG&&RS_LANG()==='en');
+  const ap=en?(p.h<12?'AM':'PM'):(p.h<12?'ص':'م');
+  const hh=(p.h%12)||12;
+  const tm=hh+':'+String(p.mi).padStart(2,'0')+':'+String(p.s||0).padStart(2,'0')+' '+ap;
+  return hDatePart(p)+(en?', ':'، ')+tm;
+}
+/* تاريخ يوم كامل (YYYY-MM-DD) بلغة الصفحة: نفس شكل التواريخ في باقي الشاشات.
+   اليوم والشهر والسنة بيتقروا من نص التاريخ نفسه — مفيش Date بيتحوّل بمنطقة زمنية،
+   فمستحيل اليوم يتزحلق يوم بين لغتين. والسنة بتظهر لما تختلف عن سنة القاهرة الحالية،
+   مش سنة جهاز اللي فاتح الشاشة: داشبورد مفتوح ١٢:٣٠ بعد نص الليل في القاهرة يوم ١ يناير
+   لسه في السنة القديمة بتوقيت UTC، والمقارنة بسنة الجهاز كانت هتغلط لبعض الناس بس. */
+const H_MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function hDay(ymd){
+  const v=String(ymd||''), m=/^([0-9]{4})-([0-9]{2})-([0-9]{2})/.exec(v);
+  if(!m) return v;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  const now=hCairoParts(new Date().toISOString());
+  /* سنة القاهرة مش متاحة = مفيش تخمين ومفيش رجوع لسنة الجهاز: بنكتب السنة كاملة في اللغتين.
+     تاريخ بيقول ٢٠٢٥ وهو ٢٠٢٥ صح دايمًا؛ تاريخ شال السنة بسبب منسّق وقع غلط لكل اللي يقراه. */
+  const cy=now?now.y:null;
+  const out=(window.RS_LANG&&RS_LANG()==='en')
+    ? d+' '+(H_MON_EN[mo-1]||'')
+    : d+' '+(window.MO_AR[mo-1]||'');
+  return out+((cy===null||y!==cy)?' '+y:'');
 }
 /* مين عمل الحركة: إيميل أو اسم لما يكون مستخدم، ووصف واضح للمنصة والزائر. مفيش uuid على الشاشة. */
 function hWho(r){
   const a=String(r.actor||'');
-  if(a==='user') return esc(String(r.actor_email||'مستخدم'));
-  if(a==='platform') return 'النظام';
-  if(a==='anonymous') return 'زائر (مش مسجّل)';
-  return 'مش معروف';
+  if(a==='user') return esc(String(r.actor_email||hT('dh.hist.who.user')));
+  if(a==='platform') return esc(hT('dh.hist.who.platform'));
+  if(a==='anonymous') return esc(hT('dh.hist.who.guest'));
+  return esc(hT('dh.hist.who.unknown'));
 }
 /* المنتج اللي اتشال من القايمة بيبان «منتج محذوف»؛ الرقم نفسه ما بيتكتبش على الشاشة أبدًا */
 function hProductName(pid){
   const id=String(pid==null?'':pid);
-  if(!id) return 'منتج محذوف';
+  if(!id) return hT('dh.hist.productGone');
   /* الاسم بيتاخد من القايمة اللي اتأكدت لنفس المستخدم ونفس المحل وقت الموافقة.
      لو القايمة دي مش متأكدة للجلسة الحالية، مفيش اسم من أي مكان تاني: «منتج محذوف» */
-  if(!H_PROD_SIG||H_PROD_SIG!==hSig()) return 'منتج محذوف';
+  if(!H_PROD_SIG||H_PROD_SIG!==hSig()) return hT('dh.hist.productGone');
   const n=hOwn(H_PROD,id);
-  return n?String(n):'منتج محذوف';
+  return n?String(n):hT('dh.hist.productGone');
 }
 function hIsEmpty(v){
   if(v===null||typeof v==='undefined'||v==='') return true;
@@ -977,20 +1082,41 @@ function hClip(s,n){ const t=String(s==null?'':s); return t.length>n?t.slice(0,n
    فمجرد فتح السجل ما بيعملش أي طلب لسيرفر تاني ولا بيسرّب عنوان صاحب المحل */
 function hImg(url){
   const u=String(url||'');
-  if(!u) return '<span class="muted">فاضي</span>';
-  return '<span class="muted">صورة — الرابط مش بيتعرض</span>';
+  if(!u) return '<span class="muted">'+esc(hT('dh.hist.emptyValue'))+'</span>';
+  return '<span class="muted">'+esc(hT('dh.hist.image'))+'</span>';
 }
 /* العدّ بالعربي: واحد، اتنين، من ٣ لـ١٠ جمع، وفوق كده مفرد */
-function hCount(n,one,two,many){ n=Number(n)||0; if(n===1) return one; if(n===2) return two; if(n>=3&&n<=10) return grp(n)+' '+many; return grp(n)+' '+one; }
+/* كلمات العدّ بالعربي (مفرد/مثنى/٣-١٠/١١+) وبالإنجليزي (مفرد/جمع) في مكان واحد */
+const H_WORDS={
+  item:{one:'dh.hist.w.item.one',two:'dh.hist.w.item.two',few:'dh.hist.w.item.few',many:'dh.hist.w.item.many'},
+  option:{one:'dh.hist.w.option.one',two:'dh.hist.w.option.two',few:'dh.hist.w.option.few',many:'dh.hist.w.option.many'},
+  day:{one:'dh.hist.w.day.one',two:'dh.hist.w.day.two',few:'dh.hist.w.day.few',many:'dh.hist.w.day.many'},
+  shutday:{one:'dh.hist.w.shutday.one',two:'dh.hist.w.shutday.two',few:'dh.hist.w.shutday.few',many:'dh.hist.w.shutday.many'},
+  image:{one:'dh.hist.w.image.one',two:'dh.hist.w.image.two',few:'dh.hist.w.image.few',many:'dh.hist.w.image.many'},
+  link:{one:'dh.hist.w.link.one',two:'dh.hist.w.link.two',few:'dh.hist.w.link.few',many:'dh.hist.w.link.many'},
+  pay:{one:'dh.hist.w.pay.one',two:'dh.hist.w.pay.two',few:'dh.hist.w.pay.few',many:'dh.hist.w.pay.many'},
+  section:{one:'dh.hist.w.section.one',two:'dh.hist.w.section.two',few:'dh.hist.w.section.few',many:'dh.hist.w.section.many'},
+  policy:{one:'dh.hist.w.policy.one',two:'dh.hist.w.policy.two',few:'dh.hist.w.policy.few',many:'dh.hist.w.policy.many'}
+};
+function hCount(n,kind){
+  n=Number(n)||0;
+  const w=hOwn(H_WORDS,kind)||{};
+  /* كل صيغة عدّ مفتاحها: العربي واحد/مثنى/٣-١٠/١١+، والإنجليزي مفرد/جمع */
+  if(window.RS_LANG&&RS_LANG()==='en') return grp(n)+' '+hT(n===1?(w.one||''):(w.many||''));
+  if(n===1) return hT(w.one||'');
+  if(n===2) return hT(w.two||'');
+  if(n>=3&&n<=10) return grp(n)+' '+hT(w.few||'');
+  return grp(n)+' '+hT(w.many||'');
+}
 /* الأصناف والخيارات: ملخص مفتوح بضغطة، وبس الحقول المعروفة (اسم/كمية/سعر).
    مفيش أي مفتاح تاني بيتقري، ومفيش JSON خام على الشاشة. */
 function hLines(list,kind){
   const arr=Array.isArray(list)?list:[];
-  if(!arr.length) return '<span class="muted">فاضي</span>';
-  const word=kind==='variants'?hCount(arr.length,'خيار واحد','خيارين','خيارات'):hCount(arr.length,'صنف واحد','صنفين','أصناف');
+  if(!arr.length) return '<span class="muted">'+esc(hT('dh.hist.emptyValue'))+'</span>';
+  const word=hCount(arr.length,kind==='variants'?'option':'item');
   const rows=arr.map(it=>{
     if(!it||typeof it!=='object') return '';
-    const nm=esc(hClip(it.name||(kind==='variants'?'خيار':'صنف'),60));
+    const nm=esc(hClip(it.name||hT(kind==='variants'?'dh.hist.nameOption':'dh.hist.nameItem'),60));
     const qty=(kind==='variants')?'':(Number(it.qty)>1?' × '+grp(Number(it.qty)):'');
     const pr=(it.price!=null&&it.price!=='')?(' — '+money(Number(it.price),SHOP&&SHOP.currency)):'';
     return '<li><bdi dir="auto">'+nm+'</bdi>'+qty+pr+'</li>';
@@ -1004,15 +1130,15 @@ function hObj(key,v){
   if(key==='hours_struct'){
     const days=Array.isArray(v)?v:[];
     const shut=days.filter(x=>x&&x.x===true).length;
-    return hCount(days.length,'يوم واحد','يومين','أيام')+(shut?' · منهم '+hCount(shut,'يوم مقفول','يومين مقفولين','أيام مقفولة'):'');
+    return hCount(days.length,'day')+(shut?(' · '+hT('dh.hist.obj.shutPre')+hCount(shut,'shutday')):'');
   }
-  if(key==='gallery'){ const g=Array.isArray(v)?v:[]; return g.length?hCount(g.length,'صورة واحدة','صورتين','صور'):'فاضي'; }
-  if(key==='theme') return n?'إعدادات الثيم':'فاضي';
-  if(key==='social') return n?hCount(n,'رابط واحد','رابطين','روابط'):'فاضي';
-  if(key==='pay') return n?hCount(n,'طريقة دفع واحدة','طريقتين','طرق دفع'):'فاضي';
-  if(key==='structure') return n?hCount(n,'قسم واحد','قسمين','أقسام'):'فاضي';
-  if(key==='policy') return n?hCount(n,'بند واحد','بندين','بنود'):'فاضي';
-  return n?hCount(n,'بند واحد','بندين','بنود'):'فاضي';
+  if(key==='gallery'){ const g=Array.isArray(v)?v:[]; return g.length?hCount(g.length,'image'):hT('dh.hist.emptyValue'); }
+  if(key==='theme') return n?hT('dh.hist.obj.theme'):hT('dh.hist.emptyValue');
+  if(key==='social') return n?hCount(n,'link'):hT('dh.hist.emptyValue');
+  if(key==='pay') return n?hCount(n,'pay'):hT('dh.hist.emptyValue');
+  if(key==='structure') return n?hCount(n,'section'):hT('dh.hist.emptyValue');
+  if(key==='policy') return n?hCount(n,'policy'):hT('dh.hist.emptyValue');
+  return n?hCount(n,'policy'):hT('dh.hist.emptyValue');
 }
 
 /* قيمة واحدة بالشكل اللي صاحب المحل بيقراه: فلوس بالجنيه، تواريخ بتوقيت القاهرة،
@@ -1020,20 +1146,27 @@ function hObj(key,v){
 function hVal(entity,key,v){
   const spec=hOwn(hOwn(H_FIELDS,entity)||{},key)||['','text'];
   const kind=spec[1]||'text';
-  if(hIsEmpty(v)) return '<span class="muted">فاضي</span>';
+  if(hIsEmpty(v)) return '<span class="muted">'+esc(hT('dh.hist.emptyValue'))+'</span>';
   switch(kind){
     case 'money': return money(Number(v)||0,SHOP&&SHOP.currency);
-    case 'bool': return (v===true||v==='true')?'نعم':'لا';
-    case 'date': return '<bdi>'+esc(bkDay(String(v).slice(0,10)))+'</bdi>';
+    case 'bool': return esc(hT((v===true||v==='true')?'dh.hist.yes':'dh.hist.no'));
+    case 'date': return '<bdi>'+esc(hDay(String(v).slice(0,10)))+'</bdi>';
     case 'time': return '<bdi>'+esc(fmtTime(String(v).slice(0,5)))+'</bdi>';
     case 'dt': return '<bdi>'+esc(hWhen(v))+'</bdi>';
+    case 'dts': return '<bdi>'+esc(hWhenSec(v))+'</bdi>';
     case 'code': return '<bdi dir="ltr">'+esc(String(v))+'</bdi>';
     case 'phone': return '<bdi dir="ltr">'+esc(String(v))+'</bdi>';
     case 'currency': return esc(curLabel(v));
     case 'enum': {
-      if(entity==='shops'&&key==='kind'){ const t=hOwn(window.TEMPLATES||{},String(v)); return esc((t&&t.label)||'نشاط'); }
+      /* نوع النشاط المخزّن (order/booking/rental) هو نفسه اللي بيتعرض — مش معرّف قالب،
+         فمفيش أي بحث في TEMPLATES هنا. قيمة مش معروفة بتتعرض زي ما هي. */
+      if(entity==='shops'&&key==='kind'){
+        const kk='dh.hist.kind.'+String(v), kv=hT(kk);
+        return esc(kv!==kk?kv:String(v));
+      }
       const m=hOwn(H_ENUM,key)||{};
-      return esc(hOwn(m,String(v))||String(v));
+      const ek=hOwn(m,String(v));
+      return esc(ek?hT(ek):String(v));
     }
     case 'image': return hImg(v);
     case 'items': return hLines(v,'items');
@@ -1047,8 +1180,8 @@ function hVal(entity,key,v){
   }
 }
 /* سطر واحد: اسم الحقل بالعربي + القيمة أو التغيير */
-function hLine(label,val){
-  return '<div class="hist-f"><span class="hist-k">'+esc(label)+'</span><span class="hist-v">'+val+'</span></div>';
+function hLine(labelKey,val){
+  return '<div class="hist-f"><span class="hist-k">'+esc(hT(labelKey))+'</span><span class="hist-v">'+val+'</span></div>';
 }
 /* صف واحد = حركة واحدة. الإضافة بتعرض الجديد بس، الحذف بيعرض اللي اتشال بس،
    والتعديل بيعرض الحقل اللي اتغيّر: كان إيه وبقى إيه. */
@@ -1062,13 +1195,13 @@ function hRow(r){
   const after=(r.after&&typeof r.after==='object')?r.after:null;
   let lines='', quiet=false;
   if(!fields){
-    lines='<div class="hist-f"><span class="hist-v muted">حركة في سجل مش بيتعرض هنا.</span></div>';
+    lines='<div class="hist-f"><span class="hist-v muted">'+esc(hT('dh.hist.gone'))+'</span></div>';
   }else if(act==='update'){
     /* قايمة الحقول اللي جاية من السيرفر لازم تكون مصفوفة نصوص. ناقصة، أو مش مصفوفة، أو فيها
        مدخل مش نص = رد ناقص: مفيش تخمين ومفيش أي سطر حقل. الصف بيتعرض بمعلوماته وبس. */
     const bad=!Array.isArray(r.changed)||r.changed.some(k=>typeof k!=='string');
     if(bad){
-      lines='<div class="hist-f"><span class="hist-v hist-warn">الرد جه ناقص — مفيش تفاصيل للتغيير ده.</span></div>';
+      lines='<div class="hist-f"><span class="hist-v hist-warn">'+esc(hT('dh.hist.incomplete'))+'</span></div>';
     }else{
       const keys=r.changed.slice();
       const said=new Set();
@@ -1081,7 +1214,7 @@ function hRow(r){
           if(!lab) return;
           if(said.has(lab)) return;
           said.add(lab);
-          lines+=hLine(lab,'<span class="muted">اتغيّر (القيمة مش بتتعرض)</span>');
+          lines+=hLine(lab,'<span class="muted">'+esc(hT('dh.hist.redacted'))+'</span>');
           return;
         }
         const inB=!!before&&Object.prototype.hasOwnProperty.call(before,k);
@@ -1098,7 +1231,7 @@ function hRow(r){
          في الحالتين مينفعش نقول إن مفيش تغيير — السيرفر قال إن فيه تغيير إحنا مش شايفينه. */
       if(!lines){
         quiet=true;
-        lines='<div class="hist-f"><span class="hist-v muted">'+(keys.length?'التغيير اتسجل — التفاصيل مش متاحة هنا.':'اتحفظ من غير أي تغيير في القيم.')+'</span></div>';
+        lines='<div class="hist-f"><span class="hist-v muted">'+esc(hT(keys.length?'dh.hist.nothing':'dh.hist.noChange'))+'</span></div>';
       }
     }
   }else if(act==='insert'||act==='delete'){
@@ -1107,10 +1240,10 @@ function hRow(r){
       const v=src?src[k]:null;
       if(hIsEmpty(v)) return;
       const fd=hOwn(fields,k);
-      lines+='<div class="hist-f"><span class="hist-k">'+esc(fd[0])+'</span>'
+      lines+='<div class="hist-f"><span class="hist-k">'+esc(hT(fd[0]))+'</span>'
         +'<span class="hist-v">'+hVal(ent,k,v)+'</span></div>';
     });
-    if(!lines) lines='<div class="hist-f"><span class="hist-v muted">التفاصيل مش معروضة.</span></div>';
+    if(!lines) lines='<div class="hist-f"><span class="hist-v muted">'+esc(hT('dh.hist.noDetails'))+'</span></div>';
   }else{
     /* حركة مش من التلاتة المعروفين (إضافة/تعديل/حذف): مفيش سنابشوت ومفيش أي قيمة.
        الصف بيتعرض بمعلوماته وبس — مفيش حركة جديدة بتورّث سلوك الإضافة بالسقوط. */
@@ -1118,8 +1251,8 @@ function hRow(r){
   }
   const chip=act==='insert'?'confirmed':(act==='delete'?'cancelled':'');
   return '<div class="ord'+(quiet?' hist-quiet':'')+'">'
-    +'<div class="top"><span class="rt-chip">'+esc(hOwn(H_ENT,ent)||'سجل')+'</span>'
-    +'<span class="rt-chip '+chip+'">'+esc(hOwn(H_ACT,act)||'حركة')+'</span>'
+    +'<div class="top"><span class="rt-chip">'+esc(hT(hOwn(H_ENT,ent)||'dh.hist.entAny'))+'</span>'
+    +'<span class="rt-chip '+chip+'">'+esc(hT(hOwn(H_ACT,act)||'dh.hist.act.other'))+'</span>'
     +'<div class="spacer"></div><span class="tiny muted">'+esc(hWhen(r.at))+'</span></div>'
     +'<div class="hist-meta"><span>'+hWho(r)+'</span></div>'
     +lines
@@ -1138,19 +1271,19 @@ function hSig(){
 function hListHtml(){
   /* الشاشة المقفولة مفيهاش صف ولا فلتر ولا زر. الاستثناء الوحيد: سبب الرفض نفسه،
      رسالة واحدة قصيرة من غير أي بيانات */
-  if(H_LOCKED) return H_ERR?('<div class="empty tiny">'+esc(H_ERR)+'</div>'):'';
+  if(H_LOCKED) return H_ERR?('<div class="empty tiny">'+esc(hT(H_ERR))+'</div>'):'';
   if(!H_ROWS.length){
-    if(H_ERR) return '<div class="empty tiny">'+esc(H_ERR)+'</div>';
-    if(H_BUSY) return '<div class="empty tiny">بنقرا السجل…</div>';
+    if(H_ERR) return '<div class="empty tiny">'+esc(hT(H_ERR))+'</div>';
+    if(H_BUSY) return '<div class="empty tiny">'+esc(hT('dh.hist.loading'))+'</div>';
     /* محل لسه مالهوش سجل ≠ فلتر مالوش نتايج: الرسالة بتفرق، عشان صاحب المحل يعرف يعمل إيه */
-    if(H_ENTITY||H_FROM||H_TO) return '<div class="empty"><div style="font-weight:800;margin-bottom:.3rem">مفيش تغييرات في الفترة دي</div><div class="tiny muted">جرّب توسّع المدة، أو اختار «كل الأنواع».</div></div>';
-    return '<div class="empty"><div style="font-weight:800;margin-bottom:.3rem">لسه مفيش أي تغيير على محلك</div><div class="tiny muted">أول ما تعدّل صنف أو سعر أو مواعيد، هتلاقي الحركة هنا: مين عملها، وإمتى، واللي كان واللي بقى.</div></div>';
+    if(H_ENTITY||H_FROM||H_TO) return '<div class="empty"><div style="font-weight:800;margin-bottom:.3rem">'+esc(hT('dh.hist.filteredTitle'))+'</div><div class="tiny muted">'+esc(hT('dh.hist.filteredBody'))+'</div></div>';
+    return '<div class="empty"><div style="font-weight:800;margin-bottom:.3rem">'+esc(hT('dh.hist.emptyTitle'))+'</div><div class="tiny muted">'+esc(hT('dh.hist.emptyBody'))+'</div></div>';
   }
   /* الصفوف اللي اتقرت بتفضل معروضة، وسبب الوقف بيتكتب تحتها */
   return H_ROWS.map(hRow).join('')
-    +(H_ERR?'<div class="empty tiny">'+esc(H_ERR)+'</div>':'')
-    +(H_MORE?'<button class="btn btn-ghost hist-more" id="hMore" type="button">حمّل أكتر</button>'
-            :(H_ERR?'':'<div class="tiny muted" style="text-align:center;margin-top:.6rem">دي آخر الصفحات.</div>'));
+    +(H_ERR?'<div class="empty tiny">'+esc(hT(H_ERR))+'</div>':'')
+    +(H_MORE?'<button class="btn btn-ghost hist-more" id="hMore" type="button">'+esc(hT('dh.hist.more'))+'</button>'
+            :(H_ERR?'':'<div class="tiny muted" style="text-align:center;margin-top:.6rem">'+esc(hT('dh.hist.end'))+'</div>'));
 }
 function hPaintList(){
   const el=document.getElementById('p-history'); if(!el) return;
@@ -1184,16 +1317,16 @@ function paintHistory(){
     if(!H_OPENED){ H_OPENED=true; hOpen(); }
     return;
   }
-  const opts=[''].concat(Object.keys(H_ENT)).map(k=>'<option value="'+esc(k)+'"'+(k===H_ENTITY?' selected':'')+'>'+esc(k?(hOwn(H_ENT,k)||''):'كل الأنواع')+'</option>').join('');
+  const opts=[''].concat(Object.keys(H_ENT)).map(k=>'<option value="'+esc(k)+'"'+(k===H_ENTITY?' selected':'')+'>'+esc(k?hT(hOwn(H_ENT,k)||''):hT('dh.hist.allTypes'))+'</option>').join('');
   el.innerHTML='<div class="sect">'
     +'<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;margin:0 0 .55rem">'
-      +'<h2 style="margin:0">سجل التغييرات</h2>'
-      +'<span class="tiny muted">كل حركة على بيانات محلك: مين عملها، وإمتى، واللي كان واللي بقى.</span></div>'
+      +'<h2 style="margin:0">'+esc(hT('dh.hist.title'))+'</h2>'
+      +'<span class="tiny muted">'+esc(hT('dh.hist.sub'))+'</span></div>'
     +'<div class="hist-filters">'
-      +'<div><label for="hEnt">نوع السجل</label><select id="hEnt">'+opts+'</select></div>'
-      +'<div><label for="hFrom">من تاريخ</label><input type="date" id="hFrom" value="'+esc(H_FROM)+'"></div>'
-      +'<div><label for="hTo">لحد تاريخ</label><input type="date" id="hTo" value="'+esc(H_TO)+'"></div>'
-      +'<button class="btn btn-ghost btn-sm" id="hReset" type="button">امسح الفلاتر</button>'
+      +'<div><label for="hEnt">'+esc(hT('dh.hist.entity'))+'</label><select id="hEnt">'+opts+'</select></div>'
+      +'<div><label for="hFrom">'+esc(hT('dh.hist.from'))+'</label><input type="date" id="hFrom" value="'+esc(H_FROM)+'"></div>'
+      +'<div><label for="hTo">'+esc(hT('dh.hist.to'))+'</label><input type="date" id="hTo" value="'+esc(H_TO)+'"></div>'
+      +'<button class="btn btn-ghost btn-sm" id="hReset" type="button">'+esc(hT('dh.hist.clear'))+'</button>'
     +'</div>'
     +'<div id="hList"></div></div>';
   const read=()=>{ H_ENTITY=el.querySelector('#hEnt').value||''; H_FROM=el.querySelector('#hFrom').value||''; H_TO=el.querySelector('#hTo').value||''; };
@@ -1252,6 +1385,9 @@ async function hLoad(reset){
     if(until===null){ hLock(H_NO_TZ); return; }
     if(!until){ hDrop(H_BAD_DATE); return; }
   }
+  /* الفترة بالمقلوب (من تاريخ بعد لحد تاريخ): ده فلتر غلط زي التاريخ اللي مش مفهوم،
+     مش سجل فاضي — الرسالة لازم تقول إن الفترة نفسها محتاجة تظبيط */
+  if(H_FROM&&H_TO&&H_FROM>H_TO){ hDrop(H_BAD_RANGE); return; }
   if(reset){
     H_ROWS=[]; H_CURSOR=null; H_MORE=true; H_ERR=''; H_SEEN=new Set();
   }
@@ -1265,7 +1401,7 @@ async function hLoad(reset){
     const r=await SB.rpc('shop_history_read',body,true);
     if(gen!==H_GEN||sig!==hSig()) return;
     if(!r||r.ok!==true){
-      H_ERR=(r&&r.error==='auth')?'الجلسة خلصت — سجّل دخول تاني عشان تشوف السجل.':'مش عارفين نقرا السجل دلوقتي — جرّب تاني.';
+      H_ERR=(r&&r.error==='auth')?'dh.hist.sessionEnded':'dh.hist.loadFail';
       H_MORE=false; H_CURSOR=null;
       return;
     }
@@ -1283,7 +1419,7 @@ async function hLoad(reset){
     if(!Array.isArray(r.rows)){
       H_OK=false; H_LOCKED=true;
       H_ROWS=[]; H_CURSOR=null; H_MORE=false; H_BUSY=false; H_SEEN=new Set();
-      H_ERR='السجل رجع رد مش متوقع — وقفنا التحميل.';
+      H_ERR='dh.hist.badResponse';
       paintHistory();
       return;
     }
@@ -1293,7 +1429,7 @@ async function hLoad(reset){
     if(raw.some(x=>!x||typeof x.id!=='string'||!/^[0-9]+$/.test(x.id)||!hTsOk(x.at))){
       H_OK=false; H_LOCKED=true;
       H_ROWS=[]; H_CURSOR=null; H_MORE=false; H_BUSY=false; H_SEEN=new Set();
-      H_ERR='السجل رجع صف مش متوقع — وقفنا التحميل.';
+      H_ERR='dh.hist.badRow';
       paintHistory();
       return;
     }
@@ -1313,7 +1449,7 @@ async function hLoad(reset){
     H_ERR='';
   }catch(e){
     if(gen!==H_GEN||sig!==hSig()) return;
-    H_ERR=(e&&e.status===401)?'الجلسة خلصت — سجّل دخول تاني عشان تشوف السجل.':'مش عارفين نقرا السجل دلوقتي — جرّب تاني.';
+    H_ERR=(e&&e.status===401)?'dh.hist.sessionEnded':'dh.hist.loadFail';
     H_MORE=false;
   }finally{
     if(gen===H_GEN){ H_BUSY=false; hPaintList(); }
@@ -1332,7 +1468,7 @@ async function hOnAuthChange(){
   H_PROD={}; H_PROD_SIG='';
   H_ENTITY=''; H_FROM=''; H_TO=''; H_OPENED=true; H_LOCKED=true; H_OK=false;
   if(document.getElementById('p-history')) paintHistory();
-  if(!SB.auth.get()){ H_ERR='سجّل دخول تاني عشان تشوف السجل.'; paintHistory(); return; }
+  if(!SB.auth.get()){ H_ERR='dh.hist.signedOut'; paintHistory(); return; }
   if(!sig) return;                 /* جلسة بلا معرّف ثابت: مقفولة وفاضية */
   /* جلسة موجودة مش كفاية: البوابة بتسأل نفس نداء الداشبورد، والقراءة بعدها بس */
   await hOpen();
@@ -4585,6 +4721,9 @@ boot();
         var p=n.parentNode;
         if(!p || SKIP[p.nodeName]) return NodeFilter.FILTER_REJECT;
         if(p.closest && (p.closest('#lsw') || p.closest('#iLangSeg'))) return NodeFilter.FILTER_REJECT;
+        /* شاشة السجل بترسم نصوصها بمفاتيحها (hT) وقت الرسم، فالمطابقة النصية ما بتلمسهاش:
+           مفيش قاموس تاني يقدر يغلب مفتاح، ولا نص قديم بنفس الشكل بياخد مكانه. */
+        if(p.closest && p.closest('#p-history')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }});
       var n;
@@ -4658,9 +4797,13 @@ boot();
                    reviews:'paintReviews',week:'paintWeek',sreq:'paintSiteRequests',history:'paintHistory',
                    design:'paintDesign',info:'paintInfo'};
       var cur=document.querySelector('.tab.on'), t=cur&&cur.dataset.t;
+      /* السجل استثناء من فحص «فيه كتابة مش متحفظة»: فلاتره بتتقرا في الحالة (H_ENTITY/H_FROM/H_TO)
+         وبتترسم تاني بنفس القيم، فإعادة الرسم مش بتضيّع أي كتابة — لكن من غير الاستثناء ده،
+         أول ما المالك يغيّر تاريخ ويفضل على الشاشة، قلب اللغة ما بيعيدش رسمها وتفضل بلغة قديمة. */
+      var SAFE_REPAINT={history:1};
       try{
         var rf=REPAINT[t], rfn=rf&&window[rf];
-        if(typeof rfn==='function' && !isDirty(t)) rfn();
+        if(typeof rfn==='function' && (!isDirty(t)||SAFE_REPAINT[t])) rfn();
         if(typeof paintStats==='function') paintStats();
         if(typeof paintChecklist==='function') paintChecklist();
         if(typeof paintClosedBar==='function') paintClosedBar();
