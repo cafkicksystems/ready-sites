@@ -6,7 +6,7 @@
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts.css?v=45119eed">
 <link rel="stylesheet" href="app.css?v=be53e245">
 <script src="app.js?v=f8d2a08b"></script>
-<script src="/i18n.js?v=8031eb77"></script>
+<script src="/i18n.js?v=80593651"></script>
 <script src="qr.js?v=e5ded8eb"></script>
 <script src="/pause.js?v=03d9105b"></script>
 <style>
@@ -928,6 +928,9 @@ const H_FIELDS={
     min_order:['dh.hist.f.shops.min_order','money'],
     lang:['dh.hist.f.shops.lang','enum'],
     site_type:['dh.hist.f.shops.site_type','enum'],
+    /* نوع المحل نفسه (shops.template): معرّف قالب، مش نص، فبيتقري بمفاتيح الأسماء
+       المعتمدة اللي باقي الموقع بيستخدمها. الحقل ده معروض في حركة التعديل بس. */
+    template:['dh.hist.f.shops.template','enum'],
     kind:['dh.hist.f.shops.kind','enum'],
     prep_minutes:['dh.hist.f.shops.prep_minutes','num'],
     social:['dh.hist.f.shops.social','obj'],
@@ -957,6 +960,10 @@ const H_ENUM={
   lang:{ar:'dh.hist.enum.lang.ar',en:'dh.hist.enum.lang.en'}
 };
 
+/* أنواع المحل: القيمة المخزنة في shops.template معرّف، مش نص، فبتتقري بمفاتيح الأسماء
+   المعتمدة اللي باقي الموقع بيستخدمها في شاشة اختيار النشاط (lp.c…).
+   مفيش قيمة خام على الشاشة، ومفيش سقوط على المفتاح نفسه: معرّف مش في الخريطة = مفيش سطر. */
+const H_TPL={cafe:'lp.c0',barber:'lp.c1',shop:'lp.c2',clothes:'lp.c3',elec:'lp.c4',bakery:'lp.c5',flowers:'lp.c6',pharmacy:'lp.c7',beauty:'lp.c8',gym:'lp.c9',dental:'lp.c10',carwash:'lp.c11',apt:'lp.c12',car:'lp.c13',studio:'lp.c50',laundry:'lp.c51',tailor:'lp.c52'};
 /* كل خرائط الأسماء بتتقري بمفاتيحها هي بس، مش من سلسلة الـ prototype:
    مفتاح زي constructor أو toString مش حقل عندنا ومش بيتعرض ولا بيتعدّ. */
 function hOwn(o,k){ return (o&&Object.prototype.hasOwnProperty.call(o,k))?o[k]:undefined; }
@@ -965,6 +972,14 @@ function hOwn(o,k){ return (o&&Object.prototype.hasOwnProperty.call(o,k))?o[k]:u
    المفتاح بيفضل مفتاح حتى لو النص العربي اتغيّر، فالشاشتين ما يقدروش يتفرّقوا. */
 function hT(k){
   try{ const v=window.RS_T(k); return (typeof v==='string')?v:k; }catch(e){ return k; }
+}
+/* اسم نوع المحل من معرّفه المخزّن. مفيش معرّف في الخريطة أو مفتاح مش في القاموس = null:
+   السطر بيتشال، ومفيش قيمة خام ولا مفتاح بيبان على الشاشة. */
+function hTplLabel(v){
+  const k=hOwn(H_TPL,String(v==null?'':v));
+  if(!k) return null;
+  const s=hT(k);
+  return (typeof s==='string'&&s!==k)?s:null;
 }
 
 /* الوقت بيتعرض بتوقيت القاهرة دايمًا، مهما كان توقيت جهاز اللي فاتح الشاشة.
@@ -1158,6 +1173,12 @@ function hVal(entity,key,v){
     case 'phone': return '<bdi dir="ltr">'+esc(String(v))+'</bdi>';
     case 'currency': return esc(curLabel(v));
     case 'enum': {
+      /* نوع المحل: بيتقرا بمفاتيحه المعتمدة. معرّف مش معروف بيرجع فاضي — مفيش قيمة
+         خام ومفيش مفتاح على الشاشة، وhRow هو اللي بيقرر يعرض السطر أصلًا ولا لأ. */
+      if(entity==='shops'&&key==='template'){
+        const tv=hTplLabel(v);
+        return tv?esc(tv):'';
+      }
       /* نوع النشاط المخزّن (order/booking/rental) هو نفسه اللي بيتعرض — مش معرّف قالب،
          فمفيش أي بحث في TEMPLATES هنا. قيمة مش معروفة بتتعرض زي ما هي. */
       if(entity==='shops'&&key==='kind'){
@@ -1205,8 +1226,24 @@ function hRow(r){
     }else{
       const keys=r.changed.slice();
       const said=new Set();
+      /* نوع النشاط (kind) لو اتغيّر في نفس الحركة، سطره هو اللي بيقول التغيير.
+         سطر تاني لنوع المحل يبقى نفس الحركة مكتوبة مرتين. */
+      const kindShown=(()=>{
+        if(keys.indexOf('kind')<0) return false;
+        const inB=!!before&&Object.prototype.hasOwnProperty.call(before,'kind');
+        const inA=!!after&&Object.prototype.hasOwnProperty.call(after,'kind');
+        return (inB&&!hIsEmpty(before.kind))||(inA&&!hIsEmpty(after.kind));
+      })();
       keys.forEach(k=>{
         const f=hOwn(fields,k);
+        /* نوع المحل: بيتعرض بس لما السلوك يفضل زي ما هو — الحالة اللي كانت بتطلع
+           «التفاصيل مش متاحة هنا» رغم إن التغيير اتسجل. لو النوع نفسه اتغيّر معاه في
+           نفس الحركة، سطر نوع النشاط كفاية. والقيمتين لازم يكونوا معروفين: معرّف مش
+           معروف ما بيتعرضش لا خام ولا بمفتاحه، والسطر بيتشال زي الأول. */
+        if(ent==='shops'&&k==='template'){
+          if(kindShown) return;
+          if(!hTplLabel(before?before[k]:null)||!hTplLabel(after?after[k]:null)) return;
+        }
         if(!f){
           /* حقل قيمته مش متخزنة عندنا أصلًا: بنقول اسمه المعتمد وإنه اتغيّر، من غير قيمة —
              لا فاضي ولا null. مفتاح مش من القايمة المعتمدة بيتشال في صمت: لا اسم ولا عدّ. */
@@ -1237,6 +1274,9 @@ function hRow(r){
   }else if(act==='insert'||act==='delete'){
     const src=(act==='delete')?before:after;
     Object.keys(fields).forEach(k=>{
+      /* نوع المحل معروض في حركة التعديل بس: دي الحالة اللي كانت الرسالة العامة
+         بتخبي فيها التغيير. الإضافة والحذف مش باب لتوسيع الشاشة. */
+      if(ent==='shops'&&k==='template') return;
       const v=src?src[k]:null;
       if(hIsEmpty(v)) return;
       const fd=hOwn(fields,k);

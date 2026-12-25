@@ -259,6 +259,16 @@ try {
   errors.push('product feed: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => l.startsWith('FAIL')).join(' | '));
 }
 
+/* نوع المحل في شاشة السجل: الحقل اللي كان بيتسجل وبيتخبّى ورا رسالة عامة. الفيكستشر
+   بيشغّل hRow على صف بنفس شكل اللي جاي من السيرفر، وبيثبّت إن السطر بيظهر لما السلوك
+   يفضل زي ما هو، وما يتكررش لما النوع نفسه يتغيّر معاه، وما فيه قيمة خام على الشاشة. */
+try {
+  execFileSync(process.execPath, ['scripts/test-history-template.mjs'], { cwd: root, stdio: 'pipe' });
+  notes.push('history: a same-behaviour business-type change names both types from the approved labels; a change with the behaviour prints once, not twice');
+} catch (e) {
+  errors.push('history template field: ' + String((e.stdout || e.stderr || e.message)).split('\n').filter(l => /AssertionError|Error:|must /.test(l)).join(' | '));
+}
+
 notes.push('live security gates: run "node scripts/security-check.mjs" (network; proves create-shop and the auth layer on the deployed site)');
 console.log('pages checked: ' + pages.length);
 for (const n of notes) console.log('  note: ' + n);
