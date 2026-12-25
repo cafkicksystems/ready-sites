@@ -248,14 +248,18 @@ function head(data, handle, origin) {
   if (s.currency) ld.currenciesAccepted = isoCur(s.currency);
   /* the products themselves, as an ItemList of offers: the shop page is the only URL a
      product has today, so this is what tells a crawler what is for sale and at what price */
-  const live = (products || []).filter(p => p && p.name && !p.sold_out && Number(p.price) >= 0);
+  /* المنتج اللي خلص فضل في القايمة ومتعلّم OutOfStock، زي الفيد بالظبط: اللي بيختفي من
+     السكيما بيفقد مكانه عند محرك البحث، واللي بيفضل معلّم «مش متاح» بيرجع زي ما كان.
+     الفيد بقى بيعمل كده من زمان، وصفحة الصنف نفسها بتعلّم OutOfStock — الصفحة كانت
+     الوحيدة اللي بتشيله، فالصفحة والفيد كانوا بيقولوا رقمين مختلفين لنفس المحل. */
+  const listed = (products || []).filter(p => p && p.name && Number(p.price) >= 0);
   const cur = isoCur(s.currency);
-  const list = live.length ? {
+  const list = listed.length ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: (en ? 'Products from ' : 'منتجات ') + name,
-    numberOfItems: live.length,
-    itemListElement: live.slice(0, 60).map((p, i) => ({
+    numberOfItems: listed.length,
+    itemListElement: listed.slice(0, 60).map((p, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       item: Object.assign({
@@ -267,7 +271,8 @@ function head(data, handle, origin) {
           '@type': 'Offer',
           price: String(fromPriceOf(p).price),
           priceCurrency: cur,
-          availability: 'https://schema.org/InStock',
+          /* نفس قاعدة الفيد وصفحة الصنف: خلص، أو كل مقاساته خلصت */
+          availability: (p.sold_out || fromPriceOf(p).allSold) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
           url: url + '/p/' + encodeURIComponent(String(p.id))
         }
       }, (typeof p.image === 'string' && /^https:\/\//.test(p.image)) ? { image: p.image } : {})
