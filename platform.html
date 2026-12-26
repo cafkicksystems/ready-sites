@@ -188,6 +188,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       <a href="#/shops" data-nav="shops"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 21v-6h6v6"/></svg> المحلات</a>
       <div class="grp">المال والنمو</div>
       <a href="#/revenue" data-nav="revenue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg> الإيرادات</a>
+      <a href="#/plans" data-nav="plans"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18.5" cy="17" r="2.2"/></svg> الخطط والأسعار</a>
       <div class="grp">الفريق</div>
       <a href="#/team" data-nav="team"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.3-5.4 6.5-5.4s5.9 2 6.5 5.4"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.6 1.9 5.2 4.4"/></svg> الفريق والصلاحيات</a>
       <div class="grp">الإدارة</div>
@@ -301,6 +302,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       if(state.route === 'shops') return await shops();
       if(state.route === 'shop') return await shopPage(state.param);
       if(state.route === 'revenue') return await revenue();
+      if(state.route === 'plans') return await plans();
       if(state.route === 'team') return await team();
       if(state.route === 'settings') return await settings();
       if(state.route === 'audit') return await audit();
@@ -490,7 +492,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     if(!j || !j.ok) throw new Error('مش مسموح');
     var rows = j.rows || [];
     var html = '<div class="page-h"><div><h1>المحلات</h1><p>' + num(rows.length) + ' محل · دوس على أي محل تشوف تفاصيله</p></div><div class="sp"></div>' +
-      '<input id="sq" type="text" placeholder="دور بالاسم أو الهاندل أو الرقم" value="' + esc(state.q || '') + '" style="max-width:260px"></div>';
+      '<input id="sq" type="text" placeholder="دور بالاسم أو الهاندل أو الرقم" value="' + esc(state.q || '') + '" style="max-width:260px">' +
+      (j.can_create ? '<button class="btn p" id="newShop">محل جديد</button>' : '') + '</div>';
     html += '<div class="card"><div class="card-b" style="padding-top:14px">';
     if(!rows.length){ html += '<div class="empty">مفيش محلات بالبحث ده.</div>'; }
     else {
@@ -508,6 +511,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     }
     html += '</div></div>';
     $('view').innerHTML = html;
+    if($('newShop')) $('newShop').onclick = function(){ shopEditor('create'); };
+    if(can('close_shops')) retentionCard().then(function(c){
+      if(!c || state.route !== 'shops') return;
+      $('view').insertAdjacentHTML('beforeend', c);
+      var pb = $('purgeBtn');
+      if(pb) pb.onclick = async function(){
+        if(!confirm('هتمسح بيانات العملاء (الاسم والتليفون والعنوان) للمحلات اللي عدّت سنتها. الأرقام والمبالغ بتفضل.')) return;
+        await act('console_retention_purge', {}, 'اتنضفت البيانات القديمة.');
+      };
+    });
     var sq = $('sq');
     if(sq){
       var t;
@@ -519,6 +532,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
   /* ---------- one shop ---------- */
   async function shopPage(slug){
     var j = await api('console_shop', { p_slug: slug });
+    if(j && !j.ok && j.error === 'erased'){
+      var r = j.retention || {};
+      $('view').innerHTML = '<div class="page-h"><div><h1>' + esc(r.name || slug) + '</h1>' +
+        '<p>المحل ده اتمسح' + (r.handle ? ' · <span class="ltr">' + esc(r.handle) + '</span>' : '') + '</p></div></div>' +
+        '<div class="card" style="max-width:640px"><div class="card-b">' +
+        '<div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+        '<div class="tile"><div class="lbl">اتمسح في</div><div class="big" style="font-size:1rem">' + dt(r.erased_at) + '</div></div>' +
+        '<div class="tile"><div class="lbl">البيانات محفوظة لحد</div><div class="big" style="font-size:1rem">' + dt(r.retention_until) + '</div><div class="sub">' + num(r.orders_kept) + ' أوردر</div></div></div>' +
+        (r.purged_at ? '<div class="muted" style="margin-top:10px">بيانات العملاء اتمسحت في ' + dt(r.purged_at) + '، والعدّ والمبالغ فضلت.</div>' : '') +
+        '<div style="margin-top:12px"><a class="btn s" href="#/shops">رجوع للمحلات</a></div></div></div>';
+      return;
+    }
     if(!j || !j.ok) throw new Error('المحل مش موجود');
     var s = j.shop || {}, sub = j.sub || {}, o = j.orders || {};
     var st = { retired: s.retired, suspended: sub.suspended, expired: sub.expired, required: sub.required, expires_at: sub.expires_at };
@@ -527,7 +552,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">' +
       '<a class="btn s" target="_blank" rel="noopener" href="/s/' + encodeURIComponent(s.handle || s.slug) + '">افتح الموقع</a>' +
       '<a class="btn s" target="_blank" rel="noopener" href="/renew?s=' + encodeURIComponent(s.handle || s.slug) + '">رابط الدفع</a>' +
+      (j.can_edit ? '<button class="btn s" id="editShop">تعديل البيانات</button>' : '') +
+      (j.can_close && !s.retired ? '<button class="btn s d" id="closeShop">غلق المحل</button>' : '') +
+      (j.can_close && s.retired ? '<button class="btn s d" id="eraseShop">مسح نهائي</button>' : '') +
       '<a class="btn s" href="#/shops">رجوع للمحلات</a></div>';
+    if(s.retired){
+      html += '<div class="card" style="border-color:#f3c7c2;margin-bottom:14px"><div class="card-b" style="padding:12px">' +
+        '<b>المحل مقفول</b> من ' + dtm(s.retired_at) + ' — الرابط مش شغال.' +
+        '<div class="muted" style="margin-top:4px">الأوردرات والبيانات محفوظة لحد ' + dt(s.retention_until) + '، وبعد كده تقدر تمسحها.</div>' +
+        (s.retired_message ? '<div class="muted" style="margin-top:4px">الرسالة اللي بتظهر: ' + esc(s.retired_message) + '</div>' : '') +
+        '</div></div>';
+    }
     html += '<div class="split">';
     html += '<div class="card"><div class="card-h"><div><h2>الاشتراك</h2><p>السعر والمدة والقرار</p></div><div class="sp"></div>' +
       (j.can_plan ? '<button class="btn s" id="setPrice">تعديل السعر والمدة</button>' : '') + '</div><div class="card-b">';
@@ -574,6 +609,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     html += '</div></div>';
     $('view').innerHTML = html;
 
+    if($('editShop')) $('editShop').onclick = function(){ shopEditor('edit', s.slug); };
+    if($('closeShop')) $('closeShop').onclick = function(){ closeShopSheet(s); };
+    if($('eraseShop')) $('eraseShop').onclick = function(){ eraseShopSheet(s); };
     if($('setPrice')) $('setPrice').onclick = async function(){
       var p = prompt('سعر الاشتراك للمحل ده (جنيه). صفر = مفيش سعر:', sub.price || '');
       if(p === null) return;
@@ -615,6 +653,239 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       if(!j || !j.ok) throw new Error((j && j.error) || 'فشل');
       toast(okMsg); render();
     } catch(e){ fail(e); }
+  }
+
+  /* ---------- create, edit, close, erase ---------- */
+  var FORM = null;
+  var ERRMSG = {
+    auth:'مش مسموح', name:'اكتب اسم المحل', owner:'اكتب إيميل صاحب المحل',
+    owner_missing:'مفيش حساب على الموقع بالإيميل ده. ابعتله /join الأول وخليه يعمل حساب بنفس الإيميل.',
+    template:'اختار نوع المحل', handle_format:'الهاندل قصير — ٣ حروف على الأقل',
+    handle_reserved:'الهاندل ده محجوز للنظام', handle_taken:'الهاندل ده مستخدم عند محل تاني',
+    auth_money:'تعديل السعر محتاج صلاحية السعر', confirm:'الهاندل اللي كتبته مش مطابق',
+    retire:'المحل لازم يتقفل الأول', active:'فيه شغل لسه شغال على المحل، اقفله الأول',
+    contact:'مفيش رقم تواصل مسجل للمحل', shop:'المحل مش موجود', missing:'مش موجود', erased:'المحل ده اتمسح'
+  };
+  function errMsg(e){ return ERRMSG[e] || ('مش عارف أكمّل: ' + (e || '')); }
+  function openSheet(html){
+    var w = document.createElement('div');
+    w.className = 'sheet';
+    w.innerHTML = '<div class="scrim"></div><div class="panel" role="dialog" aria-modal="true">' + html + '</div>';
+    document.body.appendChild(w);
+    var c = w.querySelector('[data-close]'); if(c) c.onclick = function(){ w.remove(); };
+    w.querySelector('.scrim').onclick = function(){ w.remove(); };
+    return w;
+  }
+  async function shopFormData(){
+    if(!FORM){ var j = await api('console_shop_form'); if(!j || !j.ok) throw new Error('مش مسموح'); FORM = j; }
+    return FORM;
+  }
+  async function shopEditor(mode, slug){
+    var s = null, f;
+    if(mode === 'edit'){
+      var j = await api('console_shop', { p_slug: slug });
+      if(!j || !j.ok) throw new Error('المحل مش موجود');
+      s = j.shop; FORM = null;
+    }
+    f = await shopFormData();
+    var canMoney = can('edit_plan');
+    var tpl = f.templates || [], plans = f.plans || [], owners = f.owners || [];
+    var tplOpts = tpl.map(function(t){ return '<option value="' + t.k + '"' + (s && s.template === t.k ? ' selected' : '') + '>' + esc(t.ar) + '</option>'; }).join('');
+    var planOpts = plans.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + ' — ' + num(p.price) + ' ج.م / ' + p.period_days + ' يوم</option>'; }).join('');
+    var h = '<div style="display:flex;align-items:center;gap:8px"><div><h3>' +
+        (mode === 'create' ? 'محل جديد' : 'تعديل ' + esc(s.name || s.slug)) + '</h3>' +
+        '<div class="muted" style="font-size:.78rem">' +
+          (mode === 'create' ? 'المحل بيتعمل فاضي، وصاحبه يضيف المنتجات من لوحته' : 'كل تغيير بيتسجل في السجل باسمك') +
+        '</div></div><div style="flex:1"></div><button class="btn s" data-close>إغلاق</button></div>';
+    h += '<div class="field"><label>اسم المحل</label><input type="text" id="sName" value="' + esc(s ? s.name : '') + '" placeholder="مثال: كافيه النخيل"></div>';
+    h += '<div class="field"><label>الهاندل (الرابط)</label><input type="text" id="sHandle" class="ltr" value="' + esc(s ? (s.handle || '') : '') + '" placeholder="nakhla">' +
+      '<div class="muted" style="font-size:.74rem">' + (mode === 'create' ? 'سيبها فاضية ونجيبها من الاسم. ' : '') + 'لو غيّرتها الرابط القديم بيقف.</div></div>';
+    h += '<div class="row"><div class="field"><label>نوع المحل</label><select id="sTpl">' + tplOpts + '</select></div>' +
+      '<div class="field" style="flex:0 0 130px"><label>لغة الموقع</label><select id="sLang">' +
+        '<option value="ar"' + (s && s.lang === 'en' ? '' : ' selected') + '>عربي</option>' +
+        '<option value="en"' + (s && s.lang === 'en' ? ' selected' : '') + '>English</option></select></div></div>';
+    h += '<div class="field"><label>إيميل صاحب المحل</label><input type="email" id="sOwner" class="ltr" list="ownerList" value="' +
+      esc(s ? (s.owner_email || '') : '') + '" placeholder="owner@example.com">' +
+      '<datalist id="ownerList">' + owners.map(function(e){ return '<option value="' + esc(e) + '">'; }).join('') + '</datalist>' +
+      '<div class="muted" style="font-size:.74rem">لازم يكون عامل حساب على الموقع بنفس الإيميل.</div></div>';
+    if(mode === 'create' && planOpts){
+      h += '<div class="field"><label>خطة (اختياري)</label><select id="sPlan"><option value="">بدون خطة — اكتب السعر بنفسك</option>' + planOpts + '</select>' +
+        '<div class="muted" style="font-size:.74rem">بتجيب السعر والمدة ونوع المحل لوحدها.</div></div>';
+    }
+    h += '<div class="row"><div class="field"><label>السعر (ج.م)</label><input type="number" id="sPrice" value="' +
+      (s && s.sub_price != null ? Number(s.sub_price) : '') + '"' + (canMoney ? '' : ' disabled') + ' placeholder="0"></div>' +
+      '<div class="field"><label>المدة (يوم)</label><input type="number" id="sDays" value="' +
+      (s && s.sub_period_days ? Number(s.sub_period_days) : 30) + '"' + (canMoney ? '' : ' disabled') + '></div></div>';
+    if(!canMoney) h += '<div class="muted" style="font-size:.74rem;margin-bottom:6px">السعر والمدة محتاجين صلاحية السعر.</div>';
+    if(mode === 'create') h += '<div class="muted" style="font-size:.78rem">لو حطيت سعر، الاشتراك بيبدأ من دلوقتي ويخلص بعد المدة.</div>';
+    h += '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn p" id="sSave" style="flex:1">' +
+      (mode === 'create' ? 'اعمل المحل' : 'احفظ التعديل') + '</button><button class="btn s" data-close>إلغاء</button></div>';
+    var w = openSheet(h);
+    var v = function(id){ var el = w.querySelector(id); return el ? String(el.value || '').trim() : ''; };
+    var planSel = w.querySelector('#sPlan');
+    if(planSel) planSel.onchange = function(){
+      var p = null; for(var i = 0; i < plans.length; i++) if(String(plans[i].id) === planSel.value) p = plans[i];
+      if(!p) return;
+      if(w.querySelector('#sPrice')) w.querySelector('#sPrice').value = Number(p.price);
+      if(w.querySelector('#sDays')) w.querySelector('#sDays').value = p.period_days;
+      if(p.template && w.querySelector('#sTpl')) w.querySelector('#sTpl').value = p.template;
+    };
+    w.querySelector('#sSave').onclick = async function(){
+      var b = this; b.disabled = true;
+      var body = { name: v('#sName'), handle: v('#sHandle'), template: v('#sTpl'), lang: v('#sLang'), owner_email: v('#sOwner') };
+      if(mode === 'create' && v('#sPlan')) body.plan_id = v('#sPlan');
+      if(canMoney && w.querySelector('#sPrice')){ body.price = Number(v('#sPrice') || 0); body.period_days = Number(v('#sDays') || 30); }
+      try {
+        var r = mode === 'create'
+          ? await api('console_shop_create', { p: body })
+          : await api('console_shop_update', { p_slug: slug, p: body });
+        if(!r || !r.ok) throw new Error(errMsg(r && r.error));
+        w.remove(); FORM = null;
+        toast(mode === 'create' ? 'اتعمل المحل: ' + r.handle : 'اتحفظ التعديل');
+        if(mode === 'create') location.hash = '#/shop/' + encodeURIComponent(r.slug);
+        else render();
+      } catch(e){ fail(e); b.disabled = false; }
+    };
+  }
+
+  function closeShopSheet(s){
+    var h = '<div style="display:flex;align-items:center;gap:8px"><div><h3>غلق ' + esc(s.name || s.slug) + '</h3>' +
+      '<div class="muted" style="font-size:.78rem">الرابط بيقف على طول</div></div><div style="flex:1"></div><button class="btn s" data-close>إغلاق</button></div>';
+    h += '<div class="card" style="margin:10px 0"><div class="card-b" style="padding:12px">' +
+      '<div style="font-size:.86rem">اللي بيحصل:</div>' +
+      '<ul style="margin:6px 0 0;padding-inline-start:18px;font-size:.84rem;line-height:1.7">' +
+      '<li>الموقع بيتقفل، والرابط بيقول «المحل اتقفل».</li>' +
+      '<li>مش هيتفتح تاني — الغلق مش إيقاف.</li>' +
+      '<li>بيانات المحل والأوردرات بتفضل معانا سنة كاملة.</li></ul></div></div>';
+    h += '<div class="field"><label>رسالة تظهر للعميل (اختياري)</label><input type="text" id="cMsg" maxlength="300" placeholder="مثال: شكراً لكل اللي طلب مننا"></div>';
+    h += '<label class="switch" style="margin:6px 0 14px"><input type="checkbox" id="cContact"> اعرض رقم التواصل بتاع المحل في صفحة الغلق</label>';
+    h += '<div style="display:flex;gap:8px"><button class="btn d" id="cSave" style="flex:1">اقفل المحل</button><button class="btn s" data-close>إلغاء</button></div>';
+    var w = openSheet(h);
+    w.querySelector('#cSave').onclick = async function(){
+      var b = this; b.disabled = true;
+      try {
+        var r = await api('console_shop_close', { p_slug: s.slug, p_message: w.querySelector('#cMsg').value.trim(), p_show_contact: w.querySelector('#cContact').checked });
+        if(!r || !r.ok) throw new Error(errMsg(r && r.error));
+        w.remove(); toast('اتقفل المحل. البيانات محفوظة لحد ' + dt(r.retention_until)); render();
+      } catch(e){ fail(e); b.disabled = false; }
+    };
+  }
+
+  function eraseShopSheet(s){
+    var until = s.retention_until || null;
+    var h = '<div style="display:flex;align-items:center;gap:8px"><div><h3>مسح ' + esc(s.name || s.slug) + ' نهائي</h3>' +
+      '<div class="muted" style="font-size:.78rem">مش بيتعمل undo</div></div><div style="flex:1"></div><button class="btn s" data-close>إغلاق</button></div>';
+    h += '<div class="card" style="margin:10px 0;border-color:#f3c7c2"><div class="card-b" style="padding:12px">' +
+      '<div style="font-size:.86rem">اللي بيتمسح دلوقتي:</div>' +
+      '<ul style="margin:6px 0 0;padding-inline-start:18px;font-size:.84rem;line-height:1.7">' +
+      '<li>الموقع والمنتجات والإعدادات والهاندل.</li>' +
+      '<li>الحجوزات والكوبونات والتقييمات.</li></ul>' +
+      '<div style="font-size:.86rem;margin-top:10px">اللي بيفضل:</div>' +
+      '<ul style="margin:6px 0 0;padding-inline-start:18px;font-size:.84rem;line-height:1.7">' +
+      '<li>أوردرات المحل بتتحفظ عندنا لحد <b>' + (until ? dt(until) : 'سنة من الغلق') + '</b>، وبعدها بيانات العميل بتتمسح ويفضل العدّ.</li>' +
+      '<li>سجل المدفوعات بيفضل في الإيرادات.</li></ul></div></div>';
+    h += '<div class="field"><label>اكتب الهاندل <span class="ltr">' + esc(s.handle || s.slug) + '</span> للتأكيد</label>' +
+      '<input type="text" id="eConf" class="ltr" placeholder="' + esc(s.handle || s.slug) + '"></div>';
+    h += '<div style="display:flex;gap:8px"><button class="btn d" id="eSave" style="flex:1" disabled>امسح نهائي</button><button class="btn s" data-close>إلغاء</button></div>';
+    var w = openSheet(h);
+    var conf = w.querySelector('#eConf'), btn = w.querySelector('#eSave');
+    conf.oninput = function(){ btn.disabled = conf.value.trim().toLowerCase() !== String(s.handle || s.slug).toLowerCase(); };
+    btn.onclick = async function(){
+      btn.disabled = true;
+      try {
+        var r = await api('console_shop_erase', { p_slug: s.slug, p_confirm: conf.value.trim() });
+        if(!r || !r.ok) throw new Error(errMsg(r && r.error));
+        w.remove(); toast('اتمسح. الأوردرات محفوظة لحد ' + dt(r.retention_until)); location.hash = '#/shops';
+      } catch(e){ fail(e); btn.disabled = false; }
+    };
+  }
+
+  /* ---------- the plan catalogue ---------- */
+  function planSheet(p){
+    var tpl = (FORM && FORM.templates) || [];
+    var tplOpts = '<option value="">أي نوع</option>' + tpl.map(function(t){ return '<option value="' + t.k + '"' + (p && p.template === t.k ? ' selected' : '') + '>' + esc(t.ar) + '</option>'; }).join('');
+    var h = '<div style="display:flex;align-items:center;gap:8px"><div><h3>' + (p ? 'تعديل خطة' : 'خطة جديدة') + '</h3>' +
+      '<div class="muted" style="font-size:.78rem">السعر والمدة اللي بيتحطوا على المحل بضغطة</div></div><div style="flex:1"></div><button class="btn s" data-close>إغلاق</button></div>';
+    h += '<div class="field"><label>اسم الخطة</label><input type="text" id="pName" value="' + esc(p ? p.name : '') + '" placeholder="مثال: باقة ٣ شهور"></div>';
+    h += '<div class="row"><div class="field"><label>السعر (ج.م)</label><input type="number" id="pPrice" value="' + (p ? Number(p.price) : '') + '"></div>' +
+      '<div class="field"><label>المدة (يوم)</label><input type="number" id="pDays" value="' + (p && p.period_days ? p.period_days : 30) + '"></div></div>';
+    h += '<div class="row"><div class="field"><label>نوع المحل</label><select id="pTpl">' + tplOpts + '</select></div>' +
+      '<div class="field" style="flex:0 0 120px"><label>الترتيب</label><input type="number" id="pSort" value="' + (p && p.sort != null ? p.sort : 100) + '"></div></div>';
+    h += '<div class="field"><label>ملاحظة (اختياري)</label><input type="text" id="pNote" value="' + esc(p ? p.note : '') + '"></div>';
+    h += '<label class="switch" style="margin:6px 0 14px"><input type="checkbox" id="pActive"' + (!p || p.active ? ' checked' : '') + '> ظاهرة في الاختيار</label>';
+    h += '<div style="display:flex;gap:8px"><button class="btn p" id="pSave" style="flex:1">احفظ</button><button class="btn s" data-close>إلغاء</button></div>';
+    var w = openSheet(h);
+    w.querySelector('#pSave').onclick = async function(){
+      var b = this; b.disabled = true;
+      var v = function(id){ var el = w.querySelector(id); return el ? String(el.value || '').trim() : ''; };
+      var body = { id: p ? p.id : null, name: v('#pName'), price: Number(v('#pPrice') || 0), period_days: Number(v('#pDays') || 30),
+        template: v('#pTpl'), note: v('#pNote'), sort: Number(v('#pSort') || 100), active: w.querySelector('#pActive').checked };
+      try {
+        var r = await api('console_plan_save', { p: body });
+        if(!r || !r.ok) throw new Error(errMsg(r && r.error));
+        w.remove(); toast('اتحفظت الخطة.'); render();
+      } catch(e){ fail(e); b.disabled = false; }
+    };
+  }
+
+  async function plans(){
+    var j = await api('console_plans_list');
+    if(!j || !j.ok) throw new Error('مش مسموح');
+    var rows = j.rows || [];
+    var html = '<div class="page-h"><div><h1>الخطط والأسعار</h1><p>بتختار منها وانت بتعمل محل، والسعر والمدة بيتحطوا لوحدهم</p></div>' +
+      (j.can_edit ? '<div class="sp"></div><button class="btn p" id="newPlan">خطة جديدة</button>' : '') + '</div>';
+    html += '<div class="card"><div class="card-b" style="padding-top:14px">';
+    if(!rows.length){
+      html += '<div class="empty">مفيش خطط لسه.' + (j.can_edit ? ' اعمل أول واحدة — اسمها وسعرها ومدة صلاحيتها.' : '') + '</div>';
+    } else {
+      html += '<table><thead><tr><th>الخطة</th><th>السعر</th><th>المدة</th><th>النوع</th><th>الحالة</th><th></th></tr></thead><tbody>';
+      rows.forEach(function(p){
+        html += '<tr><td><b>' + esc(p.name) + '</b>' + (p.note ? '<div class="muted" style="font-size:.74rem">' + esc(p.note) + '</div>' : '') + '</td>' +
+          '<td><b>' + money(p.price) + '</b></td><td>' + num(p.period_days) + ' يوم</td>' +
+          '<td class="muted">' + esc(p.template || 'أي نوع') + '</td>' +
+          '<td>' + (p.active ? '<span class="pill ok">ظاهرة</span>' : '<span class="pill mut">مخفية</span>') + '</td>' +
+          '<td>' + (j.can_edit ? '<button class="btn s" data-edit="' + p.id + '">تعديل</button> <button class="btn s d" data-del="' + p.id + '">شيل</button>' : '') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div></div>';
+    $('view').innerHTML = html;
+    if($('newPlan')) $('newPlan').onclick = function(){ planSheet(null); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'), function(b){
+      b.onclick = function(){
+        var id = Number(b.dataset.edit), p = null;
+        rows.forEach(function(x){ if(Number(x.id) === id) p = x; });
+        planSheet(p);
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function(b){
+      b.onclick = async function(){
+        if(!confirm('هتشيل الخطة دي؟ المحلات اللي عليها مش هتتأثر.')) return;
+        await act('console_plan_remove', { p_id: Number(b.dataset.del) }, 'اتشالت الخطة.');
+      };
+    });
+  }
+
+  /* ---------- what we kept after erasing ---------- */
+  async function retentionCard(){
+    var j;
+    try { j = await api('console_retention_list'); } catch(e){ return ''; }
+    if(!j || !j.ok) return '';
+    var rows = j.rows || [];
+    if(!rows.length) return '';
+    var html = '<div class="card"><div class="card-h"><div><h2>محلات اتمسحت</h2>' +
+      '<p>بيانات العملاء بتفضل سنة من الغلق، وبعدها بتتمسح</p></div><div class="sp"></div>' +
+      (j.can_purge && j.due_count ? '<button class="btn s d" id="purgeBtn">امسح بيانات ' + j.due_count + ' محل عدّت سنتهم</button>' : '') + '</div><div class="card-b">';
+    html += '<table><thead><tr><th>المحل</th><th>اتمسح في</th><th>محفوظ لحد</th><th>أوردرات</th><th>الحالة</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html += '<tr><td><b>' + esc(r.name || r.slug) + '</b><div class="muted ltr" style="font-size:.74rem">' + esc(r.handle || '') + '</div></td>' +
+        '<td class="muted">' + dt(r.erased_at) + '</td><td class="muted">' + dt(r.retention_until) + '</td>' +
+        '<td>' + num(r.orders_kept) + '</td>' +
+        '<td>' + (r.purged_at ? '<span class="pill mut">اتنضفت ' + dt(r.purged_at) + '</span>'
+          : r.due ? '<span class="pill warn">جاهز للتنضيف</span>' : '<span class="pill ok">محفوظ</span>') + '</td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+    return html;
   }
 
   /* ---------- revenue ---------- */
@@ -660,7 +931,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     ['stop_shops','الإيقاف'],
     ['view_audit','السجل'],
     ['manage_people','الفريق'],
-    ['settings','الإعدادات']
+    ['settings','الإعدادات'],
+    ['create_shops','إنشاء محل'],
+    ['edit_shops','تعديل محل'],
+    ['close_shops','غلق ومسح']
   ];
   var PRESETS = { owner:'مالك', manager:'مدير', accountant:'محاسب', followup:'متابعة', viewer:'قراءة' };
   async function team(){
@@ -763,7 +1037,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
   /* ---------- audit ---------- */
   var ACT = { payment_request:'طلب دفع', payment_accept:'قبول دفع', payment_reject:'رفض دفع',
     plan_extend:'تمديد خطة', plan_edit:'تعديل خطة', plan_expired:'انتهاء خطة', subscribe:'اشتراك',
-    shop_suspend:'إيقاف محل', shop_restore:'فك إيقاف', person_save:'صلاحيات', person_remove:'شيل من الفريق' };
+    shop_suspend:'إيقاف محل', shop_restore:'فك إيقاف', person_save:'صلاحيات', person_remove:'شيل من الفريق',
+    shop_create:'إنشاء محل', shop_edit:'تعديل محل', shop_close:'غلق محل', shop_erase:'مسح محل',
+    plan_save:'خطة', plan_remove:'شيل خطة', retention_purge:'تنضيف بيانات قديمة' };
   async function audit(){
     var j = await api('platform_audit_page', { p_limit: 300 });
     if(!j || !j.ok) throw new Error('مش مسموح');
@@ -779,6 +1055,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
         if(d.days) bits.push(d.days + ' يوم');
         if(d.amount !== undefined) bits.push('مبلغ ' + d.amount);
         if(d.email) bits.push(d.email);
+        if(d.owner) bits.push(d.owner);
+        if(d.handle && d.handle.length === 2) bits.push('الهاندل ' + d.handle[0] + ' ← ' + d.handle[1]);
+        else if(typeof d.handle === 'string' && d.handle) bits.push('الهاندل ' + d.handle);
+        if(d.name && d.name.length === 2) bits.push('الاسم ' + d.name[0] + ' ← ' + d.name[1]);
+        else if(typeof d.name === 'string' && d.name) bits.push(d.name);
+        if(d.template && d.template.length === 2) bits.push('النوع ' + d.template[0] + ' ← ' + d.template[1]);
+        if(d.orders_kept) bits.push('اتحفظ ' + d.orders_kept + ' أوردر');
+        if(d.orders) bits.push(d.orders + ' أوردر');
+        if(d.plan) bits.push('خطة ' + d.plan);
         html += '<tr><td class="muted">' + dtm(r.at) + '</td><td><b>' + esc(ACT[r.action] || r.action) + '</b>' +
           (bits.length ? '<div class="muted" style="font-size:.74rem">' + esc(bits.join(' · ')) + '</div>' : '') + '</td>' +
           '<td class="muted ltr">' + esc(r.by || '') + (r.name ? '<div style="font-size:.72rem">' + esc(r.name) + '</div>' : '') + '</td>' +
@@ -810,7 +1095,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     $('whoAv').textContent = (me.name || me.email || '؟').trim().charAt(0);
     $('whoRole').textContent = PRESETS[me.preset] || me.preset || '';
     // hide what this account cannot use
-    var map = { revenue:'view_money', team:'manage_people', settings:'settings', audit:'view_audit', payments:'view_shops', shops:'view_shops' };
+    var map = { revenue:'view_money', plans:'view_money', team:'manage_people', settings:'settings', audit:'view_audit', payments:'view_shops', shops:'view_shops' };
     Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function(a){
       var need = map[a.getAttribute('data-nav')];
       if(need && !can(need)) a.style.display = 'none';
@@ -820,7 +1105,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
   $('signin').onclick = async function(){ try { await window.AuthUI.open({ mode: 'in' }); await boot(); } catch(e){} };
   $('out').onclick = function(){ SB.auth.clear(); location.reload(); };
   $('bell').onclick = function(){ location.hash = '#/payments'; };
-  $('addBtn').onclick = function(){ location.hash = '#/shops'; };
+  $('addBtn').onclick = function(){
+    if(can('create_shops')) return shopEditor('create');
+    location.hash = '#/shops';
+  };
   $('q').onkeydown = function(e){ if(e.key === 'Enter'){ state.q = $('q').value; location.hash = '#/shops'; render(); } };
   window.addEventListener('hashchange', route);
   boot();
