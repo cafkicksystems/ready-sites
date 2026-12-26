@@ -885,6 +885,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     owner_missing:'مفيش حساب على الموقع بالإيميل ده. ابعتله /join الأول وخليه يعمل حساب بنفس الإيميل.',
     template:'اختار نوع المحل', handle_format:'الهاندل قصير — ٣ حروف على الأقل',
     handle_reserved:'الهاندل ده محجوز للنظام', handle_taken:'الهاندل ده مستخدم عند محل تاني',
+    handle_required:'اكتب اسم الدومين الأول — إجباري', handle_retired:'الاسم ده كان لمحل اتقفل — مش متاح',
+    handle_alias:'الاسم ده محجوز كرابط قديم',
     auth_money:'تعديل السعر محتاج صلاحية السعر', confirm:'الهاندل اللي كتبته مش مطابق',
     retire:'المحل لازم يتقفل الأول', active:'فيه شغل لسه شغال على المحل، اقفله الأول',
     contact:'مفيش رقم تواصل مسجل للمحل', shop:'المحل مش موجود', missing:'مش موجود', erased:'المحل ده اتمسح'
@@ -921,8 +923,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
           (mode === 'create' ? 'المحل بيتعمل فاضي، وصاحبه يضيف المنتجات من لوحته' : 'كل تغيير بيتسجل في السجل باسمك') +
         '</div></div><div style="flex:1"></div><button class="btn s" data-close>إغلاق</button></div>';
     h += '<div class="field"><label>اسم المحل</label><input type="text" id="sName" value="' + esc(s ? s.name : '') + '" placeholder="مثال: كافيه النخيل"></div>';
-    h += '<div class="field"><label>الهاندل (الرابط)</label><input type="text" id="sHandle" class="ltr" value="' + esc(s ? (s.handle || '') : '') + '" placeholder="nakhla">' +
-      '<div class="muted" style="font-size:.74rem">' + (mode === 'create' ? 'سيبها فاضية ونجيبها من الاسم. ' : '') + 'لو غيّرتها الرابط القديم بيقف.</div></div>';
+    h += '<div class="field"><label>اسم الدومين (الرابط) — إجباري</label>' +
+      '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+        '<span class="muted ltr" style="font-size:.76rem">readysites-eg.pages.dev/s/</span>' +
+        '<input type="text" id="sHandle" class="ltr" style="flex:1;min-width:140px" autocomplete="off" value="' + esc(s ? (s.handle || '') : '') + '" placeholder="nakhla">' +
+      '</div>' +
+      '<div id="sHState" class="muted" style="font-size:.75rem;margin-top:5px">٣ حروف على الأقل — حروف إنجليزي وأرقام وشرطة. لازم يكون فاضي على مستوى المنصة كلها.</div>' +
+      '<div id="sHSug" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px"></div>' +
+      (mode === 'edit' ? '<div class="muted" style="font-size:.74rem;margin-top:4px">لو غيّرتها الرابط القديم بيقف.</div>' : '') +
+      '</div>';
     h += '<div class="row"><div class="field"><label>نوع المحل</label><select id="sTpl">' + tplOpts + '</select></div>' +
       '<div class="field" style="flex:0 0 130px"><label>لغة الموقع</label><select id="sLang">' +
         '<option value="ar"' + (s && s.lang === 'en' ? '' : ' selected') + '>عربي</option>' +
@@ -945,6 +954,43 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       (mode === 'create' ? 'اعمل المحل' : 'احفظ التعديل') + '</button><button class="btn s" data-close>إلغاء</button></div>';
     var w = openSheet(h);
     var v = function(id){ var el = w.querySelector(id); return el ? String(el.value || '').trim() : ''; };
+    /* اسم الدومين: التحقق من السيرفر، والاقتراحات متحققة وقت العرض */
+    var hEl = w.querySelector('#sHandle'), hState = w.querySelector('#sHState'), hSug = w.querySelector('#sHSug');
+    var hOk = !!(mode === 'edit' && s && String(s.handle || '') && String(hEl.value || '').trim().toLowerCase() === String(s.handle).toLowerCase());
+    var hT = null;
+    function syncSave(){ var b = w.querySelector('#sSave'); if(b) b.disabled = !hOk; }
+    async function checkHandle(){
+      var val = hEl.value.trim();
+      hSug.innerHTML = '';
+      if(!val){ hOk = false; hState.style.color = ''; hState.textContent = 'اكتب الاسم — ده اللي هيبقى رابط المحل.'; syncSave(); return; }
+      hState.style.color = ''; hState.textContent = 'بنتأكد…';
+      try {
+        var r = await api('console_handle_check', { p_handle: val, p_exclude_slug: mode === 'edit' ? slug : null });
+        if(!r || !r.ok) throw new Error('check');
+        var M = { free:'متاح', taken:'مستخدم عند محل تاني', retired:'اسم محل قديم اتقفل — مش متاح',
+          alias:'محجوز كرابط قديم', reserved:'محجوز للنظام', format:'قصير أو مش صالح — ٣ حروف على الأقل' };
+        hOk = r.free === true;
+        hState.style.color = hOk ? '#1d7a4d' : '#b3261e';
+        hState.textContent = (hOk ? '✓ ' : '✕ ') + (M[r.state] || r.state) + (hOk ? ' · readysites-eg.pages.dev/s/' + r.handle : '');
+        var sug = r.suggestions || [];
+        if(sug.length){
+          var lb = document.createElement('span'); lb.className = 'muted'; lb.style.fontSize = '.74rem'; lb.textContent = 'بدائل فاضية:';
+          hSug.appendChild(lb);
+          sug.forEach(function(x){
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'btn s';
+            b.style.fontSize = '.74rem'; b.style.padding = '4px 9px'; b.textContent = x;
+            b.onclick = function(){ hEl.value = x; checkHandle(); };
+            hSug.appendChild(b);
+          });
+        }
+      } catch(e){ hOk = false; hState.style.color = '#b3261e'; hState.textContent = 'مش قادر أتأكد من الاسم دلوقتي — جرّب تاني.'; }
+      syncSave();
+    }
+    hEl.oninput = function(){ clearTimeout(hT); hT = setTimeout(checkHandle, 420); };
+    hEl.onblur = function(){ clearTimeout(hT); checkHandle(); };
+    if(mode === 'create') { hOk = false; }
+    syncSave();
+    if(mode === 'edit' && !hOk) checkHandle();
     var planSel = w.querySelector('#sPlan');
     if(planSel) planSel.onchange = function(){
       var p = null; for(var i = 0; i < plans.length; i++) if(String(plans[i].id) === planSel.value) p = plans[i];
@@ -971,7 +1017,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
         toast(mode === 'create' ? 'اتعمل المحل: ' + r.handle : 'اتحفظ التعديل');
         if(mode === 'create') location.hash = '#/shop/' + encodeURIComponent(r.slug);
         else render();
-      } catch(e){ fail(e); b.disabled = false; }
+      } catch(e){ fail(e); syncSave(); }
     };
   }
 
