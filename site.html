@@ -921,6 +921,11 @@ function paint(){
     document.body.classList.add('menu-mode');
   }
   const initial = (sname()||'م').trim().charAt(0);
+  /* اللوجو المرفوع بيلغي الحرف. دايمًا <img> مش inline، وبيتحمّل من التخزين العام. */
+  const logoSrc = (shop && shop.logo) ? (SB.url + '/storage/v1/object/public/shop-images/' + shop.logo) : '';
+  const logoHTML = logoSrc
+    ? `<img src="${esc(logoSrc)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff">`
+    : esc(initial);
   const hrsTxt=String(shop.hours||'').trim(), hasHours=!!hrsTxt&&!/^[-–—\s]+$/.test(hrsTxt);
   const mapUrl = (!addrIsTemplate()&&shop.address)?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shop.address):'';
   /* ثلاث سطور الشروط: بيوصل امتى، إزاي تطلب ترجّع أو تلغي، والمدة لكل واحدة.
@@ -944,7 +949,7 @@ function paint(){
   app.innerHTML = `
   ${menuPending()?`<div class="gate-bar" dir="auto">${tx('gate.menu')}</div>`:(orderGated()?`<div class="gate-bar" dir="auto">${tx(gateOffKey())}</div>`:'')}
   <header class="topbar"><div class="wrap"><div class="in">
-    <div class="logo">${esc(initial)}</div>
+    <div class="logo">${logoHTML}</div>
     <div class="brand"><span dir="auto">${esc(sname())}</span><small dir="auto">${esc(stag())}</small></div>
     <div class="spacer"></div>
     ${canEn()?`<div class="langbar top-lang"><button type="button" class="lang-b" data-lang="ar">AR</button><button type="button" class="lang-b" data-lang="en">EN</button></div>`:''}
@@ -977,7 +982,7 @@ function paint(){
   </main>
   ${shop.demo?`<section class="demo-pitch"><div class="wrap"><p>${tx('demo.pitchQ')} <a href="/start">${tx('demo.pitchCta')}</a></p></div></section>`:''}
   <footer class="foot"><div class="wrap"><div class="fcols">
-    <div><div class="fb"><div class="logo">${esc(initial)}</div><div><b dir="auto" style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div><a class="fl" href="/track?s=${encodeURIComponent(shop.handle||shop.slug)}" style="margin-top:.6rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><span>${tx('foot.track')}</span></a></div>
+    <div><div class="fb"><div class="logo">${logoHTML}</div><div><b dir="auto" style="color:var(--text)">${esc(sname())}</b><div class="tiny">${esc(stag())}</div></div></div><a class="fl" href="/track?s=${encodeURIComponent(shop.handle||shop.slug)}" style="margin-top:.6rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><span>${tx('foot.track')}</span></a></div>
     <div><h3>${tx('contact')}</h3>
       ${phOk(shop.phone)?`<a class="fl" href="tel:${esc(window.phoneDigits?phoneDigits(phOk(shop.phone)):phOk(shop.phone))}">${I.phone}<span dir="ltr">${esc(latIfEn(phOk(shop.phone)))}</span></a>`:''}
       ${waNum()?`<a class="fl" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">${I.wa}<span>${tx('wa.name')}</span></a>`:''}

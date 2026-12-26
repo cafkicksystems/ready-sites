@@ -4203,6 +4203,19 @@ function drawShopQR(scope){
 function paintInfo(){
   const el=document.getElementById('p-info');
   el.innerHTML = `<div class="sect"><h2>بيانات المحل</h2>
+    <div style="display:flex;gap:.8rem;align-items:flex-start;flex-wrap:wrap;margin:.2rem 0 .9rem">
+      <div id="logoPrev" style="width:64px;height:64px;border-radius:14px;border:1px solid rgba(0,0,0,.12);display:grid;place-items:center;overflow:hidden;background:#fff">${SHOP.logo?`<img src="${esc(SB.url + '/storage/v1/object/public/shop-images/' + SHOP.logo)}" alt="" style="width:100%;height:100%;object-fit:contain">`:'<span class="tiny muted">مفيش</span>'}</div>
+      <div style="flex:1;min-width:200px">
+        <label for="logoFile">لوجو المحل</label>
+        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <p class="tiny muted" style="margin:.3rem 0 .45rem">PNG أو JPG أو WebP أو SVG · أقصى ٥١٢ كيلوبايت. أي SVG فيه كود أو مرجع خارجي بيترفض.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" type="button" id="logoUp">ارفع اللوجو</button>
+          ${SHOP.logo?'<button class="btn btn-ghost btn-sm" type="button" id="logoDel">شيل اللوجو</button>':''}
+        </div>
+        <p class="tiny" id="logoMsg" role="alert" style="margin:.35rem 0 0"></p>
+      </div>
+    </div>
     <label>اسم المحل</label><input id="iName" aria-label="اسم المحل" value="${esc(SHOP.name||'')}">
     <label>وصف قصير</label><input id="iTag" aria-label="وصف قصير" value="${esc(SHOP.tagline||'')}" placeholder="مثال: قهوة مختصة وأكل طازة">
     <label>لغة المتجر الافتراضية</label>
@@ -4369,6 +4382,39 @@ function paintInfo(){
     <button class="btn btn-danger btn-block" id="delShop" disabled>${RS_T(SHOP.erase_pending?'dh.life.eraseRetry':'dh.life.eraseButton')}</button>
     <p class="tiny" id="eraseFeedback" role="alert" hidden></p>`:''}
   </div>`;
+  /* اللوجو: نفس بوابة /api/shop-logo اللي في اللوحة — نفس التنظيف ونفس الحدود */
+  const logoUpBtn=el.querySelector('#logoUp');
+  if(logoUpBtn) logoUpBtn.onclick=async()=>{
+    const f=el.querySelector('#logoFile').files&&el.querySelector('#logoFile').files[0];
+    const msg=el.querySelector('#logoMsg');
+    if(!f){ msg.textContent='اختار ملف الأول'; msg.style.color='#b91c1c'; return; }
+    logoUpBtn.disabled=true; msg.style.color=''; msg.textContent='بنرفع وبننضف…';
+    try{
+      const fd=new FormData(); fd.append('slug',SLUG); fd.append('file',f);
+      const tok=await SB.auth.token();
+      const r=await fetch('/api/shop-logo',{method:'POST',headers:{Authorization:'Bearer '+tok},body:fd});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok){
+        const M={too_big:'الملف أكبر من ٥١٢ كيلوبايت',type:'النوع مش مسموح — PNG أو JPG أو WebP أو SVG',
+          svg_unsafe:'الـSVG فيه كود أو مرجع خارجي — اترفض',auth:'مش مسموح',upload:'الرفع فشل',empty:'الملف فاضي'};
+        throw new Error(M[j.error]||'مش عارفين نرفع');
+      }
+      SHOP.logo=j.path;
+      el.querySelector('#logoPrev').innerHTML='<img src="'+esc(SB.url+'/storage/v1/object/public/shop-images/'+j.path+'?v='+Date.now())+'" alt="" style="width:100%;height:100%;object-fit:contain">';
+      msg.style.color=''; msg.textContent='اترفع. هيظهر في صفحة المحل على طول.';
+      toast('اترفع اللوجو');
+    }catch(e){ msg.style.color='#b91c1c'; msg.textContent=(e&&e.message)||'مش عارفين نرفع'; }
+    logoUpBtn.disabled=false;
+  };
+  const logoDelBtn=el.querySelector('#logoDel');
+  if(logoDelBtn) logoDelBtn.onclick=async()=>{
+    logoDelBtn.disabled=true;
+    try{ const r=await SB.rpc('shop_logo_set',{p_slug:SLUG,p_path:''},true);
+      if(r&&r.ok){ SHOP.logo=''; el.querySelector('#logoPrev').innerHTML='<span class="tiny muted">مفيش</span>'; el.querySelector('#logoMsg').textContent='اتشال.'; logoDelBtn.remove(); toast('اتشال اللوجو'); }
+      else { el.querySelector('#logoMsg').textContent='مش عارفين نشيله'; }
+    }catch(e){ el.querySelector('#logoMsg').textContent='مش عارفين نشيله'; }
+    logoDelBtn.disabled=false;
+  };
   el.querySelector('#saveHandle').disabled=!!SHOP.retired_at;
   el.querySelector('#saveHandle').onclick=async()=>{
     const inp=el.querySelector('#iHandle'), err=el.querySelector('#hErr'), b=el.querySelector('#saveHandle');
