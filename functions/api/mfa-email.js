@@ -23,14 +23,6 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad_body' }, 400); }
   const action = String(body.action || 'send');
 
-  /* تشخيص مؤقت: أسماء المتغيرات الموجودة بس (مش قيمها)، وللمشرفين فقط —
-     عشان نعرف إذا كان السر اتحفظ باسم تاني أو في بيئة تانية. بيتشال بعد ما يخلص. */
-  if (action === 'diag') {
-    const gate = await rpc('console_shop_logo', { p_slug: 'caf-f5ed2' }, auth);
-    if (!gate || gate.ok !== true) return json({ ok: false, error: 'auth' }, 403);
-    return json({ ok: true, keys: Object.keys(env || {}).sort() }, 200);
-  }
-
   if (action === 'verify') {
     const hash = await sha256(String(body.code || '').trim());
     const r = await rpc('console_email_code_check', { p_hash: hash }, auth);
