@@ -357,7 +357,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
         '<div class="muted" style="font-size:.8rem;margin-bottom:12px">افتح تطبيق المصادقة واكتب الستة أرقام.</div>' +
         '<input id="mfaCode" inputmode="numeric" maxlength="6" class="ltr" autocomplete="one-time-code" style="text-align:center;font-size:1.3rem;letter-spacing:.35em;width:100%" placeholder="000000">' +
         '<div id="mfaErr" style="color:#b3261e;font-size:.8rem;min-height:1.1em;margin-top:6px"></div>' +
-        '<button id="mfaOk" class="btn p" style="width:100%;margin-top:6px">تحقق</button></div>';
+        '<button id="mfaOk" class="btn p" style="width:100%;margin-top:6px">تحقق</button>' +
+        '<button id="mfaToEmail" class="btn s" style="width:100%;margin-top:6px">مش معاك الموبايل؟ كود على الإيميل</button></div>';
       document.body.appendChild(d);
       var inp = d.querySelector('#mfaCode'); inp.focus();
       async function go(){
@@ -366,7 +367,70 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
         catch(e){ d.querySelector('#mfaErr').textContent = e.message; b.disabled = false; }
       }
       d.querySelector('#mfaOk').onclick = go;
+      d.querySelector('#mfaToEmail').onclick = function(){ d.remove(); resolve(askEmailCode()); };
       inp.onkeydown = function(ev){ if(ev.key === 'Enter') go(); };
+    });
+  }
+  /* كود الإيميل: البديل التاني جنب تطبيق المصادقة. الكود بيتعمل على السيرفر ومابيرجعش للصفحة. */
+  async function mfaEmailSend(){
+    var tok = await SB.auth.token();
+    var r = await fetch('/api/mfa-email', { method: 'POST',
+      headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'send' }) });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok || !j.ok) throw new Error(j.error || 'send');
+    return j;
+  }
+  async function mfaEmailVerify(code){
+    var tok = await SB.auth.token();
+    var r = await fetch('/api/mfa-email', { method: 'POST',
+      headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'verify', code: String(code || '').trim() }) });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok || !j.ok) throw new Error(j.error || 'code');
+    return true;
+  }
+  var MFA_ERR = { mail_not_configured: 'إرسال الإيميل مش متظبط على السيرفر لسه',
+    mail_failed: 'الإيميل مخرجش — جرب تاني أو استخدم التطبيق',
+    too_soon: 'استنى دقيقة قبل ما تطلب كود تاني', too_many: 'طلبات كتير — استنى ساعة',
+    code: 'الكود غلط', expired: 'الكود انتهت صلاحيته — اطلب واحد جديد',
+    too_many_attempts: 'محاولات كتير على الكود — اطلب واحد جديد', no_code: 'مفيش كود مطلوب — اطلب واحد' };
+  function mfaErrText(e){ return MFA_ERR[(e && e.message) || ''] || 'حصلت مشكلة — جرب تاني'; }
+
+  function askEmailCode(){
+    return new Promise(function(resolve){
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(6,5,4,.6);display:grid;place-items:center;padding:16px';
+      d.innerHTML = '<div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:360px;width:100%;padding:22px;text-align:center">' +
+        '<div style="font-weight:700;margin-bottom:6px">كود على الإيميل</div>' +
+        '<div id="mfaEInfo" class="muted" style="font-size:.8rem;margin-bottom:12px">بنبعت الكود…</div>' +
+        '<input id="mfaECode" inputmode="numeric" maxlength="6" class="ltr" autocomplete="one-time-code" style="text-align:center;font-size:1.3rem;letter-spacing:.35em;width:100%" placeholder="000000">' +
+        '<div id="mfaEErr" style="color:#b3261e;font-size:.8rem;min-height:1.1em;margin-top:6px"></div>' +
+        '<button id="mfaEOk" class="btn p" style="width:100%;margin-top:6px">تحقق</button>' +
+        '<button id="mfaERe" class="btn s" style="width:100%;margin-top:6px">ابعت كود تاني</button></div>';
+      document.body.appendChild(d);
+      var info = d.querySelector('#mfaEInfo'), err = d.querySelector('#mfaEErr'), inp = d.querySelector('#mfaECode');
+      async function send(){
+        err.textContent = ''; info.textContent = 'بنبعت الكود…';
+        try {
+          var j = await mfaEmailSend();
+          info.textContent = 'بعتناه على ' + (j.email || 'إيميلك') + ' · صالح ١٠ دقايق';
+          inp.focus();
+        } catch(e){
+          /* لو الإرسال مش متظبط على السيرفر، مابنقفلش الباب في وش حد: الدخول بيكمل بالباسورد */
+          if((e && e.message) === 'mail_not_configured'){ d.remove(); resolve(true); return; }
+          info.textContent = ''; err.textContent = mfaErrText(e);
+        }
+      }
+      async function go(){
+        var b = d.querySelector('#mfaEOk'); b.disabled = true;
+        try { await mfaEmailVerify(inp.value); d.remove(); resolve(true); }
+        catch(e){ err.textContent = mfaErrText(e); b.disabled = false; }
+      }
+      d.querySelector('#mfaEOk').onclick = go;
+      d.querySelector('#mfaERe').onclick = send;
+      inp.onkeydown = function(ev){ if(ev.key === 'Enter') go(); };
+      send();
     });
   }
   async function signedUrl(bucket, path){
@@ -1603,6 +1667,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       try {
         var mf = await mfaState();
         if(mf.factors && mf.factors.length && mf.aal !== 'aal2') await askMfaCode(mf.factors[0].id);
+        else if(!(mf.factors && mf.factors.length)) await askEmailCode();
       } catch(e){}
       b.textContent = 'تم';
       await boot();
