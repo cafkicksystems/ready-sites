@@ -559,7 +559,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       }).join('') +
       (c.demos ? '<label class="chip demo"><input type="checkbox" id="demoChk"' + (state.demo ? ' checked' : '') + '> وّريني التجريبي <b>' + num(c.demos) + '</b></label>' : '') +
       '</div></div><div class="card-b" style="padding-top:0">';
-    if(!rows.length) html += '<div class="empty">مفيش محلات بالفلتر ده.</div>';
+    if(!rows.length) html += '<div class="empty">' +
+      (c.demos && !state.demo
+        ? 'مفيش محلات حقيقية لحد دلوقتي — كل اللي عندنا ' + num(c.demos) + ' محل تجريبي. علّم على «وّريني التجريبي» فوق وهتلاقيهم.'
+        : (state.q ? 'مفيش محل بالاسم أو الرقم ده.' : 'مفيش محلات بالفلتر ده.')) + '</div>';
     else {
       html += '<table class="grid"><thead><tr><th>المحل</th><th>صاحب المحل</th><th>الحالة</th><th>ينتهي</th><th>فاضل</th><th>الباقة</th><th></th></tr></thead><tbody>';
       rows.forEach(function(r){
