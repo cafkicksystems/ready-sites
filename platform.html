@@ -1297,14 +1297,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     var rows = j.rows || [];
     var html = '<div class="page-h"><div><h1>سجل التغييرات</h1><p>' + num(j.total) +
       ' عملية · كل كتابة إدارية بتتسجل هنا، ومفيش تعديل ولا حذف</p></div></div>';
-    html += '<div class="card"><div class="bar">' +
-      '<input id="lgActor" type="text" placeholder="مين عملها" value="' + esc(g.actor) + '">' +
-      '<input id="lgTarget" type="text" placeholder="المحل أو الهدف" value="' + esc(g.target) + '">' +
-      '<input id="lgFrom" type="date" value="' + esc(g.from) + '">' +
-      '<input id="lgTo" type="date" value="' + esc(g.to) + '">' +
-      '<select id="lgAction"><option value="">كل العمليات</option>' +
+    html += '<div class="card"><div style="padding:14px 16px 2px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' +
+      '<div class="field"><label>مين عملها</label><input id="lgActor" type="text" value="' + esc(g.actor) + '" placeholder="الإيميل"></div>' +
+      '<div class="field"><label>المحل أو الهدف</label><input id="lgTarget" type="text" class="ltr" value="' + esc(g.target) + '" placeholder="shop-…"></div>' +
+      '<div class="field"><label>العملية</label><select id="lgAction"><option value="">كل العمليات</option>' +
         (j.actions || []).map(function(a){ return '<option value="' + esc(a) + '"' + (g.action === a ? ' selected' : '') + '>' + esc(ACT3[a] || a) + '</option>'; }).join('') +
-      '</select></div><div class="card-b" style="padding-top:0">';
+      '</select></div>' +
+      '<div class="field"><label>من تاريخ</label><input id="lgFrom" type="date" class="ltr" value="' + esc(g.from) + '"></div>' +
+      '<div class="field"><label>إلى تاريخ</label><input id="lgTo" type="date" class="ltr" value="' + esc(g.to) + '"></div>' +
+      '</div></div><div class="card-b" style="padding-top:6px">';
     if(!rows.length) html += '<div class="empty">مفيش عمليات بالفلتر ده.</div>';
     else {
       html += '<table><thead><tr><th>الوقت</th><th>العملية</th><th>الهدف</th><th>مين</th><th>قبل ← بعد</th><th>السبب</th></tr></thead><tbody>';
