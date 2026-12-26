@@ -685,7 +685,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     if(mode === 'edit'){
       var j = await api('console_shop', { p_slug: slug });
       if(!j || !j.ok) throw new Error('المحل مش موجود');
-      s = j.shop; FORM = null;
+      s = j.shop; s.sub_price = (j.sub || {}).price; s.sub_period_days = (j.sub || {}).period_days; FORM = null;
     }
     f = await shopFormData();
     var canMoney = can('edit_plan');
@@ -734,7 +734,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       var b = this; b.disabled = true;
       var body = { name: v('#sName'), handle: v('#sHandle'), template: v('#sTpl'), lang: v('#sLang'), owner_email: v('#sOwner') };
       if(mode === 'create' && v('#sPlan')) body.plan_id = v('#sPlan');
-      if(canMoney && w.querySelector('#sPrice')){ body.price = Number(v('#sPrice') || 0); body.period_days = Number(v('#sDays') || 30); }
+      if(canMoney && w.querySelector('#sPrice')){
+        /* فاضي = سيب السعر زي ما هو؛ صفر مكتوب بإيدك = شيل السعر */
+        if(v('#sPrice') !== '') body.price = Number(v('#sPrice'));
+        if(v('#sDays') !== '') body.period_days = Number(v('#sDays'));
+      }
       try {
         var r = mode === 'create'
           ? await api('console_shop_create', { p: body })
