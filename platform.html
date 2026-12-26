@@ -125,6 +125,39 @@ tbody tr:hover{background:#fcfdfd}
 .sheet .panel{position:relative;margin-inline-start:auto;width:min(480px,100%);background:var(--paper);height:100%;overflow:auto;padding:18px;box-shadow:-8px 0 30px rgba(13,21,32,.18)}
 .sheet h3{font-size:1.05rem;margin-bottom:2px}
 .proof{width:100%;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#f8f9fa;min-height:120px;object-fit:contain;cursor:zoom-in}
+/* ---------- النهارده ---------- */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.scell{display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.scell .sl{display:block;font-size:.74rem;color:var(--ink2);margin-bottom:2px}
+.scell .sv{display:block;font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
+.scell.warn .sv{color:#a85b0a}.scell.bad .sv{color:#b42318}
+.lane{margin-bottom:14px}
+.lane-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;flex-wrap:wrap}
+.lane-h h2{font-size:.98rem;margin:0}
+.lane-h p{font-size:.76rem;color:var(--ink2);margin:2px 0 0}
+.lane-n{background:var(--surface);border:1px solid var(--line);border-radius:999px;min-width:28px;text-align:center;font-weight:800;font-size:.8rem;padding:2px 8px;font-variant-numeric:tabular-nums}
+.lane-b{border-top:1px solid var(--line2)}
+.lrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line2);min-height:52px}
+.lrow:last-child{border-bottom:0}
+.lmain{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lmain a{color:var(--ink);text-decoration:none}
+.lmain span{font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lfact{font-size:.84rem}
+.lact{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+/* ---------- المحلات ---------- */
+.bar{display:flex;gap:10px;align-items:center;padding:14px 16px 10px;flex-wrap:wrap}
+.bar input{flex:1 1 240px;min-width:180px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 10px;font-size:.78rem;font-weight:600;color:var(--ink);cursor:pointer;font-family:inherit}
+.chip b{font-weight:800;color:var(--ink2);margin-inline-start:4px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.on b{color:#d9f2e8}
+.chip.demo{display:inline-flex;align-items:center;gap:5px;color:var(--ink2)}
+table.grid td{height:52px}
+.dleft{display:flex;align-items:center;gap:6px}
+.dbar{display:inline-block;width:56px;height:4px;border-radius:3px;background:var(--line);overflow:hidden}
+.dbar i{display:block;height:4px;background:var(--green)}
+.more{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line2);font-size:.8rem}
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .field label{font-size:.76rem;font-weight:700;color:var(--ink2)}
 input[type=text],input[type=number],input[type=email],input[type=password],select,textarea{font:inherit;font-size:.88rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
@@ -201,17 +234,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       <div class="brand"><b>Readysite</b><span>لوحة الإدارة</span></div>
     </div>
     <nav class="nav" id="nav">
-      <div class="grp">العمل اليومي</div>
-      <a href="#/" data-nav="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg> نظرة عامة</a>
+      <div class="grp">كل يوم</div>
+      <a href="#/" data-nav="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> النهارده</a>
       <a href="#/payments" data-nav="payments"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg> طلبات الدفع <span class="badge" id="navBadge" hidden>0</span></a>
       <a href="#/shops" data-nav="shops"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 21v-6h6v6"/></svg> المحلات</a>
-      <div class="grp">المال والنمو</div>
+      <div class="grp">المال</div>
       <a href="#/revenue" data-nav="revenue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg> الإيرادات</a>
-      <a href="#/plans" data-nav="plans"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18.5" cy="17" r="2.2"/></svg> الخطط والأسعار</a>
+      <a href="#/plans" data-nav="plans"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18.5" cy="17" r="2.2"/></svg> الباقات</a>
       <div class="grp">الفريق</div>
-      <a href="#/team" data-nav="team"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.3-5.4 6.5-5.4s5.9 2 6.5 5.4"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.6 1.9 5.2 4.4"/></svg> الفريق والصلاحيات</a>
-      <div class="grp">الإدارة</div>
-      <a href="#/audit" data-nav="audit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> السجل</a>
+      <a href="#/team" data-nav="team"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.3-5.4 6.5-5.4s5.9 2 6.5 5.4"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.6 1.9 5.2 4.4"/></svg> الفريق</a>
       <a href="#/settings" data-nav="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 3V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg> الإعدادات</a>
     </nav>
     <div class="who-card">
@@ -242,7 +273,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
 <script>
 (function(){
   var SB = window.SB;
-  var state = { me: null, ov: null, route: 'home', param: null, q: '' };
+  var state = { me: null, ov: null, route: 'home', param: null, q: '', f: 'all', page: 50, demo: false };
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
@@ -316,7 +347,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     var v = $('view');
     v.innerHTML = '<div class="empty">جاري التحميل…</div>';
     try {
-      if(state.route === 'home') return await home();
+      if(state.route === 'home') return await today();
       if(state.route === 'payments') return await payments();
       if(state.route === 'shops') return await shops();
       if(state.route === 'shop') return await shopPage(state.param);
@@ -329,90 +360,96 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     } catch(e){ fail(e); v.innerHTML = '<div class="card"><div class="empty">مش قادر أحمّل الشاشة. ' + esc((e&&e.message)||'') + '</div></div>'; }
   }
 
-  /* ---------- overview ---------- */
-  async function home(){
-    var j = await api('console_overview');
+  /* ---------- النهارده ---------- */
+  /* ---------- النهارده: the work queue ---------- */
+  function stPill(state){
+    var m = { live:['ok','شغال'], soon:['warn','قرب يخلص'], down:['bad','واقف'], closed:['mut','مقفول'], idle:['mut','من غير اشتراك'] };
+    var p = m[state] || ['mut', state || '—'];
+    return '<span class="pill ' + p[0] + '">' + p[1] + '</span>';
+  }
+  function stripCell(label, val, href, tone){
+    return '<a class="scell' + (tone ? ' ' + tone : '') + '" href="' + href + '"><span class="sl">' + label + '</span><span class="sv">' + val + '</span></a>';
+  }
+  function laneHead(n, title, sub, href, linkText){
+    return '<div class="lane-h"><div><h2>' + title + '</h2><p>' + sub + '</p></div><div class="sp"></div>' +
+      '<span class="lane-n">' + num(n) + '</span>' + (n ? '<a class="btn s" href="' + href + '">' + linkText + '</a>' : '') + '</div>';
+  }
+  async function today(){
+    var j = await api('console_today');
     if(!j || !j.ok) throw new Error('مش مسموح');
-    state.ov = j;
-    var m = j.money || {};
-    var delta = (m.prev > 0) ? Math.round(((m.month - m.prev) / m.prev) * 100) : null;
-    var html = '';
-    html += '<div class="page-h"><div><h1>نظرة عامة</h1><p>' + new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}) + ' · كل اللي محتاج انتباهك في مكان واحد</p></div></div>';
+    var s = j.strip || {}, pay = j.payments || [], exp = j.expiring || [], down = j.down || [];
+    var html = '<div class="page-h"><div><h1>النهارده</h1><p>' +
+      new Date().toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' }) +
+      ' · آخر تحديث ' + new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' }) + '</p></div></div>';
+    html += '<div class="strip">' +
+      (j.can_money ? stripCell('تحصيل الشهر', money(s.collected), '#/revenue') : '') +
+      stripCell('مستني قرارك', num(s.waiting), '#/payments', s.waiting ? 'warn' : '') +
+      stripCell('مواقع واقفة', num(s.down), '#/shops', s.down ? 'bad' : '') + '</div>';
 
-    html += '<div class="grid4">';
-    if(j.can_money){
-      html += '<div class="tile"><div class="lbl">تحصيل ' + new Date().toLocaleDateString('ar-EG',{month:'long'}) + '</div><div class="big">' + money(m.month) + '</div><div class="sub">' +
-        (delta === null ? 'مفيش تحصيل الشهر اللي فات' : (delta >= 0 ? '+' + delta + '% عن الشهر اللي فات' : delta + '% عن الشهر اللي فات')) + '</div></div>';
-    }
-    html += '<div class="tile"><div class="lbl">اشتراكات شغالة</div><div class="big">' + num(j.active) + '</div><div class="sub">من ' + num(j.shops) + ' محل على المنصة</div></div>';
-    html += '<div class="tile' + (j.soon ? ' hot' : '') + '"><div class="lbl">قرب الانتهاء · ٧ أيام</div><div class="big">' + num(j.soon) + '</div><div class="sub">' + (j.soon ? 'محتاجين متابعة النهارده' : 'مفيش حد قرب يخلص') + '</div></div>';
-    html += '<div class="tile' + (j.pending ? ' hot' : '') + '"><div class="lbl">طلبات مستنية قرارك</div><div class="big">' + num(j.pending) + '</div><div class="sub">' + (j.pending ? 'افتح طلبات الدفع' : 'مفيش طلبات مستنية') + '</div></div>';
-    html += '</div>';
-
-    var att = j.attention || [];
-    html += '<div class="split">';
-    html += '<div class="card"><div class="card-h"><div><h2>محتاج انتباهك</h2><p>' + (att.length ? att.length + ' حاجات واقفة على قرار' : 'كله متابع') + '</p></div><div class="sp"></div>' +
-      (j.can_review && j.pending ? '<a class="btn s" href="#/payments">افتح الكل</a>' : '') + '</div><div class="card-b">';
-    if(!att.length){
-      html += '<div class="empty">مفيش حاجة واقفة. كل المحلات متظبطة.</div>';
-    } else {
-      att.forEach(function(a){
-        var ic = 'ok', glyph = '✓', title = '', sub = '', act = '', href = '#/shops';
-        if(a.kind === 'payment'){
-          ic = 'warn'; glyph = '₪'; title = num(a.count) + ' طلب دفع مستني قرارك';
-          sub = 'أقدمهم ' + since(a.oldest); act = 'راجع'; href = '#/payments';
-        } else if(a.kind === 'expiring'){
-          ic = 'warn'; glyph = '⏳'; title = (a.name || a.slug) + ' فاضل له ' + (a.days === 1 ? 'يوم' : a.days + ' يوم');
-          sub = 'لو مجددش، الموقع يقف لوحده'; act = 'مدد'; href = '#/shop/' + a.slug;
-        } else if(a.kind === 'expired'){
-          ic = 'bad'; glyph = '!'; title = (a.name || a.slug) + ' اشتراكه خلص';
-          sub = 'واقف لحد ما نقرر'; act = 'افتح'; href = '#/shop/' + a.slug;
-        } else if(a.kind === 'suspended'){
-          ic = 'bad'; glyph = '⏸'; title = (a.name || a.slug) + ' موقوف';
-          sub = 'من ' + dt(a.at); act = 'افتح'; href = '#/shop/' + a.slug;
-        } else if(a.kind === 'noprice'){
-          ic = 'warn'; glyph = '؟'; title = (a.name || a.slug) + ' من غير سعر';
-          sub = 'على اشتراك ومفيش سعر، فمش بيتفتح'; act = 'حدد'; href = '#/shop/' + a.slug;
-        }
-        html += '<div class="att"><div class="ic ' + ic + '">' + glyph + '</div><div class="tx"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
-          '<a class="btn s" href="' + href + '">' + act + '</a></div>';
-      });
-    }
+    /* lane 1 — money arrived */
+    html += '<div class="card lane"><div class="lane-h"><div><h2>فلوس وصلت ومستنية قرارك</h2><p>افتح الإيصال، طابق المبلغ، وقرر</p></div>' +
+      '<div class="sp"></div><span class="lane-n">' + num(pay.length) + '</span>' +
+      (pay.length ? '<a class="btn s" href="#/payments">كل الطلبات</a>' : '') + '</div><div class="lane-b">';
+    if(!pay.length) html += '<div class="empty">مفيش طلبات مستنية. كل التحويلات اتراجعت.</div>';
+    else pay.forEach(function(r){
+      html += '<div class="lrow"><div class="lmain"><a href="#/shop/' + encodeURIComponent(r.slug) + '"><b>' + esc(r.shop || r.slug) + '</b></a>' +
+        '<span class="muted ltr">' + esc(r.owner_email || '') + '</span></div>' +
+        '<div class="lfact">' + (r.amount != null ? '<b>' + money(r.amount) + '</b>' : '<span class="muted">مبلغ غير محدد</span>') +
+        (r.period_days ? ' <span class="muted">· ' + r.period_days + ' يوم</span>' : '') +
+        '<div class="muted" style="font-size:.74rem">مستني من ' + num(r.waiting_days || 0) + ' يوم' + (r.has_proof ? ' · فيه إيصال' : ' · من غير إيصال') + '</div></div>' +
+        '<div class="lact">' + (j.can_review ? '<button class="btn p s" data-pay="' + r.id + '">راجع وقرر</button>' : '<span class="muted">قراءة فقط</span>') + '</div></div>';
+    });
     html += '</div></div>';
 
-    if(j.can_money){
-      var months = j.months || [];
-      var max = 0; months.forEach(function(x){ max = Math.max(max, Number(x.total||0)); });
-      html += '<div class="card"><div class="card-h"><div><h2>التحصيل الشهري</h2><p>آخر ٦ شهور · بالجنيه</p></div></div><div class="card-b"><div class="bars">';
-      months.forEach(function(x, i){
-        var h = max ? Math.max(4, Math.round((Number(x.total||0) / max) * 110)) : 4;
-        var lbl = new Date(x.ym + '-01').toLocaleDateString('ar-EG', { month: 'long' });
-        html += '<div class="col' + (i === months.length-1 ? ' last' : '') + '">' +
-          '<div class="v">' + (Number(x.total||0) ? num(Math.round(x.total/1000)) + 'k' : '0') + '</div>' +
-          '<div class="bar" style="height:' + h + 'px"></div><div class="m">' + lbl + '</div></div>';
-      });
-      html += '</div></div></div>';
-    }
-    html += '</div>';
+    /* lane 2 — a date is coming */
+    html += '<div class="card lane"><div class="lane-h"><div><h2>اشتراكات قرب تخلص</h2><p>كلّمهم قبل ما الموقع يقف</p></div>' +
+      '<div class="sp"></div><span class="lane-n">' + num(exp.length) + '</span>' +
+      (exp.length ? '<a class="btn s" href="#/shops?f=soon">كل اللي قرب يخلص</a>' : '') + '</div><div class="lane-b">';
+    if(!exp.length) html += '<div class="empty">مفيش اشتراك قرب يخلص في الأسبوع الجاي.</div>';
+    else exp.forEach(function(r){
+      var d = Number(r.days_left || 0);
+      html += '<div class="lrow"><div class="lmain"><a href="#/shop/' + encodeURIComponent(r.slug) + '"><b>' + esc(r.shop || r.slug) + '</b></a>' +
+        '<span class="muted ltr">' + esc(r.phone || r.owner_email || '') + '</span></div>' +
+        '<div class="lfact"><b>' + (d <= 0 ? 'بيخلص النهارده' : 'فاضل ' + d + ' يوم') + '</b>' +
+        '<div class="muted" style="font-size:.74rem">لحد ' + dt(r.expires_at) + (r.price != null && Number(r.price) > 0 ? ' · ' + money(r.price) : '') +
+        (r.last_followup ? ' · آخر متابعة ' + dt(r.last_followup) : ' · مفيش متابعة') + '</div></div>' +
+        '<div class="lact">' +
+          (r.phone ? '<a class="btn s" target="_blank" rel="noopener" href="https://wa.me/' + encodeURIComponent(String(r.phone).replace(/[^0-9]/g,'')) + '">واتساب</a>' : '') +
+          (j.can_plan ? '<button class="btn s" data-extend="' + esc(r.slug) + '">+٣٠ يوم</button>' : '') +
+        '</div></div>';
+    });
+    html += '</div></div>';
 
-    var recent = j.recent || [];
-    html += '<div class="card"><div class="card-h"><div><h2>آخر طلبات الدفع</h2><p>الإيصال والمبلغ والقرار في صف واحد</p></div><div class="sp"></div><a class="btn s" href="#/payments">كل الطلبات</a></div><div class="card-b">';
-    if(!recent.length){ html += '<div class="empty">مفيش طلبات دفع لسه.</div>'; }
-    else {
-      html += '<table><thead><tr><th>المحل</th>' + (j.can_money ? '<th>المبلغ</th>' : '') + '<th>المدة</th><th>وقت الإرسال</th><th>الحالة</th><th></th></tr></thead><tbody>';
-      recent.forEach(function(r){
-        html += '<tr><td><div class="shopcell">' + av(r.shop || r.slug) + '<div><b>' + esc(r.shop || r.slug) + '</b><div class="muted ltr">' + esc(r.handle || '') + '</div></div></div></td>' +
-          (j.can_money ? '<td>' + money(r.amount) + '</td>' : '') +
-          '<td class="muted">' + (r.period_days || '—') + ' يوم</td>' +
-          '<td class="muted">' + dtm(r.created_at) + '</td><td>' + payPill(r.state) + '</td>' +
-          '<td><a class="btn s" href="#/payments">مراجعة</a></td></tr>';
-      });
-      html += '</tbody></table>';
-    }
+    /* lane 3 — a site is down */
+    html += '<div class="card lane"><div class="lane-h"><div><h2>مواقع واقفة</h2><p>وقفت لأن الاشتراك خلص أو حد وقفها</p></div>' +
+      '<div class="sp"></div><span class="lane-n">' + num(down.length) + '</span>' +
+      (down.length ? '<a class="btn s" href="#/shops?f=down">كل الواقف</a>' : '') + '</div><div class="lane-b">';
+    if(!down.length) html += '<div class="empty">مفيش موقع واقف. كل المواقع شغالة.</div>';
+    else down.forEach(function(r){
+      html += '<div class="lrow"><div class="lmain"><a href="#/shop/' + encodeURIComponent(r.slug) + '"><b>' + esc(r.shop || r.slug) + '</b></a>' +
+        '<span class="muted ltr">' + esc(r.phone || r.owner_email || '') + '</span></div>' +
+        '<div class="lfact"><b>' + esc(r.reason || 'واقف') + '</b>' +
+        '<div class="muted" style="font-size:.74rem">واقف من ' + num(r.days || 0) + ' يوم' + (r.since ? ' · ' + dt(r.since) : '') + '</div></div>' +
+        '<div class="lact">' + (j.can_stop ? '<button class="btn s" data-restore="' + esc(r.slug) + '">رجّعه شغال</button>' : '') + '</div></div>';
+    });
     html += '</div></div>';
     $('view').innerHTML = html;
-    if(j.pending){ $('navBadge').textContent = j.pending; $('navBadge').hidden = false; $('bellDot').hidden = false; }
-    else { $('navBadge').hidden = true; $('bellDot').hidden = true; }
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pay]'), function(b){
+      b.onclick = function(){
+        var id = Number(b.dataset.pay);
+        api('console_payments', { p_state: 'pending' }).then(function(jj){
+          var row = (jj.rows || []).filter(function(x){ return Number(x.id) === id; })[0];
+          if(row) openReview(row, jj); else toast('الطلب مش موجود.');
+        }).catch(fail);
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-restore]'), function(b){
+      b.onclick = function(){ act('platform_shop_restore', { p_slug: b.dataset.restore, p_kind: 'all' }, 'اتفك الوقف.'); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-extend]'), function(b){
+      b.onclick = function(){ act('platform_shop_grant', { p_slug: b.dataset.extend, p_days: 30 }, 'اتضاف ٣٠ يوم.'); };
+    });
   }
 
   /* ---------- payments ---------- */
@@ -505,50 +542,119 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     }
   }
 
-  /* ---------- shops ---------- */
+  /* ---------- المحلات ---------- */
   async function shops(){
-    var j = await api('console_shops', { p_query: state.q || '' });
+    state.f = state.f || 'all';
+    state.page = state.page || 50;
+    var j = await api('console_shops_page', { p_query: state.q || '', p_filter: state.f, p_include_demo: !!state.demo, p_limit: state.page, p_offset: 0 });
     if(!j || !j.ok) throw new Error('مش مسموح');
-    var rows = j.rows || [];
-    var html = '<div class="page-h"><div><h1>المحلات</h1><p>' + num(rows.length) + ' محل · دوس على أي محل تشوف تفاصيله</p></div><div class="sp"></div>' +
-      '<input id="sq" type="text" placeholder="دور بالاسم أو الهاندل أو الرقم" value="' + esc(state.q || '') + '" style="max-width:260px">' +
+    var rows = j.rows || [], c = j.counts || {};
+    var chips = [['all','الكل',c.all],['live','شغال',c.live],['soon','قرب يخلص',c.soon],['down','واقف',c.down],['closed','مقفول',c.closed]];
+    var html = '<div class="page-h"><div><h1>المحلات</h1><p>مرتبة بالأقرب انتهاءً · الأهم فوق</p></div><div class="sp"></div>' +
       (j.can_create ? '<button class="btn p" id="newShop">محل جديد</button>' : '') + '</div>';
-    html += '<div class="card"><div class="card-b" style="padding-top:14px">';
-    if(!rows.length){ html += '<div class="empty">مفيش محلات بالبحث ده.</div>'; }
+    html += '<div class="card"><div class="bar">' +
+      '<input id="sq" type="text" placeholder="دور بالاسم، صاحب المحل، التليفون، أو الهاندل" value="' + esc(state.q || '') + '">' +
+      '<div class="chips">' + chips.map(function(x){
+        return '<button class="chip' + (state.f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '">' + x[1] + ' <b>' + num(x[2] || 0) + '</b></button>';
+      }).join('') +
+      (c.demos ? '<label class="chip demo"><input type="checkbox" id="demoChk"' + (state.demo ? ' checked' : '') + '> وّريني التجريبي <b>' + num(c.demos) + '</b></label>' : '') +
+      '</div></div><div class="card-b" style="padding-top:0">';
+    if(!rows.length) html += '<div class="empty">مفيش محلات بالفلتر ده.</div>';
     else {
-      html += '<table><thead><tr><th>المحل</th><th>صاحب المحل</th><th>الأوردرات</th>' + (j.can_money ? '<th>الاشتراك</th><th>ينتهي</th>' : '') + '<th>الحالة</th><th></th></tr></thead><tbody>';
+      html += '<table class="grid"><thead><tr><th>المحل</th><th>صاحب المحل</th><th>الحالة</th><th>ينتهي</th><th>فاضل</th><th>الباقة</th><th></th></tr></thead><tbody>';
       rows.forEach(function(r){
-        html += '<tr><td><div class="shopcell">' + av(r.name || r.slug) + '<div><b>' + esc(r.name || r.slug) + '</b><div class="muted ltr">' + esc(r.handle || r.slug) + '</div></div></div></td>' +
+        var d = r.days_left, pct = d == null ? 0 : Math.max(0, Math.min(100, Math.round((1 - Math.min(Math.max(d,0),30)/30) * 100)));
+        html += '<tr><td><div class="shopcell">' + av(r.name || r.slug) + '<div><b>' + esc(r.name || r.slug) + '</b>' +
+            '<div class="muted ltr">' + esc(r.handle || '') + (r.demo ? ' · تجريبي' : '') + '</div></div></div></td>' +
           '<td class="muted"><span class="ltr">' + esc(r.owner_email || '') + '</span>' + (r.phone ? '<div class="ltr">' + esc(r.phone) + '</div>' : '') + '</td>' +
-          '<td>' + (Number(r.orders_count||0) ? '<b>' + num(r.orders_count) + '</b>' : '<span class="muted">0</span>') + (r.last_order_at ? '<div class="muted" style="font-size:.72rem">آخر طلب ' + dt(r.last_order_at) + '</div>' : '') + '</td>' +
-          (j.can_money ? '<td>' + (Number(r.price||0) > 0 ? money(r.price) + '<div class="muted" style="font-size:.72rem">' + (r.period_days || 30) + ' يوم</div>' : '<span class="pill warn">مفيش سعر</span>') + '</td>' +
-            '<td class="muted">' + dt(r.expires_at) + '</td>' : '') +
-          '<td>' + statePill(r) + (r.pending ? '<div class="muted" style="font-size:.72rem">' + r.pending + ' طلب مستني</div>' : '') + '</td>' +
+          '<td>' + stPill(r.state) + '</td>' +
+          '<td class="muted">' + dt(r.expires_at) + '</td>' +
+          '<td>' + (d == null ? '<span class="muted">—</span>' :
+            '<div class="dleft"><span class="dbar"><i style="width:' + pct + '%"></i></span><b>' + d + '</b></div>') + '</td>' +
+          '<td>' + (r.price != null && Number(r.price) > 0 ? money(r.price) + '<div class="muted" style="font-size:.72rem">' + (r.period_days || 30) + ' يوم</div>' : '<span class="muted">مفيش باقة</span>') + '</td>' +
           '<td><a class="btn s" href="#/shop/' + encodeURIComponent(r.slug) + '">افتح</a></td></tr>';
       });
       html += '</tbody></table>';
+      if(j.total > rows.length){
+        html += '<div class="more"><span class="muted">بيتعرض ١–' + num(rows.length) + ' من ' + num(j.total) + '</span>' +
+          '<button class="btn s" id="moreBtn">٥٠ كمان</button></div>';
+      } else {
+        html += '<div class="more"><span class="muted">بيتعرض ' + num(rows.length) + ' من ' + num(j.total) + '</span></div>';
+      }
     }
     html += '</div></div>';
     $('view').innerHTML = html;
     if($('newShop')) $('newShop').onclick = function(){ shopEditor('create'); };
-    if(can('close_shops')) retentionCard().then(function(c){
-      if(!c || state.route !== 'shops') return;
-      $('view').insertAdjacentHTML('beforeend', c);
-      var pb = $('purgeBtn');
-      if(pb) pb.onclick = async function(){
-        if(!confirm('هتمسح بيانات العملاء (الاسم والتليفون والعنوان) للمحلات اللي عدّت سنتها. الأرقام والمبالغ بتفضل.')) return;
-        await act('console_retention_purge', {}, 'اتنضفت البيانات القديمة.');
-      };
+    var t;
+    if($('sq')) $('sq').oninput = function(){ clearTimeout(t); t = setTimeout(function(){ state.q = $('sq').value; state.page = 50; render(); }, 320); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function(b){
+      b.onclick = function(){ state.f = b.dataset.f; state.page = 50; render(); };
     });
-    var sq = $('sq');
-    if(sq){
-      var t;
-      sq.oninput = function(){ clearTimeout(t); t = setTimeout(function(){ state.q = sq.value; render(); }, 320); };
-      sq.focus(); sq.setSelectionRange(sq.value.length, sq.value.length);
-    }
+    if($('demoChk')) $('demoChk').onchange = function(){ state.demo = $('demoChk').checked; render(); };
+    if($('moreBtn')) $('moreBtn').onclick = function(){ state.page = (state.page || 50) + 50; render(); };
   }
 
   /* ---------- one shop ---------- */
+
+  var FCH = { whatsapp:'واتساب', call:'تليفون', sms:'رسالة', email:'إيميل', visit:'زيارة' };
+  async function loadFollowups(slug){
+    var box = $('fuBox'); if(!box) return;
+    var j = await api('console_followups', { p_slug: slug });
+    var rows = (j && j.rows) || [];
+    var h = '';
+    if(!rows.length) h += '<div class="empty">مفيش متابعة مسجلة. أول ما تكلمه سجّل اللي قاله.</div>';
+    else {
+      h += '<table><thead><tr><th>الوقت</th><th>الطريقة</th><th>الكلام</th><th>الخطوة الجاية</th><th>مين</th></tr></thead><tbody>';
+      rows.forEach(function(r){
+        h += '<tr><td class="muted">' + dtm(r.at) + '</td><td>' + esc(FCH[r.channel] || r.channel || '') + '</td>' +
+          '<td>' + esc(r.note || '') + '</td><td class="muted">' + esc(r.next_step || '') + (r.next_at ? ' · ' + dt(r.next_at) : '') + '</td>' +
+          '<td class="muted ltr">' + esc(r.by || '') + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+    if(j && j.can_add){
+      h += '<div class="row" style="margin-top:10px;align-items:flex-end">' +
+        '<div class="field" style="flex:1 1 220px"><label>اللي قاله</label><input type="text" id="fuNote" placeholder="مثال: قال هجدد أول الشهر"></div>' +
+        '<div class="field" style="flex:1 1 160px"><label>الخطوة الجاية</label><input type="text" id="fuNext" placeholder="أكلمه يوم ٣"></div>' +
+        '<div class="field" style="flex:0 0 130px"><label>الطريقة</label><select id="fuCh">' +
+          Object.keys(FCH).map(function(k){ return '<option value="' + k + '">' + FCH[k] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field" style="flex:0 0 120px"><label>معادها</label><input type="date" id="fuAt"></div>' +
+        '<button class="btn s" id="fuSave">سجّل</button></div>';
+    }
+    box.innerHTML = h;
+    if($('fuSave')) $('fuSave').onclick = async function(){
+      var b = this; b.disabled = true;
+      try {
+        var r = await api('console_followup_save', { p_slug: slug, p: { note: $('fuNote').value.trim(), next_step: $('fuNext').value.trim(), channel: $('fuCh').value, next_at: $('fuAt').value } });
+        if(!r || !r.ok) throw new Error(r && r.error === 'empty' ? 'اكتب اللي قاله أو الخطوة الجاية' : 'مش قادر أسجل');
+        toast('اتسجلت المتابعة.'); loadFollowups(slug);
+      } catch(e){ fail(e); b.disabled = false; }
+    };
+  }
+  var ACT2 = { payment_request:'طلب دفع', payment_accept:'قبول دفع', payment_reject:'رفض دفع', plan_extend:'تمديد باقة',
+    plan_edit:'تعديل باقة', plan_expired:'انتهاء باقة', subscribe:'اشتراك', shop_suspend:'إيقاف محل', shop_restore:'فك إيقاف',
+    person_save:'صلاحيات', person_remove:'شيل من الفريق', shop_create:'إنشاء محل', shop_edit:'تعديل محل', shop_close:'غلق محل',
+    shop_erase:'مسح محل', plan_save:'باقة', plan_remove:'شيل باقة', retention_purge:'تنضيف بيانات قديمة', followup:'متابعة' };
+  async function loadAudit(slug){
+    var box = $('auBox'); if(!box) return;
+    var j = await api('console_shop_audit', { p_slug: slug, p_limit: 40 });
+    var rows = (j && j.rows) || [];
+    if(!rows.length){ box.innerHTML = '<div class="empty">مفيش أحداث على المحل ده لسه.</div>'; return; }
+    var h = '<table><thead><tr><th>الوقت</th><th>الحدث</th><th>مين</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var d = r.detail || {}, bits = [];
+      if(d.price_from !== undefined || d.price_to !== undefined) bits.push('السعر ' + (d.price_from==null?'—':d.price_from) + ' ← ' + (d.price_to==null?'—':d.price_to));
+      if(d.days) bits.push(d.days + ' يوم');
+      if(d.amount !== undefined) bits.push('مبلغ ' + d.amount);
+      if(d.orders_kept) bits.push('اتحفظ ' + d.orders_kept + ' أوردر');
+      if(d.note) bits.push(String(d.note).slice(0,60));
+      h += '<tr><td class="muted">' + dtm(r.at) + '</td><td><b>' + esc(ACT2[r.action] || r.action) + '</b>' +
+        (bits.length ? '<div class="muted" style="font-size:.74rem">' + esc(bits.join(' · ')) + '</div>' : '') + '</td>' +
+        '<td class="muted ltr">' + esc(r.by || '') + '</td></tr>';
+    });
+    box.innerHTML = h + '</tbody></table>';
+  }
+
   async function shopPage(slug){
     var j = await api('console_shop', { p_slug: slug });
     if(j && !j.ok && j.error === 'erased'){
@@ -626,7 +732,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       html += '</tbody></table>';
     }
     html += '</div></div>';
+
+    html += '<div class="card"><div class="card-h"><div><h2>المتابعة</h2><p>آخر كلام بينكم وإيه الخطوة الجاية</p></div></div><div class="card-b" id="fuBox"><div class="empty">جاري التحميل…</div></div></div>';
+    html += '<div class="card"><div class="card-h"><div><h2>السجل</h2><p>كل حاجة حصلت على المحل ده، ومين عملها</p></div></div><div class="card-b" id="auBox"><div class="empty">جاري التحميل…</div></div></div>';
     $('view').innerHTML = html;
+    loadFollowups(s.slug);
+    loadAudit(s.slug);
 
     if($('editShop')) $('editShop').onclick = function(){ shopEditor('edit', s.slug); };
     if($('closeShop')) $('closeShop').onclick = function(){ closeShopSheet(s); };
@@ -855,7 +966,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     var j = await api('console_plans_list');
     if(!j || !j.ok) throw new Error('مش مسموح');
     var rows = j.rows || [];
-    var html = '<div class="page-h"><div><h1>الخطط والأسعار</h1><p>بتختار منها وانت بتعمل محل، والسعر والمدة بيتحطوا لوحدهم</p></div>' +
+    var html = '<div class="page-h"><div><h1>الباقات</h1><p>بتختار منها وانت بتعمل محل، والسعر والمدة بيتحطوا لوحدهم</p></div>' +
       (j.can_edit ? '<div class="sp"></div><button class="btn p" id="newPlan">خطة جديدة</button>' : '') + '</div>';
     html += '<div class="card"><div class="card-b" style="padding-top:14px">';
     if(!rows.length){
