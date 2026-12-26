@@ -111,15 +111,14 @@ function cleanSvg(src) {
   if (!/<\/svg>\s*$/i.test(body)) return { ok: false, why: 'not_closed' };
 
   /* الفحص بعد التنظيف: لو أي أثر لسه موجود، الملف مرفوض */
-  const left = body
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ');
   if (/<script/i.test(body)) return { ok: false, why: 'script_left' };
   if (/\son[a-z]+\s*=/i.test(body)) return { ok: false, why: 'handler_left' };
   if (/javascript:/i.test(body)) return { ok: false, why: 'js_left' };
   if (/(href|src)\s*=\s*["']?\s*(https?:|\/\/)/i.test(body)) return { ok: false, why: 'external_left' };
   if (/@import/i.test(body)) return { ok: false, why: 'import_left' };
-  if (left.length < 4) return { ok: false, why: 'empty' };
+  /* لازم يبقى فيه شكل فعلي — svg فاضي مش لوجو */
+  if (!/<(circle|path|rect|polygon|polyline|line|ellipse|text|tspan|image|g|use|defs|linearGradient|radialGradient|clipPath|mask)\b/i.test(body))
+    return { ok: false, why: 'no_shape' };
   return { ok: true, svg: body };
 }
 
