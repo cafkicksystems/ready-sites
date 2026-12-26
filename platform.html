@@ -1168,7 +1168,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     var j = await api('platform_people_list');
     if(!j || !j.ok) throw new Error('مش مسموح');
     var owners = j.owners || [], people = j.people || [];
-    var html = '<div class="page-h"><div><h1>الفريق</h1><p>كل واحد بحسابه، وكل صلاحية بتتحدد لوحدها</p></div></div>';
+    var html = '<div class="page-h"><div><h1>الفريق</h1><p>كل واحد بحسابه، وكل صلاحية بتتحدد لوحدها · وكل عملية مسجلة</p></div>' +
+      '<div class="sp"></div><a class="btn s" href="#/audit">سجل التغييرات</a></div>';
     html += '<div class="card"><div class="card-h"><div><h2>الملّاك</h2><p>صلاحية كاملة على كل حاجة، ومالهمش تعديل من هنا</p></div></div><div class="card-b">' +
       '<table><thead><tr><th>الحساب</th><th>الدور</th><th>كل الصلاحيات</th></tr></thead><tbody>' +
       owners.map(function(o){
@@ -1248,6 +1249,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       '<div class="field"><label>ملاحظة للعميل</label><input type="text" id="sNote" value="' + esc(b.note || '') + '"></div></div>' +
       '<label class="switch" style="margin:6px 0 16px"><input type="checkbox" id="sReq"' + (j.require_payment ? ' checked' : '') + '> المتجر الجديد مايشتغلش غير بعد ما تقبل الدفع</label>' +
       '<button class="btn p" id="sSave">احفظ</button></div></div>';
+    var sec = { ok:false, values:{} };
+    try { sec = await api('console_settings_get'); } catch(e){}
+    var idle = sec && sec.values && sec.values.session_idle_minutes ? sec.values.session_idle_minutes.value : '';
+    html += '<div class="card" style="max-width:680px;margin-top:12px"><div class="card-h"><div><h2>الأمان والجلسة</h2>' +
+      '<p>الرقم ده بيتطبق على كل واحد في اللوحة</p></div></div><div class="card-b">' +
+      '<div class="row"><div class="field"><label>الجلسة تقفل بعد خمول (دقايق)</label>' +
+      '<input type="number" id="sIdle" min="5" max="1440" step="5" class="ltr" value="' + esc(idle || '') + '" placeholder="60">' +
+      '<div class="muted" style="font-size:.75rem;margin-top:4px">فاضي = ٦٠ دقيقة.</div></div></div>' +
+      '<button class="btn p" id="sSecSave">احفظ الأمان</button></div></div>';
     $('view').innerHTML = html;
     $('sSave').onclick = async function(){
       var btn = this; btn.disabled = true;
@@ -1259,47 +1269,75 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       } catch(e){ fail(e); }
       btn.disabled = false;
     };
+    if($('sSecSave')) $('sSecSave').onclick = async function(){
+      var btn = this; btn.disabled = true;
+      try {
+        var n = parseInt($('sIdle').value, 10);
+        var val = (n && n >= 5) ? { value: n } : { value: 60 };
+        var r = await api('console_settings_set', { p_key: 'session_idle_minutes', p_value: val });
+        if(!r || !r.ok) throw new Error((r && r.error) || 'فشل');
+        toast('اتحفظ.');
+      } catch(e){ fail(e); }
+      btn.disabled = false;
+    };
   }
 
-  /* ---------- audit ---------- */
-  var ACT = { payment_request:'طلب دفع', payment_accept:'قبول دفع', payment_reject:'رفض دفع',
-    plan_extend:'تمديد خطة', plan_edit:'تعديل خطة', plan_expired:'انتهاء خطة', subscribe:'اشتراك',
-    shop_suspend:'إيقاف محل', shop_restore:'فك إيقاف', person_save:'صلاحيات', person_remove:'شيل من الفريق',
-    shop_create:'إنشاء محل', shop_edit:'تعديل محل', shop_close:'غلق محل', shop_erase:'مسح محل',
-    plan_save:'خطة', plan_remove:'شيل خطة', retention_purge:'تنضيف بيانات قديمة' };
+  /* ---------- سجل التغييرات ---------- */
+  var ACT3 = { payment_request:'طلب دفع', payment_accept:'قبول دفع', payment_reject:'رفض دفع', plan_extend:'تمديد باقة',
+    plan_edit:'تعديل باقة', plan_expired:'انتهاء باقة', subscribe:'اشتراك', shop_suspend:'إيقاف محل', shop_restore:'فك إيقاف',
+    person_save:'صلاحيات', person_remove:'شيل من الفريق', shop_create:'إنشاء محل', shop_edit:'تعديل محل', shop_close:'غلق محل',
+    shop_erase:'مسح محل', plan_save:'باقة', plan_remove:'شيل باقة', retention_purge:'تنضيف بيانات قديمة', followup:'متابعة',
+    settings_set:'إعدادات' };
   async function audit(){
-    var j = await api('platform_audit_page', { p_limit: 300 });
+    state.lg = state.lg || { actor:'', action:'', target:'', from:'', to:'' };
+    var g = state.lg;
+    var j = await api('console_log', { p_actor: g.actor, p_action: g.action, p_target: g.target,
+      p_from: g.from || null, p_to: g.to || null, p_limit: 200, p_offset: 0 });
     if(!j || !j.ok) throw new Error('مش مسموح');
     var rows = j.rows || [];
-    var html = '<div class="page-h"><div><h1>السجل</h1><p>مين عمل إيه وامتى — قراءة بس</p></div></div>';
-    html += '<div class="card"><div class="card-b" style="padding-top:14px">';
-    if(!rows.length) html += '<div class="empty">مفيش أحداث لسه.</div>';
+    var html = '<div class="page-h"><div><h1>سجل التغييرات</h1><p>' + num(j.total) +
+      ' عملية · كل كتابة إدارية بتتسجل هنا، ومفيش تعديل ولا حذف</p></div></div>';
+    html += '<div class="card"><div class="bar">' +
+      '<input id="lgActor" type="text" placeholder="مين عملها" value="' + esc(g.actor) + '">' +
+      '<input id="lgTarget" type="text" placeholder="المحل أو الهدف" value="' + esc(g.target) + '">' +
+      '<input id="lgFrom" type="date" value="' + esc(g.from) + '">' +
+      '<input id="lgTo" type="date" value="' + esc(g.to) + '">' +
+      '<select id="lgAction"><option value="">كل العمليات</option>' +
+        (j.actions || []).map(function(a){ return '<option value="' + esc(a) + '"' + (g.action === a ? ' selected' : '') + '>' + esc(ACT3[a] || a) + '</option>'; }).join('') +
+      '</select></div><div class="card-b" style="padding-top:0">';
+    if(!rows.length) html += '<div class="empty">مفيش عمليات بالفلتر ده.</div>';
     else {
-      html += '<table><thead><tr><th>الوقت</th><th>الحدث</th><th>الحساب</th><th>المحل</th></tr></thead><tbody>';
+      html += '<table><thead><tr><th>الوقت</th><th>العملية</th><th>الهدف</th><th>مين</th><th>قبل ← بعد</th><th>السبب</th></tr></thead><tbody>';
       rows.forEach(function(r){
-        var d = r.detail || {}, bits = [];
-        if(d.price_from !== undefined || d.price_to !== undefined) bits.push('السعر ' + (d.price_from==null?'—':d.price_from) + ' ← ' + (d.price_to==null?'—':d.price_to));
-        if(d.days) bits.push(d.days + ' يوم');
-        if(d.amount !== undefined) bits.push('مبلغ ' + d.amount);
-        if(d.email) bits.push(d.email);
-        if(d.owner) bits.push(d.owner);
-        if(d.handle && d.handle.length === 2) bits.push('الهاندل ' + d.handle[0] + ' ← ' + d.handle[1]);
-        else if(typeof d.handle === 'string' && d.handle) bits.push('الهاندل ' + d.handle);
-        if(d.name && d.name.length === 2) bits.push('الاسم ' + d.name[0] + ' ← ' + d.name[1]);
-        else if(typeof d.name === 'string' && d.name) bits.push(d.name);
-        if(d.template && d.template.length === 2) bits.push('النوع ' + d.template[0] + ' ← ' + d.template[1]);
-        if(d.orders_kept) bits.push('اتحفظ ' + d.orders_kept + ' أوردر');
-        if(d.orders) bits.push(d.orders + ' أوردر');
-        if(d.plan) bits.push('خطة ' + d.plan);
-        html += '<tr><td class="muted">' + dtm(r.at) + '</td><td><b>' + esc(ACT[r.action] || r.action) + '</b>' +
-          (bits.length ? '<div class="muted" style="font-size:.74rem">' + esc(bits.join(' · ')) + '</div>' : '') + '</td>' +
-          '<td class="muted ltr">' + esc(r.by || '') + (r.name ? '<div style="font-size:.72rem">' + esc(r.name) + '</div>' : '') + '</td>' +
-          '<td class="muted ltr">' + esc(r.shop_slug || '') + '</td></tr>';
+        var ch = [];
+        if(r.before && r.after){
+          Object.keys(r.after).forEach(function(k){
+            var b4 = r.before[k], af = r.after[k];
+            if(b4 !== undefined && String(b4) !== String(af)) ch.push(k + ': ' + (b4 == null ? '—' : b4) + ' ← ' + (af == null ? '—' : af));
+          });
+        }
+        html += '<tr><td class="muted">' + dtm(r.at) + '</td><td><b>' + esc(ACT3[r.action] || r.action) + '</b>' +
+          '<div class="muted" style="font-size:.72rem">' + esc(r.type || '') + '</div></td>' +
+          '<td class="ltr muted">' + esc(r.target || '—') + '</td>' +
+          '<td class="muted ltr">' + esc(r.actor || '') + (r.ip ? '<div style="font-size:.7rem">' + esc(r.ip) + '</div>' : '') + '</td>' +
+          '<td class="muted" style="font-size:.78rem">' + esc(ch.join(' · ') || '—') + '</td>' +
+          '<td class="muted">' + esc(r.reason || '') + '</td></tr>';
       });
       html += '</tbody></table>';
+      if(j.total > rows.length) html += '<div class="more"><span class="muted">بيتعرض ' + num(rows.length) + ' من ' + num(j.total) + '</span></div>';
     }
     html += '</div></div>';
     $('view').innerHTML = html;
+    var t;
+    function apply(){
+      g.actor = $('lgActor').value.trim(); g.target = $('lgTarget').value.trim();
+      g.action = $('lgAction').value; g.from = $('lgFrom').value; g.to = $('lgTo').value;
+      render();
+    }
+    ['lgActor','lgTarget'].forEach(function(id){
+      if($(id)) $(id).oninput = function(){ clearTimeout(t); t = setTimeout(apply, 380); };
+    });
+    ['lgAction','lgFrom','lgTo'].forEach(function(id){ if($(id)) $(id).onchange = apply; });
   }
 
   /* ---------- boot ---------- */
@@ -1410,6 +1448,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     }
     if(!me.any) return gate('', { notAdmin: true, email: email });
     state.me = me;
+    try {
+      var cfg = await api('console_settings_get');
+      var v = cfg && cfg.values && cfg.values.session_idle_minutes;
+      if(v && Number(v.value) > 0) IDLE_MIN = Number(v.value);
+    } catch(e){}
     $('gate').hidden = true; $('app').hidden = false;
     $('whoName').textContent = me.name || me.email;
     $('whoAv').textContent = (me.name || me.email || '؟').trim().charAt(0);
@@ -1430,6 +1473,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     location.hash = '#/shops';
   };
   $('q').onkeydown = function(e){ if(e.key === 'Enter'){ state.q = $('q').value; location.hash = '#/shops'; render(); } };
+  /* الجلسة بتنتهي بعد خمول: القيمة من إعدادات المنصة، والافتراضي ٦٠ دقيقة */
+  var IDLE_MIN = 60, lastAct = Date.now();
+  ['click','keydown','mousemove','touchstart','scroll'].forEach(function(ev){
+    window.addEventListener(ev, function(){ lastAct = Date.now(); }, { passive: true });
+  });
+  setInterval(function(){
+    if(!state.me) return;
+    if((Date.now() - lastAct) / 60000 >= IDLE_MIN){
+      try { SB.auth.clear(); } catch(e){}
+      location.reload();
+    }
+  }, 30000);
   window.addEventListener('hashchange', route);
   boot();
 })();
