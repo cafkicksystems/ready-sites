@@ -828,6 +828,25 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     var st = { retired: s.retired, suspended: sub.suspended, expired: sub.expired, required: sub.required, expires_at: sub.expires_at };
     var html = '<div class="page-h"><div><h1>' + esc(s.name || s.slug) + '</h1><p><span class="ltr">' + esc(s.handle || s.slug) + '</span> · ' + esc(s.owner_email || '') + ' · من ' + dt(s.created_at) + '</p></div>' +
       '<div class="sp"></div>' + statePill(st) + '</div>';
+    var lg = null;
+    try { lg = await api('console_shop_logo', { p_slug: s.slug }); } catch(e){}
+    if(lg && lg.ok){
+      var lurl = lg.path ? (SB.url + '/storage/v1/object/public/shop-images/' + lg.path + '?v=' + Date.now()) : '';
+      html += '<div class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>لوجو المحل</h2>' +
+        '<p>بيتعرض في الموقع كصورة — وSVG بيتنضف قبل ما يتخزن</p></div></div><div class="card-b">' +
+        '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+        (lurl
+          ? '<img src="' + esc(lurl) + '" alt="logo" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff">'
+          : '<div class="muted" style="width:64px;height:64px;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;font-size:.7rem">مفيش</div>') +
+        '<div style="flex:1;min-width:200px">' +
+        '<input type="file" id="lgFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">' +
+        '<div class="muted" style="font-size:.74rem;margin-top:5px">PNG أو JPG أو WebP أو SVG · أقصى ' + num(lg.max_kb || 512) + ' كيلوبايت. أي SVG فيه كود أو مرجع خارجي بيترفض.</div>' +
+        '<div id="lgMsg" class="muted" style="font-size:.78rem;margin-top:6px"></div>' +
+        '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<button class="btn p" id="lgUp">ارفع اللوجو</button>' +
+        (lg.path ? '<button class="btn s" id="lgDel">شيل اللوجو</button>' : '') +
+        '</div></div></div></div></div>';
+    }
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">' +
       '<a class="btn s" target="_blank" rel="noopener" href="/s/' + encodeURIComponent(s.handle || s.slug) + '">افتح الموقع</a>' +
       '<a class="btn s" target="_blank" rel="noopener" href="/renew?s=' + encodeURIComponent(s.handle || s.slug) + '">رابط الدفع</a>' +
@@ -893,6 +912,29 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     loadFollowups(s.slug);
     loadAudit(s.slug);
 
+    if($('lgUp')) $('lgUp').onclick = async function(){
+      var b = this, f = $('lgFile').files && $('lgFile').files[0], msg = $('lgMsg');
+      if(!f){ msg.style.color = '#b3261e'; msg.textContent = 'اختار ملف الأول.'; return; }
+      b.disabled = true; msg.style.color = ''; msg.textContent = 'بنرفع وبننضف…';
+      try {
+        var fd = new FormData(); fd.append('slug', s.slug); fd.append('file', f);
+        var tok = await SB.auth.token();
+        var r = await fetch('/api/shop-logo', { method: 'POST', headers: { Authorization: 'Bearer ' + tok }, body: fd });
+        var jr = await r.json().catch(function(){ return {}; });
+        if(!r.ok || !jr.ok){
+          var M = { too_big:'الملف أكبر من الحد', type:'النوع مش مسموح', svg_unsafe:'الـSVG فيه كود أو مرجع خارجي — اترفض',
+            auth:'مش مسموح', upload:'الرفع فشل', empty:'الملف فاضي' };
+          throw new Error(M[jr.error] || (jr.error || 'فشل الرفع'));
+        }
+        toast('اترفع اللوجو.');
+        render();
+      } catch(e){ msg.style.color = '#b3261e'; msg.textContent = (e && e.message) || 'فشل'; b.disabled = false; }
+    };
+    if($('lgDel')) $('lgDel').onclick = async function(){
+      var b = this; b.disabled = true;
+      try { var r = await api('shop_logo_set', { p_slug: s.slug, p_path: '' }); if(!r || !r.ok) throw new Error('فشل'); toast('اتشال اللوجو.'); render(); }
+      catch(e){ fail(e); b.disabled = false; }
+    };
     if($('editShop')) $('editShop').onclick = function(){ shopEditor('edit', s.slug); };
     if($('closeShop')) $('closeShop').onclick = function(){ closeShopSheet(s); };
     if($('eraseShop')) $('eraseShop').onclick = function(){ eraseShopSheet(s); };
