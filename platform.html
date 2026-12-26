@@ -311,6 +311,64 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
     if(j && j.error === 'auth') throw new Error('مش مسموح');
     return j;
   }
+  /* ---------- التحقق بخطوتين (TOTP من Supabase) ---------- */
+  function jwtClaim(tok, k){
+    try { var b = tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      return JSON.parse(decodeURIComponent(escape(atob(b))))[k]; } catch(e){ return null; }
+  }
+  async function mfaState(){
+    var tok = await SB.auth.token(); if(!tok) return { factors: [], all: [], aal: '' };
+    var r = await fetch(SB.url + '/auth/v1/user', { headers: { apikey: SB.key, Authorization: 'Bearer ' + tok } });
+    if(!r.ok) return { factors: [], all: [], aal: '' };
+    var u = await r.json();
+    var f = (u && u.factors) || [];
+    return { factors: f.filter(function(x){ return x.status === 'verified'; }), all: f, aal: jwtClaim(tok, 'aal') || '' };
+  }
+  async function mfaHeaders(){
+    var tok = await SB.auth.token();
+    return { apikey: SB.key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+  }
+  async function mfaEnrol(){
+    var r = await fetch(SB.url + '/auth/v1/factors', { method: 'POST', headers: await mfaHeaders(),
+      body: JSON.stringify({ factor_type: 'totp', friendly_name: 'ReadySites console' }) });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error(j.msg || j.message || 'مش قادر أبدأ التسجيل');
+    return j;
+  }
+  async function mfaVerify(factorId, code){
+    var h = await mfaHeaders();
+    var c = await fetch(SB.url + '/auth/v1/factors/' + encodeURIComponent(factorId) + '/challenge',
+      { method: 'POST', headers: h, body: JSON.stringify({}) });
+    var cj = await c.json().catch(function(){ return {}; });
+    if(!c.ok) throw new Error(cj.msg || cj.message || 'مش قادر أبدأ التحقق');
+    var v = await fetch(SB.url + '/auth/v1/factors/' + encodeURIComponent(factorId) + '/verify',
+      { method: 'POST', headers: h, body: JSON.stringify({ challenge_id: cj.id, code: String(code || '').trim() }) });
+    var vj = await v.json().catch(function(){ return {}; });
+    if(!v.ok) throw new Error(vj.msg || vj.message || 'الكود غلط');
+    if(vj.access_token) SB.auth.save(vj);
+    return true;
+  }
+  function askMfaCode(factorId){
+    return new Promise(function(resolve){
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(6,5,4,.6);display:grid;place-items:center;padding:16px';
+      d.innerHTML = '<div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:340px;width:100%;padding:22px;text-align:center">' +
+        '<div style="font-weight:700;margin-bottom:6px">كود التحقق</div>' +
+        '<div class="muted" style="font-size:.8rem;margin-bottom:12px">افتح تطبيق المصادقة واكتب الستة أرقام.</div>' +
+        '<input id="mfaCode" inputmode="numeric" maxlength="6" class="ltr" autocomplete="one-time-code" style="text-align:center;font-size:1.3rem;letter-spacing:.35em;width:100%" placeholder="000000">' +
+        '<div id="mfaErr" style="color:#b3261e;font-size:.8rem;min-height:1.1em;margin-top:6px"></div>' +
+        '<button id="mfaOk" class="btn p" style="width:100%;margin-top:6px">تحقق</button></div>';
+      document.body.appendChild(d);
+      var inp = d.querySelector('#mfaCode'); inp.focus();
+      async function go(){
+        var b = d.querySelector('#mfaOk'); b.disabled = true;
+        try { await mfaVerify(factorId, inp.value); d.remove(); resolve(true); }
+        catch(e){ d.querySelector('#mfaErr').textContent = e.message; b.disabled = false; }
+      }
+      d.querySelector('#mfaOk').onclick = go;
+      inp.onkeydown = function(ev){ if(ev.key === 'Enter') go(); };
+    });
+  }
   async function signedUrl(bucket, path){
     var tok = await SB.auth.token(); if(!tok || !path) return '';
     var r = await fetch(SB.url + '/storage/v1/object/sign/' + bucket + '/' + path, {
@@ -1307,7 +1365,39 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       '<input type="number" id="sIdle" min="5" max="1440" step="5" class="ltr" value="' + esc(idle || '') + '" placeholder="60">' +
       '<div class="muted" style="font-size:.75rem;margin-top:4px">فاضي = ٦٠ دقيقة.</div></div></div>' +
       '<button class="btn p" id="sSecSave">احفظ الأمان</button></div></div>';
+    var mf = { factors: [], all: [] };
+    try { mf = await mfaState(); } catch(e){}
+    html += '<div class="card" style="max-width:680px;margin-top:12px"><div class="card-h"><div><h2>التحقق بخطوتين</h2>' +
+      '<p>كود من تطبيق المصادقة مع الباسورد — بيمنع أي حد يعرف الباسورد من الدخول</p></div></div><div class="card-b">';
+    if(mf.factors.length){
+      html += '<div class="muted" style="font-size:.86rem">✓ حسابك متأمّن · ' + mf.factors.length + ' جهاز مسجل.</div>';
+    } else {
+      html += '<div class="muted" style="font-size:.85rem;margin-bottom:10px">حسابك لسه بالباسورد بس.</div>' +
+        '<button class="btn p" id="mfaStart">سجّل جهاز</button>' +
+        '<div class="muted" style="font-size:.74rem;margin-top:8px">هتفتح QR وتصوّره بتطبيق (Google Authenticator أو أي تطبيق TOTP)، وبعدها تكتب الكود هنا.</div>';
+    }
+    html += '<div id="mfaBox" style="margin-top:10px"></div></div></div>';
     $('view').innerHTML = html;
+    if($('mfaStart')) $('mfaStart').onclick = async function(){
+      var b = this; b.disabled = true; b.textContent = '...';
+      try {
+        var f = await mfaEnrol();
+        var t = f.totp || {};
+        $('mfaBox').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">' +
+          (t.qr_code ? '<img alt="QR" style="width:150px;height:150px;background:#fff;border-radius:10px" src="' + t.qr_code + '">' : '') +
+          '<div style="flex:1;min-width:180px"><div class="muted" style="font-size:.76rem">أو اكتب المفتاح بإيدك:</div>' +
+          '<div class="ltr" style="font-size:.8rem;word-break:break-all;margin:4px 0 8px">' + esc(t.secret || '') + '</div>' +
+          '<input id="mfaNewCode" inputmode="numeric" maxlength="6" class="ltr" style="width:100%;text-align:center;letter-spacing:.3em" placeholder="000000">' +
+          '<button class="btn p" id="mfaNewOk" style="width:100%;margin-top:8px">تحقق وسجّل الجهاز</button>' +
+          '<div id="mfaNewErr" style="color:#b3261e;font-size:.78rem;min-height:1.1em;margin-top:4px"></div></div></div>';
+        $('mfaNewOk').onclick = async function(){
+          var bb = this; bb.disabled = true;
+          try { await mfaVerify(f.id, $('mfaNewCode').value); toast('اتسجل الجهاز. من المرة الجاية الكود مطلوب مع الباسورد.'); render(); }
+          catch(e){ $('mfaNewErr').textContent = e.message; bb.disabled = false; }
+        };
+        b.style.display = 'none';
+      } catch(e){ fail(e); b.disabled = false; b.textContent = 'سجّل جهاز'; }
+    };
     $('sSave').onclick = async function(){
       var btn = this; btn.disabled = true;
       try {
@@ -1467,6 +1557,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green2);
       var tok = capToken() || await capWait(8000);
       if(!tok) throw { code: 'captcha_wait' };
       await SB.auth.signIn(email, pw, tok);
+      /* لو الحساب متأمّن، الباسورد لوحده مش كفاية: لازم كود الجهاز */
+      try {
+        var mf = await mfaState();
+        if(mf.factors && mf.factors.length && mf.aal !== 'aal2') await askMfaCode(mf.factors[0].id);
+      } catch(e){}
       b.textContent = 'تم';
       await boot();
     } catch(er){
